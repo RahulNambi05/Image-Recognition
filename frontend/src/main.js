@@ -3,9 +3,10 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import App from './App.vue'
 import store from './store'
 import routes from './router'
+import axios from 'axios'
+import VueAxios from 'vue-axios'
 
 const router = createRouter({
-    // 4. Provide the history implementation to use. We are using the hash history for simplicity here.
     history: createWebHashHistory(),
     routes, // short for `routes: routes`
   })
@@ -14,5 +15,8 @@ const app = createApp(App)
 
 app.use(store)
 app.use(router)
+
+app.use(axios)
+app.use(VueAxios)
 
 app.mount('#app')
