@@ -2,6 +2,8 @@
 Web AI prediction system using Django and Vue.js
 
 # Requirements
+This document was written on Ubuntu18.04  
+
 - Python >= 3.7
 - npm >= 8.11.0
 - nodejs >= 16.16.0
