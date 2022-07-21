@@ -1,54 +1,29 @@
-import Login from '@/views/Login.vue'
-import Users from '@/views/Users.vue'
-import Contracts from '@/views/Contracts.vue'
-import AIModels from '@/views/AIModels.vue'
-import Predictions from '@/views/Predictions.vue'
-import Annotations from '@/views/Annotations.vue'
-import Classes from '@/views/Classes.vue'
+import Vue from 'vue'
+import VueRouter from 'vue-router'
+import HomeView from '../views/HomeView.vue'
+
+Vue.use(VueRouter)
 
 const routes = [
-    // login
-    {
-        path: '/login',
-        name: 'login',
-        component: Login
-    },
-    // User list
-    {
-        path: '/users',
-        name: 'users',
-        component: Users
-    },
-    // Contracts list
-    {
-        path: '/contracts',
-        name: 'contracts',
-        component: Contracts
-    },
-    // AI model list
-    {
-        path: '/aimodels',
-        name: 'aimodels',
-        component: AIModels
-    },
-    // Predict liset
-    {
-        path: '/predictions',
-        name: 'predictions',
-        component: Predictions
-    },
-    // Annotation list
-    {
-        path: '/annotations',
-        name: 'annotations',
-        component: Annotations
-    },
-    // Class list
-    {
-        path: '/classes',
-        name: 'classes',
-        component: Classes
-    },
+  {
+    path: '/',
+    name: 'home',
+    component: HomeView
+  },
+  {
+    path: '/about',
+    name: 'about',
+    // route level code-splitting
+    // this generates a separate chunk (about.[hash].js) for this route
+    // which is lazy-loaded when the route is visited.
+    component: () => import(/* webpackChunkName: "about" */ '../views/AboutView.vue')
+  }
 ]
 
-export default routes
+const router = new VueRouter({
+  mode: 'history',
+  base: process.env.BASE_URL,
+  routes
+})
+
+export default router
