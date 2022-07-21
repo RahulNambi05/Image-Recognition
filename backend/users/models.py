@@ -60,7 +60,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     
     # name
     # 名前
-    name = models.CharField(_('name'), max_length=16)
+    name = models.CharField(_('name'), max_length=32, blank=True)
     email = models.EmailField(_('email address'), unique=True)
 
     is_staff = models.BooleanField(
