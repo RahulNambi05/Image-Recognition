@@ -93,7 +93,7 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'ai_prediction',
-        'USER': 'root', 
+        'USER': 'root',
         'PASSWORD': '1qaz2wsx',
     }
 }
