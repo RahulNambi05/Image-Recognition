@@ -1,5 +1,7 @@
 <template>
-  <hello-world />
+  <v-main>
+    <hello-world />
+  </v-main>
 </template>
 
 <script>

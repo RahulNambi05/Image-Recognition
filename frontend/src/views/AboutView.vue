@@ -36,6 +36,12 @@
           <v-icon>mdi-open-in-new</v-icon>
         </v-btn>
       </v-app-bar>
-      <h1>This is an about page</h1>
+      <v-main>
+        <h1>This is an about page</h1>
+      </v-main>
     </div>
 </template>
+
+<script lang="sass">
+
+</script>
