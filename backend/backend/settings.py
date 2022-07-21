@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'aimodels',
+    'users', # for custom user
     'rest_framework',
     'rest_framework.authtoken',
     'djoser',
@@ -121,6 +122,8 @@ USE_L10N = True
 
 USE_TZ = True
 
+# Custome use for Auth
+AUTH_USER_MODEL = 'users.User'
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.2/howto/static-files/
@@ -143,6 +146,7 @@ REST_FRAMEWORK = {
 }
 
 # JWT
+# https://django-rest-framework-simplejwt.readthedocs.io/en/latest/index.html
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=120),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=14),
