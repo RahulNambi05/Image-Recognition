@@ -1,17 +1,17 @@
 <template>
-  <v-main>
-    <hello-world />
-  </v-main>
+    <v-main>
+        <hello-world />
+    </v-main>
 </template>
 
 <script>
-  import HelloWorld from '../components/HelloWorld'
+import HelloWorld from '../components/HelloWorld'
 
-  export default {
+export default {
     name: 'Home',
 
     components: {
-      HelloWorld,
+        HelloWorld,
     },
-  }
+}
 </script>
