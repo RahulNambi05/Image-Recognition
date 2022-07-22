@@ -21,7 +21,7 @@
 import HeaderView from '../components/HeaderView'
 
 export default {
-    comments: {
+    components: {
         HeaderView,
     },
     data: () => ({
