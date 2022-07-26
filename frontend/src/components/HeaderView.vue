@@ -1,18 +1,64 @@
 <template>
     <div>
-        <v-app-bar app color="white" flat>
-            <v-container class="py-0 fill-height">
-                <v-avatar class="mr-10" color="grey darken-1" size="32"></v-avatar>
+        <v-app-bar app color="white">
+                <v-img
+                    contain
+                    max-height="50"
+                    max-width="150"
+                    :src="require('../assets/logo.svg')">
+                </v-img>
 
-                <v-btn v-for="link in links" :key="link.text" :to="link.path" text large>
-                    {{ link.text }}
+                <v-btn
+                    to="/aimodels"
+                    text
+                    width="120"
+                    >
+                    {{ $t('appbar.menus.aimodels')}}
+                </v-btn>
+
+                <v-btn
+                    to="/users"
+                    text
+                    width="120"
+                    v-show="this.user.is_staff"
+                    >
+                    {{ $t('appbar.menus.users')}}
+                </v-btn>
+
+                <v-btn
+                    to="/contracts"
+                    text
+                    width="120"
+                    v-show="this.user.is_superuser"
+                    >
+                    {{ $t('appbar.menus.contracts')}}
                 </v-btn>
 
                 <v-spacer></v-spacer>
-                <v-btn text>
-                    中島太郎
-                </v-btn>
-            </v-container>
+
+                {{ this.user.name }}
+                <v-menu offset-y>
+                    <template v-slot:activator="{ on, attrs }">
+
+                        <v-icon
+                            class="mr-1"
+                            v-bind="attrs"
+                            v-on="on">
+                                mdi-chevron-down
+                        </v-icon>
+    
+                    </template>
+
+                    <v-list>
+                        <v-list-item link>
+                            <v-list-item-title>{{ $t('appbar.menus.profile') }}</v-list-item-title>
+                        </v-list-item>
+                        <v-list-item link>
+                            <v-list-item-title>{{ $t('appbar.menus.logout') }}</v-list-item-title>
+                        </v-list-item>
+                    </v-list>
+                </v-menu>
+
         </v-app-bar>
     </div>
 </template>
@@ -21,12 +67,13 @@
 export default {
     components: {
     },
-    data: () => ({
-        links: [
-            { text: 'AIモデル', path: '/aimodels' },
-            { text: '利用者', path: '/users' },
-            { text: '契約', path: '/contracts' },
-        ],
-    }),
+    data() {
+        return {
+            user: {}
+        }
+    },
+    created: function() {
+        this.user = this.$store.getters.loggedInUser;
+    }
 }
 </script>

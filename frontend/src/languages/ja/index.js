@@ -1,4 +1,13 @@
 export default {
+    appbar: {
+        menus: {
+            aimodels: "AIモデル",
+            users:  "利用者",
+            contracts: "契約",
+            profile: "プロフィール",
+            logout: "ログアウト"
+        }
+    },
     // login view
     login: {
         login: "ログイン",
