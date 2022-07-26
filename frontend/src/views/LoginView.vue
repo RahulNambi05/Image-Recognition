@@ -15,7 +15,7 @@
                         <v-text-field
                             outlined
                             clearable
-                            label="メールアドレス"
+                            :label="$t('login.email')"
                             :rules="[rules.required_email, rules.email]"
                             v-model="email">
                         </v-text-field>
@@ -23,7 +23,7 @@
                             class="mt-2"
                             outlined
                             clearable
-                            label="パスワード"
+                            :label="$t('login.password')"
                             type="password"
                             :rules="[rules.required_password]"
                             v-model="password"
@@ -38,7 +38,7 @@
                             type="error"
                             v-show="isLoginError"
                             transition="scale-transition">
-                            メールアドレスまたはパスワードが正しくありません。
+                            {{ $t('login.error.no_email_or_password') }}
                         </v-alert>
                     </v-form>
 
@@ -48,7 +48,7 @@
                         <v-icon left>
                             mdi-login
                         </v-icon>
-                        ログイン
+                        {{ $t('login.login')}}
                     </v-btn>
                 </v-card-actions>
             </v-card>
@@ -66,11 +66,11 @@ export default {
             email: "",
             password:"",
             rules: {
-                required_email: value => !!value || 'メールアドレスを入力してください',
-                required_password: value => !!value || 'パスワードを入力してください',
+                required_email: value => !!value || this.$t('login.error.enter_email'),
+                required_password: value => !!value || this.$t('login.error.enter_password'),
                 email: value => {
                     const pattern = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
-                return pattern.test(value) || 'メールアドレスを入力してください'
+                return pattern.test(value) || this.$t('login.error.enter_email')
                 },
             },
         }
