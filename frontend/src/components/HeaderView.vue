@@ -53,7 +53,8 @@
                         <v-list-item link>
                             <v-list-item-title>{{ $t('appbar.menus.profile') }}</v-list-item-title>
                         </v-list-item>
-                        <v-list-item link>
+                        <v-divider></v-divider>
+                        <v-list-item link @click="logout">
                             <v-list-item-title>{{ $t('appbar.menus.logout') }}</v-list-item-title>
                         </v-list-item>
                     </v-list>
@@ -71,6 +72,21 @@ export default {
         return {
             user: {}
         }
+    },
+    methods: {
+        logout() {
+            console.log('logout');
+
+            // logout, redirect to login page
+            this.$store.dispatch('logOut')
+                .then(res => {
+                    console.log(res);
+                    this.$router.push({ name: 'login' });
+                })
+                .catch(err => {
+                    console.log(err);
+                })
+        },
     },
     created: function() {
         this.user = this.$store.getters.loggedInUser;

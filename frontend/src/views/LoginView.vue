@@ -89,8 +89,17 @@ export default {
             this.$store.dispatch('logIn', credentials)
                 .then(res => {
                     console.log(res);
-                    this.isLoading = false;
-                    this.$router.push({ name: 'aimodels' });
+                    this.$store.dispatch('fetchUser', res.data.user_id)
+                    .then(res => {
+                        this.isLoading = false;
+                        console.log(res);
+                        this.$router.push({ name: 'aimodels' });
+                    })
+                    .catch(err => {
+                        this.isLoginError = true;
+                        console.log(err);
+                        this.isLoading = false;
+                    })
                 })
                 .catch(err => {
                     this.isLoginError = true;

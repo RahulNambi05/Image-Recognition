@@ -44,7 +44,7 @@ const getters = {
 const actions = {
     // ログイン処理
     // login
-    logIn: ({commit, dispatch}, credentials) => {
+    logIn: ({commit}, credentials) => {
         return new Promise((resolve, reject) => {
             const loginURL = '/api/auth/jwt/create'
             const data = {
@@ -56,7 +56,6 @@ const actions = {
                 .then(res => {
                     commit('setAccessToken', res.data.access)
                     commit('setRefreshToken', res.data.refresh)
-                    dispatch('fetchUser', res.data.user_id)
                     resolve(res)
                 })
                 .catch(err => {
