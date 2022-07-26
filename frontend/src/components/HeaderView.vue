@@ -31,7 +31,7 @@
                     width="120"
                     v-show="this.user.is_superuser"
                     >
-                    {{ $t('appbar.menus.contracts')}}
+                    {{ $t('appbar.menus.system_settings')}}
                 </v-btn>
 
                 <v-spacer></v-spacer>
@@ -55,7 +55,7 @@
                         </v-list-item>
                         <v-divider></v-divider>
                         <v-list-item link @click="logout">
-                            <v-list-item-title>{{ $t('appbar.menus.logout') }}</v-list-item-title>
+                            <v-list-item-title>{{ $t('common.logout') }}</v-list-item-title>
                         </v-list-item>
                     </v-list>
                 </v-menu>

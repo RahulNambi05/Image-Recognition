@@ -1,18 +1,24 @@
 export default {
+    common: {
+        create: "新規作成",
+        delete: "削除",
+        edit: "編集",
+        email: "メールアドレス",
+        login: "ログイン",
+        logout: "ログアウト",
+        password: "パスワード",
+    },
     appbar: {
         menus: {
             aimodels: "AIモデル",
             users:  "利用者",
             contracts: "契約",
+            system_settings: "システム設定",
             profile: "プロフィール",
-            logout: "ログアウト"
         }
     },
     // login view
     login: {
-        login: "ログイン",
-        email: "メールアドレス",
-        password: "パスワード",
         error: {
             enter_email: "メールアドレスを入力してください",
             enter_password: "パスワードを入力してください",

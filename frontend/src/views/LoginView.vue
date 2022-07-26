@@ -15,7 +15,7 @@
                         <v-text-field
                             outlined
                             clearable
-                            :label="$t('login.email')"
+                            :label="$t('common.email')"
                             :rules="[rules.required_email, rules.email]"
                             v-model="email">
                         </v-text-field>
@@ -23,7 +23,7 @@
                             class="mt-2"
                             outlined
                             clearable
-                            :label="$t('login.password')"
+                            :label="$t('common.password')"
                             type="password"
                             :rules="[rules.required_password]"
                             v-model="password"
@@ -48,7 +48,7 @@
                         <v-icon left>
                             mdi-login
                         </v-icon>
-                        {{ $t('login.login')}}
+                        {{ $t('common.login')}}
                     </v-btn>
                 </v-card-actions>
             </v-card>
