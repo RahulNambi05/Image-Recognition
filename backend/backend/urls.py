@@ -16,7 +16,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from rest_framework import routers
-from users.views import UserViewSet, GroupViewSet
+from users.views import UserViewSet, GroupViewSet, CustomTokenObtainPairView
 
 router = routers.DefaultRouter()
 router.register(r'users', UserViewSet)
@@ -26,7 +26,11 @@ urlpatterns = [
     path('api/', include(router.urls)),
     path('admin/', admin.site.urls),
     
+    # トークン生成時にuser_idをレスポンスに含める
+    # custom token obtain to add user id
+    path('api/auth/jwt/create', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
+
     # https://djoser.readthedocs.io/en/latest/getting_started.html
-    path('api/auth/', include('djoser.urls')),
+    path('api/auth/', include('djoser.urls')),  
     path('api/auth/', include('djoser.urls.jwt')),
 ]

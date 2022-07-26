@@ -5,9 +5,9 @@
                 <v-img height="100" :src="require('../assets/logo.svg')"></v-img>
                 <v-card-text class="mt-5 px-10 pt-5">
                     <v-form>
-                        <v-text-field outlined clearable label="メールアドレス">
+                        <v-text-field outlined clearable label="メールアドレス" v-model="email">
                         </v-text-field>
-                        <v-text-field outlined clearable label="パスワード" type="password">
+                        <v-text-field outlined clearable label="パスワード" type="password" v-model="password">
                         </v-text-field>
                     </v-form>
 
@@ -32,12 +32,29 @@ export default {
     data() {
         return {
             isLoading: false,
+            email: "",
+            password:""
         }
     },
     methods: {
         login() {
-            this.isLoading = true
-            this.$router.push({ name: 'aimodels' })
+            this.isLoading = true;
+
+            var credentials = {
+                email: this.$data.email,
+                password: this.$data.password
+            }
+
+            this.$store.dispatch('logIn', credentials)
+                .then(res => {
+                    console.log(res);
+                    this.isLoading = false;
+                    this.$router.push({ name: 'aimodels' });
+                })
+                .catch(err => {
+                    console.log(err);
+                    this.isLoading = false;
+                })
         },
 
     },
