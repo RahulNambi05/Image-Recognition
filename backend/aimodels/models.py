@@ -53,6 +53,7 @@ class	Contract(models.Model):
 		verbose_name=_('rf api key'),
 		max_length=64,
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -61,6 +62,7 @@ class	Contract(models.Model):
 		verbose_name=_('subscription id'),
 		max_length=64,
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -81,6 +83,7 @@ class	Contract(models.Model):
 	deleted_at = models.DateTimeField(
 		verbose_name=_('deleted at'),
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -88,26 +91,27 @@ class	Contract(models.Model):
 	updated_by = models.ForeignKey(
 		to=User,
 		null=True,
+		blank=True,
 		default=None,
 		related_name="contract_updated_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
 		to=User,
-		null=True,
 		related_name="contract_created_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 	# 削除ユーザー
 	deleted_by = models.ForeignKey(
 		to=User,
 		null=True,
+		blank=True,
 		default=None,
 		related_name="contract_deleted_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 # T200. AIモデル
@@ -129,8 +133,6 @@ class	AiModel(models.Model):
 	# 契約
 	contract = models.ForeignKey(
 		to=Contract,
-		null=True,
-		default=None,
 		related_name="ai_model_contact",
 		on_delete=models.CASCADE,
 	)
@@ -151,6 +153,7 @@ class	AiModel(models.Model):
 		verbose_name=_('overview'),
 		max_length=1024,
 		null=True,
+		blank=True,
 	)
 
 	# お気に入り
@@ -182,6 +185,7 @@ class	AiModel(models.Model):
 		verbose_name=_('rf workspace name'),
 		max_length=64,
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -190,6 +194,7 @@ class	AiModel(models.Model):
 		verbose_name=_('rf project name'),
 		max_length=64,
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -210,6 +215,7 @@ class	AiModel(models.Model):
 	deleted_at = models.DateTimeField(
 		verbose_name=_('deleted at'),
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -217,26 +223,27 @@ class	AiModel(models.Model):
 	updated_by = models.ForeignKey(
 		to=User,
 		null=True,
+		blank=True,
 		default=None,
 		related_name="ai_model_updated_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
 		to=User,
-		null=True,
 		related_name="ai_model_created_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 	# 削除ユーザー
 	deleted_by = models.ForeignKey(
 		to=User,
 		null=True,
+		blank=True,
 		default=None,
 		related_name="ai_model_deleted_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 # T201. クラス
@@ -257,8 +264,6 @@ class	AiModelClass(models.Model):
 	# AI model
 	ai_model = models.ForeignKey(
 		to=AiModel,
-		null=True,
-		default=None,
 		related_name="class_ai_model",
 		on_delete=models.CASCADE,
 	)
@@ -271,9 +276,10 @@ class	AiModelClass(models.Model):
 
 	# タイトル
 	common_name = models.CharField(
-		verbose_name=_('sommon name'),
+		verbose_name=_('common name'),
 		max_length=64,
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -288,6 +294,7 @@ class	AiModelClass(models.Model):
 		verbose_name=_('remarks1'),
 		max_length=64,
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -296,6 +303,7 @@ class	AiModelClass(models.Model):
 		verbose_name=_('remarks2'),
 		max_length=64,
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -304,6 +312,7 @@ class	AiModelClass(models.Model):
 		verbose_name=_('updated at'),
 		auto_now=True,
 		null=True,
+		blank=True,
 	)
 
 	# 作成日時
@@ -316,6 +325,7 @@ class	AiModelClass(models.Model):
 	deleted_at = models.DateTimeField(
 		verbose_name=_('deleted at'),
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -323,26 +333,27 @@ class	AiModelClass(models.Model):
 	updated_by = models.ForeignKey(
 		to=User,
 		null=True,
+		blank=True,
 		default=None,
 		related_name="class_updated_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
 		to=User,
-		null=True,
 		related_name="class_created_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 	# 削除ユーザー
 	deleted_by = models.ForeignKey(
 		to=User,
 		null=True,
+		blank=True,
 		default=None,
 		related_name="class_deleted_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 # T202. クラスペア
@@ -384,6 +395,7 @@ class	ClassPair(models.Model):
 		verbose_name=_('remarks'),
 		max_length=64,
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -404,6 +416,7 @@ class	ClassPair(models.Model):
 		verbose_name=_('updated at'),
 		auto_now=True,
 		null=True,
+		blank=True,
 	)
 
 	# 作成日時
@@ -416,6 +429,7 @@ class	ClassPair(models.Model):
 	deleted_at = models.DateTimeField(
 		verbose_name=_('deleted at'),
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -423,26 +437,27 @@ class	ClassPair(models.Model):
 	updated_by = models.ForeignKey(
 		to=User,
 		null=True,
+		blank=True,
 		default=None,
 		related_name="class_pair_updated_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
 		to=User,
-		null=True,
 		related_name="class_pair_created_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 	# 削除ユーザー
 	deleted_by = models.ForeignKey(
 		to=User,
 		null=True,
+		blank=True,
 		default=None,
 		related_name="class_pair_deleted_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 # T203. アノテーション
@@ -464,8 +479,6 @@ class	Annotation(models.Model):
 	# AI model
 	ai_model = models.ForeignKey(
 		to=AiModel,
-		null=True,
-		default=None,
 		related_name="annotation_ai_model",
 		on_delete=models.CASCADE,
 	)
@@ -492,6 +505,7 @@ class	Annotation(models.Model):
 		verbose_name=_('updated at'),
 		auto_now=True,
 		null=True,
+		blank=True,
 	)
 
 	# 作成日時
@@ -504,6 +518,7 @@ class	Annotation(models.Model):
 	deleted_at = models.DateTimeField(
 		verbose_name=_('deleted at'),
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -511,26 +526,27 @@ class	Annotation(models.Model):
 	updated_by = models.ForeignKey(
 		to=User,
 		null=True,
+		blank=True,
 		default=None,
 		related_name="annotation_updated_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
 		to=User,
-		null=True,
 		related_name="annotation_created_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 	# 削除ユーザー
 	deleted_by = models.ForeignKey(
 		to=User,
 		null=True,
+		blank=True,
 		default=None,
 		related_name="annotation_deleted_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 # T204. 推論
@@ -552,8 +568,6 @@ class	Prediction(models.Model):
 	# AI model
 	ai_model = models.ForeignKey(
 		to=AiModel,
-		null=True,
-		default=None,
 		related_name="prediction_ai_model",
 		on_delete=models.CASCADE,
 	)
@@ -574,6 +588,7 @@ class	Prediction(models.Model):
 		verbose_name=_('updated at'),
 		auto_now=True,
 		null=True,
+		blank=True,
 	)
 
 	# 作成日時
@@ -586,6 +601,7 @@ class	Prediction(models.Model):
 	deleted_at = models.DateTimeField(
 		verbose_name=_('deleted at'),
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -593,26 +609,27 @@ class	Prediction(models.Model):
 	updated_by = models.ForeignKey(
 		to=User,
 		null=True,
+		blank=True,
 		default=None,
 		related_name="prediction_updated_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
 		to=User,
-		null=True,
 		related_name="prediction_created_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 	# 削除ユーザー
 	deleted_by = models.ForeignKey(
 		to=User,
 		null=True,
+		blank=True,
 		default=None,
 		related_name="prediction_deleted_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 # T205. AIモデルファイル
@@ -654,6 +671,7 @@ class	AiModelFile(models.Model):
 		verbose_name=_('updated at'),
 		auto_now=True,
 		null=True,
+		blank=True,
 	)
 
 	# 作成日時
@@ -666,6 +684,7 @@ class	AiModelFile(models.Model):
 	deleted_at = models.DateTimeField(
 		verbose_name=_('deleted at'),
 		null=True,
+		blank=True,
 		default=None,
 	)
 
@@ -673,26 +692,27 @@ class	AiModelFile(models.Model):
 	updated_by = models.ForeignKey(
 		to=User,
 		null=True,
+		blank=True,
 		default=None,
 		related_name="ai_model_file_updated_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
 		to=User,
-		null=True,
 		related_name="ai_model_file_created_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 	# 削除ユーザー
 	deleted_by = models.ForeignKey(
 		to=User,
 		null=True,
+		blank=True,
 		default=None,
 		related_name="ai_model_file_deleted_by",
-		on_delete=models.SET_NULL,
+		on_delete=models.CASCADE,
 	)
 
 # T900. 操作ログ
@@ -743,5 +763,6 @@ class	Log(models.Model):
 		verbose_name=_('detail'),
 		max_length=512,
 		null=True,
+		blank=True,
 		default=None,
 	)
