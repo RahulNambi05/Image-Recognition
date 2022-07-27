@@ -11,26 +11,35 @@
                 <v-btn
                     to="/aimodels"
                     text
-                    width="120"
+                    width="150"
                     >
+                    <v-icon left>
+                        mdi-pencil
+                    </v-icon>
                     {{ $t('appbar.menus.aimodels')}}
                 </v-btn>
 
                 <v-btn
                     to="/users"
                     text
-                    width="120"
+                    width="150"
                     v-show="this.user.is_staff"
                     >
+                    <v-icon left>
+                        mdi-account-group
+                    </v-icon>
                     {{ $t('appbar.menus.users')}}
                 </v-btn>
 
                 <v-btn
                     to="/contracts"
                     text
-                    width="120"
+                    width="150"
                     v-show="this.user.is_superuser"
                     >
+                    <v-icon left>
+                        mdi-cog
+                    </v-icon>
                     {{ $t('appbar.menus.system_settings')}}
                 </v-btn>
 
@@ -51,10 +60,16 @@
 
                     <v-list>
                         <v-list-item link>
+                            <v-icon left>
+                                mdi-account-circle-outline
+                            </v-icon>
                             <v-list-item-title>{{ $t('appbar.menus.profile') }}</v-list-item-title>
                         </v-list-item>
                         <v-divider></v-divider>
                         <v-list-item link @click="logout">
+                            <v-icon left>
+                                mdi-logout
+                            </v-icon>
                             <v-list-item-title>{{ $t('common.logout') }}</v-list-item-title>
                         </v-list-item>
                     </v-list>
