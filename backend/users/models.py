@@ -7,7 +7,6 @@ from django.utils import timezone
 from django.contrib.auth.base_user import BaseUserManager
 import uuid as uuid_lib
 
-#from aimodels.models import Contract
 
 # UserManager
 # ユーザー管理クラス
@@ -82,7 +81,13 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     # contract
     # 契約情報
-    # contract =  models.ForeignKey(Contract, verbose_name=_('Contract'), on_delete=models.CASCADE)
+    contract = models.ForeignKey(
+        "aimodels.Contract",
+        verbose_name=_('contract'),
+        blank=True,
+        null=True,
+        related_name="contract_users",
+        on_delete=models.CASCADE)
   
     objects = UserManager()
   
