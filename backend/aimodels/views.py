@@ -1,8 +1,16 @@
 from django.shortcuts import render
 from rest_framework import viewsets
 from rest_framework import permissions
-from .models import *
 from .serializers import *
+from .models.contract import Contract
+from .models.aimodel import AiModel
+from .models.aimodelclass import AiModelClass
+from .models.aimodelfile import AiModelFile
+from .models.favoriteaimodel import FavoriteAiModel
+from .models.annotation import Annotation
+from .models.classpair import ClassPair
+from .models.prediction import Prediction
+from .models.log import Log
 
 # Contract list
 # 契約一覧
@@ -38,7 +46,7 @@ class AiModelClassViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
 # class pairs list
-# クラスぺz一覧
+# クラスペア一覧
 class ClassPaisrViewSet(viewsets.ModelViewSet):
     """
     API endpoint that allows class pairs to be viewed or edited.
@@ -79,6 +87,17 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
     """
     queryset = AiModelFile.objects.all().order_by('-created_at')
     serializer_class = AiModelFileSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+# AI model file list
+# AIモデルファイル一覧
+class FavoriteAiModelViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint that allows Favorite AI model to be viewed or edited.
+    登録日順にAIモデルファイル情報を取得
+    """
+    queryset = FavoriteAiModel.objects.all().order_by('-created_at')
+    serializer_class = FavoriteAiModelSerializer
     permission_classes = [permissions.IsAuthenticated]
 
 # Log  list

@@ -1,0 +1,91 @@
+import uuid
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+from users.models import User
+from .aimodel import AiModel
+
+# T205. AIモデルファイル
+class	AiModelFile(models.Model):
+	class Meta():
+		db_table = 'ai_model_files'
+		verbose_name = _('AI model file')
+		verbose_name_plural = _('AI model files')
+
+	def __str__(self):
+		return self.file_name
+
+	# ID
+	id = models.UUIDField(
+		verbose_name=_('id'),
+		primary_key=True,
+		default=uuid.uuid4,
+		editable=False,
+    )
+
+	# 有効・無効
+	is_active = models.BooleanField(
+		verbose_name=_('is_active'),
+		default=False,
+	)
+
+	# AI model
+	ai_model = models.ForeignKey(
+		to=AiModel,
+		related_name="ai_model_file_ai_model",
+		on_delete=models.CASCADE,
+	)
+
+	# ウェイトファイル名
+	file_name = models.CharField(
+		verbose_name=_('file name'),
+		max_length=256,
+	)
+
+	# 更新日時
+	updated_at = models.DateTimeField(
+		verbose_name=_('updated at'),
+		auto_now=True,
+		null=True,
+		blank=True,
+	)
+
+	# 作成日時
+	created_at = models.DateTimeField(
+		verbose_name=_('created at'),
+		auto_now_add=True,
+	)
+
+	# 削除日時
+	deleted_at = models.DateTimeField(
+		verbose_name=_('deleted at'),
+		null=True,
+		blank=True,
+		default=None,
+	)
+
+	# 更新ユーザー
+	updated_by = models.ForeignKey(
+		to=User,
+		null=True,
+		blank=True,
+		default=None,
+		related_name="ai_model_file_updated_by",
+		on_delete=models.CASCADE,
+	)
+
+	# 作成ユーザー
+	created_by = models.ForeignKey(
+		to=User,
+		related_name="ai_model_file_created_by",
+		on_delete=models.CASCADE,
+	)
+
+	# 削除ユーザー
+	deleted_by = models.ForeignKey(
+		to=User,
+		null=True,
+		blank=True,
+		default=None,
+		related_name="ai_model_file_deleted_by",
+		on_delete=models.CASCADE,
+	)

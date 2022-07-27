@@ -1,4 +1,12 @@
-from .models import *
+from .models.contract import Contract
+from .models.aimodel import AiModel
+from .models.aimodelclass import AiModelClass
+from .models.aimodelfile import AiModelFile
+from .models.favoriteaimodel import FavoriteAiModel
+from .models.annotation import Annotation
+from .models.classpair import ClassPair
+from .models.prediction import Prediction
+from .models.log import Log
 from rest_framework import serializers
 
 # Contract serializer
@@ -66,6 +74,15 @@ class AiModelFileSerializer(serializers.HyperlinkedModelSerializer):
 	class Meta:
 		model = AiModelFile
 		fields = ['id', 'is_active', 'ai_model', 'file_name', \
+			'updated_at', 'created_at', 'deleted_at', \
+			'updated_by', 'created_by', 'deleted_by']
+
+# FavoriteAiModel serializer
+# お気に入りAIモデル用シリアライザー
+class FavoriteAiModelSerializer(serializers.HyperlinkedModelSerializer):
+	class Meta:
+		model = FavoriteAiModel
+		fields = ['id', 'ai_model',  \
 			'updated_at', 'created_at', 'deleted_at', \
 			'updated_by', 'created_by', 'deleted_by']
 

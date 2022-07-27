@@ -1,11 +1,130 @@
 from django.contrib import admin
-from .models import *
+from .models.contract import Contract
+from .models.aimodel import AiModel
+from .models.aimodelclass import AiModelClass
+from .models.aimodelfile import AiModelFile
+from .models.favoriteaimodel import FavoriteAiModel
+from .models.annotation import Annotation
+from .models.classpair import ClassPair
+from .models.prediction import Prediction
+from .models.log import Log
 
-admin.site.register(Contract)
-admin.site.register(AiModel)
-admin.site.register(AiModelClass)
-admin.site.register(ClassPair)
-admin.site.register(Annotation)
-admin.site.register(Prediction)
-admin.site.register(AiModelFile)
-admin.site.register(Log)
+# 契約
+# Contract
+class ContractAdmin(admin.ModelAdmin):
+
+    # list items
+    # 一覧に表示する項目
+    list_display = ('company_name', 'company_name_kana', 'id')
+
+    # search fields
+    # 検索に利用する項目
+    search_fields = ['company_name', 'company_name_kana']
+
+# AIモデル
+# AiModel
+class AiModelAdmin(admin.ModelAdmin):
+
+    # list items
+    # 一覧に表示する項目
+    list_display = ('name', 'contract', 'id')
+
+    # search fields
+    # 検索に利用する項目
+    search_fields = ['name', 'contract__company_name']
+
+# AIモデルクラス
+# AiModelClass
+class AiModelClassAdmin(admin.ModelAdmin):
+
+    # list items
+    # 一覧に表示する項目
+    list_display = ('name', 'ai_model', 'id')
+
+    # search fields
+    # 検索に利用する項目
+    search_fields = ['name', 'ai_model__name']
+
+# AIモデルペアクラスクラス
+# ClassPair
+class ClassPairAdmin(admin.ModelAdmin):
+
+    # list items
+    # 一覧に表示する項目
+    list_display = ('main_class', 'set_class')
+
+    # search fields
+    # 検索に利用する項目
+    search_fields = ['main_class__name', 'set_class__name']
+
+# お気に入りAIモデルクラス
+# FavoriteAiModel
+class FavoriteAiModelAdmin(admin.ModelAdmin):
+
+    # list items
+    # 一覧に表示する項目
+    list_display = ('ai_model', 'created_by')
+
+    # search fields
+    # 検索に利用する項目
+    search_fields = ['ai_model__name', 'created_by__name']
+
+# AIモデルフアイルクラス
+# AiModelFile
+class AiModelFileAdmin(admin.ModelAdmin):
+
+    # list items
+    # 一覧に表示する項目
+    list_display = ('ai_model', 'file_name')
+
+    # search fields
+    # 検索に利用する項目
+    search_fields = ['ai_model__name', 'file_name']
+
+# アノテーションクラス
+# Annotation
+class AnnotationAdmin(admin.ModelAdmin):
+
+    # list items
+    # 一覧に表示する項目
+    list_display = ('ai_model', 'file_name', 'created_at')
+
+    # search fields
+    # 検索に利用する項目
+    search_fields = ['ai_model__name', 'file_name']
+
+# 推論
+# Prediction
+class PredictionAdmin(admin.ModelAdmin):
+
+    # list items
+    # 一覧に表示する項目
+    list_display = ('ai_model', 'file_name', 'created_at')
+
+    # search fields
+    # 検索に利用する項目
+    search_fields = ['ai_model__name', 'file_name']
+
+
+
+# ログクラス
+# Log
+class LogAdmin(admin.ModelAdmin):
+
+    # list items
+    # 一覧に表示する項目
+    list_display = ('user_name', 'company_name', 'date', 'type')
+
+    # search fields
+    # 検索に利用する項目
+    search_fields = ['user_name', 'company_name', 'date', 'type']
+
+admin.site.register(Contract, ContractAdmin)
+admin.site.register(AiModel, AiModelAdmin)
+admin.site.register(AiModelClass, AiModelClassAdmin)
+admin.site.register(ClassPair, ClassPairAdmin)
+admin.site.register(Annotation, AnnotationAdmin)
+admin.site.register(Prediction, PredictionAdmin)
+admin.site.register(AiModelFile, AiModelFileAdmin)
+admin.site.register(FavoriteAiModel, FavoriteAiModelAdmin)
+admin.site.register(Log, LogAdmin)
