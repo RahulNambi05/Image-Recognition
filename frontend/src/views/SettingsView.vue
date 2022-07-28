@@ -1,17 +1,18 @@
 <template>
-    <div>
-        <v-main class="grey lighten-3">
+    <v-main class="grey lighten-3">
         <!-- Header -->
         <HeaderView></HeaderView>
-            <v-container fluid>
-                <v-row>
-                    <!-- left side menu -->
-                    <v-col cols="2" xl="2" lg="2" md="2" sm="2" xs="2">
-                        <v-sheet elevation="2" min-height="70vh" rounded="lg">
+        <v-container fluid>
+            <v-row>
+                <!-- left side menu -->
+                <v-col cols="2" xl="2" lg="2" md="2" sm="2" xs="2">
+                    <v-sheet elevation="2" min-height="40vh" rounded="lg">
+                        <v-col>
                             <v-list dense>
                                 <v-subheader>{{ $t('appbar.menus.system_settings') }}</v-subheader>
                                 <v-list-item-group
                                     v-model="selectedItem"
+                                    mandatory
                                     color="primary"
                                 >
                                     <v-list-item
@@ -22,24 +23,24 @@
                                             <v-icon v-text="menu.icon"></v-icon>
                                         </v-list-item-icon>
                                         <v-list-item-content>
-                                            <v-list-item-title v-text="menu.text" @click="changePage(menu.page)"></v-list-item-title>
+                                            <v-list-item-title v-text="menu.text"></v-list-item-title>
                                         </v-list-item-content>
                                     </v-list-item>
                                 </v-list-item-group>
                             </v-list>
-                        </v-sheet>
-                    </v-col>
-                    <!-- main display -->
-                    <v-col cols="10" xl="10" lg="10" md="10" sm="10" xs="10">
-                        <!-- contract list -->
-                        <ContractsView v-if="page == 'contracts'"></ContractsView>
-                        <!-- log list -->
-                        <LogsView v-if="page == 'logs'"></LogsView>
-                    </v-col>
-                </v-row>
-            </v-container>
-        </v-main>
-    </div>
+                        </v-col>
+                    </v-sheet>
+                </v-col>
+                <!-- main display -->
+                <v-col cols="10" xl="10" lg="10" md="10" sm="10" xs="10">
+                    <!-- contract list -->
+                    <ContractsView v-if="selectedItem == 0"></ContractsView>
+                    <!-- log list -->
+                    <LogsView v-if="selectedItem == 1"></LogsView>
+                </v-col>
+            </v-row>
+        </v-container>
+    </v-main>
 </template>
 
 <script>
@@ -58,19 +59,12 @@ export default {
     data()  {
         return {
             menues: [
-                { text: this.$t('setting.contract'), page:'contracts', icon: 'mdi-file-sign' },
-                { text: this.$t('setting.log'), page:'logs', icon: 'mdi-clipboard-text-clock-outline' },
+                { text: this.$t('setting.contract'), icon: 'mdi-file-sign' },
+                { text: this.$t('setting.log'), icon: 'mdi-clipboard-text-clock-outline' },
             ],
             selectedItem: 0,
-            page: 'contracts',
         }
     },
-
-    methods: {
-        changePage(name) {
-            this.page = name;
-        }
-    }
 }
 </script>
 

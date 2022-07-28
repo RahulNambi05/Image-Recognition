@@ -1,53 +1,51 @@
 <template>
-    <div>
-        <v-sheet elevation="2" min-height="80vh" rounded="lg">
-            <v-col>
-                <v-dialog v-model="dialogDelete" max-width="500px">
-                    <template v-slot:activator="{ on, attrs }">
-                        <v-btn color="error" dark v-bind="attrs" v-on="on">
-                            {{deleteBtnText}}
-                        </v-btn>
-                    </template>
-                    <!-- delete vrify dialog -->
-                    <DeleteVerifyDialogView
-                    :title="deleteMessage.title"
-                    :message="deleteMessage.message"
-                    @deleteItem="deleteItem"
-                    @closeDelete="closeDelete"
-                    ></DeleteVerifyDialogView>
-                </v-dialog>
-            </v-col>
-            <v-col>
-                <v-card
-                    class="mx-auto"
-                    outlined
+    <v-sheet elevation="2" min-height="80vh" rounded="lg">
+        <v-col>
+            <v-dialog v-model="dialogDelete" max-width="500px">
+                <template v-slot:activator="{ on, attrs }">
+                    <v-btn color="error" dark v-bind="attrs" v-on="on">
+                        {{deleteBtnText}}
+                    </v-btn>
+                </template>
+                <!-- delete vrify dialog -->
+                <DeleteVerifyDialogView
+                :title="deleteMessage.title"
+                :message="deleteMessage.message"
+                @deleteItem="deleteItem"
+                @closeDelete="closeDelete"
+                ></DeleteVerifyDialogView>
+            </v-dialog>
+        </v-col>
+        <v-col>
+            <v-card
+                class="mx-auto"
+                outlined
+            >
+                <v-card-title>
+                    <v-spacer></v-spacer>
+                    <v-spacer></v-spacer>
+                    <!-- input serch text -->
+                    <v-text-field
+                        v-model="search"
+                        append-icon="mdi-magnify"
+                        :label="$t('common.search')"
+                        single-line
+                        hide-details
+                    ></v-text-field>
+                </v-card-title>
+                <v-data-table
+                    :headers="headers"
+                    :items="desserts"
+                    :search="search"
+                    :single-select="singleSelect"
+                    item-key="date"
+                    show-select
+                    class="elevation-1"
                 >
-                    <v-card-title>
-                        <v-spacer></v-spacer>
-                        <v-spacer></v-spacer>
-                        <!-- input serch text -->
-                        <v-text-field
-                            v-model="search"
-                            append-icon="mdi-magnify"
-                            :label="$t('common.search')"
-                            single-line
-                            hide-details
-                        ></v-text-field>
-                    </v-card-title>
-                    <v-data-table
-                        :headers="headers"
-                        :items="desserts"
-                        :search="search"
-                        :single-select="singleSelect"
-                        item-key="date"
-                        show-select
-                        class="elevation-1"
-                    >
-                    </v-data-table>
-                </v-card>
-            </v-col>
-        </v-sheet>
-    </div>
+                </v-data-table>
+            </v-card>
+        </v-col>
+    </v-sheet>
 </template>
 
 <script>

@@ -1,53 +1,54 @@
 <template>
-    <div>
-        <v-sheet elevation="2" min-height="80vh" rounded="lg">
-            <v-col>
-                <v-btn color="primary" dark>
-                    {{ addBtnText }}
-                </v-btn>
-            </v-col>
-            <v-col>
-                <v-card
-                    class="mx-auto"
-                    outlined
+    <v-sheet elevation="2" min-height="80vh" rounded="lg">
+        <v-col>
+            <v-btn color="primary" dark>
+                {{ addBtnText }}
+            </v-btn>
+        </v-col>
+
+        <v-col>
+            <v-card
+                class="mx-auto"
+                outlined
+            >
+                <v-card-title>
+                <v-spacer></v-spacer>
+                <v-spacer></v-spacer>
+                <!-- input serch text -->
+                <v-text-field
+                    v-model="search"
+                    append-icon="mdi-magnify"
+                    :label="$t('common.search')"
+                    single-line
+                    hide-details
+                ></v-text-field>
+                </v-card-title>
+                <v-data-table
+                    :headers="headers"
+                    :items="desserts"
+                    :search="search"
+                    class="elevation-1"
                 >
-                    <v-card-title>
-                    <v-spacer></v-spacer>
-                    <v-spacer></v-spacer>
-                    <!-- input serch text -->
-                    <v-text-field
-                        v-model="search"
-                        append-icon="mdi-magnify"
-                        :label="$t('common.search')"
-                        single-line
-                        hide-details
-                    ></v-text-field>
-                    </v-card-title>
-                    <v-data-table
-                        :headers="headers"
-                        :items="desserts"
-                        :search="search"
-                        class="elevation-1"
-                    >
-                        <template v-slot:[`item.actions`]="{ item }">
-                            <v-icon
-                                small
-                                class="mr-2"
-                                @click="editItem(item)"
-                            >
-                                mdi-dots-horizontal
-                            </v-icon>
-                        </template>
-                    </v-data-table>
-                </v-card>
-            </v-col>
-        </v-sheet>
-    </div>
+                    <template v-slot:[`item.actions`]="{ item }">
+                        <v-icon
+                            small
+                            class="mr-2"
+                            @click="editItem(item)"
+                        >
+                            mdi-dots-horizontal
+                        </v-icon>
+                    </template>
+                </v-data-table>
+            </v-card>
+        </v-col>
+    </v-sheet>
 </template>
 
 <script>
+
 export default {
     name: 'Contracts',
+
     data()  {
         return {
             addBtnText:this.$t('common.create'),
