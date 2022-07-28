@@ -1,0 +1,71 @@
+import uuid
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+from users.models import User
+from .aimodel import AiModel
+
+# T206. お気に入りAIモデルファイル
+class	FavoriteAiModel(models.Model):
+	class Meta():
+		db_table = 'favorite_ai_models'
+		verbose_name = _('Favorite AI model')
+		verbose_name_plural = _('Favorite AI modes')
+
+	def __str__(self):
+		return self.ai_model.name
+
+	# AI model
+	ai_model = models.ForeignKey(
+		to=AiModel,
+		related_name="ai_model_favorites",
+		on_delete=models.CASCADE,
+	)
+
+	# 更新日時
+	updated_at = models.DateTimeField(
+		verbose_name=_('updated at'),
+		auto_now=True,
+		null=True,
+		blank=True,
+	)
+
+	# 作成日時
+	created_at = models.DateTimeField(
+		verbose_name=_('created at'),
+		auto_now_add=True,
+	)
+
+	# 削除日時
+	deleted_at = models.DateTimeField(
+		verbose_name=_('deleted at'),
+		null=True,
+		blank=True,
+		default=None,
+	)
+
+	# 更新ユーザー
+	updated_by = models.ForeignKey(
+		to=User,
+		null=True,
+		blank=True,
+		default=None,
+		related_name="favorite_ai_model_updated_by",
+		on_delete=models.CASCADE,
+	)
+
+	# 作成ユーザー
+	created_by = models.ForeignKey(
+		to=User,
+		related_name="favorite_ai_model_created_by",
+		on_delete=models.CASCADE,
+	)
+
+	# 削除ユーザー
+	deleted_by = models.ForeignKey(
+		to=User,
+		null=True,
+		blank=True,
+		default=None,
+		related_name="favorite_ai_model_deleted_by",
+		on_delete=models.CASCADE,
+	)

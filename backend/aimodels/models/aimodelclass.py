@@ -1,0 +1,110 @@
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+from users.models import User
+from .aimodel import AiModel
+
+# T201. クラス
+class	AiModelClass(models.Model):
+
+	class Meta():
+		db_table = 'classes'
+		verbose_name = _('Class')
+		verbose_name_plural = _('Classes')
+
+	def __str__(self):
+		return self.name
+
+	# AI model
+	ai_model = models.ForeignKey(
+		to=AiModel,
+		related_name="ai_model_classes",
+		on_delete=models.CASCADE,
+	)
+
+	# クラス名
+	name = models.CharField(
+		verbose_name=_('name'),
+		max_length=64,
+	)
+
+	# タイトル
+	common_name = models.CharField(
+		verbose_name=_('common name'),
+		max_length=64,
+		null=True,
+		blank=True,
+		default=None,
+	)
+
+	# 色
+	color = models.CharField(
+		verbose_name=_('color'),
+		max_length=10,
+	)
+
+	# 備考1
+	remarks1 = models.CharField(
+		verbose_name=_('remarks1'),
+		max_length=64,
+		null=True,
+		blank=True,
+		default=None,
+	)
+
+	# 備考2
+	remarks2 = models.CharField(
+		verbose_name=_('remarks2'),
+		max_length=64,
+		null=True,
+		blank=True,
+		default=None,
+	)
+
+	# 更新日時
+	updated_at = models.DateTimeField(
+		verbose_name=_('updated at'),
+		auto_now=True,
+		null=True,
+		blank=True,
+	)
+
+	# 作成日時
+	created_at = models.DateTimeField(
+		verbose_name=_('created at'),
+		auto_now_add=True,
+	)
+
+	# 削除日時
+	deleted_at = models.DateTimeField(
+		verbose_name=_('deleted at'),
+		null=True,
+		blank=True,
+		default=None,
+	)
+
+	# 更新ユーザー
+	updated_by = models.ForeignKey(
+		to=User,
+		null=True,
+		blank=True,
+		default=None,
+		related_name="class_updated_by",
+		on_delete=models.CASCADE,
+	)
+
+	# 作成ユーザー
+	created_by = models.ForeignKey(
+		to=User,
+		related_name="class_created_by",
+		on_delete=models.CASCADE,
+	)
+
+	# 削除ユーザー
+	deleted_by = models.ForeignKey(
+		to=User,
+		null=True,
+		blank=True,
+		default=None,
+		related_name="class_deleted_by",
+		on_delete=models.CASCADE,
+	)
