@@ -4,7 +4,7 @@ import VueRouter from 'vue-router'
 import LoginView from '../views/LoginView'
 import AIModelsView from '../views/AIModelsView'
 import UsersView from '../views/UsersView'
-import ContractsView from '../views/ContractsView'
+import SettingsView from '../views/SettingsView'
 import AIModelDetailView from '../views/AIModelDetailView'
 
 
@@ -32,9 +32,9 @@ const routes = [
         component: UsersView
     },
     {
-        path:'/contracts',
-        name: 'contracts',
-        component: ContractsView
+        path:'/settings',
+        name: 'settings',
+        component: SettingsView,
     },
     {
         path: '/about',
