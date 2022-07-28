@@ -18,6 +18,9 @@
                                         v-for="(menu, i) in menues"
                                         :key="i"
                                     >
+                                        <v-list-item-icon>
+                                            <v-icon v-text="menu.icon"></v-icon>
+                                        </v-list-item-icon>
                                         <v-list-item-content>
                                             <v-list-item-title v-text="menu.text" @click="changePage(menu.page)"></v-list-item-title>
                                         </v-list-item-content>
@@ -55,9 +58,10 @@ export default {
     data()  {
         return {
             menues: [
-                { text: this.$t('setting.contract'), path: '/settings/contracts', page:'contracts' },
-                { text: this.$t('setting.log'), path: '/settings/logs', page:'logs' },
-                ],
+                { text: this.$t('setting.contract'), page:'contracts', icon: 'mdi-file-sign' },
+                { text: this.$t('setting.log'), page:'logs', icon: 'mdi-clipboard-text-clock-outline' },
+            ],
+            selectedItem: 0,
             page: 'contracts',
         }
     },
