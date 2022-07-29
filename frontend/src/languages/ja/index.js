@@ -9,6 +9,10 @@ export default {
         password: "パスワード",
         search: "検索",
         close: "閉じる",
+        save: "保存",
+        basic_info: "基本情報",
+        others: "その他",
+        valid: "有効",
     },
     appbar: {
         menus: {
@@ -28,6 +32,16 @@ export default {
         },
     },
 
+    // user view
+    user: {
+        table_header: {
+            name: "名前",
+            email: "メールアドレス",
+            is_admin: "権限",
+        },
+        info: "利用者情報",
+    },
+
 	// system setting view
 	setting: {
 		contract: "契約",
@@ -39,10 +53,13 @@ export default {
         table_header: {
             contract_date: "請求日",
             company_name: "会社名",
-            company_name_kana: "ふりがな",
             user_num: "利用者数",
             model_num: "モデル数",
+            kana: "ふりがな",
         },
+        company_name_kana: "会社名ふりがな",
+        rf_api_key: "Roboflow APIキー",
+        info: "契約情報",
     },
 
     // log view
