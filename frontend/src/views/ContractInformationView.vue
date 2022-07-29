@@ -149,7 +149,7 @@ export default {
     data () {
         return {
             tabTransition: "fade",
-            tab: 2,
+            tab: 0,
             headers: [
                 { text: this.$t('user.table_header.name'), align: 'start',value: 'name'},
                 { text: this.$t('user.table_header.email'), sortable: false, value: 'email' },
