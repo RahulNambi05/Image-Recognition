@@ -1,20 +1,9 @@
 <template>
     <v-sheet elevation="2" min-height="80vh" rounded="lg">
         <v-col>
-            <v-dialog v-model="dialogDelete" max-width="500px">
-                <template v-slot:activator="{ on, attrs }">
-                    <v-btn color="error" dark v-bind="attrs" v-on="on">
-                        {{deleteBtnText}}
-                    </v-btn>
-                </template>
-                <!-- delete vrify dialog -->
-                <DeleteVerifyDialogView
-                :title="deleteMessage.title"
-                :message="deleteMessage.message"
-                @deleteItem="deleteItem"
-                @closeDelete="closeDelete"
-                ></DeleteVerifyDialogView>
-            </v-dialog>
+            <v-btn color="error" dark v-on:click="openDeleteDialog">
+                {{deleteBtnText}}
+            </v-btn>
         </v-col>
         <v-col>
             <v-card
@@ -35,7 +24,7 @@
                 </v-card-title>
                 <v-data-table
                     :headers="headers"
-                    :items="desserts"
+                    :items="tableData"
                     :search="search"
                     :single-select="singleSelect"
                     item-key="date"
@@ -45,6 +34,14 @@
                 </v-data-table>
             </v-card>
         </v-col>
+        <!-- delete vrify dialog -->
+        <DeleteVerifyDialogView
+            :title="deleteMessage.title"
+            :message="deleteMessage.message"
+            :isOpen="deleteDialog"
+            @deleteItem="deleteItem"
+            @closeDelete="closeDeleteDialog"
+        ></DeleteVerifyDialogView>
     </v-sheet>
 </template>
 
@@ -60,7 +57,7 @@ export default {
         return {
             deleteBtnText: this.$t('common.delete'),
             // delete dialog
-            dialogDelete: false,
+            deleteDialog: false,
             deleteMessage: {title: this.$t('log.delete_dialog.title'), message: this.$t('log.delete_dialog.message'),},
             // data table setting
             editedIndex: -1,
@@ -74,15 +71,19 @@ export default {
                 { text: this.$t('log.table_header.function'), sortable: false, value: 'function' },
                 { text: this.$t('log.table_header.detail'), sortable: false, value: 'detail' },
             ],
+            tableData: [],
         }
     },
-
     methods: {
-        deleteItem () {
-            this.closeDelete();
+        // delete confirm dialog event
+        openDeleteDialog () {
+            this.deleteDialog = true;
         },
-        closeDelete () {
-            this.dialogDelete = false
+        closeDeleteDialog () {
+            this.deleteDialog = false
+        },
+        deleteItem () {
+            this.closeDeleteDialog();
         },
     }
 }
