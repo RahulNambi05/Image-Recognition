@@ -7,6 +7,7 @@ export default {
         login: "ログイン",
         logout: "ログアウト",
         password: "パスワード",
+        password_confirm: "確認用パスワード",
         search: "検索",
         close: "閉じる",
         save: "保存",
@@ -38,8 +39,17 @@ export default {
             name: "名前",
             email: "メールアドレス",
             is_admin: "権限",
+            company_name: "会社名",
+            created_at: '登録日',
         },
         info: "利用者情報",
+        setting: "利用者設定",
+        certification: "認証",
+        admin: "管理者",
+        delete_dialog: {
+            title: "利用者削除",
+            message: "選択された利用者を削除してもよろしいですか？",
+        }
     },
 
 	// system setting view
@@ -56,6 +66,10 @@ export default {
             user_num: "利用者数",
             model_num: "モデル数",
             kana: "ふりがな",
+        },
+        delete_dialog: {
+            title: "契約削除",
+            message: "選択された契約情報を削除してもよろしいですか？",
         },
         company_name_kana: "会社名ふりがな",
         rf_api_key: "Roboflow APIキー",
@@ -74,7 +88,7 @@ export default {
         },
         delete_dialog: {
             title: "ログ削除",
-            message: "選択されたログを削除してよろしいですか？",
-        }
+            message: "選択されたログを削除してもよろしいですか？",
+        },
     },
 }

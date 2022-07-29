@@ -40,12 +40,14 @@
                                         :label="$t('user.table_header.name')"
                                         outlined
                                         class="ma-2"
+                                        :value="editItem.name"
                                     ></v-text-field>
                                     <v-text-field
                                         single-line
                                         :label="$t('user.table_header.email')"
                                         outlined
                                         class="ma-2"
+                                        :value="editItem.email"
                                     ></v-text-field>
                                 </v-row>
                             </v-col>
@@ -104,26 +106,26 @@
 <script>
 export default {
     name: 'UserInformationView',
-    props: ['userInfo'],
+    props: ['userInfo', 'editItem'],
     data () {
         return {
             tabTransition: "fade",
             tab: 0,
-            headers: [
-                { text: this.$t('user.table_header.name'), align: 'start',value: 'name'},
-                { text: this.$t('user.table_header.email'), sortable: false, value: 'email' },
-                { text: this.$t('user.table_header.is_admin'), sortable: false, value: 'is_admin' },
-                { text: '', sortable: false, value: 'actions' },
-            ],
-            ContractInfo: [],
+            userData: {
+                id: 0,
+                name: "",
+                company_name: "",
+                email: "",
+                is_admin: false,
+            },
         }
     },
     methods: {
-        saveInfo () {
+        saveInfo() {
             // send save event to parent
             this.$emit('saveInfo');
         },
-        closeInfo () {
+        closeInfo() {
             // send close event to parent
             this.$emit('closeInfo');
         },

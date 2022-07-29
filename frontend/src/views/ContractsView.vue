@@ -2,7 +2,7 @@
     <v-sheet elevation="2" min-height="80vh" rounded="lg">
         <v-col>
             <v-btn color="primary" dark v-on:click="addContract">
-                {{ addBtnText }}
+                {{ $t('common.create') }}
             </v-btn>
         </v-col>
 
@@ -10,7 +10,7 @@
         <ContractInformationView
             :contractInfo="infoDialog"
             @saveInfo="saveInfo"
-            @closeInfo="closeInfo"
+            @closeInfo="closeInfoDialog"
         ></ContractInformationView>
 
         <v-col>
@@ -37,32 +37,55 @@
                     class="elevation-1"
                 >
                     <template v-slot:[`item.actions`]="{ item }">
-                        <v-icon
-                            small
-                            class="mr-2"
-                            @click="editItem(item)"
-                        >
-                            mdi-dots-horizontal
-                        </v-icon>
+                        <EditDeleteMenuView
+                            @editItem="editContract(item)"
+                            @deleteItem="deleteConfirm(item)"
+                        ></EditDeleteMenuView>
                     </template>
                 </v-data-table>
             </v-card>
         </v-col>
+        <DeleteVerifyDialogView
+            :title="deleteMessage.title"
+            :message="deleteMessage.message"
+            :isOpen="deleteDialog"
+            @deleteItem="deleteContract"
+            @closeDelete="closeDeleteDialog"
+        >
+        </DeleteVerifyDialogView>
     </v-sheet>
 </template>
 
 <script>
 import ContractInformationView from './ContractInformationView'
+import EditDeleteMenuView from "../components/EditDeleteMenuView"
+import DeleteVerifyDialogView from "../components/DeleteVerifyDialogView"
 
 export default {
     name: 'Contracts',
     components: {
         ContractInformationView,
+        EditDeleteMenuView,
+        DeleteVerifyDialogView,
     },
     data()  {
         return {
-            addBtnText:this.$t('common.create'),
+           // detail info dialog
             infoDialog: false,
+            editItemIndex: 0,
+            editItem: {
+                id: 1,
+                created_at: "",
+                company_name: "",
+                company_name_kana: "",
+                user_max: 5,
+                ai_model_max: 5,
+            },
+            // delete dialog
+            deleteDialog: false,
+            deleteMessage: {title: this.$t('contract.delete_dialog.title'), message: this.$t('contract.delete_dialog.message'),},
+
+            addBtnText:this.$t('common.create'),
             // data table setting
             search: '',
             headers: [
@@ -73,7 +96,17 @@ export default {
                 { text: this.$t('contract.table_header.model_num'), sortable: false, value: 'ai_model_max' },
                 { text: '', sortable: false, value: 'actions' },
             ],
-            tableData: [],
+            tableData: [
+                // test data
+                {
+                    id: 1,
+                    created_at: "2022-07-25 12:00:00",
+                    company_name: "bbbcompany",
+                    company_name_kana: "bbb株式会社",
+                    user_max: 5,
+                    ai_model_max: 5,
+                },
+            ],
         }
     },
     methods: {
@@ -81,11 +114,26 @@ export default {
         addContract() {
             this.infoDialog = true;
         },
-        saveInfo() {
-            this.closeInfo();
+        editContract() {
+            this.infoDialog = true;
         },
-        closeInfo() {
+        saveInfo() {
+            // save process
+            this.closeInfoDialog();
+        },
+        closeInfoDialog() {
             this.infoDialog = false;
+        },
+
+        deleteContract() {
+            // delete process
+            this.closeDeleteDialog();
+        },
+        deleteConfirm() {
+            this.deleteDialog = true;
+        },
+        closeDeleteDialog() {
+            this.deleteDialog = false;
         },
     }
 }
