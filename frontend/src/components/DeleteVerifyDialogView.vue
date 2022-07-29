@@ -26,11 +26,11 @@ export default {
     props: ['title', 'message', 'isOpen'],
 
     methods: {
-        deleteItem () {
+        deleteItem() {
             // send delete event to parent
             this.$emit('deleteItem');
         },
-        closeDelete () {
+        closeDelete() {
             // send cancel event to parent
             this.$emit('closeDelete');
         },

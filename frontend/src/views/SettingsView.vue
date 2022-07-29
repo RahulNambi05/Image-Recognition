@@ -15,7 +15,7 @@
                                 color="primary"
                             >
                                 <v-list-item
-                                    v-for="(menu, i) in menues"
+                                    v-for="(menu, i) in menus"
                                     :key="i"
                                 >
                                     <v-list-item-icon>
@@ -56,7 +56,7 @@ export default {
 
     data()  {
         return {
-            menues: [
+            menus: [
                 { text: this.$t('setting.contract'), icon: 'mdi-file-sign' },
                 { text: this.$t('setting.log'), icon: 'mdi-clipboard-text-clock-outline' },
             ],

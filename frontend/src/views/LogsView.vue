@@ -76,13 +76,13 @@ export default {
     },
     methods: {
         // delete confirm dialog event
-        openDeleteDialog () {
+        openDeleteDialog() {
             this.deleteDialog = true;
         },
-        closeDeleteDialog () {
+        closeDeleteDialog() {
             this.deleteDialog = false
         },
-        deleteItem () {
+        deleteItem() {
             this.closeDeleteDialog();
         },
     }
