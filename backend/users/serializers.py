@@ -1,4 +1,5 @@
-from .models import User
+from .models import CustomUser
+from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import Group
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
@@ -7,8 +8,18 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 # ユーザー用シリアライザー
 class UserSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
-        model = User
-        fields = ['url', 'name', 'email', 'groups', 'is_staff', 'is_superuser']
+        model = CustomUser
+        fields = ['url', 'last_name', 'first_name', 'email', 'password', 'groups', 'is_staff']
+        extra_kwargs = {
+            'password': {'write_only': True},
+        }
+
+    def validate_password(self, value):
+        """
+        ハッシュ値に変換する
+        make password hash
+        """
+        return make_password(value)
 
 # Group serializer
 # グループ用シリアライザー
