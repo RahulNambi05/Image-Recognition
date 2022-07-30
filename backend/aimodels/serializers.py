@@ -22,10 +22,16 @@ class ContractSerializer(serializers.HyperlinkedModelSerializer):
 # AiModel serializer
 # AIモデル用シリアライザー
 class AiModelSerializer(serializers.HyperlinkedModelSerializer):
+	
+	contract = serializers.SlugRelatedField(many=False, read_only=True, slug_field='id')
+	created_by = serializers.SlugRelatedField(many=False, read_only=True, slug_field='id')
+	updated_by = serializers.SlugRelatedField(many=False, read_only=True, slug_field='id')
+	deleted_by = serializers.SlugRelatedField(many=False, read_only=True, slug_field='id')
+	
 	class Meta:
 		model = AiModel
-		fields = ['id', 'contract', 'name', 'weight_file', \
-			'overview', 'favorite', 'image_tiling',	'tile_width', \
+		fields = ['id', 'contract', 'name', \
+			'overview', 'image_tiling',	'tile_width', \
 			'tile_height', 'rf_workspace_name', 'rf_project_name', \
 			'updated_at', 'created_at', 'deleted_at', \
 			'updated_by', 'created_by', 'deleted_by']

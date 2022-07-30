@@ -23,16 +23,6 @@ class ContractViewSet(viewsets.ModelViewSet):
     serializer_class = ContractSerializer
     permission_classes = [permissions.IsAuthenticated]
 
-# AI model list
-# AIモデル一覧
-class AiModelViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows AI models to be viewed or edited.
-    登録日順にモデル情報を取得
-    """
-    queryset = AiModel.objects.all().order_by('-created_at')
-    serializer_class = AiModelSerializer
-    permission_classes = [permissions.IsAuthenticated]
 
 # AI model class list
 # AIモデルクラス一覧
