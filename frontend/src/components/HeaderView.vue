@@ -32,7 +32,7 @@
                 </v-btn>
 
                 <v-btn
-                    to="/contracts"
+                    to="/settings"
                     text
                     width="150"
                     v-show="this.user.is_superuser"
@@ -55,7 +55,7 @@
                             v-on="on">
                                 mdi-chevron-down
                         </v-icon>
-    
+
                     </template>
 
                     <v-list>

@@ -20,7 +20,7 @@ const i18n = new VueI18n({
     fallbackLocale: 'ja',
     messages,
 });
-  
+
 Vue.i18n = i18n;
 
 new Vue({
