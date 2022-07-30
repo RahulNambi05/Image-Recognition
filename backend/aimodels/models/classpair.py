@@ -1,6 +1,6 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from users.models import User
+from users.models import CustomUser
 from .aimodelclass import AiModelClass
 
 # T202. クラスペア
@@ -21,7 +21,7 @@ class	ClassPair(models.Model):
 	main_class = models.ForeignKey(
 		verbose_name=_('main class'),
 		to=AiModelClass,
-		related_name="class_pair_main_class",
+		related_name="class_pair_main_classes",
 		on_delete=models.CASCADE,
     )
 
@@ -29,7 +29,7 @@ class	ClassPair(models.Model):
 	set_class = models.ForeignKey(
 		verbose_name=_('set class'),
 		to=AiModelClass,
-		related_name="class_pair_set_class",
+		related_name="class_pair_set_classes",
 		on_delete=models.CASCADE,
     )
 
@@ -78,7 +78,7 @@ class	ClassPair(models.Model):
 
 	# 更新ユーザー
 	updated_by = models.ForeignKey(
-		to=User,
+		to=CustomUser,
 		null=True,
 		blank=True,
 		default=None,
@@ -88,14 +88,14 @@ class	ClassPair(models.Model):
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
-		to=User,
+		to=CustomUser,
 		related_name="class_pair_created_by",
 		on_delete=models.CASCADE,
 	)
 
 	# 削除ユーザー
 	deleted_by = models.ForeignKey(
-		to=User,
+		to=CustomUser,
 		null=True,
 		blank=True,
 		default=None,

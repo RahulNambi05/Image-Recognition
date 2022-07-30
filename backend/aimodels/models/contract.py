@@ -1,7 +1,7 @@
 import uuid
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from users.models import User
+from users.models import CustomUser
 
 # T800. 契約
 class	Contract(models.Model):
@@ -92,27 +92,27 @@ class	Contract(models.Model):
 
 	# 更新ユーザー
 	updated_by = models.ForeignKey(
-		to=User,
+		to=CustomUser,
 		null=True,
 		blank=True,
 		default=None,
-		related_name="contract_updated_by",
+		related_name="updated_contracts",
 		on_delete=models.CASCADE,
 	)
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
-		to=User,
-		related_name="contract_created_by",
+		to=CustomUser,
+		related_name="created_contracts",
 		on_delete=models.CASCADE,
 	)
 
 	# 削除ユーザー
 	deleted_by = models.ForeignKey(
-		to=User,
+		to=CustomUser,
 		null=True,
 		blank=True,
 		default=None,
-		related_name="contract_deleted_by",
+		related_name="deleted_contracts",
 		on_delete=models.CASCADE,
 	)

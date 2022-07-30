@@ -1,7 +1,7 @@
 import uuid
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from users.models import User
+from users.models import CustomUser
 from .aimodel import AiModel
 
 # T203. アノテーション
@@ -11,6 +11,9 @@ class	Annotation(models.Model):
 		db_table = 'annotations'
 		verbose_name = _('Annotation')
 		verbose_name_plural = _('Annotations')
+
+	def __str__(self):
+		return self.file_name
 
 	# ID
 	id = models.UUIDField(
@@ -68,7 +71,7 @@ class	Annotation(models.Model):
 
 	# 更新ユーザー
 	updated_by = models.ForeignKey(
-		to=User,
+		to=CustomUser,
 		null=True,
 		blank=True,
 		default=None,
@@ -78,14 +81,14 @@ class	Annotation(models.Model):
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
-		to=User,
+		to=CustomUser,
 		related_name="annotation_created_by",
 		on_delete=models.CASCADE,
 	)
 
 	# 削除ユーザー
 	deleted_by = models.ForeignKey(
-		to=User,
+		to=CustomUser,
 		null=True,
 		blank=True,
 		default=None,

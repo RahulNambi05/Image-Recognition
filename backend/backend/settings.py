@@ -133,7 +133,7 @@ USE_L10N = True
 USE_TZ = True
 
 # Custome use for Auth
-AUTH_USER_MODEL = 'users.User'
+AUTH_USER_MODEL = 'users.CustomUser'
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.2/howto/static-files/

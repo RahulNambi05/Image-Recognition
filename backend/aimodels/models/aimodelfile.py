@@ -1,7 +1,7 @@
 import uuid
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from users.models import User
+from users.models import CustomUser
 from .aimodel import AiModel
 
 # T205. AIモデルファイル
@@ -63,29 +63,29 @@ class	AiModelFile(models.Model):
 		default=None,
 	)
 
-	# 更新ユーザー
+		# 更新ユーザー
 	updated_by = models.ForeignKey(
-		to=User,
+		to=CustomUser,
 		null=True,
 		blank=True,
 		default=None,
-		related_name="ai_model_file_updated_by",
+		related_name="updated_aimodel_files",
 		on_delete=models.CASCADE,
 	)
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
-		to=User,
-		related_name="ai_model_file_created_by",
+		to=CustomUser,
+		related_name="created_aimodel_files",
 		on_delete=models.CASCADE,
 	)
 
 	# 削除ユーザー
 	deleted_by = models.ForeignKey(
-		to=User,
+		to=CustomUser,
 		null=True,
 		blank=True,
 		default=None,
-		related_name="ai_model_file_deleted_by",
+		related_name="deleted_aimodel_files",
 		on_delete=models.CASCADE,
 	)

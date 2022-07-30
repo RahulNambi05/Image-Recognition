@@ -1,7 +1,7 @@
 import uuid
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from users.models import User
+from users.models import CustomUser
 from .contract import Contract
 
 # T200. AIモデル
@@ -33,12 +33,6 @@ class	AiModel(models.Model):
 	# モデル名
 	name = models.CharField(
 		verbose_name=_('name'),
-		max_length=256,
-	)
-
-	# ウェイトファイル名
-	weight_file = models.CharField(
-		verbose_name=_('weight file'),
 		max_length=256,
 	)
 
@@ -109,27 +103,27 @@ class	AiModel(models.Model):
 
 	# 更新ユーザー
 	updated_by = models.ForeignKey(
-		to=User,
+		to=CustomUser,
 		null=True,
 		blank=True,
 		default=None,
-		related_name="ai_model_updated_by",
+		related_name="updated_aimodels",
 		on_delete=models.CASCADE,
 	)
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
-		to=User,
-		related_name="ai_model_created_by",
+		to=CustomUser,
+		related_name="created_aimodels",
 		on_delete=models.CASCADE,
 	)
 
 	# 削除ユーザー
 	deleted_by = models.ForeignKey(
-		to=User,
+		to=CustomUser,
 		null=True,
 		blank=True,
 		default=None,
-		related_name="ai_model_deleted_by",
+		related_name="deleted_aimodels",
 		on_delete=models.CASCADE,
 	)
