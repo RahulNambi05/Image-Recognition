@@ -15,7 +15,8 @@ class ContractAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('company_name', 'company_name_kana', 'id')
+    list_display = ('id', 'company_name', 'company_name_kana', \
+         'updated_by', 'updated_at', 'created_by', 'created_at')
 
     # search fields
     # 検索に利用する項目
@@ -27,7 +28,8 @@ class AiModelAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('name', 'contract', 'id')
+    list_display = ('id', 'name', 'contract', \
+         'updated_by', 'updated_at', 'created_by', 'created_at')
 
     # search fields
     # 検索に利用する項目
@@ -39,7 +41,8 @@ class AiModelClassAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('name', 'ai_model', 'id')
+    list_display = ('id', 'name', 'ai_model', \
+         'updated_by', 'updated_at', 'created_by', 'created_at')
 
     # search fields
     # 検索に利用する項目
@@ -51,7 +54,8 @@ class ClassPairAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('main_class', 'set_class')
+    list_display = ('id', 'main_class', 'set_class', \
+         'updated_by', 'updated_at', 'created_by', 'created_at')
 
     # search fields
     # 検索に利用する項目
@@ -63,7 +67,8 @@ class FavoriteAiModelAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('ai_model', 'created_by')
+    list_display = ('id', 'ai_model', 'created_by', \
+         'updated_by', 'updated_at', 'created_by', 'created_at')
 
     # search fields
     # 検索に利用する項目
@@ -75,7 +80,8 @@ class AiModelFileAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('ai_model', 'file_name')
+    list_display = ('id', 'ai_model', 'file_name', \
+         'updated_by', 'updated_at', 'created_by', 'created_at')
 
     # search fields
     # 検索に利用する項目
@@ -87,7 +93,8 @@ class AnnotationAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('ai_model', 'file_name', 'created_at')
+    list_display = ('id', 'ai_model', 'file_name', 'created_at', \
+         'updated_by', 'updated_at', 'created_by', 'created_at')
 
     # search fields
     # 検索に利用する項目
@@ -99,12 +106,12 @@ class PredictionAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('ai_model', 'file_name', 'created_at')
+    list_display = ('id', 'ai_model', 'file_name', 'created_at', \
+         'updated_by', 'updated_at', 'created_by', 'created_at')
 
     # search fields
     # 検索に利用する項目
     search_fields = ['ai_model__name', 'file_name']
-
 
 
 # ログクラス

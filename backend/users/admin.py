@@ -19,7 +19,7 @@ class UserAdmin(DjangoUserAdmin):
             'fields': ('email', 'password1', 'password2'),
         }),
     )
-    list_display = ('email', 'first_name', 'last_name', 'is_staff','is_superuser')
+    list_display = ('email', 'first_name', 'last_name', 'is_active', 'is_staff','is_superuser')
     search_fields = ('email', 'last_name', 'first_name', )
     ordering = ('email',)
 
