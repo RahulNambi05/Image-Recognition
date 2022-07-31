@@ -67,7 +67,7 @@ class CustomUser(AbstractUser):
         verbose_name=_('contract'),
         blank=True,
         null=True,
-        related_name="contracted_users",
+        related_name="users",
         on_delete=models.CASCADE)
   
     objects = UserManager()

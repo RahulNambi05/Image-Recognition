@@ -6,10 +6,10 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 # User serializer
 # ユーザー用シリアライザー
-class UserSerializer(serializers.HyperlinkedModelSerializer):
+class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomUser
-        fields = ['id', 'last_name', 'first_name', 'email', 'password', 'groups', 'is_staff']
+        fields = ['id', 'last_name', 'first_name', 'email', 'password', 'groups', 'contract', 'is_staff']
         extra_kwargs = {
             'password': {'write_only': True},
         }
@@ -23,7 +23,7 @@ class UserSerializer(serializers.HyperlinkedModelSerializer):
 
 # Group serializer
 # グループ用シリアライザー
-class GroupSerializer(serializers.HyperlinkedModelSerializer):
+class GroupSerializer(serializers.ModelSerializer):
     class Meta:
         model = Group
         fields = ['url', 'name']
