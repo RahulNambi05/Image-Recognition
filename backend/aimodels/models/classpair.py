@@ -30,7 +30,7 @@ class	ClassPair(models.Model):
 	main_class = models.ForeignKey(
 		verbose_name=_('main class'),
 		to=AiModelClass,
-		related_name="class_pair_main_classes",
+		related_name="main_classes",
 		on_delete=models.CASCADE,
     )
 
@@ -38,7 +38,7 @@ class	ClassPair(models.Model):
 	set_class = models.ForeignKey(
 		verbose_name=_('set class'),
 		to=AiModelClass,
-		related_name="class_pair_set_classes",
+		related_name="set_classes",
 		on_delete=models.CASCADE,
     )
 

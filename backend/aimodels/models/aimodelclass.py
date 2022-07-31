@@ -26,7 +26,7 @@ class	AiModelClass(models.Model):
 	# AI model
 	ai_model = models.ForeignKey(
 		to=AiModel,
-		related_name="ai_model_classes",
+		related_name="classes",
 		on_delete=models.CASCADE,
 	)
 

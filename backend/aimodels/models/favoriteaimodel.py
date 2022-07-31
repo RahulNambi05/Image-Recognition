@@ -25,7 +25,7 @@ class	FavoriteAiModel(models.Model):
 	# AI model
 	ai_model = models.ForeignKey(
 		to=AiModel,
-		related_name="ai_model_favorites",
+		related_name="favorites",
 		on_delete=models.CASCADE,
 	)
 

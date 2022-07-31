@@ -26,7 +26,7 @@ class	Prediction(models.Model):
 	# AI model
 	ai_model = models.ForeignKey(
 		to=AiModel,
-		related_name="prediction_ai_model",
+		related_name="predictions",
 		on_delete=models.CASCADE,
 	)
 

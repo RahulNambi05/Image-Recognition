@@ -26,7 +26,7 @@ class	Annotation(models.Model):
 	# AI model
 	ai_model = models.ForeignKey(
 		to=AiModel,
-		related_name="annotation_ai_model",
+		related_name="annotations",
 		on_delete=models.CASCADE,
 	)
 

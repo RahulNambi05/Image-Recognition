@@ -31,7 +31,7 @@ class	AiModelFile(models.Model):
 	# AI model
 	ai_model = models.ForeignKey(
 		to=AiModel,
-		related_name="ai_model_file_ai_model",
+		related_name="model_files",
 		on_delete=models.CASCADE,
 	)
 
