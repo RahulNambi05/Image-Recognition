@@ -34,6 +34,7 @@ router.register('logs', LogViewSet)
 
 urlpatterns = [
     path('api/', include(router.urls)),
+    path('api/predict', PredictView.as_view()),
     path('admin/', admin.site.urls),
 
     # トークン生成時にuser_idをレスポンスに含める
