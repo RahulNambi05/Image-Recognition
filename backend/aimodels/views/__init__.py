@@ -5,4 +5,5 @@ from . classpair import ClassPaisrViewSet
 from . annotation import AnnotationViewSet
 from . prediction import PredictionViewSet
 from . aimodelfile import AiModelFileViewSet
+from . favoriteaimodel import FavoriteAiModelViewSet
 from . log import LogViewSet

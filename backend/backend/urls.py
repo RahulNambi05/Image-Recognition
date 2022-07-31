@@ -29,6 +29,7 @@ router.register('classpairs', ClassPaisrViewSet)
 router.register('annotations', AnnotationViewSet)
 router.register('predictions', PredictionViewSet)
 router.register('aimodelfiles', AiModelFileViewSet)
+router.register('favoriteaimodels', FavoriteAiModelViewSet)
 router.register('logs', LogViewSet)
 
 urlpatterns = [
