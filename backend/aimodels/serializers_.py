@@ -9,42 +9,8 @@ from .models.prediction import Prediction
 from .models.log import Log
 from rest_framework import serializers
 
-# Contract serializer
-# 契約用シリアライザー
-class ContractSerializer(serializers.HyperlinkedModelSerializer):
-	class Meta:
-		model = Contract
-		fields = ['id', 'company_name', 'company_name_kana', 'is_active', \
-			'ai_model_max', 'user_max', 'rf_api_key', 'subscription_id', \
-			'updated_at', 'created_at', 'deleted_at', \
-			'updated_by', 'created_by', 'deleted_by']
 
-# AiModel serializer
-# AIモデル用シリアライザー
-class AiModelSerializer(serializers.HyperlinkedModelSerializer):
-	
-	contract = serializers.SlugRelatedField(many=False, read_only=True, slug_field='id')
-	created_by = serializers.SlugRelatedField(many=False, read_only=True, slug_field='id')
-	updated_by = serializers.SlugRelatedField(many=False, read_only=True, slug_field='id')
-	deleted_by = serializers.SlugRelatedField(many=False, read_only=True, slug_field='id')
-	
-	class Meta:
-		model = AiModel
-		fields = ['id', 'contract', 'name', \
-			'overview', 'image_tiling',	'tile_width', \
-			'tile_height', 'rf_workspace_name', 'rf_project_name', \
-			'updated_at', 'created_at', 'deleted_at', \
-			'updated_by', 'created_by', 'deleted_by']
 
-# AiModelClass serializer
-# AIモデルクラス用シリアライザー
-class AiModelClasselSerializer(serializers.HyperlinkedModelSerializer):
-	class Meta:
-		model = AiModelClass
-		fields = ['id', 'ai_model', 'name', 'common_name', \
-			'color', 'remarks1', 'remarks2', \
-			'updated_at', 'created_at', 'deleted_at', \
-			'updated_by', 'created_by', 'deleted_by']
 
 # ClassPair serializer
 # クラスペア用シリアライザー

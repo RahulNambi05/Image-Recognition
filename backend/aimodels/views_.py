@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from rest_framework import viewsets
 from rest_framework import permissions
-from .serializers import *
+from . serializers_ import *
 from .models.contract import Contract
 from .models.aimodel import AiModel
 from .models.aimodelclass import AiModelClass
@@ -12,28 +12,10 @@ from .models.classpair import ClassPair
 from .models.prediction import Prediction
 from .models.log import Log
 
-# Contract list
-# 契約一覧
-class ContractViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows contracts to be viewed or edited.
-    登録日順に契約情報を取得
-    """
-    queryset = Contract.objects.all().order_by('-created_at')
-    serializer_class = ContractSerializer
-    permission_classes = [permissions.IsAuthenticated]
 
 
-# AI model class list
-# AIモデルクラス一覧
-class AiModelClassViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows AI model classes to be viewed or edited.
-    登録日順にモデルクラス情報を取得
-    """
-    queryset = AiModelClass.objects.all().order_by('-created_at')
-    serializer_class = AiModelClasselSerializer
-    permission_classes = [permissions.IsAuthenticated]
+
+
 
 # class pairs list
 # クラスペア一覧

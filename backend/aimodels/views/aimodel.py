@@ -1,5 +1,5 @@
 from ..models.aimodel import AiModel
-from ..serializers import AiModelSerializer
+from ..serializers.aimodel import AiModelSerializer
 from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound 
 
@@ -16,12 +16,12 @@ class AiModelViewSet(viewsets.ModelViewSet):
     def get_queryset(self):    
         queryset = super(AiModelViewSet, self).get_queryset()
 
-        # スパーユーザーでない場合、ログインしているユーザーの契約に関するものだけを取得する
+        # スーパーユーザーでない場合、ログインしているユーザーの契約に関するものだけを取得する
         # if not superuser, only retreive regarding login user's contract
         if not self.request.user.is_superuser:
             if not self.request.user.contract:
                 raise NotFound()
 
-            queryset = AiModel.objects.filter(contract__id=self.request.user.contract.id)
+            queryset = queryset.filter(contract__id=self.request.user.contract.id)
         
         return queryset

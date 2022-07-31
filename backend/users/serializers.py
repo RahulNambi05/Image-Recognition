@@ -9,7 +9,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 class UserSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = CustomUser
-        fields = ['url', 'last_name', 'first_name', 'email', 'password', 'groups', 'is_staff']
+        fields = ['id', 'last_name', 'first_name', 'email', 'password', 'groups', 'is_staff']
         extra_kwargs = {
             'password': {'write_only': True},
         }
