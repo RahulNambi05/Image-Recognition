@@ -4,7 +4,7 @@ from ..models.log import Log
 
 # Log serializer
 # ログ用シリアライザー
-class LogSerializer(serializers.HyperlinkedModelSerializer):
+class LogSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Log

@@ -1,13 +1,11 @@
 from rest_framework import serializers
 from ..models.aimodelclass import AiModelClass
 from users.serializers import UserSerializer
-from . aimodel import AiModelSerializer
 
 # AiModelClass serializer
 # AIモデルクラス用シリアライザー
-class AiModelClasselSerializer(serializers.HyperlinkedModelSerializer):
+class AiModelClasselSerializer(serializers.ModelSerializer):
 
-    ai_model = AiModelSerializer()
     created_by = UserSerializer()
     updated_by = UserSerializer()
     deleted_by = UserSerializer()

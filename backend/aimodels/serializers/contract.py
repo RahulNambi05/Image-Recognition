@@ -4,7 +4,7 @@ from users.serializers import UserSerializer
 
 # Contract serializer
 # 契約用シリアライザー
-class ContractSerializer(serializers.HyperlinkedModelSerializer):
+class ContractSerializer(serializers.ModelSerializer):
 
     created_by = UserSerializer()
     updated_by = UserSerializer()

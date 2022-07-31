@@ -5,7 +5,7 @@ from . aimodel import AiModelSerializer
 
 # Annotation serializer
 # アノテーション用シリアライザー
-class AnnotationSerializer(serializers.HyperlinkedModelSerializer):
+class AnnotationSerializer(serializers.ModelSerializer):
 
     ai_model = AiModelSerializer()
     created_by = UserSerializer()

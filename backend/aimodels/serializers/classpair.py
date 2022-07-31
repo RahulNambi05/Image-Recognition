@@ -5,7 +5,7 @@ from . aimodelclass import AiModelClasselSerializer
 
 # ClassPair serializer
 # クラスペア用シリアライザー
-class ClassPairSerializer(serializers.HyperlinkedModelSerializer):
+class ClassPairSerializer(serializers.ModelSerializer):
 
     main_class = AiModelClasselSerializer()
     set_class = AiModelClasselSerializer()

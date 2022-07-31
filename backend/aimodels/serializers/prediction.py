@@ -5,7 +5,7 @@ from . aimodel import AiModelSerializer
 
 # Prediction serializer
 # 推論用シリアライザー
-class PredictionSerializer(serializers.HyperlinkedModelSerializer):
+class PredictionSerializer(serializers.ModelSerializer):
 
     ai_model = AiModelSerializer()
     created_by = UserSerializer()

@@ -5,7 +5,7 @@ from . aimodel import AiModelSerializer
 
 # FavoriteAiModel serializer
 # お気に入りAIモデル用シリアライザー
-class FavoriteAiModelSerializer(serializers.HyperlinkedModelSerializer):
+class FavoriteAiModelSerializer(serializers.ModelSerializer):
 
     ai_model = AiModelSerializer()
     created_by = UserSerializer()

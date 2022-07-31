@@ -5,7 +5,7 @@ from . aimodel import AiModelSerializer
 
 # AiModelFile serializer
 # AIモデルファイル用シリアライザー
-class AiModelFileSerializer(serializers.HyperlinkedModelSerializer):
+class AiModelFileSerializer(serializers.ModelSerializer):
 
     ai_model = AiModelSerializer()
     created_by = UserSerializer()
