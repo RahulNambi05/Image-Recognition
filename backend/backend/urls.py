@@ -17,10 +17,7 @@ from django.contrib import admin
 from django.urls import path, include
 from rest_framework import routers
 from users.views import UserViewSet, GroupViewSet, CustomTokenObtainPairView
-from aimodels.views_ import *
-from aimodels.views.aimodel import AiModelViewSet
-from aimodels.views.contract import ContractViewSet
-from aimodels.views.aimodelclass import AiModelClassViewSet
+from aimodels.views import *
 
 router = routers.DefaultRouter()
 router.register('users', UserViewSet)
