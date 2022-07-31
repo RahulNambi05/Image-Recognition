@@ -12,7 +12,7 @@ class	AiModelClass(models.Model):
 		verbose_name_plural = _('Classes')
 
 	def __str__(self):
-		return self.name
+		return f'{self.ai_model.name} {self.name}'
 
 	# AI model
 	ai_model = models.ForeignKey(
