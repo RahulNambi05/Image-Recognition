@@ -14,6 +14,14 @@ class	FavoriteAiModel(models.Model):
 	def __str__(self):
 		return self.ai_model.name
 
+	# ID
+	id = models.UUIDField(
+		verbose_name=_('id'),
+		primary_key=True,
+		default=uuid.uuid4,
+		editable=False,
+    )
+
 	# AI model
 	ai_model = models.ForeignKey(
 		to=AiModel,

@@ -1,3 +1,4 @@
+import uuid
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from users.models import CustomUser
@@ -16,6 +17,14 @@ class	ClassPair(models.Model):
 
 	def __str__(self):
 		return self.main_class.name + " " + self.set_class.name
+
+	# ID
+	id = models.UUIDField(
+		verbose_name=_('id'),
+		primary_key=True,
+		default=uuid.uuid4,
+		editable=False,
+    )
 
 	# クラスペア
 	main_class = models.ForeignKey(

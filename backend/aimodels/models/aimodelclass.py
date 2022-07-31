@@ -1,3 +1,4 @@
+import uuid
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from users.models import CustomUser
@@ -13,6 +14,14 @@ class	AiModelClass(models.Model):
 
 	def __str__(self):
 		return f'{self.ai_model.name} {self.name}'
+
+	# ID
+	id = models.UUIDField(
+		verbose_name=_('id'),
+		primary_key=True,
+		default=uuid.uuid4,
+		editable=False,
+    )
 
 	# AI model
 	ai_model = models.ForeignKey(
