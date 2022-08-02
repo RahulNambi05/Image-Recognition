@@ -1,5 +1,5 @@
 <template>
-    <v-dialog :value="userInfo" max-width="500px" @click:outside="closeInfo">
+    <v-dialog :value="userInfo" max-width="500px" persistent>
         <v-card
             elevation="2"
             rounded="lg"
@@ -31,7 +31,7 @@
                     key="0"
                     :transition="tabTransition"
                 >
-                    <v-card flat  height="17rem">
+                    <v-card flat  :min-height="tabMinHeight">
                         <v-card-text>
                             <v-col>
                                 <v-row>
@@ -40,14 +40,14 @@
                                         :label="$t('user.table_header.name')"
                                         outlined
                                         class="ma-2"
-                                        :value="editItem.name"
+                                        v-model="userData.name"
                                     ></v-text-field>
                                     <v-text-field
                                         single-line
                                         :label="$t('user.table_header.email')"
                                         outlined
                                         class="ma-2"
-                                        :value="editItem.email"
+                                        v-model="userData.email"
                                     ></v-text-field>
                                 </v-row>
                             </v-col>
@@ -58,6 +58,7 @@
                                     color="primary"
                                     hide-details
                                     class="pa-0 ma-0"
+                                    v-model="userData.is_admin"
                                 ></v-switch>
                             </v-col>
                         </v-card-text>
@@ -69,7 +70,7 @@
                     key="1"
                     :transition="tabTransition"
                 >
-                    <v-card flat height="17rem">
+                    <v-card flat :min-height="tabMinHeight">
                         <v-card-text>
                             <v-col>
                                 <v-row>
@@ -94,7 +95,6 @@
             <!-- right justified -->
             <v-divider></v-divider>
                 <v-card-actions class="pa-4">
-
                 <v-spacer></v-spacer>
                 <v-btn color="primary" @click="saveInfo"> {{ $t('common.save') }} </v-btn>
                 <v-btn outlined text @click="closeInfo"> {{ $t('common.close') }} </v-btn>
@@ -104,23 +104,27 @@
 </template>
 
 <script>
+
 export default {
     name: 'UserInformationView',
     props: ['userInfo', 'editItem'],
+
     data () {
         return {
+            // effect to display tab
             tabTransition: "fade",
+            tabMinHeight: "17rem",
+            // initialize tab index
             tab: 0,
-            userData: {
-                id: 0,
-                name: "",
-                company_name: "",
-                email: "",
-                is_admin: false,
-            },
+            userData: this.editItem,
         }
     },
+
     methods: {
+        setInfo(info) {
+            // set information to display
+            this.userData = info;
+        },
         saveInfo() {
             // send save event to parent
             this.$emit('saveInfo');
