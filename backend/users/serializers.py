@@ -13,6 +13,7 @@ class UserSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             'password': {'write_only': True},
         }
+        read_only_fields = ('contract',)
 
     def validate_password(self, value):
         """
