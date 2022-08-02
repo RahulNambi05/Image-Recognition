@@ -46,6 +46,7 @@ export default {
         setting: "利用者設定",
         certification: "認証",
         admin: "管理者",
+        general: "一般ユーザー",
         delete_dialog: {
             title: "利用者削除",
             message: "選択された利用者を削除してもよろしいですか？",

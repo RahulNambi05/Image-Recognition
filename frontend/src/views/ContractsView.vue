@@ -8,7 +8,9 @@
 
         <!-- contract information dialog -->
         <ContractInformationView
+            ref="infoDialog"
             :contractInfo="infoDialog"
+            :editItem.sync="editContractInfo"
             @saveInfo="saveInfo"
             @closeInfo="closeInfoDialog"
         ></ContractInformationView>
@@ -36,6 +38,7 @@
                     :search="search"
                     class="elevation-1"
                 >
+                    <!-- set icon for edit or delete -->
                     <template v-slot:[`item.actions`]="{ item }">
                         <EditDeleteMenuView
                             @editItem="editContract(item)"
@@ -45,6 +48,7 @@
                 </v-data-table>
             </v-card>
         </v-col>
+        <!-- delete verify daialog -->
         <DeleteVerifyDialogView
             :title="deleteMessage.title"
             :message="deleteMessage.message"
@@ -72,20 +76,18 @@ export default {
         return {
            // detail info dialog
             infoDialog: false,
-            editItemIndex: 0,
-            editItem: {
-                id: 1,
+            editContractIndex: -1,
+            // delete dialog
+            deleteDialog: false,
+            deleteMessage: {title: this.$t('contract.delete_dialog.title'), message: this.$t('contract.delete_dialog.message'),},
+            editContractInfo: {
+                id: -1,
                 created_at: "",
                 company_name: "",
                 company_name_kana: "",
                 user_max: 5,
                 ai_model_max: 5,
             },
-            // delete dialog
-            deleteDialog: false,
-            deleteMessage: {title: this.$t('contract.delete_dialog.title'), message: this.$t('contract.delete_dialog.message'),},
-
-            addBtnText:this.$t('common.create'),
             // data table setting
             search: '',
             headers: [
@@ -94,7 +96,7 @@ export default {
                 { text: this.$t('contract.table_header.kana'), sortable: false, value: 'company_name_kana' },
                 { text: this.$t('contract.table_header.user_num'), sortable: false, value: 'user_max' },
                 { text: this.$t('contract.table_header.model_num'), sortable: false, value: 'ai_model_max' },
-                { text: '', sortable: false, value: 'actions' },
+                { text: '', sortable: false, value: 'actions', align: 'right' },
             ],
             tableData: [
                 // test data
@@ -110,11 +112,26 @@ export default {
         }
     },
     methods: {
+        initialize() {
+            this.editContractInfo={
+                id: -1,
+                created_at: "",
+                company_name: "",
+                company_name_kana: "",
+                user_max: 5,
+                ai_model_max: 5,
+            };
+        },
         // information dialog event
         addContract() {
+            this.initialize();
+            this.$refs.infoDialog.setInfo(this.editContractInfo)
             this.infoDialog = true;
         },
-        editContract() {
+        editContract(item) {
+            this.editContractIndex = this.tableData.indexOf(item)
+            this.editContractInfo = Object.assign({}, item)
+            this.$refs.infoDialog.setInfo(this.editContractInfo)
             this.infoDialog = true;
         },
         saveInfo() {

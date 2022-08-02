@@ -16,10 +16,11 @@
                     </v-btn>
                 </v-col>
 
-                <!-- contract information dialog -->
+                <!-- user information dialog -->
                 <UserInformationView
+                    ref="infoDialog"
                     :userInfo="infoDialog"
-                    :editItem="editUserInfo"
+                    :editItem.sync="editUserInfo"
                     @saveInfo="saveInfo"
                     @closeInfo="closeInfoDialog"
                 ></UserInformationView>
@@ -47,6 +48,11 @@
                             :search="search"
                             class="elevation-1"
                         >
+                            <!-- user autholity -->
+                            <template v-slot:[`item.is_admin`]="{ item }">
+                                {{ item.is_admin ? $t('user.admin') : $t('user.general') }}
+                            </template>
+                            <!-- set icon for edit or delete -->
                             <template v-slot:[`item.actions`]="{ item }">
                             <EditDeleteMenuView
                                 @editItem="editUser(item)"
@@ -58,6 +64,7 @@
                 </v-col>
             </v-sheet>
         </v-container>
+        <!-- delete verify dialog -->
         <DeleteVerifyDialogView
             :title="deleteMessage.title"
             :message="deleteMessage.message"
@@ -105,7 +112,7 @@ export default {
                 { text: this.$t('user.table_header.company_name'), sortable: false, value: 'company_name' },
                 { text: this.$t('user.table_header.email'), sortable: false, value: 'email' },
                 { text: this.$t('user.table_header.is_admin'), sortable: false, value: 'is_admin' },
-                { text: '', sortable: false, value: 'actions' },
+                { text: '', sortable: false, value: 'actions', align: 'right' },
             ],
             tableData: [
                 // test data
@@ -120,13 +127,25 @@ export default {
         }
     },
     methods: {
+        initialize() {
+            this.editUserInfo={
+                id: -1,
+                name: "",
+                company_name: "",
+                email: "",
+                is_admin: false,
+            };
+        },
         // information dialog event
         addUser() {
+            this.initialize();
+            this.$refs.infoDialog.setInfo(this.editUserInfo)
             this.infoDialog = true;
         },
         editUser(item) {
             this.editUserIndex = this.tableData.indexOf(item)
             this.editUserInfo = Object.assign({}, item)
+            this.$refs.infoDialog.setInfo(this.editUserInfo)
             this.infoDialog = true;
         },
         saveInfo() {
