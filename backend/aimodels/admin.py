@@ -18,7 +18,7 @@ class ContractAdmin(admin.ModelAdmin):
     # list items
     # 一覧に表示する項目
     list_display = ('id', 'company_name', 'company_name_kana', \
-         'updated_by', 'updated_at', 'created_by', 'created_at')
+         'updated_by', 'updated_at', 'created_by', 'created_at', 'deleted_by', 'deleted_at')
 
     # search fields
     # 検索に利用する項目
@@ -31,7 +31,7 @@ class AiModelAdmin(admin.ModelAdmin):
     # list items
     # 一覧に表示する項目
     list_display = ('id', 'name', 'contract', \
-         'updated_by', 'updated_at', 'created_by', 'created_at')
+         'updated_by', 'updated_at', 'created_by', 'created_at', 'deleted_by', 'deleted_at')
 
     # search fields
     # 検索に利用する項目
@@ -44,7 +44,7 @@ class AiModelClassAdmin(admin.ModelAdmin):
     # list items
     # 一覧に表示する項目
     list_display = ('id', 'name', 'ai_model', \
-         'updated_by', 'updated_at', 'created_by', 'created_at')
+         'updated_by', 'updated_at', 'created_by', 'created_at', 'deleted_by', 'deleted_at')
 
     # search fields
     # 検索に利用する項目
@@ -57,7 +57,7 @@ class ClassPairAdmin(admin.ModelAdmin):
     # list items
     # 一覧に表示する項目
     list_display = ('id', 'main_class', 'set_class', \
-         'updated_by', 'updated_at', 'created_by', 'created_at')
+         'updated_by', 'updated_at', 'created_by', 'created_at', 'deleted_by', 'deleted_at')
 
     # search fields
     # 検索に利用する項目
@@ -69,8 +69,8 @@ class FavoriteAiModelAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('id', 'ai_model', 'created_by', \
-         'updated_by', 'updated_at', 'created_by', 'created_at')
+    list_display = ('id', 'is_favorite', 'ai_model', 'created_by', \
+         'updated_by', 'updated_at', 'created_by', 'created_at', 'deleted_by', 'deleted_at')
 
     # search fields
     # 検索に利用する項目
@@ -82,8 +82,8 @@ class AiModelFileAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('id', 'ai_model', 'file_name', 'weight_file', \
-         'updated_by', 'updated_at', 'created_by', 'created_at')
+    list_display = ('id', 'is_active', 'ai_model', 'file_name', 'weight_file', \
+         'updated_by', 'updated_at', 'created_by', 'created_at', 'deleted_by', 'deleted_at')
 
     # search fields
     # 検索に利用する項目
@@ -96,7 +96,7 @@ class AnnotationAdmin(admin.ModelAdmin):
     # list items
     # 一覧に表示する項目
     list_display = ('id', 'ai_model', 'preview', 'file_name', 'image', 'thumbnail', \
-         'created_at', 'updated_by', 'updated_at', 'created_by', 'created_at')
+         'created_at', 'updated_by', 'updated_at', 'created_by', 'created_at', 'deleted_by', 'deleted_at')
 
     # search fields
     # 検索に利用する項目
@@ -115,7 +115,7 @@ class PredictionAdmin(admin.ModelAdmin):
     # list items
     # 一覧に表示する項目
     list_display = ('id', 'ai_model', 'preview', 'file_name', 'image', 'thumbnail', \
-        'created_at', 'updated_by', 'updated_at', 'created_by', 'created_at')
+        'created_at', 'updated_by', 'updated_at', 'created_by', 'created_at', 'deleted_by', 'deleted_at')
 
     # search fields
     # 検索に利用する項目

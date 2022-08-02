@@ -1,7 +1,7 @@
 from ..models.contract import Contract
 from ..serializers.contract import ContractSerializer
 from rest_framework import permissions, viewsets
-from rest_framework.exceptions import NotFound, MethodNotAllowed
+from rest_framework.exceptions import NotFound, MethodNotAllowed, PermissionDenied
 from django.utils import timezone
 
 # Contract list
@@ -30,7 +30,33 @@ class ContractViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(id=self.request.user.contract.id)
         
         return queryset
-    
+
+    # 新規追加
+    # Create New data
+    def perform_create(self, serializer):
+        # スーパーユーザーでない場合は、403エラー
+        # if not super user, 403 error
+        if not self.request.user.is_superuser:
+            raise PermissionDenied()
+
+        serializer.save(is_active=True, created_by=self.request.user, created_at=timezone.now())
+
+    # 部分更新を有功にする
+    # Enable partial update
+    def update(self, request, *args, **kwargs):
+        kwargs['partial'] = True
+        return super().update(request, *args, **kwargs)
+
+    # 更新処理
+    # Update data
+    def perform_update(self, serializer):
+        # スーパーユーザーでない場合は、403エラー
+        # if not super user, 403 error
+        if not self.request.user.is_superuser:
+            raise PermissionDenied()
+
+        serializer.save(updated_by=self.request.user, updated_at=timezone.now())
+
     def perform_destroy(self, instance):
         # 契約が異なる場合は、404エラー
         if not self.request.user.is_superuser:

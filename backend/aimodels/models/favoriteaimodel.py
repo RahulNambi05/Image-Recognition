@@ -29,6 +29,12 @@ class	FavoriteAiModel(models.Model):
 		on_delete=models.CASCADE,
 	)
 
+	# お気に入りフラグ
+	is_favorite = models.BooleanField(
+		verbose_name=_('is favorite'),
+		default=True,
+	)
+
 	# 更新日時
 	updated_at = models.DateTimeField(
 		verbose_name=_('updated at'),
@@ -64,6 +70,9 @@ class	FavoriteAiModel(models.Model):
 	# 作成ユーザー
 	created_by = models.ForeignKey(
 		to=CustomUser,
+		null=True,
+		blank=True,
+		default=None,
 		related_name="created_favorite_aimodels",
 		on_delete=models.CASCADE,
 	)

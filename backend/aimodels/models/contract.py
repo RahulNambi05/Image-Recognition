@@ -33,6 +33,7 @@ class	Contract(models.Model):
 		verbose_name=_('company name kana'),
 		max_length=256,
 	)
+	
 	# 有効・無効
 	is_active = models.BooleanField(
 		verbose_name=_('is active'),
@@ -103,6 +104,9 @@ class	Contract(models.Model):
 	# 作成ユーザー
 	created_by = models.ForeignKey(
 		to=CustomUser,
+		null=True,
+		blank=True,
+		default=None,
 		related_name="created_contracts",
 		on_delete=models.CASCADE,
 	)

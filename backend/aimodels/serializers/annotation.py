@@ -7,8 +7,6 @@ from . aimodel import AiModelSerializer
 # アノテーション用シリアライザー
 class AnnotationSerializer(serializers.ModelSerializer):
 
-    ai_model = AiModelSerializer()
-
     class Meta:
         model = Annotation
         fields = ['id', 'ai_model', 'file_name', 'annotation', 'rf_uploaded', \
@@ -22,5 +20,4 @@ class AnnotationSerializer(serializers.ModelSerializer):
         }
         """
         
-        read_only_fields = ('created_by',)
-        write_only_fields = ('deleted_at', 'deleted_by',)
+        read_only_fields = ('thumbnail',)

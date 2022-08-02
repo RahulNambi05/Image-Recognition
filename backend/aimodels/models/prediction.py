@@ -97,6 +97,9 @@ class	Prediction(models.Model):
 	# 作成ユーザー
 	created_by = models.ForeignKey(
 		to=CustomUser,
+		null=True,
+		blank=True,
+		default=None,
 		related_name="created_predictions",
 		on_delete=models.CASCADE,
 	)
