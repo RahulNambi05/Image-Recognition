@@ -8,6 +8,8 @@ from .models.annotation import Annotation
 from .models.classpair import ClassPair
 from .models.prediction import Prediction
 from .models.log import Log
+from django.utils.translation import gettext_lazy as _
+from django.utils.html import format_html
 
 # 契約
 # Contract
@@ -80,7 +82,7 @@ class AiModelFileAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('id', 'ai_model', 'file_name', \
+    list_display = ('id', 'ai_model', 'file_name', 'weight_file', \
          'updated_by', 'updated_at', 'created_by', 'created_at')
 
     # search fields
@@ -93,12 +95,18 @@ class AnnotationAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('id', 'ai_model', 'file_name', 'created_at', \
-         'updated_by', 'updated_at', 'created_by', 'created_at')
+    list_display = ('id', 'ai_model', 'preview', 'file_name', 'image', 'thumbnail', \
+         'created_at', 'updated_by', 'updated_at', 'created_by', 'created_at')
 
     # search fields
     # 検索に利用する項目
     search_fields = ['ai_model__name', 'file_name']
+
+    def preview(self, obj):
+        return format_html('<img src="{}" style="max-height: 80px"; />'.format(obj.thumbnail.url))
+
+    preview.short_description=_('preview')
+    preview.allow_tags = True
 
 # 推論
 # Prediction
@@ -106,12 +114,18 @@ class PredictionAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('id', 'ai_model', 'file_name', 'created_at', \
-         'updated_by', 'updated_at', 'created_by', 'created_at')
+    list_display = ('id', 'ai_model', 'preview', 'file_name', 'image', 'thumbnail', \
+        'created_at', 'updated_by', 'updated_at', 'created_by', 'created_at')
 
     # search fields
     # 検索に利用する項目
     search_fields = ['ai_model__name', 'file_name']
+
+    def preview(self, obj):
+        return format_html('<img src="{}" style="max-height: 80px"; />'.format(obj.thumbnail.url))
+
+    preview.short_description=_('preview')
+    preview.allow_tags = True
 
 
 # ログクラス

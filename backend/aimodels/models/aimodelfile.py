@@ -1,8 +1,15 @@
+import os
 import uuid
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from users.models import CustomUser
 from .aimodel import AiModel
+
+# ファイル名uuidで生成する
+def get_file_path(instance, filename):
+	name = str(uuid.uuid4()).replace('-', '')
+	extension = os.path.splitext(filename)[-1]
+	return 'ai_models/{0}/weights/{1}{2}'.format(instance.ai_model.id, name, extension)
 
 # T205. AIモデルファイル
 class	AiModelFile(models.Model):
@@ -41,6 +48,12 @@ class	AiModelFile(models.Model):
 		max_length=256,
 	)
 
+	# ウェイトファイル
+	weight_file = models.FileField(
+		verbose_name=_('weight file'),
+		upload_to=get_file_path,
+	)
+
 	# 更新日時
 	updated_at = models.DateTimeField(
 		verbose_name=_('updated at'),
@@ -63,7 +76,7 @@ class	AiModelFile(models.Model):
 		default=None,
 	)
 
-		# 更新ユーザー
+	# 更新ユーザー
 	updated_by = models.ForeignKey(
 		to=CustomUser,
 		null=True,
