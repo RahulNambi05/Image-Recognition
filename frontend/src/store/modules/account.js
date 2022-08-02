@@ -5,6 +5,8 @@ const state = {
     refreshToken: '',
     loggedInUser: {},
     isAuthenticated: false,
+    contracts: {}
+
 }
 
 const mutations = {
@@ -24,6 +26,13 @@ const mutations = {
         state.loggedInUser = payload;
         state.isAuthenticated = true;
     },
+    // 契約情報をstateに保持
+    // is_superuserは全ての契約、それ以外はアカウントに紐づく契約のみ
+    // save contract, if super user, get all contract,
+    // while othere users, get only loggined user's contract
+    setContracts: function(state, payload) {
+        state.contracts = payload
+    },
     // ログアウト時にstateをクリアする
     // clear state when logged out
     clearUserData: function(state) {
@@ -31,7 +40,7 @@ const mutations = {
         state.refreshToken = '';
         state.loggedInUser = {};
         state.isAuthenticated = false;
-    }
+    },
 }
 
 const getters = {
@@ -39,6 +48,7 @@ const getters = {
     refreshToken: (state) => state.refreshToken,
     isAuthenticated: (state) => state.isAuthenticated,
     loggedInUser: (state) => state.loggedInUser,
+    contracts: (state) => state.contracts,
 }
 
 const actions = {
@@ -106,7 +116,27 @@ const actions = {
                     reject(err)
                 })
         })
-    }
+    },
+    // 契約情報の取得
+    // スーパーユーザーの場合は全ての契約情報、それ以外は、ユーザーに
+    // 紐付いた契約情報
+    // if is superuser, get all contracts
+    // else other users, get only a belong contract
+    fetchContracts: ({commit}) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/auth/contracts`
+
+            axios.get(url)
+                .then(res => {
+                    commit('setContracts', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
 }
 
 export default {
