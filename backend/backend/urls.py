@@ -20,8 +20,8 @@ from users.views import UserViewSet, GroupViewSet, CustomTokenObtainPairView
 from aimodels.views import *
 
 router = routers.DefaultRouter()
-router.register(r'users', UserViewSet)
-router.register(r'groups', GroupViewSet)
+router.register('users', UserViewSet)
+router.register('groups', GroupViewSet)
 router.register('contracts', ContractViewSet)
 router.register('aimodels', AiModelViewSet)
 router.register('aimodelclasses', AiModelClassViewSet)
@@ -29,10 +29,12 @@ router.register('classpairs', ClassPaisrViewSet)
 router.register('annotations', AnnotationViewSet)
 router.register('predictions', PredictionViewSet)
 router.register('aimodelfiles', AiModelFileViewSet)
+router.register('favoriteaimodels', FavoriteAiModelViewSet)
 router.register('logs', LogViewSet)
 
 urlpatterns = [
     path('api/', include(router.urls)),
+    path('api/predict', PredictView.as_view()),
     path('admin/', admin.site.urls),
 
     # トークン生成時にuser_idをレスポンスに含める

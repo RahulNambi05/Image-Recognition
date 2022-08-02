@@ -1,7 +1,7 @@
 import uuid
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from users.models import User
+from users.models import CustomUser
 from .aimodel import AiModel
 
 # T206. お気に入りAIモデルファイル
@@ -14,10 +14,18 @@ class	FavoriteAiModel(models.Model):
 	def __str__(self):
 		return self.ai_model.name
 
+	# ID
+	id = models.UUIDField(
+		verbose_name=_('id'),
+		primary_key=True,
+		default=uuid.uuid4,
+		editable=False,
+    )
+
 	# AI model
 	ai_model = models.ForeignKey(
 		to=AiModel,
-		related_name="ai_model_favorites",
+		related_name="favorites",
 		on_delete=models.CASCADE,
 	)
 
@@ -45,27 +53,27 @@ class	FavoriteAiModel(models.Model):
 
 	# 更新ユーザー
 	updated_by = models.ForeignKey(
-		to=User,
+		to=CustomUser,
 		null=True,
 		blank=True,
 		default=None,
-		related_name="favorite_ai_model_updated_by",
+		related_name="updated_favorite_aimodels",
 		on_delete=models.CASCADE,
 	)
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
-		to=User,
-		related_name="favorite_ai_model_created_by",
+		to=CustomUser,
+		related_name="created_favorite_aimodels",
 		on_delete=models.CASCADE,
 	)
 
 	# 削除ユーザー
 	deleted_by = models.ForeignKey(
-		to=User,
+		to=CustomUser,
 		null=True,
 		blank=True,
 		default=None,
-		related_name="favorite_ai_model_deleted_by",
+		related_name="deleted_favorite_aimodels",
 		on_delete=models.CASCADE,
 	)

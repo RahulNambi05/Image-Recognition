@@ -1,7 +1,6 @@
 import uuid
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from users.models import User
 
 # T900. 操作ログ
 class	Log(models.Model):
@@ -12,7 +11,7 @@ class	Log(models.Model):
 		verbose_name_plural = _('Logs')
 
 	def __str__(self):
-		return self.company_name + " " + self.user_name + " " + str(self.type)
+		return f'{self.company_name}  {self.user_name}  {str(self.type)}'
 
 	# 操作日時
 	date = models.DateTimeField(

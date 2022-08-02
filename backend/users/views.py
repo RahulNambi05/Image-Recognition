@@ -1,10 +1,11 @@
 from django.shortcuts import render
 from django.contrib.auth.models import Group
-from .models import User
+from .models import CustomUser
 from rest_framework import viewsets
 from rest_framework import permissions
 from .serializers import UserSerializer, GroupSerializer, CustomTokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework.exceptions import NotFound 
 
 # User list
 # ユーザー一覧
@@ -13,10 +14,22 @@ class UserViewSet(viewsets.ModelViewSet):
     API endpoint that allows users to be viewed or edited.
     登録開始順にユーザー情報を取得
     """
-    queryset = User.objects.all().order_by('-date_joined')
+    queryset = CustomUser.objects.filter(is_active=True).order_by('-date_joined')
     serializer_class = UserSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def get_queryset(self):    
+        queryset = super(UserViewSet, self).get_queryset()
+
+        # スーパーユーザーでない場合、ログインしているユーザーの契約に関するものだけを取得する
+        # if not superuser, only retreive regarding login user's contract
+        if not self.request.user.is_superuser:
+            if not self.request.user.contract:
+                raise NotFound()
+
+            queryset = queryset.filter(contract__id=self.request.user.contract.id)
+        
+        return queryset
 
 # Group list
 # グループ一覧

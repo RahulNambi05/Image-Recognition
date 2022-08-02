@@ -1,0 +1,49 @@
+from ..models.aimodelfile  import AiModelFile
+from ..serializers.aimodelfile import AiModelFileSerializer
+from rest_framework import permissions, viewsets
+from rest_framework.exceptions import NotFound 
+from django.utils import timezone
+
+# AI model file list
+# AIモデルファイル一覧
+class AiModelFileViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint that allows AI model files to be viewed or edited.
+    登録された順にモデルファイルを取得する
+    """
+
+    # 削除されていないもの
+    # not deleted records
+    queryset = AiModelFile.objects.filter(deleted_at__isnull=True).order_by('-created_at')   
+    serializer_class = AiModelFileSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):    
+        queryset = super(AiModelFileViewSet, self).get_queryset()
+
+        # スーパーユーザーでない場合、ログインしているユーザーの契約に関するものだけを取得する
+        # if not superuser, only retreive regarding login user's contract
+        if not self.request.user.is_superuser:
+            if not self.request.user.contract:
+                raise NotFound()
+
+            # クエリーパラメーターに設定されたモデルIDを取得、設定されていない場合404エラー
+            # retreive model_id by query parameter, if not 404 error will occur
+            model_id = self.request.query_params.get('model_id')
+            if not model_id:
+                raise NotFound()
+
+            queryset = queryset.filter(ai_model__id=model_id, ai_model__contract__id=self.request.user.contract.id)
+        
+        return queryset
+
+    def perform_destroy(self, instance):
+        # 契約が異なる場合は、404エラー
+        if instance.ai_model.contract != self.request.user.contract:
+            raise NotFound()
+
+        # 論理削除、削除者、日付を設定しレコードを更新
+        # soft delete by setting deleted_by and deleted_at
+        instance.deleted_by = self.request.user
+        instance.deleted_at = timezone.now()
+        instance.save()

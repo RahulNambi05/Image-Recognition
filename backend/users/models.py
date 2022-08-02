@@ -4,16 +4,15 @@ from django.contrib.auth.models import PermissionsMixin
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.utils.translation import ugettext_lazy as _
 from django.utils import timezone
-from django.contrib.auth.base_user import BaseUserManager
+from django.contrib.auth.models import AbstractUser, UserManager
 import uuid as uuid_lib
-
 
 # UserManager
 # ユーザー管理クラス
-class UserManager(BaseUserManager):
+class UserManager(UserManager):
     """User Manager"""
   
-    use_in_migrations = True
+    #use_in_migrations = True
   
     def _create_user(self, email, password, **extra_fields):
         """Create and save a user with the given username, email, and
@@ -46,7 +45,7 @@ class UserManager(BaseUserManager):
 
 # Custom User Class
 # カスタムユーザークラス
-class User(AbstractBaseUser, PermissionsMixin):
+class CustomUser(AbstractUser):
     """Custom user"""
  
     # delete username
@@ -57,27 +56,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     # uuidによるID
     id = models.UUIDField(default=uuid_lib.uuid4, primary_key=True, editable=False)
     
-    # name
-    # 名前
-    name = models.CharField(_('name'), max_length=32, blank=True)
+    # email
+    # ユニークに設定
     email = models.EmailField(_('email address'), unique=True)
-
-    is_staff = models.BooleanField(
-        _('staff status'),
-        default=False,
-        help_text=_(
-            'Designates whether the user can log into this admin site.'),
-    )
-
-    is_active = models.BooleanField(
-        _('active'),
-        default=True,
-        help_text=_(
-            'Designates whether this user should be treated as active. '
-            'Unselect this instead of deleting accounts.'
-        ),
-    )
-    date_joined = models.DateTimeField(_('date joined'), default=timezone.now)
 
     # contract
     # 契約情報
@@ -86,27 +67,17 @@ class User(AbstractBaseUser, PermissionsMixin):
         verbose_name=_('contract'),
         blank=True,
         null=True,
-        related_name="contract_users",
+        related_name="users",
         on_delete=models.CASCADE)
   
     objects = UserManager()
   
     USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS = ['name']
+    REQUIRED_FIELDS = []
   
     class Meta:
         verbose_name = _('user')
         verbose_name_plural = _('users')
 
     def __str__(self):
-         return self.name
- 
-    def get_full_name(self):
-        return self.name
- 
-    def get_short_name(self):
-        return self.name
- 
-    def email_user(self, subject, message, from_email=None, **kwargs):
-        """Send an email to this user."""
-        send_mail(subject, message, from_email, [self.email], **kwargs)
+         return f'{self.last_name} {self.first_name}'
