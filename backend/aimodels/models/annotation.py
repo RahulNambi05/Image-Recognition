@@ -96,14 +96,14 @@ class	Annotation(models.Model):
 		null=True,
 		blank=True,
 		default=None,
-		related_name="annotation_updated_by",
+		related_name="updated_annotations",
 		on_delete=models.CASCADE,
 	)
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
 		to=CustomUser,
-		related_name="annotation_created_by",
+		related_name="created_annotations",
 		on_delete=models.CASCADE,
 	)
 
@@ -113,7 +113,7 @@ class	Annotation(models.Model):
 		null=True,
 		blank=True,
 		default=None,
-		related_name="annotation_deleted_by",
+		related_name="deleted_annotations",
 		on_delete=models.CASCADE,
 	)
 

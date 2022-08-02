@@ -91,14 +91,14 @@ class	ClassPair(models.Model):
 		null=True,
 		blank=True,
 		default=None,
-		related_name="class_pair_updated_by",
+		related_name="updated_class_pairs",
 		on_delete=models.CASCADE,
 	)
 
 	# 作成ユーザー
 	created_by = models.ForeignKey(
 		to=CustomUser,
-		related_name="class_pair_created_by",
+		related_name="created_class_pairs",
 		on_delete=models.CASCADE,
 	)
 
@@ -108,6 +108,6 @@ class	ClassPair(models.Model):
 		null=True,
 		blank=True,
 		default=None,
-		related_name="class_pair_deleted_by",
+		related_name="deleted_class_pairs",
 		on_delete=models.CASCADE,
 	)
