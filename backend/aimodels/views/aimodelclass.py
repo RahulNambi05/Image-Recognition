@@ -27,13 +27,17 @@ class AiModelClassViewSet(viewsets.ModelViewSet):
             if not self.request.user.contract:
                 raise NotFound()
 
-            # クエリーパラメーターに設定されたモデルIDを取得、設定されていない場合404エラー
-            # retreive model_id by query parameter, if not 404 error will occur
-            model_id = self.request.query_params.get('model_id')
-            if not model_id:
-                raise NotFound()
+            # PUT, DELETE
+            if self.detail:
+                queryset = queryset.filter(ai_model__contract__id=self.request.user.contract.id)
+            else:
+                # クエリーパラメーターに設定されたモデルIDを取得、設定されていない場合404エラー
+                # retreive model_id by query parameter, if not 404 error will occur
+                model_id = self.request.query_params.get('model_id')
+                if not model_id:
+                    raise NotFound()
 
-            queryset = queryset.filter(ai_model__id=model_id, ai_model__contract__id=self.request.user.contract.id)
+                queryset = queryset.filter(ai_model__id=model_id, ai_model__contract__id=self.request.user.contract.id)
         
         return queryset
 
