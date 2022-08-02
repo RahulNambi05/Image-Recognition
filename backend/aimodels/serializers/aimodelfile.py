@@ -17,8 +17,7 @@ class AiModelFileSerializer(serializers.ModelSerializer):
         fields = ['id', 'is_active', 'ai_model', 'file_name', \
 			'updated_at', 'created_at', 'deleted_at', \
 			'updated_by', 'created_by', 'deleted_by']
-        extra_kwargs = {
-            'deleted_at': {'write_only': True},
-            'deleted_by': {'write_only': True},
-        }
+
+        read_only_fields = ('created_by',)
+        write_only_fields = ('deleted_at', 'deleted_by',)
 

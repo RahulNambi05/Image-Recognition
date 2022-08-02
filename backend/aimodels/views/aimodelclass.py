@@ -41,6 +41,24 @@ class AiModelClassViewSet(viewsets.ModelViewSet):
         
         return queryset
 
+    # 新規追加
+    # Create New data
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user, created_at=timezone.now())
+
+    # 部分更新を有功にする
+    # Enable partial update
+    def update(self, request, *args, **kwargs):
+        kwargs['partial'] = True
+        return super().update(request, *args, **kwargs)
+
+    # 更新処理
+    # Update data
+    def perform_update(self, serializer):
+        serializer.save(updated_by=self.request.user, updated_at=timezone.now())
+
+    # 削除
+    # Delete data
     def perform_destroy(self, instance):
         # 契約が異なる場合は、404エラー
         if instance.ai_model.contract != self.request.user.contract:

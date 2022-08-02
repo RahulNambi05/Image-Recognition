@@ -8,17 +8,19 @@ from . aimodel import AiModelSerializer
 class AnnotationSerializer(serializers.ModelSerializer):
 
     ai_model = AiModelSerializer()
-    created_by = UserSerializer()
-    updated_by = UserSerializer()
-    deleted_by = UserSerializer()
-  
+
     class Meta:
         model = Annotation
         fields = ['id', 'ai_model', 'file_name', 'annotation', 'rf_uploaded', \
-                'updated_at', 'created_at', 'deleted_at', \
-                'updated_by', 'created_by', 'deleted_by']
+                'image', 'thumbnail', \
+                'updated_at', 'created_at', \
+                'updated_by', 'created_by']
+        """
         extra_kwargs = {
-            'deleted_at': {'write_only': True},
-            'deleted_by': {'write_only': True},
+            'thumbnail': {'required': False},
+            'created_by': {'required': False},
         }
-
+        """
+        
+        read_only_fields = ('created_by',)
+        write_only_fields = ('deleted_at', 'deleted_by',)
