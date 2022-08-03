@@ -5,30 +5,27 @@ const state = {
     // ai models
     // GET: /api/aimodels
     aimodels : {},
-    // アノテーション
-    // annotations
-    annotations: {},
-    // 推論結果
-    // predictions
-    predictions: {},
+    // クラスペア
+    // class pairs
+    classpairs: {}
 }
 
 const mutations = {
+    // AIモデル情報のstateへの設定
+    // save ai models data to state
     setAiModels: function(state, payload) {
         state.aimodels = payload
     },
-    setPredictions: function(state, payload) {
-        state.predictions = payload
-    },
-    setAnnotations: function(state, payload) {
-        state.annotations = payload
+    // クラスペア情報のstateへの設定
+    // save class pair to state
+    setClasspairs: function(state, payload) {
+        state.classpairs = payload
     }
 }
 
 const getters = {
     aimodels: (state) => state.aimodels,
-    predictions: (state) => state.predictions,
-    annotations: (state) => state.annotations,
+    classpairs: (state) => state.classpairs,
 }
 
 const actions = {
@@ -37,7 +34,7 @@ const actions = {
     // get ai model list
     fetchAiModels: ({commit}) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/aimodels`
+            const url = `/api/aimodels/`
 
             axios.get(url)
                 .then(res => {
@@ -51,15 +48,74 @@ const actions = {
         })
     },
 
-    // 推論結果一覧取得
-    // get prediction list
-    fetchPredictions: ({commit}, model_id) => {
+    // AIモデルの生成
+    // create ai model
+    /*
+        data = {
+            contract: "3f07bf82-2b6e-4988-b722-3ae0b090d784",
+            name: "モデル名",
+            overview: "〇〇を認識する",
+            image_tiling: true,
+            tile_width: 416,
+            tile_height: 416,
+            rf_workspace_name: "",
+            rf_project_name: "",
+        }
+     */
+    createAiModel: (context, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/predictions?model_id=${model_id}`
+            const url = `/api/aimodels/`
 
-            axios.get(url)
+            axios.post(url, data)
                 .then(res => {
-                    commit('setPredictions', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
+    // AIモデルの更新
+    // update ai model
+
+    /*　dataサンプル
+
+        data = {
+            contract: "3f07bf82-2b6e-4988-b722-3ae0b090d784",
+            name: "モデル名",
+            overview: "〇〇を認識する",
+            image_tiling: true,
+            tile_width: 416,
+            tile_height: 416,
+            rf_workspace_name: "",
+            rf_project_name: "",
+        }
+     */
+    updateAiModel: (context, model_id, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/aimodels/${model_id}/`
+
+            axios.put(url, data)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
+    // AIモデルの削除
+    // delete ai model
+    deleteAiModel: (context, model_id) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/aimodels/${model_id}/`
+
+            axios.delete(url)
+                .then(res => {
                     resolve(res)
                 })
                 .catch(err => {
@@ -69,15 +125,60 @@ const actions = {
         })
     },
 
-    // アノテーション一覧取得
-    // get annotation list
-    fetchAnnotations: ({commit}, model_id) => {
-        return new Promise((resolve, reject) => {
-            const url = `/api/annotations?model_id=${model_id}`
+    // AIモデルクラスの生成
+    // create ai model class
 
-            axios.get(url)
+    /* dataサンプル
+
+        data = {
+            ai_model": "5b3d84d2-013a-4e16-8ccb-9ba4db18703d",
+            name: "dog",
+            common_name: "犬",
+            color: "#FF000000",
+            remarks1: "",
+            remarks2: "",
+        }
+    */
+    createAiModelClass: (context, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/aimodelclasses/`
+
+            axios.post(url, data)
                 .then(res => {
-                    commit('setAnnotations', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
+    // AIモデルクラスの更新
+    // update ai model class
+    updateAiModelClass: (context, class_id, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/aimodelclasses/${class_id}/`
+
+            axios.put(url, data)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
+    // AIモデルクラスの削除
+    // delete ai model class
+    deleteAiModelClass: (context, model_id) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/aimodelclasses/${model_id}/`
+
+            axios.delete(url)
+                .then(res => {
                     resolve(res)
                 })
                 .catch(err => {
@@ -86,6 +187,196 @@ const actions = {
                 })
         })
     },
+
+    // AIモデルクラスペアの生成
+    // create ai model class
+
+    /* dataサンプル
+
+        data ={
+            main_class: "d1858296-a052-46d7-9ae5-ebf1d3f261f1",
+            set_class: "454808b1-38cd-421e-999a-d6399834789a",
+            remarks: "",
+            thresh_min: 10,
+            thresh_max: 50,
+        }
+
+        main_class: 基準となるモデルクラスID
+        set_class:　対象となるモデルクラスID
+    */
+    createAiModelClassPair: (context, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/classpairs/`
+
+            axios.post(url, data)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
+    // AIモデルクラスペアの更新
+    // update ai model class pair
+    updateAiModelClassPair: (context, classpair_id, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/classpairs/${classpair_id}/`
+
+            axios.put(url, data)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
+    // AIモデルクラスペアの削除
+    // delete ai model class pair
+    deleteAiModelClassPair: (context, classpair_id) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/classpairs/${classpair_id}/`
+
+            axios.delete(url)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+
+    // AIモデルファイルの生成
+    // create ai model file
+    
+    /* dataサンプル
+
+        data = {
+            is_active: true,
+            ai_model: "780883b1-2fe7-4ed6-9726-f4b2a512a8a1",
+            file_name: "yolov5m.pt",
+            weight_file: [ファイルオブジェクト],
+        }
+    */
+
+    createAiModelFile: (context, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/aimodelfiles/`
+
+            axios.post(url, data)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
+    // AIモデルファイルの更新
+    // update ai model file
+    updateAiModelFile: (context, model_file_id, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/aimodelfiles/${model_file_id}/`
+
+            axios.put(url, data)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
+    // AIモデルファイルの削除
+    // delete ai model file
+    deleteAiModelFile: (context, model_file_id) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/aimodelfiles/${model_file_id}/`
+
+            axios.delete(url)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+
+    // お気に入りAIモデルの生成
+    // create favorite ai model
+
+    /* datasサンプル
+
+        data = {
+            id": "edab3e34-c289-4a4c-82be-1f3e1911ffb8",
+            ai_model": "780883b1-2fe7-4ed6-9726-f4b2a512a8a1",
+            is_favorite": True,
+        }
+
+        is_favorite: True：お気に入り、False：お気に入りでない
+    */
+    createFavoriteAiModel: (context, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/favoriteaimodels/`
+
+            axios.post(url, data)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
+    // お気に入りAIモデルの更新
+    // update favorite ai model
+    updateFavoriteAiModel: (context, favorite_ai_model_id, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/favoriteaimodels/${favorite_ai_model_id}/`
+
+            axios.put(url, data)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
+    // お気に入りAIモデルの削除
+    // delete favorite ai model
+    deleteFavoriteAiModel: (context, favorite_ai_model_id) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/favoriteaimodels/${favorite_ai_model_id}/`
+
+            axios.delete(url)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+
 }
 
 export default {

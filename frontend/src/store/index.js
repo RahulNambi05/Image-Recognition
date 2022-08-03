@@ -2,6 +2,8 @@ import Vue from 'vue'
 import Vuex from 'vuex'
 import account from './modules/account'
 import aimodel from './modules/aimodel'
+import prediction from './modules/prediction'
+import annotation from './modules/annotation'
 import createPersistedState from 'vuex-persistedstate'
 
 Vue.use(Vuex)
@@ -18,6 +20,8 @@ export default new Vuex.Store({
     },
     modules: {
         account,
-        aimodel
+        aimodel,
+        prediction,
+        annotation
     }
 })
