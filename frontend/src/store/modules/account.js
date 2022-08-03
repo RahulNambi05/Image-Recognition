@@ -5,8 +5,8 @@ const state = {
     refreshToken: '',
     loggedInUser: {},
     isAuthenticated: false,
-    contracts: {}
-
+    contracts: {},
+    users: {}
 }
 
 const mutations = {
@@ -32,6 +32,13 @@ const mutations = {
     // while othere users, get only loggined user's contract
     setContracts: function(state, payload) {
         state.contracts = payload
+    },
+    // 契約情報をstateに保持
+    // is_superuserは全てのユーザー、それ以外はアカウントに紐づく契約のみ
+    // save users, if super user, get all users,
+    // while othere users, get only same contract users
+    setUsers: function(state, payload) {
+        state.users = payload
     },
     // ログアウト時にstateをクリアする
     // clear state when logged out
@@ -104,11 +111,97 @@ const actions = {
     // get user data
     fetchUser: ({commit}, user_id) => {
         return new Promise((resolve, reject) => {
-            const userURL = `/api/users/${user_id}/`
+            const url = `/api/users/${user_id}/`
 
-            axios.get(userURL)
+            axios.get(url)
                 .then(res => {
                     commit('setLoggedInUser', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+    // ユーザー情報の取得
+    // get user data
+    fetchUsers: ({commit}) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/users/`
+
+            axios.get(url)
+                .then(res => {
+                    commit('setUsers', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+    // ユーザー情報の登録
+    /*
+        data = {
+            last_name: "中島",
+            first_name: "太郎",
+            email: "test@nakashima.co.jp",
+            contract: "3f07bf82-2b6e-4988-b722-3ae0b090d784",
+            is_staff: true
+        }
+
+        contract:契約ID
+        is_staff:true = 管理者
+    */
+    createUser: (data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/users/`
+
+            axios.post(url, data)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+    // ユーザー情報更新
+    /*
+        data = {
+            last_name: "中島",
+            first_name: "太郎",
+            email: "test@nakashima.co.jp",
+            contract: "3f07bf82-2b6e-4988-b722-3ae0b090d784",
+            is_staff: true
+        }
+
+        contract:契約ID
+        is_staff:true = 管理者
+    */
+    updateUser: (user_id, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/users/${user_id}/`
+
+            axios.put(url, data)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+    // ユーザー情報の削除
+    deleteUser: (user_id) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/users/${user_id}/`
+
+            axios.delete(url)
+                .then(res => {
                     resolve(res)
                 })
                 .catch(err => {
@@ -124,11 +217,82 @@ const actions = {
     // else other users, get only a belong contract
     fetchContracts: ({commit}) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/auth/contracts`
+            const url = `/api/contracts/`
 
             axios.get(url)
                 .then(res => {
                     commit('setContracts', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+    // 契約情報の登録
+    // スーパーユーザーのみが可能
+    /*
+        data = {
+            company_name": "システムズナカシマ",
+            company_name_kana": "システムズナカシマ",
+            is_active": true,
+            ai_model_max": 5,
+            user_max": 5,
+            rf_api_key": "[Roboflow API key]",
+            subscription_id": "[Subscription key]"
+        }
+            
+    */
+    createContract: (data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/contracts/`
+
+            axios.post(url, data)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+    // 契約情報の更新
+    // スーパーユーザーのみが可能
+    /*
+        data = {
+            company_name": "システムズナカシマ",
+            company_name_kana": "システムズナカシマ",
+            is_active": true,
+            ai_model_max": 5,
+            user_max": 5,
+            rf_api_key": "[Roboflow API key]",
+            subscription_id": "[Subscription key]"
+        }
+            
+    */
+    updateContract: (contract_id, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/contracts/${contract_id}/`
+
+            axios.put(url, data)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+    // 契約情報の削除
+    deleteContract: (contract_id) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/contracts/${contract_id}/`
+
+            axios.delete(url)
+                .then(res => {
                     resolve(res)
                 })
                 .catch(err => {
