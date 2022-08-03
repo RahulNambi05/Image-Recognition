@@ -82,11 +82,13 @@ const actions = {
                 })
         })
     },
+
     // ログアウト、stateをクリアする
     // clear state when logged out
     logOut: ({commit}) => {
         commit('clearUserData')
     },
+
     // トークンを再発行する
     // refresh token
     refreshToken: ({commit, state}) => {
@@ -108,6 +110,7 @@ const actions = {
                 })
         })
     },
+
     // ユーザー情報の取得
     // get user data
     fetchUser: ({commit}, user_id) => {
@@ -125,6 +128,7 @@ const actions = {
                 })
         })
     },
+
     // ユーザー情報の取得
     // get user data
     fetchUsers: ({commit}) => {
@@ -142,6 +146,7 @@ const actions = {
                 })
         })
     },
+
     // ユーザー情報の登録
     /*
         data = {
@@ -155,10 +160,10 @@ const actions = {
         contract:契約ID
         is_staff:true = 管理者
     */
-    createUser: (data) => {
+    createUser: (context, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/users/`
-
+            
             axios.post(url, data)
                 .then(res => {
                     resolve(res)
@@ -169,6 +174,7 @@ const actions = {
                 })
         })
     },
+
     // ユーザー情報更新
     /*
         data = {
@@ -182,7 +188,7 @@ const actions = {
         contract:契約ID
         is_staff:true = 管理者
     */
-    updateUser: (user_id, data) => {
+    updateUser: (context, user_id, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/users/${user_id}/`
 
@@ -196,8 +202,9 @@ const actions = {
                 })
         })
     },
+
     // ユーザー情報の削除
-    deleteUser: (user_id) => {
+    deleteUser: (context, user_id) => {
         return new Promise((resolve, reject) => {
             const url = `/api/users/${user_id}/`
 
@@ -211,6 +218,7 @@ const actions = {
                 })
         })
     },
+
     // 契約情報の取得
     // スーパーユーザーの場合は全ての契約情報、それ以外は、ユーザーに
     // 紐付いた契約情報
@@ -231,6 +239,7 @@ const actions = {
                 })
         })
     },
+
     // 契約情報の登録
     // スーパーユーザーのみが可能
     /*
@@ -245,7 +254,7 @@ const actions = {
         }
             
     */
-    createContract: (data) => {
+    createContract: (context, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/contracts/`
 
@@ -259,6 +268,7 @@ const actions = {
                 })
         })
     },
+
     // 契約情報の更新
     // スーパーユーザーのみが可能
     /*
@@ -273,7 +283,7 @@ const actions = {
         }
             
     */
-    updateContract: (contract_id, data) => {
+    updateContract: (context, contract_id, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/contracts/${contract_id}/`
 
@@ -287,8 +297,9 @@ const actions = {
                 })
         })
     },
+    
     // 契約情報の削除
-    deleteContract: (contract_id) => {
+    deleteContract: (context, contract_id) => {
         return new Promise((resolve, reject) => {
             const url = `/api/contracts/${contract_id}/`
 
