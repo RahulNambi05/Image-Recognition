@@ -80,7 +80,7 @@ const actions = {
     // AIモデルの更新
     // update ai model
 
-    /*　dataサンプル
+    /* dataサンプル
 
         data = {
             contract: "3f07bf82-2b6e-4988-b722-3ae0b090d784",
@@ -202,7 +202,7 @@ const actions = {
         }
 
         main_class: 基準となるモデルクラスID
-        set_class:　対象となるモデルクラスID
+        set_class: 対象となるモデルクラスID
     */
     createAiModelClassPair: (context, data) => {
         return new Promise((resolve, reject) => {
