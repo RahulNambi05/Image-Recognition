@@ -56,6 +56,7 @@ const getters = {
     isAuthenticated: (state) => state.isAuthenticated,
     loggedInUser: (state) => state.loggedInUser,
     contracts: (state) => state.contracts,
+    users: (state) => state.users,
 }
 
 const actions = {
