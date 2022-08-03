@@ -5,7 +5,7 @@ from rest_framework import viewsets
 from rest_framework import permissions
 from .serializers import UserSerializer, GroupSerializer, CustomTokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
-from rest_framework.exceptions import NotFound 
+from rest_framework.exceptions import NotFound
 
 # User list
 # ユーザー一覧
@@ -30,6 +30,12 @@ class UserViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(contract__id=self.request.user.contract.id)
         
         return queryset
+
+    # 部分更新を有功にする
+    # Enable partial update
+    def update(self, request, *args, **kwargs):
+        kwargs['partial'] = True
+        return super().update(request, *args, **kwargs)
 
 # Group list
 # グループ一覧

@@ -7,6 +7,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 # User serializer
 # ユーザー用シリアライザー
 class UserSerializer(serializers.ModelSerializer):
+    
     class Meta:
         model = CustomUser
         fields = ['id', 'last_name', 'first_name', 'email', 'password', 'groups', 'contract', 'is_staff']
