@@ -21,6 +21,9 @@ from aimodels.views import *
 from django.conf import settings
 from django.conf.urls.static import static
 
+from django.contrib import admin
+admin.site.site_header = 'AI HIROI 管理ページ'
+
 router = routers.DefaultRouter()
 router.register('users', UserViewSet)
 router.register('groups', GroupViewSet)
