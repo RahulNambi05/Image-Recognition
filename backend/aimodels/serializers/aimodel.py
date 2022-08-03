@@ -2,6 +2,7 @@ from rest_framework import serializers
 from ..models.aimodel import AiModel
 from . aimodelclass import AiModelClasselSerializer
 from . aimodelfile import AiModelFileSerializer
+from . annotation import AnnotationSerializer
 
 # AiModel serializer
 # AIモデル用シリアライザー
@@ -21,4 +22,13 @@ class AiModelSerializer(serializers.ModelSerializer):
         # add classes
         ret['classes'] = AiModelClasselSerializer(instance=instance.classes, many=True).data
         ret['model_files'] = AiModelFileSerializer(instance=instance.model_files, many=True).data
+        
+        # 最後のアノテーションのサムネイル画像を取得する
+        # get last annotation image
+        annotations = AnnotationSerializer(instance=instance.annotations, many=True).data
+        if len(annotations):
+            ret['thumbnail'] = annotations[0]["thumbnail"]
+        else:
+            ret['thumbnail'] = ""
+
         return ret

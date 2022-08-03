@@ -1,7 +1,5 @@
 from rest_framework import serializers
 from ..models.annotation import Annotation
-from users.serializers import UserSerializer
-from . aimodel import AiModelSerializer
 
 # Annotation serializer
 # アノテーション用シリアライザー
