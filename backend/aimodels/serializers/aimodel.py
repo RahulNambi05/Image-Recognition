@@ -3,6 +3,7 @@ from ..models.aimodel import AiModel
 from . aimodelclass import AiModelClasselSerializer
 from . aimodelfile import AiModelFileSerializer
 from . annotation import AnnotationSerializer
+from django.conf import settings
 
 # AiModel serializer
 # AIモデル用シリアライザー
@@ -27,7 +28,7 @@ class AiModelSerializer(serializers.ModelSerializer):
         # get last annotation image
         annotations = AnnotationSerializer(instance=instance.annotations, many=True).data
         if len(annotations):
-            ret['thumbnail'] = annotations[0]["thumbnail"]
+            ret['thumbnail'] = settings.SITE_URL + annotations[0]["thumbnail"]
         else:
             ret['thumbnail'] = ""
 
