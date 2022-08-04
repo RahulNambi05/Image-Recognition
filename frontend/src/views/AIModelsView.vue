@@ -36,6 +36,7 @@
                 rounded="lg"
                 >
                 <v-card
+                    :to="{ name: 'aimodel' }"
                     class="ma-2"
                     v-for="(aimodel, i) in aimodels.results"
                     :key="i"
@@ -59,7 +60,6 @@
                                 {{ aimodel.created_at }}
                             </v-card-subtitle>
 
-
                             <v-card-actions>
                                 <v-spacer></v-spacer>
                                 <v-btn
@@ -82,14 +82,14 @@
                                         </v-btn>
                                     </template>
                                     <v-list>
-                                        <v-list-item link @click="onEditAiModelButton(i)">
+                                        <v-list-item link @click.prevent="onEditAiModelButton(i)">
                                             <v-icon left>
                                                 mdi-pencil
                                             </v-icon>
                                             <v-list-item-title>{{ $t('common.edit') }}</v-list-item-title>
                                         </v-list-item>
                                         <v-divider></v-divider>
-                                        <v-list-item link @click="onDeleteAiModelButton(i)">
+                                        <v-list-item link @click.prevent="onDeleteAiModelButton(i)">
                                             <v-icon left>
                                                 mdi-delete
                                             </v-icon>
