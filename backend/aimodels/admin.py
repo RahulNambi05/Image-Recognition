@@ -24,6 +24,14 @@ class ContractAdmin(admin.ModelAdmin):
     # 検索に利用する項目
     search_fields = ['company_name', 'company_name_kana']
 
+
+# AIモデルインラインクラス
+# AiModelClass
+class AiModelClassInlineAdmin(admin.StackedInline):
+
+    model=AiModelClass
+    extra = 1 
+
 # AIモデル
 # AiModel
 class AiModelAdmin(admin.ModelAdmin):
@@ -36,6 +44,8 @@ class AiModelAdmin(admin.ModelAdmin):
     # search fields
     # 検索に利用する項目
     search_fields = ['name', 'contract__company_name']
+
+    inlines = [AiModelClassInlineAdmin]
 
 # AIモデルクラス
 # AiModelClass
