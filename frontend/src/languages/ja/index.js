@@ -14,6 +14,8 @@ export default {
         basic_info: "基本情報",
         others: "その他",
         valid: "有効",
+        only_favorite: "お気に入りのみ",
+        recent_activities: "最近のアクティビティ",
     },
     appbar: {
         menus: {
