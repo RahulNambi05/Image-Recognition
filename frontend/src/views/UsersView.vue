@@ -44,17 +44,26 @@
                         </v-card-title>
                         <v-data-table
                             :headers="headers"
-                            :items="tableData"
+                            :items="users"
                             :search="search"
                             class="elevation-1"
                         >
+                            <!-- user name -->
+                            <template v-slot:[`item.last_name`]="{ item }">
+                                {{ item.last_name + " " + item.first_name }}
+                            </template>
+                            <!-- company name -->
+                            <template v-slot:[`item.contract`]="{ item }">
+                                {{ item.contract.company_name }}
+                            </template>
                             <!-- user autholity -->
-                            <template v-slot:[`item.is_admin`]="{ item }">
-                                {{ item.is_admin ? $t('user.admin') : $t('user.general') }}
+                            <template v-slot:[`item.is_staff`]="{ item }">
+                                {{ item.is_staff ? $t('user.admin') : $t('user.general') }}
                             </template>
                             <!-- set icon for edit or delete -->
                             <template v-slot:[`item.actions`]="{ item }">
                             <EditDeleteMenuView
+                                v-if="currentUser.id != item.id"
                                 @editItem="editUser(item)"
                                 @deleteItem="deleteConfirm(item)"
                             ></EditDeleteMenuView>
@@ -94,13 +103,6 @@ export default {
             // detail info dialog
             infoDialog: false,
             editUserIndex: -1,
-            editUserInfo: {
-                id: 0,
-                name: "",
-                company_name: "",
-                email: "",
-                is_admin: false,
-            },
             // delete dialog
             deleteDialog: false,
             deleteMessage: {title: this.$t('user.delete_dialog.title'), message: this.$t('user.delete_dialog.message'),},
@@ -108,26 +110,31 @@ export default {
             // data table setting
             search: '',
             headers: [
-                { text: this.$t('user.table_header.name'), align: 'start',value: 'name'},
-                { text: this.$t('user.table_header.company_name'), sortable: false, value: 'company_name' },
+                { text: this.$t('user.table_header.name'), align: 'start',value: 'last_name'},
+                { text: this.$t('user.table_header.company_name'), sortable: false, value: 'contract' },
                 { text: this.$t('user.table_header.email'), sortable: false, value: 'email' },
-                { text: this.$t('user.table_header.is_admin'), sortable: false, value: 'is_admin' },
+                { text: this.$t('user.table_header.is_admin'), sortable: false, value: 'is_staff' },
                 { text: '', sortable: false, value: 'actions', align: 'right' },
             ],
             tableData: [
                 // test data
                 {
                     id: 1,
-                    name: "aaaa",
+                    last_name: "aaaa",
+                    first_name: "bbbb",
                     company_name: "bbb company",
                     email: "admin@sample.com",
                     is_admin: true,
                 }
             ],
+            users: [],
+            editUserInfo: {},
+            currentUser: {},
         }
     },
     methods: {
         initialize() {
+            this.editUserIndex = -1;
             this.editUserInfo={
                 id: -1,
                 name: "",
@@ -139,38 +146,75 @@ export default {
         // information dialog event
         addUser() {
             this.initialize();
-            this.$refs.infoDialog.setInfo(this.editUserInfo)
-            this.infoDialog = true;
+            this.openInfoDialog();
         },
         editUser(item) {
-            this.editUserIndex = this.tableData.indexOf(item)
+            this.editUserIndex = this.users.indexOf(item)
             this.editUserInfo = Object.assign({}, item)
-            this.$refs.infoDialog.setInfo(this.editUserInfo)
-            this.infoDialog = true;
+            this.openInfoDialog();
         },
         saveInfo() {
             // save process
             if (this.editUserIndex > -1) {
-                Object.assign(this.tableData[this.editUserIndex], this.editUserInfo)
+                this.$store.dispatch('updateUser', this.editUserInfo.id, this.editUserInfo)
+                    .then(res => {
+                        console.log(res);
+                        Object.assign(this.users[this.editUserIndex], this.editUserInfo)
+                    })
+                    .catch(err => {
+                        console.log(err);
+                    })
             } else {
-                this.tableData.push(this.editUserInfo)
+                this.$store.dispatch('createUser', this.editUserInfo)
+                    .then(res => {
+                        console.log(res);
+                        this.users.push(res.data)
+                    })
+                    .catch(err => {
+                        console.log(err);
+                    })
             }
             this.closeInfoDialog();
+        },
+        openInfoDialog() {
+            this.$refs.infoDialog.setInfo(this.editUserInfo)
+            this.infoDialog = true;
         },
         closeInfoDialog() {
             this.infoDialog = false;
         },
         deleteUser() {
             // delete process
+            this.$store.dispatch('deleteUser', this.editUserInfo.id)
+                .then(res => {
+                    console.log(res);
+                    this.users.splice(this.editUserIndex, 1)
+                })
+                .catch(err => {
+                    console.log(err);
+                })
             this.closeDeleteDialog();
         },
-        deleteConfirm() {
+        deleteConfirm(item) {
+            this.editUserIndex = this.users.indexOf(item)
+            this.editUserInfo = Object.assign({}, item)
             this.deleteDialog = true;
         },
         closeDeleteDialog() {
             this.deleteDialog = false;
         },
-    }
+    },
+    created: function() {
+        this.$store.dispatch('fetchUsers')
+            .then(res => {
+                console.log(res);
+                this.users = res.data.results;
+            })
+            .catch(err => {
+                console.log(err);
+            })
+        this.currentUser = this.$store.getters.loggedInUser;
+    },
 }
 </script>
 

@@ -46,11 +46,13 @@ export default {
         setting: "利用者設定",
         certification: "認証",
         admin: "管理者",
-        general: "一般ユーザー",
+        general: "一般",
         delete_dialog: {
             title: "利用者削除",
             message: "選択された利用者を削除してもよろしいですか？",
-        }
+        },
+        last_name: "性",
+        first_name: "名",
     },
 
 	// system setting view
@@ -62,7 +64,7 @@ export default {
     // contract view
     contract: {
         table_header: {
-            contract_date: "請求日",
+            contract_date: "契約日",
             company_name: "会社名",
             user_num: "利用者数",
             model_num: "モデル数",
