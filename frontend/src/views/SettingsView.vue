@@ -2,11 +2,11 @@
     <v-main>
         <!-- Header -->
         <HeaderView></HeaderView>
-        <v-container>
+        <v-container class="px-16" fluid>
             <v-row>
                 <!-- left side menu -->
                 <v-col cols="2" xl="2" lg="2" md="2" sm="2" xs="2">
-                    <v-sheet elevation="2" min-height="40vh" rounded="lg"  class="pa-2">
+                    <v-sheet elevation="2" min-height="85vh" rounded="lg"  class="pa-2">
                         <v-list dense>
                             <v-subheader>{{ $t('appbar.menus.system_settings') }}</v-subheader>
                             <v-list-item-group

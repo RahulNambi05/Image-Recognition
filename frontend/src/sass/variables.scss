@@ -2,3 +2,7 @@
 $body-font-family: 'Noto Sans JP';
 $font-size-root: 18px;
 @import '~vuetify/src/styles/styles.sass';
+
+.v-application {
+    background-color: var(--v-background-base) !important;
+}

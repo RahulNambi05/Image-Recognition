@@ -1,5 +1,5 @@
 <template>
-    <v-sheet elevation="2" min-height="80vh" rounded="lg">
+    <v-sheet elevation="2" min-height="85vh" rounded="lg">
         <v-col>
             <v-btn color="primary" dark v-on:click="addContract">
                 {{ $t('common.create') }}

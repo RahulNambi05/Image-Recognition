@@ -4,10 +4,10 @@
         <!-- Header -->
         <HeaderView></HeaderView>
 
-        <v-container>
+        <v-container class="px-16" fluid>
             <v-sheet
                 elevation="2"
-                min-height="80vh"
+                min-height="85vh"
                 rounded="lg"
             >
                 <v-col>

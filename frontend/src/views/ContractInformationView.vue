@@ -5,12 +5,11 @@
             rounded="lg"
         >
             <!-- title -->
-            <v-card-title class="text-h5 font-weight-bold white--text primary">
+            <v-card-title class="text-h5 font-weight-bold">
                 {{ $t('contract.info') }}
             </v-card-title>
             <v-tabs
                 v-model="tab"
-                background-color="white"
             >
                 <v-tab
                     key="0"
@@ -131,8 +130,8 @@
                 <v-card-actions class="pa-4">
                 <v-switch
                     flat
+                    inset
                     :label="$t('common.valid')"
-                    color="primary"
                     hide-details
                     v-if="tab == 0"
                     class="pa-0 ma-0"

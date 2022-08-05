@@ -28,7 +28,6 @@
             {{ $t('common.ai_model_list')}}
             </div>
             <v-card
-                outlined
                 class="mt-2 d-flex flex-wrap justify-center"
                 >
                 <!-- AIモデル -->

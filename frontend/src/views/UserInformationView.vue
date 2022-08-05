@@ -5,12 +5,11 @@
             rounded="lg"
         >
             <!-- title -->
-            <v-card-title class="text-h5 font-weight-bold white--text primary">
+            <v-card-title class="text-h5 font-weight-bold">
                 {{ $t('user.setting') }}
             </v-card-title>
             <v-tabs
                 v-model="tab"
-                background-color="white"
             >
                 <v-tab
                     key="0"
@@ -62,8 +61,8 @@
                             <v-col>
                                 <v-switch
                                     flat
+                                    inset
                                     :label="$t('user.admin')"
-                                    color="primary"
                                     hide-details
                                     class="pa-0 ma-0"
                                     v-model="userData.is_staff"
