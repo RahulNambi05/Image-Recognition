@@ -58,7 +58,7 @@
                             >
                             </v-card-title>
                             <v-card-subtitle>
-                                {{ dateTimeString(aimodel.updated_at) }}
+                                {{ $t('common.updated_at') }} {{ dateTimeString(aimodel.updated_at) }}
                             </v-card-subtitle>
 
                             <v-card-actions>
@@ -103,13 +103,45 @@
                     </div>
                 </v-card>
             </v-sheet>
-            <v-text>{{ $t('common.recent_activities')}}</v-text>
+            {{ $t('common.recent_activities')}}
             <v-sheet
                 class="mt-2"
                 elevation="2"
                 min-height="50vh"
                 rounded="lg">
-                <!--  -->
+                <v-card>
+                    <v-card-title>
+                        <v-text-field
+                        v-model="search"
+                        append-icon="mdi-magnify"
+                        label="Search"
+                        ></v-text-field>
+                    </v-card-title>
+                    <v-data-table
+                        item-key="name"
+                        class="elevation-1"
+                        :loading="is_loading_activities"
+                        loading-text="Loading... Please wait"
+                        single-line
+                        hide-details
+                        :headers="headers"
+                        :items="predictions.results"
+                        >
+                        <template v-slot:[`item.thumbnail`]="{ item }" >
+                            <v-avatar
+                            class="ma-3"
+                            size="80"
+                            >
+                                <v-img :src="item.thumbnail"
+                                ></v-img>
+                            </v-avatar>
+                        </template>
+
+                        <template v-slot:[`item.created_at`]="{ item }" >
+                            {{ dateTimeString(item.created_at) }}
+                        </template>
+                    </v-data-table>
+                </v-card>
             </v-sheet>
         </v-container>
     </v-main>
@@ -126,16 +158,53 @@ export default {
     },
     computed: {
         ...mapState({
-            aimodels: state => state.aimodel.aimodels
+            aimodels: state => state.aimodel.aimodels,
+            predictions: state => state.prediction.predictions
         })
     },
     data: () => ({
+        search: "",
         only_favorite: false,
+        is_loading_ai_model: true,
+        is_loading_activities: true,
+        headers: [
+            {
+                text: 'サムネイル',
+                align: 'start',
+                sortable: false,
+                value: 'thumbnail',
+            },
+            {
+                text: 'created_at',
+                value: 'created_at'
+            },
+            {
+                text: 'ai_model',
+                value: 'ai_model'
+            },
+
+            {
+                text: 'file_name',
+                value: 'file_name'
+            },
+            {
+                text: 'created_by',
+                value: 'created_by'
+            },
+        ],
     }),
     mounted : function(){
         this.$store.dispatch('fetchAiModels')
         .then(res => {
             console.log(res);
+            this.$store.dispatch('fetchPredictions')
+                .then(res => {
+                    this.is_loading_activities = false
+                    console.log(res);
+            })
+            .catch(err => {
+                console.log(err);
+            })
         })
         .catch(err => {
             console.log(err);
@@ -155,8 +224,8 @@ export default {
             console.log(index)
         },
         dateTimeString(datetime) {
-            return this.$t('common.updated_at') + ": " +  dateTimeString(datetime)
-        }
+            return dateTimeString(datetime)
+        },
     }
 }
 </script>
