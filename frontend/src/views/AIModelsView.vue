@@ -4,35 +4,32 @@
         <!-- Header -->
         <HeaderView></HeaderView>
 
-        <v-container
-            fluid
-            >
-            <v-row>
-                <v-col>
+        <v-container class="px-16" fluid>
+            <div class="d-flex" flat>
                 <!-- 新規作成ボタン -->
+                <div class="align-self-center">
                     <v-btn
                         color="primary"
                         @click="onCreateAiModelButton"
                         >
                         {{ $t('common.create')}}
                     </v-btn>
-                </v-col>
-                <v-col
-                    justify="end"
-                    >
+                </div>
                 <!-- お気に入りのみ -->
-                <v-switch
-                    inset
-                    v-model="only_favorite"
-                    :label="$t('common.only_favorite')"
-                ></v-switch>
-                </v-col>
-            </v-row>
+                <div flat class="ml-auto">
+                    <v-switch
+                        inset
+                        v-model="only_favorite"
+                        :label="$t('common.only_favorite')"
+                    ></v-switch>
+                </div>
+            </div>
+            <div class="mt-5">
+            {{ $t('common.ai_model_list')}}
+            </div>
             <v-sheet
-                scrollable
-                class="mt-2 pa-1 d-flex flex-wrap justify-center"
+                class="mt-2 d-flex flex-wrap justify-center"
                 elevation="2"
-                min-height="40vh"
                 rounded="lg"
                 >
                 <!-- AIモデル -->
@@ -40,17 +37,27 @@
                     class="ma-2 justify-space-between"
                     v-for="(aimodel, i) in aimodels"
                     :key="i"
-                    max-width="400"
-                    min-width="400"
                     >
                     <div class="d-flex flex-no-wrap justify-space-between">
-                        <v-avatar
-                            class="ma-3"
-                            size="125"
-                            >
-                        <v-img
-                            :src="aimodel.thumbnail"></v-img>
-                        </v-avatar>
+
+                        <div v-if="aimodel.thumbnail">
+                            <v-avatar
+                                class="ma-3"
+                                size="125"
+                                >
+                                <v-img :src="aimodel.thumbnail" />
+                            </v-avatar>
+                        </div>
+                        <div v-else>
+                            <v-avatar
+                                class="ma-3"
+                                size="125"
+                                >
+                                NO IMAGE
+                            </v-avatar>
+                        </div>
+
+
                         <div>
                             <v-card-title
                                 class="text-h5"
@@ -103,11 +110,12 @@
                     </div>
                 </v-card>
             </v-sheet>
+            <div class="mt-10">
             {{ $t('common.recent_activities')}}
+            </div>
             <v-sheet
                 class="mt-2"
                 elevation="2"
-                min-height="50vh"
                 rounded="lg">
                 <v-card>
                     <v-card-title>

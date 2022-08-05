@@ -16,7 +16,8 @@ export default {
         valid: "有効",
         only_favorite: "お気に入りのみ",
         recent_activities: "最近のアクティビティ",
-        updated_at: "更新日時"
+        updated_at: "更新日時",
+        ai_model_list: "AIモデル一覧"
     },
     datetime: {
         justnow: "たった今",
