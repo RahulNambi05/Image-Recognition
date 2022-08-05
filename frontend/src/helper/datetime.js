@@ -1,13 +1,18 @@
 import Vue from 'vue'
-import moment from 'moment'
+import dayjs from 'dayjs'
 
+/**
+ * 日時文字列を返却する
+ * @param {*} datetime 日時文字列
+ * @returns 日時文字列
+ */
 export function dateTimeString(datetime) {
 
     // 現在日時
-    var now = moment()
+    var now = dayjs()
 
     // 経過時間ミリ秒を秒に変換
-    var d = moment(datetime)
+    var d = dayjs(datetime)
     var diff_sec = now.diff(d) / 1000
 
     if (diff_sec < 0) {
@@ -25,7 +30,7 @@ export function dateTimeString(datetime) {
     }
     // 12時間未満
     else if (diff_sec < 60*60*12) {
-        var diff_hours = Math.floor(diff_sec / 60*60)
+        var diff_hours = Math.floor(diff_sec / (60*60))
         return diff_hours.toString() + Vue.i18n.t('datetime.before_hours')
     }
 
@@ -34,5 +39,5 @@ export function dateTimeString(datetime) {
 
 export function dateString(datetime) {
 
-    return moment(datetime).format('YYYY/MM/DD')
+    return dayjs(datetime).format('YYYY/MM/DD')
 }
