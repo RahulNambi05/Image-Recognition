@@ -29,6 +29,10 @@ export function dateTimeString(datetime) {
         return diff_hours.toString() + Vue.i18n.t('datetime.before_hours')
     }
 
-    return d.format('YYYY-MM-DD HH:mm')
+    return d.format('YYYY/MM/DD HH:mm')
 }
 
+export function dateString(datetime) {
+
+    return moment(datetime).format('YYYY/MM/DD')
+}
