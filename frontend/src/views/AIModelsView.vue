@@ -27,10 +27,9 @@
             <div class="mt-5">
             {{ $t('common.ai_model_list')}}
             </div>
-            <v-sheet
+            <v-card
+                outlined
                 class="mt-2 d-flex flex-wrap justify-center"
-                elevation="2"
-                rounded="lg"
                 >
                 <!-- AIモデル -->
                 <v-card
@@ -109,14 +108,13 @@
                         </div>
                     </div>
                 </v-card>
-            </v-sheet>
+            </v-card>
             <div class="mt-10">
             {{ $t('common.recent_activities')}}
             </div>
-            <v-sheet
-                class="mt-2"
-                elevation="2"
-                rounded="lg">
+            <v-card
+                outlined
+                class="mt-2">
                 <v-card>
                     <v-card-title>
                         <v-text-field
@@ -127,7 +125,6 @@
                     </v-card-title>
                     <v-data-table
                         item-key="name"
-                        class="elevation-1"
                         :loading="is_loading_activities"
                         loading-text="Loading... Please wait"
                         single-line
@@ -155,7 +152,7 @@
                         </template>
                     </v-data-table>
                 </v-card>
-            </v-sheet>
+            </v-card>
         </v-container>
     </v-main>
 </template>

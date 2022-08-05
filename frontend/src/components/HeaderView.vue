@@ -2,6 +2,7 @@
     <div>
         <v-app-bar app>
                 <v-img
+                    class="mr-2"
                     contain
                     max-height="50"
                     max-width="150"
@@ -45,6 +46,14 @@
 
                 <v-spacer></v-spacer>
 
+                <div class="align-self-center">
+                    <v-btn
+                        icon
+                        @click="toggleDarkTheme()"
+                        >
+                        <v-icon>{{ icon }}</v-icon>
+                        </v-btn>
+                </div>
                 {{ this.user.last_name }} {{ this.user.first_name }}
                 <v-menu offset-y>
                     <template v-slot:activator="{ on, attrs }">
@@ -85,7 +94,8 @@ export default {
     },
     data() {
         return {
-            user: {}
+            user: {},
+            icon: "mdi-theme-light-dark"
         }
     },
     methods: {
@@ -102,6 +112,10 @@ export default {
                     console.log(err);
                 })
         },
+        toggleDarkTheme() {
+            this.$vuetify.theme.dark = !this.$vuetify.theme.dark;
+            localStorage.setItem("theme", this.$vuetify.theme.dark);
+        }
     },
     created: function() {
         this.user = this.$store.getters.loggedInUser;

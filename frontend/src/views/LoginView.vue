@@ -1,16 +1,19 @@
 <template>
     <v-main>
         <v-container fluid>
-            <v-card class="mx-auto my-16" elevation="4" :loading=isLoading max-width="400">
-                <v-container>
+            <div class="mx-auto my-8" max-width="400">
+            <v-container>
                     <v-img
                         contain
                         height="120"
                         :src="require('../assets/logo.svg')">
                     </v-img>
                 </v-container>
+            </div>
 
-                <v-card-text class="mt-5 px-10 pt-5">
+            <v-card class="mx-auto my-8" elevation="4" :loading=isLoading max-width="400">
+
+                <v-card-text class="mt-5 px-10 pt-16">
                     <v-form>
                         <v-text-field
                             outlined
