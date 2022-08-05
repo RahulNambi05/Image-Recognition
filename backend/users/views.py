@@ -18,7 +18,7 @@ class UserViewSet(viewsets.ModelViewSet):
     serializer_class = UserSerializer
     permission_classes = [permissions.IsAuthenticated]
 
-    def get_queryset(self):    
+    def get_queryset(self):
         queryset = super(UserViewSet, self).get_queryset()
 
         # スーパーユーザーでない場合、ログインしているユーザーの契約に関するものだけを取得する
@@ -28,7 +28,11 @@ class UserViewSet(viewsets.ModelViewSet):
                 raise NotFound()
 
             queryset = queryset.filter(contract__id=self.request.user.contract.id)
-        
+        else:
+            contract_id = self.request.query_params.get('contract_id')
+            if contract_id:
+                queryset = queryset.filter(contract__id=contract_id)
+
         return queryset
 
     # 部分更新を有功にする

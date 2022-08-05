@@ -147,6 +147,23 @@ const actions = {
         })
     },
 
+    // ユーザー情報の取得
+    // get user data related to contract
+    fetchUsersFromContract: (context, contract_id) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/users/?contract_id=${contract_id}`
+
+            axios.get(url)
+                .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+
     // ユーザー情報の登録
     /*
         data = {
@@ -163,7 +180,7 @@ const actions = {
     createUser: (context, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/users/`
-            
+
             axios.post(url, data)
                 .then(res => {
                     resolve(res)
@@ -252,7 +269,7 @@ const actions = {
             rf_api_key": "[Roboflow API key]",
             subscription_id": "[Subscription key]"
         }
-            
+
     */
     createContract: (context, data) => {
         return new Promise((resolve, reject) => {
@@ -281,7 +298,7 @@ const actions = {
             rf_api_key": "[Roboflow API key]",
             subscription_id": "[Subscription key]"
         }
-            
+
     */
     updateContract: (context, contract_id, data) => {
         return new Promise((resolve, reject) => {
@@ -297,7 +314,7 @@ const actions = {
                 })
         })
     },
-    
+
     // 契約情報の削除
     deleteContract: (context, contract_id) => {
         return new Promise((resolve, reject) => {
