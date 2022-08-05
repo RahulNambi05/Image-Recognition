@@ -45,7 +45,7 @@
 
                 <v-spacer></v-spacer>
 
-                {{ this.user.name }}
+                {{ this.user.last_name }} {{ this.user.first_name }}
                 <v-menu offset-y>
                     <template v-slot:activator="{ on, attrs }">
 
