@@ -30,17 +30,16 @@
             </v-row>
             <v-sheet
                 scrollable
-                class="mt-2 pa-1 d-flex flex-wrap"
+                class="mt-2 pa-1 d-flex flex-wrap justify-center"
                 elevation="2"
                 min-height="40vh"
                 rounded="lg"
                 >
                 <v-card
-                    :to="{ name: 'aimodel' }"
-                    class="ma-2"
+                    class="ma-2 justify-space-between"
                     v-for="(aimodel, i) in aimodels.results"
                     :key="i"
-                    max-width="400"
+                    max-width="450"
                     >
                     <div class="d-flex flex-no-wrap justify-space-between">
                         <v-avatar
@@ -57,7 +56,7 @@
                             >
                             </v-card-title>
                             <v-card-subtitle>
-                                {{ aimodel.created_at }}
+                                {{ dateTimeString(aimodel.updated_at) }}
                             </v-card-subtitle>
 
                             <v-card-actions>
@@ -117,6 +116,7 @@
 <script>
 import HeaderView from '../components/HeaderView'
 import { mapState } from 'vuex'
+import { dateTimeString } from '../helper/datetime'
 
 export default {
     components: {
@@ -151,6 +151,9 @@ export default {
         },
         onDeleteAiModelButton(index) {
             console.log(index)
+        },
+        dateTimeString(datetime) {
+            return this.$t('common.updated_at') + ": " +  dateTimeString(datetime)
         }
     }
 }

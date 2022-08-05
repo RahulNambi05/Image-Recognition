@@ -16,6 +16,12 @@ export default {
         valid: "有効",
         only_favorite: "お気に入りのみ",
         recent_activities: "最近のアクティビティ",
+        updated_at: "更新日時"
+    },
+    datetime: {
+        justnow: "たった今",
+        before_minus: "分前",
+        before_hours: "時間前"
     },
     appbar: {
         menus: {
