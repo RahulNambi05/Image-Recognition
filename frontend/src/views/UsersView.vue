@@ -4,7 +4,7 @@
         <!-- Header -->
         <HeaderView></HeaderView>
 
-        <v-container fluid>
+        <v-container>
             <v-sheet
                 elevation="2"
                 min-height="80vh"

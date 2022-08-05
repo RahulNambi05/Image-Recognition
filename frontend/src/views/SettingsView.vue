@@ -2,7 +2,7 @@
     <v-main>
         <!-- Header -->
         <HeaderView></HeaderView>
-        <v-container fluid>
+        <v-container>
             <v-row>
                 <!-- left side menu -->
                 <v-col cols="2" xl="2" lg="2" md="2" sm="2" xs="2">

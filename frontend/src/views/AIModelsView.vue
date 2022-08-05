@@ -59,7 +59,7 @@
 
                         <div>
                             <v-card-title
-                                class="text-h5"
+
                                 v-text="aimodel.name"
                             >
                             </v-card-title>
