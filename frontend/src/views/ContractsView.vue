@@ -66,9 +66,9 @@
 
 <script>
 import ContractInformationView from './ContractInformationView'
-import EditDeleteMenuView from "../components/EditDeleteMenuView"
-import DeleteVerifyDialogView from "../components/DeleteVerifyDialogView"
-import dayjs from 'dayjs';
+import EditDeleteMenuView from '../components/EditDeleteMenuView'
+import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
+import { dateString } from '../helper/datetime'
 
 export default {
     name: 'Contracts',
@@ -173,7 +173,7 @@ export default {
             this.deleteDialog = false;
         },
         formtDatte(date) {
-            return dayjs(date).format('YYYY/MM/DD');
+            return dateString(date);
         },
     },
 

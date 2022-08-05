@@ -89,8 +89,8 @@
 import { mapState } from 'vuex'
 import HeaderView from '../components/HeaderView'
 import UserInformationView from './UserInformationView'
-import EditDeleteMenuView from "../components/EditDeleteMenuView"
-import DeleteVerifyDialogView from "../components/DeleteVerifyDialogView"
+import EditDeleteMenuView from '../components/EditDeleteMenuView'
+import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 
 export default {
     components: {
