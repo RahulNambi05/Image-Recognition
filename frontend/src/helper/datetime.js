@@ -30,7 +30,7 @@ export function dateTimeString(datetime) {
     }
     // 12時間未満
     else if (diff_sec < 60*60*12) {
-        var diff_hours = Math.floor(diff_sec / 60*60)
+        var diff_hours = Math.floor(diff_sec / (60*60))
         return diff_hours.toString() + Vue.i18n.t('datetime.before_hours')
     }
 

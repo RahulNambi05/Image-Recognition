@@ -40,9 +40,9 @@ const actions = {
 
     // 推論の生成
     // create prediction
-    
+
     /* data サンプル
-    
+
         data = {
             ai_model": "780883b1-2fe7-4ed6-9726-f4b2a512a8a1",
             file_name": "〇〇物件",
@@ -65,10 +65,10 @@ const actions = {
             rf_uploaded": false,
             image": [画像ファイル],
         }
-    
+
     */
 
-    createAiModel: (context, data) => {
+    createPrediction: (context, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/predictions/`
 
