@@ -95,7 +95,7 @@ export default {
                 { text: this.$t('contract.table_header.model_num'), sortable: false, value: 'ai_model_max' },
                 { text: '', sortable: false, value: 'actions', align: 'right' },
             ],
-            contract: [],
+            contracts: [],
             editContractInfo: {},
         }
     },
