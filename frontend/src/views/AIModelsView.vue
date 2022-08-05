@@ -35,11 +35,13 @@
                 min-height="40vh"
                 rounded="lg"
                 >
+                <!-- AIモデル -->
                 <v-card
                     class="ma-2 justify-space-between"
                     v-for="(aimodel, i) in aimodels.results"
                     :key="i"
-                    max-width="450"
+                    max-width="400"
+                    min-width="400"
                     >
                     <div class="d-flex flex-no-wrap justify-space-between">
                         <v-avatar
