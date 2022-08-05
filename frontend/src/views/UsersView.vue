@@ -86,10 +86,11 @@
 </template>
 
 <script>
+import { mapState } from 'vuex'
 import HeaderView from '../components/HeaderView'
 import UserInformationView from './UserInformationView'
-import EditDeleteMenuView from "../components/EditDeleteMenuView"
-import DeleteVerifyDialogView from "../components/DeleteVerifyDialogView"
+import EditDeleteMenuView from '../components/EditDeleteMenuView'
+import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 
 export default {
     components: {
@@ -97,6 +98,11 @@ export default {
         UserInformationView,
         EditDeleteMenuView,
         DeleteVerifyDialogView,
+    },
+    computed: {
+        ...mapState({
+            currentUser: state => state.account.loggedInUser
+        })
     },
     data() {
         return {
@@ -116,31 +122,18 @@ export default {
                 { text: this.$t('user.table_header.is_admin'), sortable: false, value: 'is_staff' },
                 { text: '', sortable: false, value: 'actions', align: 'right' },
             ],
-            tableData: [
-                // test data
-                {
-                    id: 1,
-                    last_name: "aaaa",
-                    first_name: "bbbb",
-                    company_name: "bbb company",
-                    email: "admin@sample.com",
-                    is_admin: true,
-                }
-            ],
             users: [],
             editUserInfo: {},
-            currentUser: {},
         }
     },
     methods: {
         initialize() {
             this.editUserIndex = -1;
             this.editUserInfo={
-                id: -1,
-                name: "",
-                company_name: "",
-                email: "",
-                is_admin: false,
+                last_name: '',
+                first_name: '',
+                email: '',
+                is_staff: false,
             };
         },
         // information dialog event
@@ -177,7 +170,8 @@ export default {
             this.closeInfoDialog();
         },
         openInfoDialog() {
-            this.$refs.infoDialog.setInfo(this.editUserInfo)
+            this.$refs.infoDialog.setInfo(this.editUserInfo);
+            this.$refs.infoDialog.tab = 0;
             this.infoDialog = true;
         },
         closeInfoDialog() {
@@ -213,7 +207,6 @@ export default {
             .catch(err => {
                 console.log(err);
             })
-        this.currentUser = this.$store.getters.loggedInUser;
     },
 }
 </script>

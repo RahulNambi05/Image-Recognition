@@ -107,7 +107,7 @@
                             </v-btn>
                             <v-data-table
                                 :headers="headers"
-                                :items="tableData"
+                                :items="users"
                                 class="elevation-1"
                             >
                                 <!-- user autholity -->
@@ -165,8 +165,8 @@
 
 <script>
 import UserInformationView from './UserInformationView'
-import EditDeleteMenuView from "../components/EditDeleteMenuView"
-import DeleteVerifyDialogView from "../components/DeleteVerifyDialogView"
+import EditDeleteMenuView from '../components/EditDeleteMenuView'
+import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 
 export default {
     components: {
@@ -181,82 +181,49 @@ export default {
             infoDialog: false,
             editContractInfo: this.editItem,
             editUserIndex: -1,
-            editUserInfo: {
-                id: 0,
-                name: "",
-                company_name: "",
-                email: "",
-                is_admin: false,
-            },
             // delete dialog
             deleteDialog: false,
             deleteMessage: {title: this.$t('user.delete_dialog.title'), message: this.$t('user.delete_dialog.message'),},
-            tabTransition: "fade",
-            tabMinHeight: "17rem",
+            tabTransition: 'fade',
+            tabMinHeight: '17rem',
             tab: 0,
             headers: [
-                { text: this.$t('user.table_header.name'), align: 'start',value: 'name'},
+                { text: this.$t('user.table_header.name'), align: 'start',value: 'last_name'},
                 { text: this.$t('user.table_header.email'), sortable: false, value: 'email' },
-                { text: this.$t('user.table_header.is_admin'), sortable: false, value: 'is_admin' },
+                { text: this.$t('user.table_header.is_admin'), sortable: false, value: 'is_staff' },
                 { text: '', sortable: false, value: 'actions' },
             ],
-            tableData: [
-                // test data
-                {
-                    id: 1,
-                    name: "aaa",
-                    company_name: "bbb company",
-                    email: "admin@sample.com",
-                    is_admin: true,
-                },
-                {
-                    id: 2,
-                    name: "bbb",
-                    company_name: "bbb company",
-                    email: "user1@sample.com",
-                    is_admin: false,
-                },
-                {
-                    id: 3,
-                    name: "ccc",
-                    company_name: "bbb company",
-                    email: "user2@sample.com",
-                    is_admin: false,
-                },
-                {
-                    id: 4,
-                    name: "ddd",
-                    company_name: "bbb company",
-                    email: "user3@sample.com",
-                    is_admin: false,
-                },
-            ],
+            users: {},
+            editUserInfo: {},
         }
     },
     methods: {
         initialize() {
+            this.editUserIndex = -1,
             this.editUserInfo={
-                id: -1,
-                name: "",
-                company_name: "",
-                email: "",
-                is_admin: false,
+                last_name: '',
+                first_name: '',
+                email: '',
+                is_staff: true,
             };
         },
         // information dialog event
         addUser() {
             this.initialize();
-            this.$refs.userInfonfoDialog.setInfo(this.editUserInfo)
-            this.infoDialog = true;
+            this.openUserDialog();
         },
         editUser(item) {
-            this.editUserIndex = this.tableData.indexOf(item)
+            this.editUserIndex = this.users.indexOf(item)
             this.editUserInfo = Object.assign({}, item)
-            this.$refs.userInfonfoDialog.setInfo(this.editUserInfo)
-            this.infoDialog = true;
+            this.openUserDialog();
         },
         saveUser() {
             this.infoDialog = false;
+        },
+        openUserDialog() {
+            this.$refs.userInfonfoDialog.setInfo(this.editUserInfo)
+            this.$refs.userInfonfoDialog.tab = 0;
+            this.infoDialog = true;
         },
         closeUserDialog() {
             this.infoDialog = false;
@@ -274,6 +241,7 @@ export default {
         setInfo(info) {
             // set information to display
             this.editContractInfo = info;
+            this.getUserFromContract();
         },
         saveInfo () {
             // send save event to parent
@@ -283,7 +251,18 @@ export default {
             // send close event to parent
             this.$emit('closeInfo');
         },
-    }
+        getUserFromContract() {
+            this.$store.dispatch('fetchUsersFromContract', this.editContractInfo.id)
+                .then(res => {
+                    console.log(res);
+                    this.users = res.data.results;
+                })
+                .catch(err => {
+                    console.log(err);
+                    this.users = {};
+                })
+        }
+    },
 }
 </script>
 

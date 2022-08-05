@@ -66,9 +66,9 @@
 
 <script>
 import ContractInformationView from './ContractInformationView'
-import EditDeleteMenuView from "../components/EditDeleteMenuView"
-import DeleteVerifyDialogView from "../components/DeleteVerifyDialogView"
-import dayjs from 'dayjs';
+import EditDeleteMenuView from '../components/EditDeleteMenuView'
+import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
+import { dateString } from '../helper/datetime'
 
 export default {
     name: 'Contracts',
@@ -95,7 +95,7 @@ export default {
                 { text: this.$t('contract.table_header.model_num'), sortable: false, value: 'ai_model_max' },
                 { text: '', sortable: false, value: 'actions', align: 'right' },
             ],
-            contract: [],
+            contracts: [],
             editContractInfo: {},
         }
     },
@@ -103,12 +103,9 @@ export default {
         initialize() {
             this.editContractIndex = -1;
             this.editContractInfo={
-                /*
-                id: -1,
-                created_at: "",
-                company_name: "",
-                company_name_kana: "",
-                */
+                created_at: '',
+                company_name: '',
+                company_name_kana: '',
                 user_max: 5,
                 ai_model_max: 5,
             };
@@ -148,6 +145,7 @@ export default {
         },
         openInfoDialog() {
             this.$refs.infoDialog.setInfo(this.editContractInfo)
+            this.$refs.infoDialog.tab = 0;
             this.infoDialog = true;
         },
         closeInfoDialog() {
@@ -175,7 +173,7 @@ export default {
             this.deleteDialog = false;
         },
         formtDatte(date) {
-            return dayjs(date).format('YYYY/MM/DD');
+            return dateString(date);
         },
     },
 
