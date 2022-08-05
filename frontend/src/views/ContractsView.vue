@@ -103,12 +103,9 @@ export default {
         initialize() {
             this.editContractIndex = -1;
             this.editContractInfo={
-                /*
-                id: -1,
-                created_at: "",
-                company_name: "",
-                company_name_kana: "",
-                */
+                created_at: '',
+                company_name: '',
+                company_name_kana: '',
                 user_max: 5,
                 ai_model_max: 5,
             };
@@ -148,6 +145,7 @@ export default {
         },
         openInfoDialog() {
             this.$refs.infoDialog.setInfo(this.editContractInfo)
+            this.$refs.infoDialog.tab = 0;
             this.infoDialog = true;
         },
         closeInfoDialog() {
