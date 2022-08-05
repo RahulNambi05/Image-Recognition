@@ -1,5 +1,5 @@
 <template>
-    <v-main class="grey lighten-3">
+    <v-main>
         <v-container fluid>
             <v-card class="mx-auto my-16" elevation="4" :loading=isLoading max-width="400">
                 <v-container>

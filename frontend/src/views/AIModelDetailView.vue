@@ -1,7 +1,7 @@
 <template>
     <div>
         <HeaderView></HeaderView>
-        <v-main class="grey lighten-3">
+        <v-main>
             <v-container>
                 <v-row>
                     <v-col cols="2">
@@ -17,7 +17,7 @@
 
                                 <v-divider class="my-2"></v-divider>
 
-                                <v-list-item link color="grey lighten-4">
+                                <v-list-item link>
                                     <v-list-item-content>
                                         <v-list-item-title>
                                             Refresh

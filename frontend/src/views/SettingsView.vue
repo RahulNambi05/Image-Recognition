@@ -1,5 +1,5 @@
 <template>
-    <v-main class="grey lighten-3">
+    <v-main>
         <!-- Header -->
         <HeaderView></HeaderView>
         <v-container fluid>

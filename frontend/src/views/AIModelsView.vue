@@ -1,5 +1,5 @@
 <template>
-    <v-main class="grey lighten-3">
+    <v-main>
 
         <!-- Header -->
         <HeaderView></HeaderView>
@@ -38,7 +38,7 @@
                 <!-- AIモデル -->
                 <v-card
                     class="ma-2 justify-space-between"
-                    v-for="(aimodel, i) in aimodels.results"
+                    v-for="(aimodel, i) in aimodels"
                     :key="i"
                     max-width="400"
                     min-width="400"
@@ -125,8 +125,9 @@
                         single-line
                         hide-details
                         :headers="headers"
-                        :items="predictions.results"
+                        :items="predictions"
                         >
+                        <!-- サムネイル thumbnail -->
                         <template v-slot:[`item.thumbnail`]="{ item }" >
                             <v-avatar
                             class="ma-3"
@@ -136,9 +137,13 @@
                                 ></v-img>
                             </v-avatar>
                         </template>
-
+                        <!-- 作成日 created_at -->
                         <template v-slot:[`item.created_at`]="{ item }" >
                             {{ dateTimeString(item.created_at) }}
+                        </template>
+                        <!-- AI モデル名 ai model name -->
+                        <template v-slot:[`item.ai_model`]="{ item }" >
+                            {{ getAiModelName(item.ai_model) }}
                         </template>
                     </v-data-table>
                 </v-card>
@@ -158,8 +163,8 @@ export default {
     },
     computed: {
         ...mapState({
-            aimodels: state => state.aimodel.aimodels,
-            predictions: state => state.prediction.predictions
+            aimodels: state => state.aimodel.aimodels.results,
+            predictions: state => state.prediction.predictions.results
         })
     },
     data: () => ({
@@ -226,6 +231,10 @@ export default {
         dateTimeString(datetime) {
             return dateTimeString(datetime)
         },
+        getAiModelName(ai_model_id) {
+            var filtered_models = this.aimodels.filter(ai_model => ai_model.id == ai_model_id)
+            return filtered_models.length == 1 ? filtered_models[0].name : ""
+        }
     }
 }
 </script>

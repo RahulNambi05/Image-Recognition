@@ -1,6 +1,6 @@
 <template>
     <div>
-        <v-app-bar app color="white">
+        <v-app-bar app>
                 <v-img
                     contain
                     max-height="50"
