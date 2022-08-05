@@ -2,8 +2,6 @@
     <v-menu transition="fade-transition">
       <template v-slot:activator="{ on, attrs }">
         <v-btn
-            dark
-            color="black"
             v-bind="attrs"
             v-on="on"
             icon
