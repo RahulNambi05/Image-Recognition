@@ -36,14 +36,22 @@
                             <v-col>
                                 <v-row>
                                     <v-text-field
-                                        single-line
-                                        :label="$t('user.table_header.name')"
+                                        :label="$t('user.last_name')"
                                         outlined
                                         class="ma-2"
-                                        v-model="userData.name"
+                                        v-model="userData.last_name"
                                     ></v-text-field>
                                     <v-text-field
-                                        single-line
+                                        :label="$t('user.first_name')"
+                                        outlined
+                                        class="ma-2"
+                                        v-model="userData.first_name"
+                                    ></v-text-field>
+                                </v-row>
+                            </v-col>
+                            <v-col>
+                                <v-row>
+                                    <v-text-field
                                         :label="$t('user.table_header.email')"
                                         outlined
                                         class="ma-2"
@@ -58,7 +66,7 @@
                                     color="primary"
                                     hide-details
                                     class="pa-0 ma-0"
-                                    v-model="userData.is_admin"
+                                    v-model="userData.is_staff"
                                 ></v-switch>
                             </v-col>
                         </v-card-text>
@@ -75,13 +83,12 @@
                             <v-col>
                                 <v-row>
                                     <v-text-field
-                                        single-line
                                         :label="$t('common.password')"
                                         outlined
                                         class="ma-2"
+                                        v-model="userData.password"
                                     ></v-text-field>
                                     <v-text-field
-                                        single-line
                                         :label="$t('common.password_confirm')"
                                         outlined
                                         class="ma-2"
@@ -113,7 +120,7 @@ export default {
         return {
             // effect to display tab
             tabTransition: "fade",
-            tabMinHeight: "17rem",
+            tabMinHeight: "18rem",
             // initialize tab index
             tab: 0,
             userData: this.editItem,

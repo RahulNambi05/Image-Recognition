@@ -34,10 +34,14 @@
                 </v-card-title>
                 <v-data-table
                     :headers="headers"
-                    :items="tableData"
+                    :items="contracts"
                     :search="search"
                     class="elevation-1"
                 >
+                    <!-- contract date -->
+                    <template v-slot:[`item.created_at`]="{ item }">
+                        {{ formtDatte(item.created_at) }}
+                    </template>
                     <!-- set icon for edit or delete -->
                     <template v-slot:[`item.actions`]="{ item }">
                         <EditDeleteMenuView
@@ -64,6 +68,7 @@
 import ContractInformationView from './ContractInformationView'
 import EditDeleteMenuView from "../components/EditDeleteMenuView"
 import DeleteVerifyDialogView from "../components/DeleteVerifyDialogView"
+import dayjs from 'dayjs';
 
 export default {
     name: 'Contracts',
@@ -80,14 +85,6 @@ export default {
             // delete dialog
             deleteDialog: false,
             deleteMessage: {title: this.$t('contract.delete_dialog.title'), message: this.$t('contract.delete_dialog.message'),},
-            editContractInfo: {
-                id: -1,
-                created_at: "",
-                company_name: "",
-                company_name_kana: "",
-                user_max: 5,
-                ai_model_max: 5,
-            },
             // data table setting
             search: '',
             headers: [
@@ -98,26 +95,20 @@ export default {
                 { text: this.$t('contract.table_header.model_num'), sortable: false, value: 'ai_model_max' },
                 { text: '', sortable: false, value: 'actions', align: 'right' },
             ],
-            tableData: [
-                // test data
-                {
-                    id: 1,
-                    created_at: "2022-07-25 12:00:00",
-                    company_name: "bbbcompany",
-                    company_name_kana: "bbb株式会社",
-                    user_max: 5,
-                    ai_model_max: 5,
-                },
-            ],
+            contract: [],
+            editContractInfo: {},
         }
     },
     methods: {
         initialize() {
+            this.editContractIndex = -1;
             this.editContractInfo={
+                /*
                 id: -1,
                 created_at: "",
                 company_name: "",
                 company_name_kana: "",
+                */
                 user_max: 5,
                 ai_model_max: 5,
             };
@@ -125,18 +116,39 @@ export default {
         // information dialog event
         addContract() {
             this.initialize();
-            this.$refs.infoDialog.setInfo(this.editContractInfo)
-            this.infoDialog = true;
+            this.openInfoDialog();
         },
         editContract(item) {
-            this.editContractIndex = this.tableData.indexOf(item)
+            this.editContractIndex = this.contracts.indexOf(item)
             this.editContractInfo = Object.assign({}, item)
-            this.$refs.infoDialog.setInfo(this.editContractInfo)
-            this.infoDialog = true;
+            this.openInfoDialog();
         },
         saveInfo() {
             // save process
+            if (this.editContractIndex > -1) {
+                this.$store.dispatch('updateContract', this.editContractInfo.id, this.editContractInfo)
+                    .then(res => {
+                        console.log(res);
+                        Object.assign(this.contracts[this.editContractIndex], this.editContractInfo)
+                    })
+                    .catch(err => {
+                        console.log(err);
+                    })
+            } else {
+                this.$store.dispatch('createContract', this.editContractInfo)
+                    .then(res => {
+                        console.log(res);
+                        this.contracts.push(res.data)
+                    })
+                    .catch(err => {
+                        console.log(err);
+                    })
+            }
             this.closeInfoDialog();
+        },
+        openInfoDialog() {
+            this.$refs.infoDialog.setInfo(this.editContractInfo)
+            this.infoDialog = true;
         },
         closeInfoDialog() {
             this.infoDialog = false;
@@ -144,15 +156,39 @@ export default {
 
         deleteContract() {
             // delete process
+            this.$store.dispatch('deleteContract', this.editContractInfo.id)
+                .then(res => {
+                    console.log(res);
+                    this.contracts.splice(this.editContractIndex, 1)
+                })
+                .catch(err => {
+                    console.log(err);
+                })
             this.closeDeleteDialog();
         },
-        deleteConfirm() {
+        deleteConfirm(item) {
+            this.editContractIndex = this.contracts.indexOf(item)
+            this.editContractInfo = Object.assign({}, item)
             this.deleteDialog = true;
         },
         closeDeleteDialog() {
             this.deleteDialog = false;
         },
-    }
+        formtDatte(date) {
+            return dayjs(date).format('YYYY/MM/DD');
+        },
+    },
+
+    created: function() {
+        this.$store.dispatch('fetchContracts')
+            .then(res => {
+                console.log(res);
+                this.contracts = res.data.results;
+            })
+            .catch(err => {
+                console.log(err);
+            })
+    },
 }
 </script>
 

@@ -41,14 +41,12 @@
                             <v-col>
                                 <v-row>
                                     <v-text-field
-                                        single-line
                                         :label="$t('contract.table_header.company_name')"
                                         outlined
                                         class="ma-2"
                                         v-model="editContractInfo.company_name"
                                     ></v-text-field>
                                     <v-text-field
-                                        single-line
                                         :label="$t('contract.company_name_kana')"
                                         outlined
                                         class="ma-2"
@@ -59,14 +57,12 @@
                             <v-col>
                                 <v-row>
                                     <v-text-field
-                                        single-line
                                         :label="$t('contract.table_header.model_num')"
                                         outlined
                                         class="ma-2"
                                         v-model="editContractInfo.ai_model_max"
                                     ></v-text-field>
                                     <v-text-field
-                                        single-line
                                         :label="$t('contract.table_header.user_num')"
                                         outlined
                                         class="ma-2"
@@ -88,7 +84,6 @@
                             <v-col cols="6">
                                 <v-row>
                                     <v-text-field
-                                        single-line
                                         :label="$t('contract.rf_api_key')"
                                         outlined
                                         class="ma-2"
@@ -141,6 +136,7 @@
                     hide-details
                     v-if="tab == 0"
                     class="pa-0 ma-0"
+                    v-model="editContractInfo.is_active"
                 ></v-switch>
                 <v-spacer></v-spacer>
                 <v-btn color="primary" @click="saveInfo"> {{ $t('common.save') }} </v-btn>

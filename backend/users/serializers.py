@@ -3,11 +3,12 @@ from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import Group
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from aimodels.serializers.contract import ContractSerializer
 
 # User serializer
 # ユーザー用シリアライザー
 class UserSerializer(serializers.ModelSerializer):
-    
+
     class Meta:
         model = CustomUser
         fields = ['id', 'last_name', 'first_name', 'email', 'password', \
@@ -24,6 +25,13 @@ class UserSerializer(serializers.ModelSerializer):
         make password hash
         """
         return make_password(value)
+
+    def to_representation(self, instance):
+        ret = super().to_representation(instance)
+        # 契約情報を追加
+        # add contract
+        ret['contract'] = ContractSerializer(instance=instance.contract).data
+        return ret
 
 # Group serializer
 # グループ用シリアライザー
