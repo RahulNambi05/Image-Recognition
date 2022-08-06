@@ -119,13 +119,13 @@
                         <v-text-field
                         v-model="search"
                         append-icon="mdi-magnify"
-                        label="Search"
+                        :label="$t('common.search')"
                         ></v-text-field>
                     </v-card-title>
                     <v-data-table
                         item-key="name"
                         :loading="is_loading_activities"
-                        loading-text="Loading... Please wait"
+                        :loading-text="$t('common.plrease_wait_now_loading')"
                         single-line
                         hide-details
                         :headers="headers"
@@ -171,37 +171,45 @@ export default {
             predictions: state => state.prediction.predictions.results
         })
     },
-    data: () => ({
-        search: "",
-        only_favorite: false,
-        is_loading_ai_model: true,
-        is_loading_activities: true,
-        headers: [
-            {
-                text: 'サムネイル',
-                align: 'start',
-                sortable: false,
-                value: 'thumbnail',
-            },
-            {
-                text: 'created_at',
-                value: 'created_at'
-            },
-            {
-                text: 'ai_model',
-                value: 'ai_model'
-            },
+    data() {
+        return {
+            only_favorite: false,
+            is_loading_ai_model: true,
+            is_loading_activities: true,
+            search: "",
+            headers: [
+                {
+                    text: this.$t('common.thumbnail'),
+                    align: 'start',
+                    sortable: false,
+                    value: 'thumbnail',
+                },
+                {
+                    text: this.$t('common.ai_model_name'),
+                    value: 'ai_model'
+                },
 
-            {
-                text: 'file_name',
-                value: 'file_name'
-            },
-            {
-                text: 'created_by',
-                value: 'created_by'
-            },
-        ],
-    }),
+                {
+                    text: this.$t('common.file_name'),
+                    value: 'file_name'
+                },
+                {
+                    text: this.$t('common.datetime'),
+                    value: 'created_at'
+                },
+                {
+                    text: this.$t('common.created_by'),
+                    value: 'created_by'
+                },
+                {
+                    text: '',
+                    sortable: false,
+                    value: 'actions',
+                    align: 'right'
+                },
+            ],
+        }
+    },
     mounted : function(){
         this.$store.dispatch('fetchAiModels')
         .then(res => {

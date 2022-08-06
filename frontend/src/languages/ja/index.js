@@ -16,8 +16,16 @@ export default {
         valid: "有効",
         only_favorite: "お気に入りのみ",
         recent_activities: "最近のアクティビティ",
+        datetime: "日時",
         updated_at: "更新日時",
-        ai_model_list: "AIモデル一覧"
+        created_at: "登録日時",
+        updated_by: "更新者",
+        created_by: "登録者",
+        thumbnail: "サムネイル",
+        ai_model_list: "AIモデル一覧",
+        ai_model_name: "AIモデル名",
+        plrease_wait_now_loading: "読み込み中です。少々お待ちください。",
+        file_name: "ファイル名"
     },
     datetime: {
         justnow: "たった今",
