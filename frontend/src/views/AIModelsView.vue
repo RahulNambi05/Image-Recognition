@@ -130,6 +130,7 @@
                         hide-details
                         :headers="headers"
                         :items="predictions"
+                        :search="search"
                         >
                         <!-- サムネイル thumbnail -->
                         <template v-slot:[`item.thumbnail`]="{ item }" >
