@@ -14,6 +14,7 @@ export default {
         basic_info: "基本情報",
         others: "その他",
         valid: "有効",
+        overview: "概要",
         only_favorite: "お気に入りのみ",
         recent_activities: "最近のアクティビティ",
         datetime: "日時",
@@ -22,8 +23,6 @@ export default {
         updated_by: "更新者",
         created_by: "登録者",
         thumbnail: "サムネイル",
-        ai_model_list: "AIモデル一覧",
-        ai_model_name: "AIモデル名",
         plrease_wait_now_loading: "読み込み中です。少々お待ちください。",
         file_name: "ファイル名"
     },
@@ -31,6 +30,22 @@ export default {
         justnow: "たった今",
         before_minus: "分前",
         before_hours: "時間前"
+    },
+    aimodel: {
+        settings: "AIモデル設定",
+        ai_model_list: "AIモデル一覧",
+        ai_model_name: "AIモデル名",
+        tab_baseinfo: "基本情報",
+        tab_modelfile: "モデルファイル",
+        tab_other: "その他",
+        tiling: "画像分割",
+        tiling_width: "幅",
+        tiling_height: "高さ"
+    },
+    roboflow: {
+        workspace_name:"Roboflow ワークスペース名",
+        project_name: "Roboflow プロジェクト名",
+        api_key : "Roboflow APIキー",
     },
     appbar: {
         menus: {

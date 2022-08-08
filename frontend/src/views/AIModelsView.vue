@@ -8,7 +8,7 @@
             <div class="d-flex" flat>
                 <!-- 新規作成ボタン -->
                 <div class="align-self-center">
-                    <v-btn color="primary" @click="onCreateAiModelButton">
+                    <v-btn color="primary" @click="onCreateAiModelButton()">
                         {{ $t('common.create') }}
                     </v-btn>
                 </div>
@@ -18,7 +18,7 @@
                 </div>
             </div>
             <div class="mt-5">
-                {{ $t('common.ai_model_list') }}
+                {{ $t('aimodel.ai_model_list') }}
             </div>
             <v-card class="mt-2 d-flex flex-wrap justify-center">
                 <!-- AIモデル -->
@@ -46,7 +46,7 @@
 
                             <v-card-actions>
                                 <v-spacer></v-spacer>
-                                <v-btn icon @click="onFavoriteAiModelButton(i)">
+                                <v-btn icon @click="onFavoriteAiModelButton(aimodel)">
                                     <v-icon color="orange">
                                         mdi-star
                                     </v-icon>
@@ -60,14 +60,14 @@
                                         </v-btn>
                                     </template>
                                     <v-list>
-                                        <v-list-item link @click.prevent="onEditAiModelButton(i)">
+                                        <v-list-item link @click.prevent="onEditAiModelButton(aimodel)">
                                             <v-icon left>
                                                 mdi-pencil
                                             </v-icon>
                                             <v-list-item-title>{{ $t('common.edit') }}</v-list-item-title>
                                         </v-list-item>
                                         <v-divider></v-divider>
-                                        <v-list-item link @click.prevent="onDeleteAiModelButton(i)">
+                                        <v-list-item link @click.prevent="onDeleteAiModelButton(aimodel)">
                                             <v-icon left>
                                                 mdi-delete
                                             </v-icon>
@@ -106,7 +106,7 @@
 
                         <!-- 削除ボタン delete button -->
                         <template v-slot:[`item.action`]="{ item }">
-                            <v-icon class="mr-2" @click="deleteActivity(item)">
+                            <v-icon class="mr-2" @click="onDeleteActivityButton(item)">
                                 mdi-delete
                             </v-icon>
                         </template>
@@ -114,6 +114,12 @@
                 </v-card>
             </v-card>
         </v-container>
+
+        <!-- AI Model information view-->
+        <AIModeInformationView
+            ref="aiModelDialog"
+            >
+        </AIModeInformationView>
     </v-main>
 </template>
 
@@ -121,10 +127,12 @@
 import HeaderView from '../components/HeaderView'
 import { mapState } from 'vuex'
 import { dateTimeString } from '../helper/datetime'
+import AIModeInformationView from '../components/AIModeInformationView.vue'
 
 export default {
     components: {
         HeaderView,
+        AIModeInformationView,
     },
     computed: {
         ...mapState({
@@ -146,7 +154,7 @@ export default {
                     value: 'thumbnail',
                 },
                 {
-                    text: this.$t('common.ai_model_name'),
+                    text: this.$t('aimodel.ai_model_name'),
                     value: 'ai_model_name'
                 },
 
@@ -189,28 +197,49 @@ export default {
             })
     },
     methods: {
-        onCreateAiModelButton() {
-            console.log("create new ai model")
-        },
-        onFavoriteAiModelButton(index) {
-            console.log(index)
-        },
-        onEditAiModelButton(index) {
-            console.log(index)
-        },
-        onDeleteAiModelButton(index) {
-            console.log(index)
-        },
         dateTimeString(datetime) {
             return dateTimeString(datetime)
         },
+        /*
         getAiModelName(ai_model_id) {
             var filtered_models = this.aimodels.filter(ai_model => ai_model.id == ai_model_id)
             return filtered_models.length == 1 ? filtered_models[0].name : ""
         },
-        deleteActivity(activity){
+        */
+        // AIモデル新規作成
+        // Create AI Model
+        onCreateAiModelButton() {
+            this.$refs.aiModelDialog.init_ai_model()
+            this.$refs.aiModelDialog.showDialog(true)
+            console.log("")
+        },
+        // AIモデル編集
+        // Edit AI Model
+        onEditAiModelButton(ai_model) {
+            this.$refs.aiModelDialog.setEditAiModel(ai_model)
+            this.$refs.aiModelDialog.showDialog(true)
+            console.log(ai_model)
+        },
+        // AIモデル削除
+        // Delete AI Model
+        onDeleteAiModelButton(ai_model) {
+            console.log(ai_model)
+        },
+        // AIモデル お気に入り
+        // Make AI Model Favorite
+        onFavoriteAiModelButton(ai_model) {
+            console.log(ai_model)
+        },
+        // 推論削除
+        // Delete AI Model
+        onDeleteActivityButton(activity) {
             console.log(activity)
+        },
+        // AIモデル編集ダイアログ OKボタン押下
+        onAiModelInformationOKButton(aimodel) {
+            console.log(aimodel)
         }
+
     }
 }
 </script>
