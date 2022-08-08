@@ -1,9 +1,10 @@
 from rest_framework import serializers
 from ..models.aimodel import AiModel
+from ..models.prediction import Prediction
 from . aimodelclass import AiModelClasselSerializer
 from . aimodelfile import AiModelFileSerializer
-from . annotation import AnnotationSerializer
 from django.conf import settings
+from users.models import CustomUser
 
 # AiModel serializer
 # AIモデル用シリアライザー
@@ -23,13 +24,29 @@ class AiModelSerializer(serializers.ModelSerializer):
         # add classes
         ret['classes'] = AiModelClasselSerializer(instance=instance.classes, many=True).data
         ret['model_files'] = AiModelFileSerializer(instance=instance.model_files, many=True).data
-        
-        # 最後のアノテーションのサムネイル画像を取得する
+
+        # 最後の推論のサムネイル画像を取得する
         # get last annotation image
-        annotations = AnnotationSerializer(instance=instance.annotations, many=True).data
-        if len(annotations):
-            ret['thumbnail'] = settings.SITE_URL + annotations[0]["thumbnail"]
+        last_prediction = Prediction.objects.filter(ai_model=instance).order_by('-created_at')
+        if last_prediction:
+            ret['thumbnail'] = settings.SITE_URL + str(last_prediction[0].thumbnail)
         else:
             ret['thumbnail'] = ""
+
+        # 登録者
+        # created_by
+        ret['created_by_name'] = ""
+        if instance.created_by:
+            created_user = CustomUser.objects.get(id=instance.created_by.id)
+            if created_user:
+                ret['created_by_name'] =  f"{created_user.last_name} {created_user.first_name}"
+
+        # 更新者
+        # updated_by
+        ret['updated_by_name'] = ""
+        if instance.updated_by:
+            updated_user = CustomUser.objects.get(id=instance.updated_by.id)
+            if created_user:
+                ret['updated_by_name'] =  f"{updated_user.last_name} {updated_user.first_name}"
 
         return ret
