@@ -103,10 +103,6 @@
                         <template v-slot:[`item.created_at`]="{ item }">
                             {{ dateTimeString(item.created_at) }}
                         </template>
-                        <!-- AI モデル名 ai model name -->
-                        <template v-slot:[`item.ai_model`]="{ item }">
-                            {{ getAiModelName(item.ai_model) }}
-                        </template>
 
                         <!-- 削除ボタン delete button -->
                         <template v-slot:[`item.action`]="{ item }">
@@ -151,7 +147,7 @@ export default {
                 },
                 {
                     text: this.$t('common.ai_model_name'),
-                    value: 'ai_model'
+                    value: 'ai_model_name'
                 },
 
                 {
@@ -164,7 +160,7 @@ export default {
                 },
                 {
                     text: this.$t('common.created_by'),
-                    value: 'created_by'
+                    value: 'created_by_name'
                 },
                 {
                     text: '',

@@ -29,7 +29,7 @@ class AiModelSerializer(serializers.ModelSerializer):
         # get last annotation image
         last_prediction = Prediction.objects.filter(ai_model=instance).order_by('-created_at')
         if last_prediction:
-            ret['thumbnail'] = settings.SITE_URL + str(last_prediction[0].thumbnail)
+            ret['thumbnail'] = settings.SITE_URL + settings.MEDIA_URL + str(last_prediction[0].thumbnail)
         else:
             ret['thumbnail'] = ""
 
