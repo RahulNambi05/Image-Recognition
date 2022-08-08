@@ -19,7 +19,18 @@
                             :placeholder="$t('aimodel.ai_model_name')"
                             outlined
                             :value="ai_model.name"
+                            :rules="requireRule"
                             >
+                            <template v-slot:label>
+                                {{ $t('aimodel.ai_model_name') }}
+                                <v-chip
+                                    x-small
+                                    color="red"
+                                    text-color="white"
+                                >
+                                {{ $t('common.required') }}
+                                </v-chip>
+                            </template>
                             </v-text-field>
                         <v-textarea
                             outlined

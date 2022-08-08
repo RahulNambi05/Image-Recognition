@@ -24,7 +24,8 @@ export default {
         created_by: "登録者",
         thumbnail: "サムネイル",
         plrease_wait_now_loading: "読み込み中です。少々お待ちください。",
-        file_name: "ファイル名"
+        file_name: "ファイル名",
+        required: "必須",
     },
     datetime: {
         justnow: "たった今",
