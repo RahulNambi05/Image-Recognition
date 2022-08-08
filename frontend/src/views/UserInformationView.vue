@@ -1,5 +1,5 @@
 <template>
-    <v-dialog :value="userInfo" max-width="500px" persistent>
+    <v-dialog :value="userInfo" max-width="600px" persistent>
         <v-card
             elevation="2"
             rounded="lg"

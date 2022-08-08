@@ -1,5 +1,5 @@
 <template>
-    <v-dialog :value="contractInfo" max-width="500px" persistent>
+    <v-dialog :value="contractInfo" max-width="600px" persistent>
         <v-card
             elevation="2"
             rounded="lg"
@@ -83,7 +83,7 @@
                             <v-col cols="6">
                                 <v-row>
                                     <v-text-field
-                                        :label="$t('contract.rf_api_key')"
+                                        :label="$t('roboflow.api_key')"
                                         outlined
                                         class="ma-2"
                                         v-model="editContractInfo.rf_api_key"
@@ -110,8 +110,8 @@
                                 class="elevation-1"
                             >
                                 <!-- user autholity -->
-                                <template v-slot:[`item.is_admin`]="{ item }">
-                                    {{ item.is_admin ? $t('user.admin') : $t('user.general') }}
+                                <template v-slot:[`item.is_staff`]="{ item }">
+                                    {{ item.is_staff ? $t('user.admin') : $t('user.general') }}
                                 </template>
                                 <!-- set icon for edit or delete -->
                                 <template v-slot:[`item.actions`]="{ item }">
@@ -240,6 +240,7 @@ export default {
         setInfo(info) {
             // set information to display
             this.editContractInfo = info;
+            this.users = [];
             this.getUserFromContract();
         },
         saveInfo () {
@@ -251,15 +252,17 @@ export default {
             this.$emit('closeInfo');
         },
         getUserFromContract() {
-            this.$store.dispatch('fetchUsersFromContract', this.editContractInfo.id)
-                .then(res => {
-                    console.log(res);
-                    this.users = res.data.results;
-                })
-                .catch(err => {
-                    console.log(err);
-                    this.users = {};
-                })
+            if (this.editContractInfo.id != '') {
+                this.$store.dispatch('fetchUsersFromContract', this.editContractInfo.id)
+                    .then(res => {
+                        console.log(res);
+                        this.users = res.data.results;
+                    })
+                    .catch(err => {
+                        console.log(err);
+                        this.users = {};
+                    })
+            }
         }
     },
 }

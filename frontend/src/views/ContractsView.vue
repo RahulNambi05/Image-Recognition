@@ -103,6 +103,7 @@ export default {
         initialize() {
             this.editContractIndex = -1;
             this.editContractInfo={
+                id: '',
                 created_at: '',
                 company_name: '',
                 company_name_kana: '',
