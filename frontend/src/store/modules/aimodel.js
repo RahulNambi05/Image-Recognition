@@ -7,7 +7,9 @@ const state = {
     aimodels : {},
     // クラスペア
     // class pairs
-    classpairs: {}
+    classpairs: {},
+    // お気に入りAIモデル
+    favorite_aimodels: {}
 }
 
 const mutations = {
@@ -20,12 +22,18 @@ const mutations = {
     // save class pair to state
     setClasspairs: function(state, payload) {
         state.classpairs = payload
-    }
+    },
+    // お気に入りAIモデルのstateへ設定
+    // save favorite ai models to state
+    setFavoriteAiModels: function(state, payload) {
+        state.favorite_aimodels = payload
+    },
 }
 
 const getters = {
     aimodels: (state) => state.aimodels,
     classpairs: (state) => state.classpairs,
+    favorite_aimodels:  (state) => state.favorite_aimodels,
 }
 
 const actions = {
@@ -255,7 +263,7 @@ const actions = {
 
     // AIモデルファイルの生成
     // create ai model file
-    
+
     /* dataサンプル
 
         data = {
@@ -368,6 +376,24 @@ const actions = {
 
             axios.delete(url)
                 .then(res => {
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+
+    // お気に入りAIモデル一覧取得
+    // get favorite ai model list
+    fetchFavoriteAiModels: ({commit}) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/favoriteaimodels/`
+
+            axios.get(url)
+                .then(res => {
+                    commit('setFavoriteAiModels', res.data)
                     resolve(res)
                 })
                 .catch(err => {

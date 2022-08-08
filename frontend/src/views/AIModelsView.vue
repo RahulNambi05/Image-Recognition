@@ -20,7 +20,9 @@
             <div class="mt-5">
                 {{ $t('aimodel.ai_model_list') }}
             </div>
-            <v-card class="mt-2 d-flex flex-wrap justify-center">
+            <v-card
+                oulined
+                class="mt-2 d-flex flex-wrap justify-center">
                 <!-- AIモデル -->
                 <v-card
                     class="ma-2 justify-space-between"
@@ -66,17 +68,24 @@
                                     </template>
                                     <v-list>
                                         <v-list-item link @click.stop="onEditAiModelButton(aimodel)">
-                                            <v-icon left>
-                                                mdi-pencil
-                                            </v-icon>
-                                            <v-list-item-title>{{ $t('common.edit') }}</v-list-item-title>
+                                            <v-list-item-icon>
+                                                <v-icon>
+                                                    mdi-text-box-edit-outline
+                                                </v-icon>
+                                            </v-list-item-icon>
+                                            <v-list-item-content>
+                                                <v-list-item-title>{{ $t('common.edit') }}</v-list-item-title>
+                                            </v-list-item-content>
                                         </v-list-item>
-                                        <v-divider></v-divider>
                                         <v-list-item link @click.stop="onDeleteAiModelButton(aimodel)">
-                                            <v-icon left>
-                                                mdi-delete
-                                            </v-icon>
-                                            <v-list-item-title>{{ $t('common.delete') }}</v-list-item-title>
+                                            <v-list-item-icon>
+                                                <v-icon color="error">
+                                                    mdi-delete-outline
+                                                </v-icon>
+                                            </v-list-item-icon>
+                                            <v-list-item-content>
+                                                <v-list-item-title>{{ $t('common.delete') }}</v-list-item-title>
+                                            </v-list-item-content>
                                         </v-list-item>
                                     </v-list>
                                 </v-menu>
@@ -88,7 +97,7 @@
             <div class="mt-10">
                 {{ $t('common.recent_activities') }}
             </div>
-            <v-card outlined class="mt-2">
+            <v-card class="mt-2">
                 <v-card>
                     <v-card-title>
                         <v-spacer></v-spacer>
@@ -117,8 +126,8 @@
 
                         <!-- 削除ボタン delete button -->
                         <template v-slot:[`item.action`]="{ item }">
-                            <v-icon class="mr-2" @click.stop="onDeleteActivityButton(item)">
-                                mdi-delete
+                            <v-icon class="mr-2" color="error" @click.stop="onDeleteActivityButton(item)">
+                                mdi-delete-outline
                             </v-icon>
                         </template>
                     </v-data-table>
@@ -191,9 +200,15 @@ export default {
         }
     },
     mounted: function () {
+
+
+        // AIモデル取得
+        // fetch ai models
         this.$store.dispatch('fetchAiModels')
             .then(res => {
                 console.log(res);
+                // 推論一覧取得
+                // get predictions
                 this.$store.dispatch('fetchPredictions')
                     .then(res => {
                         this.is_loading_activities = false
