@@ -54,7 +54,11 @@
                             <v-card-actions>
                                 <v-spacer></v-spacer>
                                 <v-btn icon @click.stop="onFavoriteAiModelButton(aimodel)">
-                                    <v-icon color="orange">
+
+                                    <v-icon color="orange" v-if="isFavoriteAiModel(aimodel)">
+                                        mdi-star
+                                    </v-icon>
+                                    <v-icon v-else>
                                         mdi-star
                                     </v-icon>
                                 </v-btn>
@@ -157,7 +161,8 @@ export default {
     computed: {
         ...mapState({
             aimodels: state => state.aimodel.aimodels.results,
-            predictions: state => state.prediction.predictions.results
+            predictions: state => state.prediction.predictions.results,
+            favorite_aimodels: state => state.aimodel.favorite_aimodels.results
         })
     },
     data() {
@@ -201,18 +206,24 @@ export default {
     },
     mounted: function () {
 
-
-        // AIモデル取得
-        // fetch ai models
-        this.$store.dispatch('fetchAiModels')
+        this.$store.dispatch('fetchFavoriteAiModels')
             .then(res => {
                 console.log(res);
-                // 推論一覧取得
-                // get predictions
-                this.$store.dispatch('fetchPredictions')
+                // AIモデル取得
+                // fetch ai models
+                this.$store.dispatch('fetchAiModels')
                     .then(res => {
-                        this.is_loading_activities = false
                         console.log(res);
+                        // 推論一覧取得
+                        // get predictions
+                        this.$store.dispatch('fetchPredictions')
+                            .then(res => {
+                                this.is_loading_activities = false
+                                console.log(res);
+                            })
+                            .catch(err => {
+                                console.log(err);
+                            })
                     })
                     .catch(err => {
                         console.log(err);
@@ -221,6 +232,8 @@ export default {
             .catch(err => {
                 console.log(err);
             })
+
+
     },
     methods: {
         dateTimeString(datetime) {
@@ -232,6 +245,17 @@ export default {
             return filtered_models.length == 1 ? filtered_models[0].name : ""
         },
         */
+        // お気に入りのAIモデル
+        isFavoriteAiModel(ai_model) {
+            if (this.favorite_aimodels) {
+                const favorite_ai_model = this.favorite_aimodels.filter(favorite_model => favorite_model.ai_model == ai_model.id && favorite_model.is_favorite)
+                if (favorite_ai_model.length) {
+                    return true
+                } else {
+                    return false
+                }
+            }
+        },
         // AIモデル新規作成
         // Create AI Model
         onCreateAiModelButton() {
