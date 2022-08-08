@@ -26,6 +26,9 @@ export default {
         plrease_wait_now_loading: "読み込み中です。少々お待ちください。",
         file_name: "ファイル名",
         required: "必須",
+        success_create: "登録が完了しました",
+        success_update: "更新が完了しました",
+        success_delete: "正常に削除されました"
     },
     datetime: {
         justnow: "たった今",

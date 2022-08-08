@@ -29,6 +29,7 @@
                     v-for="(aimodel, i) in aimodels"
                     :key="i"
                     @click="onClickAiModelCard(item)"
+                    v-show="!only_favorite || (isFavoriteAiModel(aimodel) && only_favorite)"
                     >
                     <div class="d-flex flex-no-wrap justify-space-between">
 
@@ -43,7 +44,6 @@
                             </v-avatar>
                         </div>
 
-
                         <div>
                             <v-card-title v-text="aimodel.name">
                             </v-card-title>
@@ -54,7 +54,6 @@
                             <v-card-actions>
                                 <v-spacer></v-spacer>
                                 <v-btn icon @click.stop="onFavoriteAiModelButton(aimodel)">
-
                                     <v-icon color="orange" v-if="isFavoriteAiModel(aimodel)">
                                         mdi-star
                                     </v-icon>
@@ -71,7 +70,7 @@
                                         </v-btn>
                                     </template>
                                     <v-list>
-                                        <v-list-item link @click.stop="onEditAiModelButton(aimodel)">
+                                        <v-list-item link @click="onEditAiModelButton(aimodel)">
                                             <v-list-item-icon>
                                                 <v-icon>
                                                     mdi-text-box-edit-outline
@@ -81,7 +80,7 @@
                                                 <v-list-item-title>{{ $t('common.edit') }}</v-list-item-title>
                                             </v-list-item-content>
                                         </v-list-item>
-                                        <v-list-item link @click.stop="onDeleteAiModelButton(aimodel)">
+                                        <v-list-item link @click="onDeleteAiModelButton(aimodel)">
                                             <v-list-item-icon>
                                                 <v-icon color="error">
                                                     mdi-delete-outline
@@ -142,13 +141,22 @@
         <!-- AI Model information view-->
         <AIModeInformationView
             ref="aiModelDialog"
+            @onSuccessUpdateAiModel="onSuccessUpdateAiModel"
+            @onFailedUpdateAiModel="onFailedUpdateAiModel"
+            @onSuccessCreateAiModel="onSuccessCreateAiModel"
+            @onFailedCreateAiModel="onFailedCreateAiModel"
             >
         </AIModeInformationView>
+
+        <!-- SnackView View -->
+        <SnackView ref="snackView"></SnackView>
+
     </v-main>
 </template>
 
 <script>
 import HeaderView from '../components/HeaderView'
+import SnackView from '../components/SnackView'
 import { mapState } from 'vuex'
 import { dateTimeString } from '../helper/datetime'
 import AIModeInformationView from '../components/AIModeInformationView.vue'
@@ -157,6 +165,7 @@ export default {
     components: {
         HeaderView,
         AIModeInformationView,
+        SnackView
     },
     computed: {
         ...mapState({
@@ -232,19 +241,11 @@ export default {
             .catch(err => {
                 console.log(err);
             })
-
-
     },
     methods: {
         dateTimeString(datetime) {
             return dateTimeString(datetime)
         },
-        /*
-        getAiModelName(ai_model_id) {
-            var filtered_models = this.aimodels.filter(ai_model => ai_model.id == ai_model_id)
-            return filtered_models.length == 1 ? filtered_models[0].name : ""
-        },
-        */
         // お気に入りのAIモデル
         isFavoriteAiModel(ai_model) {
             if (this.favorite_aimodels) {
@@ -266,7 +267,9 @@ export default {
         // AIモデル編集
         // Edit AI Model
         onEditAiModelButton(ai_model) {
-            this.$refs.aiModelDialog.setEditAiModel(ai_model)
+            var edit_ai_model = {}
+            Object.assign(edit_ai_model, ai_model)
+            this.$refs.aiModelDialog.setEditAiModel(edit_ai_model)
             this.$refs.aiModelDialog.showDialog(true)
             console.log(ai_model)
         },
@@ -274,6 +277,15 @@ export default {
         // Delete AI Model
         onDeleteAiModelButton(ai_model) {
             console.log(ai_model)
+            this.$store.dispatch('deleteAiModel', ai_model.id)
+                .then(res => {
+                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                    console.log(res);
+                })
+                .catch(err => {
+                    this.$refs.snackView.showError(err.request.response)
+                    console.log(err);
+                })
         },
         // AIモデル お気に入り
         // Make AI Model Favorite
@@ -285,9 +297,22 @@ export default {
         onDeleteActivityButton(activity) {
             console.log(activity)
         },
-        // AIモデル編集ダイアログ OKボタン押下
-        onAiModelInformationOKButton(aimodel) {
-            console.log(aimodel)
+        // AIモデル編集ダイアログ 更新成功
+        onSuccessUpdateAiModel(res) {
+            this.$refs.snackView.showSuccess(this.$t('common.success_update'))
+            console.log(res)
+        },
+        onFailedUpdateAiModel(err) {
+            this.$refs.snackView.showError(err.request.response)
+            console.log(err)
+        },
+        onSuccessCreateAiModel(res) {
+            this.$refs.snackView.showSuccess(this.$t('common.success_create'))
+            console.log(res)
+        },
+        onFailedCreateAiModel(err) {
+            this.$refs.snackView.showError(err.request.response)
+            console.log(err)
         },
         // アクティビティ選択
         onSelectActivity(item) {

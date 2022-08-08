@@ -23,17 +23,45 @@ const mutations = {
     setClasspairs: function(state, payload) {
         state.classpairs = payload
     },
-    // お気に入りAIモデルのstateへ設定
+    // お気に入りAIモデルのstateへ設定.
     // save favorite ai models to state
     setFavoriteAiModels: function(state, payload) {
         state.favorite_aimodels = payload
     },
+    // AIモデル情報をstateに追加する
+    // add ai model to state
+    addAiModel: function(state, created_aimodel) {
+        var copied = Array.from(state.aimodels.results)
+        // 先頭に追加
+        // add first
+        copied.unshift(created_aimodel)
+        state.aimodels.results = copied
+    },
+    // AIモデル情報をstateから削除する
+    // remove ai model from state
+    deleteAiModel: function(state, model_id) {
+        var copied = Array.from(state.aimodels.results)
+        const index = copied.findIndex(aimodel => aimodel.id == model_id)
+        if (typeof index !== 'undefined') {
+            // 要素削除
+            // delete object
+            copied.splice(index, 1)
+            state.aimodels.results = copied
+        }
+    },
+    updateAiModel: function(state, updated_aimodel) {
+        var copied = Array.from(state.aimodels.results)
+        const index = copied.findIndex(ai_model => ai_model.id == updated_aimodel.id)
+        // 要素更新
+        copied[index] = updated_aimodel
+        state.aimodels.results = copied
+    }
 }
 
 const getters = {
     aimodels: (state) => state.aimodels,
     classpairs: (state) => state.classpairs,
-    favorite_aimodels:  (state) => state.favorite_aimodels,
+    favorite_aimodels: (state) => state.favorite_aimodels,
 }
 
 const actions = {
@@ -70,12 +98,13 @@ const actions = {
             rf_project_name: "",
         }
      */
-    createAiModel: (context, data) => {
+    createAiModel: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/aimodels/`
 
             axios.post(url, data)
                 .then(res => {
+                    commit('addAiModel', res.data)
                     resolve(res)
                 })
                 .catch(err => {
@@ -101,12 +130,13 @@ const actions = {
             rf_project_name: "",
         }
      */
-    updateAiModel: (context, model_id, data) => {
+    updateAiModel: ({commit}, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/aimodels/${model_id}/`
+            const url = `/api/aimodels/${data.model_id}/`
 
-            axios.put(url, data)
+            axios.put(url, data.data)
                 .then(res => {
+                    commit('updateAiModel', res.data)
                     resolve(res)
                 })
                 .catch(err => {
@@ -118,12 +148,13 @@ const actions = {
 
     // AIモデルの削除
     // delete ai model
-    deleteAiModel: (context, model_id) => {
+    deleteAiModel: ({commit}, model_id) => {
         return new Promise((resolve, reject) => {
             const url = `/api/aimodels/${model_id}/`
 
             axios.delete(url)
                 .then(res => {
+                    commit('deleteAiModel', model_id)
                     resolve(res)
                 })
                 .catch(err => {
