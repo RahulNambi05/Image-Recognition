@@ -22,7 +22,12 @@
             </div>
             <v-card class="mt-2 d-flex flex-wrap justify-center">
                 <!-- AIモデル -->
-                <v-card class="ma-2 justify-space-between" v-for="(aimodel, i) in aimodels" :key="i">
+                <v-card
+                    class="ma-2 justify-space-between"
+                    v-for="(aimodel, i) in aimodels"
+                    :key="i"
+                    @click="onClickAiModelCard(item)"
+                    >
                     <div class="d-flex flex-no-wrap justify-space-between">
 
                         <div v-if="aimodel.thumbnail">
@@ -46,7 +51,7 @@
 
                             <v-card-actions>
                                 <v-spacer></v-spacer>
-                                <v-btn icon @click="onFavoriteAiModelButton(aimodel)">
+                                <v-btn icon @click.stop="onFavoriteAiModelButton(aimodel)">
                                     <v-icon color="orange">
                                         mdi-star
                                     </v-icon>
@@ -60,14 +65,14 @@
                                         </v-btn>
                                     </template>
                                     <v-list>
-                                        <v-list-item link @click.prevent="onEditAiModelButton(aimodel)">
+                                        <v-list-item link @click.stop="onEditAiModelButton(aimodel)">
                                             <v-icon left>
                                                 mdi-pencil
                                             </v-icon>
                                             <v-list-item-title>{{ $t('common.edit') }}</v-list-item-title>
                                         </v-list-item>
                                         <v-divider></v-divider>
-                                        <v-list-item link @click.prevent="onDeleteAiModelButton(aimodel)">
+                                        <v-list-item link @click.stop="onDeleteAiModelButton(aimodel)">
                                             <v-icon left>
                                                 mdi-delete
                                             </v-icon>
@@ -90,9 +95,15 @@
                         <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('common.search')">
                         </v-text-field>
                     </v-card-title>
-                    <v-data-table item-key="name" :loading="is_loading_activities"
+                    <v-data-table
+                        style="cursor: pointer"
+                        item-key="latest_activities"
+                        :loading="is_loading_activities"
                         :loading-text="$t('common.plrease_wait_now_loading')" single-line hide-details
-                        :headers="headers" :items="predictions" :search="search">
+                        :headers="headers"
+                        :items="predictions"
+                        :search="search"
+                        @click:row="onSelectActivity">
                         <!-- サムネイル thumbnail -->
                         <template v-slot:[`item.thumbnail`]="{ item }">
                             <v-avatar class="ma-3" size="80">
@@ -106,7 +117,7 @@
 
                         <!-- 削除ボタン delete button -->
                         <template v-slot:[`item.action`]="{ item }">
-                            <v-icon class="mr-2" @click="onDeleteActivityButton(item)">
+                            <v-icon class="mr-2" @click.stop="onDeleteActivityButton(item)">
                                 mdi-delete
                             </v-icon>
                         </template>
@@ -238,6 +249,17 @@ export default {
         // AIモデル編集ダイアログ OKボタン押下
         onAiModelInformationOKButton(aimodel) {
             console.log(aimodel)
+        },
+        // アクティビティ選択
+        onSelectActivity(item) {
+            const selected = this.predictions.indexOf(item);
+            console.log(selected)
+            this.$router.push({ name: 'aimodel' });
+        },
+        onClickAiModelCard(ai_model) {
+            const selected = this.aimodels.indexOf(ai_model);
+            console.log(selected)
+            this.$router.push({ name: 'aimodel' });
         }
 
     }

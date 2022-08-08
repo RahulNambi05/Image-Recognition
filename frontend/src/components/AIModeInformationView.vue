@@ -156,7 +156,7 @@ export default {
 }
 </script>
 
-<style lnag="sass">
+<style scoped lnag="sass">
 
 /* fix modal height */
 .v-window {
