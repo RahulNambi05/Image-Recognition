@@ -45,7 +45,7 @@ class AnnotationSerializer(serializers.ModelSerializer):
         ret['updated_by_name'] = ""
         if instance.updated_by:
             updated_user = CustomUser.objects.get(id=instance.updated_by.id)
-            if created_user:
+            if updated_user:
                 ret['updated_by_name'] =  f"{updated_user.last_name} {updated_user.first_name}"
 
         return ret
