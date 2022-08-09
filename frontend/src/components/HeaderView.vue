@@ -15,7 +15,7 @@
                     width="150"
                     >
                     <v-icon left>
-                        mdi-pencil
+                        mdi-image-filter-center-focus-weak
                     </v-icon>
                     {{ $t('appbar.menus.aimodels')}}
                 </v-btn>
@@ -39,7 +39,7 @@
                     v-show="this.user.is_superuser"
                     >
                     <v-icon left>
-                        mdi-cog
+                      mdi-cog
                     </v-icon>
                     {{ $t('appbar.menus.system_settings')}}
                 </v-btn>

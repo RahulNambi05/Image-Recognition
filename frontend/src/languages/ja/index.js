@@ -28,7 +28,9 @@ export default {
         required: "必須",
         success_create: "登録が完了しました",
         success_update: "更新が完了しました",
-        success_delete: "正常に削除されました"
+        success_delete: "正常に削除されました",
+        file_dd_select: "ファイルをドラッグ&ドロップまたは選択してくだい",
+        file_select: "ファイル選択",
     },
     datetime: {
         justnow: "たった今",
@@ -49,6 +51,10 @@ export default {
             title: "AIモデル削除",
             message: "選択されたAIモデルを削除してもよろしいですか？"
         },
+        predict: '検出',
+        history: "履歴",
+        annotation: "アノテーション",
+        class: "クラス",
     },
     activity: {
         delete_dialog: {
