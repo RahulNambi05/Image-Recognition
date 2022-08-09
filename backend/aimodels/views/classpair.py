@@ -1,7 +1,7 @@
 from ..models.classpair  import ClassPair
 from ..serializers.classpair import ClassPairSerializer
 from rest_framework import permissions, viewsets
-from rest_framework.exceptions import NotFound 
+from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
 
 # class pairs list
@@ -14,11 +14,11 @@ class ClassPaisrViewSet(viewsets.ModelViewSet):
 
     # 削除されていないもの
     # not deleted records
-    queryset = ClassPair.objects.filter(deleted_at__isnull=True).order_by('-created_at')   
+    queryset = ClassPair.objects.filter(deleted_at__isnull=True).order_by('-created_at')
     serializer_class = ClassPairSerializer
     permission_classes = [permissions.IsAuthenticated]
 
-    def get_queryset(self):    
+    def get_queryset(self):
         queryset = super(ClassPaisrViewSet, self).get_queryset()
 
         # スーパーユーザーでない場合、ログインしているユーザーの契約に関するものだけを取得する
@@ -38,7 +38,7 @@ class ClassPaisrViewSet(viewsets.ModelViewSet):
                     raise NotFound()
 
                 queryset = queryset.filter(main_class__ai_model__id=model_id, main_class__ai_model__contract__id=self.request.user.contract.id)
-        
+
         return queryset
 
     # 新規追加
@@ -58,9 +58,9 @@ class ClassPaisrViewSet(viewsets.ModelViewSet):
         serializer.save(updated_by=self.request.user, updated_at=timezone.now())
 
     def perform_destroy(self, instance):
-        # 契約が異なる場合は、404エラー
+        # 契約が異なる場合は、405エラー
         if instance.main_class.ai_model.contract != self.request.user.contract:
-            raise NotFound()
+            raise MethodNotAllowed()
 
         # 論理削除、削除者、日付を設定しレコードを更新
         # soft delete by setting deleted_by and deleted_at

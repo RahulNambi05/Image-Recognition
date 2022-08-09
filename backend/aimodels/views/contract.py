@@ -18,7 +18,7 @@ class ContractViewSet(viewsets.ModelViewSet):
     serializer_class = ContractSerializer
     permission_classes = [permissions.IsAuthenticated]
 
-    def get_queryset(self):    
+    def get_queryset(self):
         queryset = super(ContractViewSet, self).get_queryset()
 
         # スーパーユーザーでない場合、ログインしているユーザーの契約に関するものだけを取得する
@@ -28,7 +28,7 @@ class ContractViewSet(viewsets.ModelViewSet):
                 raise NotFound()
 
             queryset = queryset.filter(id=self.request.user.contract.id)
-        
+
         return queryset
 
     # 新規追加
@@ -58,7 +58,7 @@ class ContractViewSet(viewsets.ModelViewSet):
         serializer.save(updated_by=self.request.user, updated_at=timezone.now())
 
     def perform_destroy(self, instance):
-        # 契約が異なる場合は、404エラー
+        # 契約が異なる場合は、405エラー
         if not self.request.user.is_superuser:
             raise MethodNotAllowed()
 
