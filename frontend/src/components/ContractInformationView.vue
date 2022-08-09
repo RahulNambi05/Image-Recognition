@@ -212,15 +212,15 @@ export default {
             this.openUserDialog();
         },
         editUser(item) {
-            this.editUserIndex = this.users.indexOf(item)
-            this.editUserInfo = Object.assign({}, item)
+            this.editUserIndex = this.users.indexOf(item);
+            this.editUserInfo = Object.assign({}, item);
             this.openUserDialog();
         },
         saveUser() {
             this.infoDialog = false;
         },
         openUserDialog() {
-            this.$refs.userInfonfoDialog.setInfo(this.editUserInfo)
+            this.$refs.userInfonfoDialog.setInfo(this.editUserInfo);
             this.$refs.userInfonfoDialog.tab = 0;
             this.infoDialog = true;
         },
