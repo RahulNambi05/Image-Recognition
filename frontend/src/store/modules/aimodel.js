@@ -9,7 +9,7 @@ const state = {
     // class pairs
     classpairs: {},
     // お気に入りAIモデル
-    favorite_aimodels: {}
+    favorite_aimodels: {},
 }
 
 const mutations = {
@@ -28,6 +28,7 @@ const mutations = {
     setFavoriteAiModels: function(state, payload) {
         state.favorite_aimodels = payload
     },
+
     // AIモデル情報をstateに追加する
     // add ai model to state
     addAiModel: function(state, created_aimodel) {
@@ -49,25 +50,63 @@ const mutations = {
             state.aimodels.results = copied
         }
     },
+    // AIモデル情報を更新する
     updateAiModel: function(state, updated_aimodel) {
         var copied = Array.from(state.aimodels.results)
         const index = copied.findIndex(ai_model => ai_model.id == updated_aimodel.id)
-        // 要素更新
-        copied[index] = updated_aimodel
-        state.aimodels.results = copied
+        if (typeof index !== 'undefined') {
+            // 要素更新
+            copied[index] = updated_aimodel
+            state.aimodels.results = copied
+        }
     },
+
+
+    // AIモデル情報を追加する
     addFavoriteAiModel: function(state, favorite_ai_model) {
         var copied = Array.from(state.favorite_aimodels.results)
         copied.push(favorite_ai_model)
         state.favorite_aimodels.results = copied
     },
+    // お気に入り情報を更新する
     updateFavoriteAiModel: function(state, favorite_ai_model) {
         var copied = Array.from(state.favorite_aimodels.results)
         const index = copied.findIndex(favorite => favorite.id == favorite_ai_model.id)
-        // 要素更新
-        copied[index] = favorite_ai_model
-        state.favorite_aimodels.results = copied
+        if (typeof index !== 'undefined') {
+            // 要素更新
+            copied[index] = favorite_ai_model
+            state.favorite_aimodels.results = copied
+        }
     },
+
+
+    // AIモデルファイル情報をstateに追加する
+    // add ai model file to state
+    addAiModelFile: function(state, ai_model_file) {
+        var copied = Array.from(state.aimodels.results)
+
+        const index = copied.findIndex(aimodel => aimodel.id == ai_model_file.ai_model)
+        if (typeof index !== 'undefined') {
+            copied[index].model_files.unshift(ai_model_file)
+            state.aimodels.results = copied
+        }
+    },
+    // AIモデルファイル情報をstateから削除する
+    // remove ai model file from state
+    deleteAiModelFile: function(state, aimodelfile_id) {
+        var copied = Array.from(state.aimodels.results)
+
+        for (let aimodel in copied) {
+            const index = aimodel.model_files.findIndex(model_file => model_file.id == aimodelfile_id)
+            if (typeof index !== 'undefined') {
+                aimodel.model_files.splice(index, 1)
+            }
+        }
+
+        state.aimodels.results = copied
+    },
+
+
 }
 
 const getters = {
@@ -317,12 +356,19 @@ const actions = {
         }
     */
 
-    createAiModelFile: (context, data) => {
+    createAiModelFile: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/aimodelfiles/`
 
-            axios.post(url, data)
+            let config = {
+                headers: {
+                    'content-type': 'multipart/form-data'
+                }
+            }
+
+            axios.post(url, data, config)
                 .then(res => {
+                    commit('addAiModelFile', res.data)
                     resolve(res)
                 })
                 .catch(err => {
@@ -334,11 +380,17 @@ const actions = {
 
     // AIモデルファイルの更新
     // update ai model file
-    updateAiModelFile: (context, model_file_id, data) => {
+    updateAiModelFile: (context, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/aimodelfiles/${model_file_id}/`
+            const url = `/api/aimodelfiles/${data.model_file_id}/`
 
-            axios.put(url, data)
+            let config = {
+                headers: {
+                    'content-type': 'multipart/form-data'
+                }
+            }
+
+            axios.put(url, data.data, config)
                 .then(res => {
                     resolve(res)
                 })
@@ -351,12 +403,13 @@ const actions = {
 
     // AIモデルファイルの削除
     // delete ai model file
-    deleteAiModelFile: (context, model_file_id) => {
+    deleteAiModelFile: ({commit}, model_file_id) => {
         return new Promise((resolve, reject) => {
             const url = `/api/aimodelfiles/${model_file_id}/`
 
             axios.delete(url)
                 .then(res => {
+                    commit('deleteAiModelFile', model_file_id)
                     resolve(res)
                 })
                 .catch(err => {
