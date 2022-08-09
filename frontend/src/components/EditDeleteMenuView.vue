@@ -20,7 +20,7 @@
                 @click="clickMenu(index)"
             >
                 <v-list-item-icon>
-                    <v-icon v-text="menu.icon"></v-icon>
+                    <v-icon :color="menu.color" v-text="menu.icon"></v-icon>
                 </v-list-item-icon>
                 <v-list-item-content>
                     <v-list-item-title v-text="menu.title"></v-list-item-title>
@@ -37,8 +37,8 @@ export default {
     data() {
         return {
             menus: [
-                { title: this.$t('common.edit'), icon: 'mdi-text-box-edit-outline' },
-                { title: this.$t('common.delete'), icon: 'mdi-delete-outline' }
+                { title: this.$t('common.edit'), icon: 'mdi-text-box-edit-outline', color: '' },
+                { title: this.$t('common.delete'), icon: 'mdi-delete-outline', color: 'error' }
             ]
         }
     },

@@ -65,7 +65,7 @@
 </template>
 
 <script>
-import ContractInformationView from './ContractInformationView'
+import ContractInformationView from '../components//ContractInformationView'
 import EditDeleteMenuView from '../components/EditDeleteMenuView'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 import { dateString } from '../helper/datetime'
@@ -103,6 +103,7 @@ export default {
         initialize() {
             this.editContractIndex = -1;
             this.editContractInfo={
+                id: '',
                 created_at: '',
                 company_name: '',
                 company_name_kana: '',
