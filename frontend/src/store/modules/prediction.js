@@ -12,6 +12,18 @@ const mutations = {
     setPredictions: function(state, payload) {
         state.predictions = payload
     },
+    // 推論情報をstateから削除する
+    // remove ai model from state
+    deletePrediciton: function(state, prediction_id) {
+        var copied = Array.from(state.predictions.results)
+        const index = copied.findIndex(prediction => prediction.id == prediction_id)
+        if (typeof index !== 'undefined') {
+            // 要素削除
+            // delete object
+            copied.splice(index, 1)
+            state.predictions.results = copied
+        }
+    },
 }
 
 const getters = {
@@ -24,8 +36,11 @@ const actions = {
     // get prediction list
     fetchPredictions: ({commit}, model_id) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/predictions/?model_id=${model_id}`
 
+            var url = `/api/predictions/`
+            if (typeof model_id !== "undefined") {
+                url = `/api/predictions/?model_id=${model_id}`
+            }
             axios.get(url)
                 .then(res => {
                     commit('setPredictions', res.data)
@@ -102,12 +117,13 @@ const actions = {
 
     // 推論の削除
     // delete prediction
-    deletePrediction: (context, prediction_id) => {
+    deletePrediction: ({commit}, prediction_id) => {
         return new Promise((resolve, reject) => {
             const url = `/api/predictions/${prediction_id}/`
 
             axios.delete(url)
                 .then(res => {
+                    commit('deletePrediciton', prediction_id)
                     resolve(res)
                 })
                 .catch(err => {

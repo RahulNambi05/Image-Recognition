@@ -44,7 +44,17 @@ export default {
         tab_other: "その他",
         tiling: "画像分割",
         tiling_width: "幅",
-        tiling_height: "高さ"
+        tiling_height: "高さ",
+        delete_dialog: {
+            title: "AIモデル削除",
+            message: "選択されたAIモデルを削除してもよろしいですか？"
+        },
+    },
+    activity: {
+        delete_dialog: {
+            title: "アクティビティー削除",
+            message: "選択されたアクティビティーを削除してもよろしいですか？"
+        }
     },
     roboflow: {
         workspace_name:"Roboflow ワークスペース名",

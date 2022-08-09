@@ -10,7 +10,6 @@
                 {{ message }}
             </div>
             <v-btn
-                flat
                 icon
                 @click="show = false">
                 <v-icon>

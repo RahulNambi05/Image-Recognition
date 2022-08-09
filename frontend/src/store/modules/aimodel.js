@@ -55,7 +55,19 @@ const mutations = {
         // 要素更新
         copied[index] = updated_aimodel
         state.aimodels.results = copied
-    }
+    },
+    addFavoriteAiModel: function(state, favorite_ai_model) {
+        var copied = Array.from(state.favorite_aimodels.results)
+        copied.push(favorite_ai_model)
+        state.favorite_aimodels.results = copied
+    },
+    updateFavoriteAiModel: function(state, favorite_ai_model) {
+        var copied = Array.from(state.favorite_aimodels.results)
+        const index = copied.findIndex(favorite => favorite.id == favorite_ai_model.id)
+        // 要素更新
+        copied[index] = favorite_ai_model
+        state.favorite_aimodels.results = copied
+    },
 }
 
 const getters = {
@@ -367,12 +379,13 @@ const actions = {
 
         is_favorite: True：お気に入り、False：お気に入りでない
     */
-    createFavoriteAiModel: (context, data) => {
+    createFavoriteAiModel: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/favoriteaimodels/`
 
             axios.post(url, data)
                 .then(res => {
+                    commit('addFavoriteAiModel', res.data)
                     resolve(res)
                 })
                 .catch(err => {
@@ -384,12 +397,13 @@ const actions = {
 
     // お気に入りAIモデルの更新
     // update favorite ai model
-    updateFavoriteAiModel: (context, favorite_ai_model_id, data) => {
+    updateFavoriteAiModel: ({commit}, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/favoriteaimodels/${favorite_ai_model_id}/`
+            const url = `/api/favoriteaimodels/${data.favorite_id}/`
 
-            axios.put(url, data)
+            axios.put(url, data.data)
                 .then(res => {
+                    commit('updateFavoriteAiModel', res.data)
                     resolve(res)
                 })
                 .catch(err => {
