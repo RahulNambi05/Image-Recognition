@@ -1,7 +1,7 @@
 from ..models.aimodelfile  import AiModelFile
 from ..serializers.aimodelfile import AiModelFileSerializer
 from rest_framework import permissions, viewsets
-from rest_framework.exceptions import NotFound 
+from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
 
 # AI model file list
@@ -14,11 +14,11 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
 
     # 削除されていないもの
     # not deleted records
-    queryset = AiModelFile.objects.filter(deleted_at__isnull=True).order_by('-created_at')   
+    queryset = AiModelFile.objects.filter(deleted_at__isnull=True).order_by('-created_at')
     serializer_class = AiModelFileSerializer
     permission_classes = [permissions.IsAuthenticated]
 
-    def get_queryset(self):    
+    def get_queryset(self):
         queryset = super(AiModelFileViewSet, self).get_queryset()
 
         # スーパーユーザーでない場合、ログインしているユーザーの契約に関するものだけを取得する
@@ -38,7 +38,7 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
                     raise NotFound()
 
                 queryset = queryset.filter(ai_model__id=model_id, ai_model__contract__id=self.request.user.contract.id)
-        
+
         return queryset
 
     # 新規追加
@@ -58,9 +58,9 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
         serializer.save(updated_by=self.request.user, updated_at=timezone.now())
 
     def perform_destroy(self, instance):
-        # 契約が異なる場合は、404エラー
+        # 契約が異なる場合は、405エラー
         if instance.ai_model.contract != self.request.user.contract:
-            raise NotFound()
+            raise MethodNotAllowed()
 
         # 論理削除、削除者、日付を設定しレコードを更新
         # soft delete by setting deleted_by and deleted_at

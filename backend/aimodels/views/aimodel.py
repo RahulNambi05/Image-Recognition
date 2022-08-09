@@ -1,7 +1,7 @@
 from ..models.aimodel import AiModel
 from ..serializers.aimodel import AiModelSerializer
 from rest_framework import permissions, viewsets
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
 
 # AI model list
@@ -44,9 +44,9 @@ class AiModelViewSet(viewsets.ModelViewSet):
         serializer.save(updated_by=self.request.user, updated_at=timezone.now())
 
     def perform_destroy(self, instance):
-        # 契約が異なる場合は、404エラー
+        # 契約が異なる場合は、405エラー
         if instance.contract != self.request.user.contract:
-            raise NotFound()
+            raise MethodNotAllowed()
 
         # 論理削除、削除者、日付を設定しレコードを更新
         # soft delete by setting deleted_by and deleted_at
