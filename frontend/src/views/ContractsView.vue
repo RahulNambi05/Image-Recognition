@@ -65,7 +65,7 @@
 </template>
 
 <script>
-import ContractInformationView from './ContractInformationView'
+import ContractInformationView from '../components//ContractInformationView'
 import EditDeleteMenuView from '../components/EditDeleteMenuView'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 import { dateString } from '../helper/datetime'

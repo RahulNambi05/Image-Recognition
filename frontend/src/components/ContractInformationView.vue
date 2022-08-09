@@ -164,8 +164,8 @@
 
 <script>
 import UserInformationView from './UserInformationView'
-import EditDeleteMenuView from '../components/EditDeleteMenuView'
-import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
+import EditDeleteMenuView from './EditDeleteMenuView'
+import DeleteVerifyDialogView from './DeleteVerifyDialogView'
 
 export default {
     components: {
