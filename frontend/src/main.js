@@ -6,6 +6,7 @@ import vuetify from './plugins/vuetify'
 import axiosSetup from './helper/axios'
 import VueI18n from 'vue-i18n'
 import messages from './languages'
+import fieldRequireChipView from './components/fieldRequireChipView'
 
 Vue.config.productionTip = false
 Vue.config.devtools = true;
@@ -22,6 +23,8 @@ const i18n = new VueI18n({
 });
 
 Vue.i18n = i18n;
+
+Vue.component('fieldRequireChipView', fieldRequireChipView);
 
 new Vue({
     router,
