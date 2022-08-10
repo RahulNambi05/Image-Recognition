@@ -11,7 +11,7 @@
                             <v-list>
                                 <v-subheader>
                                     <v-row align="center">
-                                        AIモデル名
+                                         {{ ai_model.name }}
                                         <v-spacer></v-spacer>
                                         <v-btn
                                             icon
@@ -74,18 +74,32 @@
                 </v-row>
             </v-container>
 
+            <!-- AI Model information view-->
+            <AIModeInformationView
+                ref="aiModelDialog"
+                @onSuccessUpdateAiModel="onSuccessUpdateAiModel"
+                @onFailedUpdateAiModel="onFailedUpdateAiModel"
+                @onSuccessCreateAiModel="onSuccessCreateAiModel"
+                @onFailedCreateAiModel="onFailedCreateAiModel"
+                >
+            </AIModeInformationView>
 
+            <!-- SnackView View -->
+            <SnackView ref="snackView"></SnackView>
         </v-main>
     </div>
 </template>
 
 <script>
+import { mapState } from 'vuex'
+import SnackView from '../components/SnackView'
 import HeaderView from '../components/HeaderView'
 import FileDragAndDropView from '../components/FileDragAndDropView'
 import PredictView from '../components/PredictView'
 import HistoryListView from '../components/HistoryListView'
 import AnnotationListView from '../components/AnnotationListView'
 import ClassListView from '../components/ClassListView'
+import AIModeInformationView from '../components/AIModeInformationView.vue'
 
 export default {
     components: {
@@ -94,11 +108,18 @@ export default {
         PredictView,
         HistoryListView,
         AnnotationListView,
-        ClassListView
+        ClassListView,
+        AIModeInformationView,
+        SnackView
+    },
+    computed: {
+        ...mapState({
+            aimodels: state => state.aimodel.aimodels.results,
+        })
     },
     data() {
         return {
-            aimodes: null,
+            ai_model: null,
             active_status: 0,
             status: {
                 FILE_DRAG_AND_DROP: 0,
@@ -117,11 +138,45 @@ export default {
 
         }
     },
+    mounted: function () {
+        if (typeof this.$route.params['id'] !== "undefined") {
+            this.getAiModelObject(this.$route.params['id'])
+        }
+    },
     methods: {
+        getAiModelObject(ai_model_id) {
+            let filtered_model = this.aimodels.filter(aimodel => aimodel.id == ai_model_id)
+            if (filtered_model.length == 1) {
+                this.ai_model = filtered_model[0]
+            }
+        },
         // AIモデル設定ボタン押下
         // click ai model settting button
         onClickAiModelSettingButton() {
+            var edit_ai_model = {}
+            Object.assign(edit_ai_model, this.ai_model)
+            this.$refs.aiModelDialog.setEditAiModel(edit_ai_model)
+            this.$refs.aiModelDialog.showDialog(true)
+        },
 
+        // AIモデル編集ダイアログ 更新成功
+        onSuccessUpdateAiModel(res) {
+            this.getAiModelObject(this.ai_model.id)
+            this.$refs.snackView.showSuccess(this.$t('common.success_update'))
+            console.log(res)
+        },
+        // AIモデル編集ダイアログ 更新失敗
+        onFailedUpdateAiModel(err) {
+            this.$refs.snackView.showError(err.request.response)
+            console.log(err)
+        },
+        // AIモデル編集ダイアログ 作成成功
+        onSuccessCreateAiModel(res) {
+            console.log(res)
+        },
+        // AIモデル編集ダイアログ 作成失敗
+        onFailedCreateAiModel(err) {
+            console.log(err)
         },
     }
 }
