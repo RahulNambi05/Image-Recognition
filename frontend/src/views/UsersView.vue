@@ -223,6 +223,7 @@ export default {
             .catch(err => {
                 console.log(err);
             })
+        this.headers[1].sortable = this.currentUser.is_superuser;
     },
 }
 </script>
