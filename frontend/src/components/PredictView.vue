@@ -5,6 +5,10 @@
 </template>
 
 <script>
+
+// 矩形描画のサンプル
+// https://stackoverflow.com/questions/49758261/draw-rectangle-with-mouse-and-fill-with-color-on-mouseup
+
 export default {
 
     components: {
