@@ -133,6 +133,7 @@ export default {
                     .then(res => {
                         Object.assign(this.contracts[this.editContractIndex], this.editContractInfo);
                         this.$refs.snackView.showSuccess(this.$t('common.success_update'));
+                        this.closeInfoDialog();
                         console.log(res);
                     })
                     .catch(err => {
@@ -142,16 +143,16 @@ export default {
             } else {
                 this.$store.dispatch('createContract', this.editContractInfo)
                     .then(res => {
-                        console.log(res);
                         this.contracts.push(res.data);
                         this.$refs.snackView.showSuccess(this.$t('common.success_create'));
+                        this.closeInfoDialog();
+                        console.log(res);
                     })
                     .catch(err => {
                         this.$refs.snackView.showError(err.request.response);
                         console.log(err);
                     })
             }
-            this.closeInfoDialog();
         },
         openInfoDialog() {
             this.$refs.infoDialog.setInfo(this.editContractInfo)
@@ -166,15 +167,15 @@ export default {
             // delete process
             this.$store.dispatch('deleteContract', this.editContractInfo.id)
                 .then(res => {
-                    console.log(res);
                     this.contracts.splice(this.editContractIndex, 1)
                     this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                    this.closeDeleteDialog();
+                    console.log(res);
                 })
                 .catch(err => {
                     this.$refs.snackView.showError(err.request.response)
                     console.log(err);
                 })
-            this.closeDeleteDialog();
         },
         deleteConfirm(item) {
             this.editContractIndex = this.contracts.indexOf(item)
@@ -192,8 +193,8 @@ export default {
     created: function() {
         this.$store.dispatch('fetchContracts')
             .then(res => {
-                console.log(res);
                 this.contracts = res.data.results;
+                console.log(res);
             })
             .catch(err => {
                 console.log(err);

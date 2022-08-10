@@ -121,6 +121,10 @@
                                 :items="users"
                                 class="elevation-1"
                             >
+                                <!-- user name -->
+                                <template v-slot:[`item.last_name`]="{ item }">
+                                    {{ item.last_name + " " + item.first_name }}
+                                </template>
                                 <!-- user autholity -->
                                 <template v-slot:[`item.is_staff`]="{ item }">
                                     {{ item.is_staff ? $t('user.admin') : $t('user.general') }}
@@ -216,10 +220,13 @@ export default {
         initialize() {
             this.editUserIndex = -1,
             this.editUserInfo={
+                contract: this.editContractInfo.id,
                 last_name: '',
                 first_name: '',
                 email: '',
                 is_staff: true,
+                password: '',
+                password_confirm: '',
             };
         },
         // information dialog event
@@ -238,6 +245,7 @@ export default {
                     .then(res => {
                         Object.assign(this.users[this.editUserIndex], this.editUserInfo);
                         this.$refs.snackView.showSuccess(this.$t('common.success_update'));
+                        this.closeUserDialog();
                         console.log(res);
                     })
                     .catch(err => {
@@ -249,6 +257,7 @@ export default {
                     .then(res => {
                         this.users.push(res.data);
                         this.$refs.snackView.showSuccess(this.$t('common.success_create'));
+                        this.closeUserDialog();
                         console.log(res);
                     })
                     .catch(err => {
@@ -256,7 +265,6 @@ export default {
                         console.log(err);
                     })
             }
-            this.closeUserDialog();
         },
         openUserDialog() {
             this.$refs.userInfonfoDialog.setInfo(this.editUserInfo);
@@ -272,13 +280,13 @@ export default {
                 .then(res => {
                     this.users.splice(this.editUserIndex, 1);
                     this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
+                    this.closeDeleteDialog();
                     console.log(res);
                 })
                 .catch(err => {
                     this.$refs.snackView.showError(err.request.response);
                     console.log(err);
                 })
-            this.closeDeleteDialog();
         },
         deleteConfirm(item) {
             this.editUserIndex = this.users.indexOf(item);
@@ -306,12 +314,12 @@ export default {
             if (this.editContractInfo.id != '') {
                 this.$store.dispatch('fetchUsersFromContract', this.editContractInfo.id)
                     .then(res => {
-                        console.log(res);
                         this.users = res.data.results;
+                        console.log(res);
                     })
                     .catch(err => {
-                        console.log(err);
                         this.users = {};
+                        console.log(err);
                     })
             }
         }

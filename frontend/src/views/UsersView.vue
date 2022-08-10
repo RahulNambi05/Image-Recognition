@@ -160,6 +160,7 @@ export default {
                     .then(res => {
                         Object.assign(this.users[this.editUserIndex], this.editUserInfo);
                         this.$refs.snackView.showSuccess(this.$t('common.success_update'));
+                        this.closeInfoDialog();
                         console.log(res);
                     })
                     .catch(err => {
@@ -171,6 +172,7 @@ export default {
                     .then(res => {
                         this.users.push(res.data);
                         this.$refs.snackView.showSuccess(this.$t('common.success_create'));
+                        this.closeInfoDialog();
                         console.log(res);
                     })
                     .catch(err => {
@@ -178,7 +180,6 @@ export default {
                         console.log(err);
                     })
             }
-            this.closeInfoDialog();
         },
         openInfoDialog() {
             this.$refs.infoDialog.setInfo(this.editUserInfo);
@@ -194,13 +195,13 @@ export default {
                 .then(res => {
                     this.users.splice(this.editUserIndex, 1);
                     this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
+                    this.closeDeleteDialog();
                     console.log(res);
                 })
                 .catch(err => {
                     this.$refs.snackView.showError(err.request.response);
                     console.log(err);
                 })
-            this.closeDeleteDialog();
         },
         deleteConfirm(item) {
             this.editUserIndex = this.users.indexOf(item);
@@ -214,8 +215,8 @@ export default {
     created: function() {
         this.$store.dispatch('fetchUsers')
             .then(res => {
-                console.log(res);
                 this.users = res.data.results;
+                console.log(res);
             })
             .catch(err => {
                 console.log(err);
