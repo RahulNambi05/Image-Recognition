@@ -11,8 +11,6 @@ export default {
     },
     data() {
         return {
-            isDragOver: false,
-            files: []
         }
     },
     methods: {
