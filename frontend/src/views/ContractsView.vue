@@ -37,6 +37,8 @@
                     :items="contracts"
                     :search="search"
                     class="elevation-1"
+                    style="cursor: pointer"
+                    @click:row="editContract"
                 >
                     <!-- contract date -->
                     <template v-slot:[`item.created_at`]="{ item }">

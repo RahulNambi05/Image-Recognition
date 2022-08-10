@@ -47,6 +47,8 @@
                             :items="users"
                             :search="search"
                             class="elevation-1"
+                            style="cursor: pointer"
+                            @click:row="editUser"
                         >
                             <!-- user name -->
                             <template v-slot:[`item.last_name`]="{ item }">
