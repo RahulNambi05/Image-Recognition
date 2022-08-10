@@ -95,11 +95,17 @@
                                         outlined
                                         class="ma-2"
                                         v-model="userData.password"
+                                        :append-icon="password_show ? 'mdi-eye' : 'mdi-eye-off'"
+                                        @click:append="password_show = !password_show"
+                                        :type="password_show ? 'text' : 'password'"
                                     ></v-text-field>
                                     <v-text-field
                                         :label="$t('common.password_confirm')"
                                         outlined
                                         class="ma-2"
+                                        :append-icon="password_confirm_show ? 'mdi-eye' : 'mdi-eye-off'"
+                                        @click:append="password_confirm_show = !password_confirm_show"
+                                        :type="password_confirm_show ? 'text' : 'password'"
                                     ></v-text-field>
                                 </v-row>
                             </v-col>
@@ -132,6 +138,8 @@ export default {
             // initialize tab index
             tab: 0,
             userData: this.editItem,
+            password_show: false,
+            password_confirm_show: false,
         }
     },
 
