@@ -23,6 +23,7 @@
             <v-card
                 oulined
                 class="mt-2 d-flex flex-wrap justify-center">
+
                 <!-- AIモデル -->
                 <v-card
                     class="ma-2 justify-space-between"
@@ -53,7 +54,7 @@
 
                             <v-card-actions>
                                 <v-spacer></v-spacer>
-                                <v-btn icon @click.stop="onFavoriteAiModelButton(aimodel)">
+                                <v-btn icon @click.stop="onFavoriteAiModelButton(aimodel, !isFavoriteAiModel(aimodel))">
                                     <v-icon color="orange" v-if="isFavoriteAiModel(aimodel)">
                                         mdi-star
                                     </v-icon>
@@ -61,6 +62,7 @@
                                         mdi-star
                                     </v-icon>
                                 </v-btn>
+                                <!-- メニュー menu -->
                                 <v-menu offset-y>
                                     <template v-slot:activator="{ on, attrs }">
                                         <v-btn icon v-bind="attrs" v-on="on">
@@ -70,6 +72,7 @@
                                         </v-btn>
                                     </template>
                                     <v-list>
+                                        <!-- AIモデル編集メニュー edit Ai model delete -->
                                         <v-list-item link @click="onEditAiModelButton(aimodel)">
                                             <v-list-item-icon>
                                                 <v-icon>
@@ -80,6 +83,7 @@
                                                 <v-list-item-title>{{ $t('common.edit') }}</v-list-item-title>
                                             </v-list-item-content>
                                         </v-list-item>
+                                        <!-- AIモデル削除メニュー delete Ai model delete -->
                                         <v-list-item link @click="onDeleteAiModelButton(aimodel)">
                                             <v-list-item-icon>
                                                 <v-icon color="error">
@@ -151,12 +155,33 @@
         <!-- SnackView View -->
         <SnackView ref="snackView"></SnackView>
 
+
+        <!-- ai mdoel delete verify dialog -->
+        <DeleteVerifyDialogView
+            :title="deleteAimodelMessage.title"
+            :message="deleteAimodelMessage.message"
+            :isOpen="showDeleteAimodelDialog"
+            @deleteItem="deleteAiModelDialog"
+            @closeDelete="closeDeleteAimodelDialog"
+        >
+        </DeleteVerifyDialogView>
+
+        <!-- activity delete verify dialog -->
+        <DeleteVerifyDialogView
+            :title="deleteActivityMessage.title"
+            :message="deleteActivityMessage.message"
+            :isOpen="showDeleteActivityDialog"
+            @deleteItem="deleteActivityDialog"
+            @closeDelete="closeDeleteActivityDialog"
+        >
+        </DeleteVerifyDialogView>
     </v-main>
 </template>
 
 <script>
 import HeaderView from '../components/HeaderView'
 import SnackView from '../components/SnackView'
+import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 import { mapState } from 'vuex'
 import { dateTimeString } from '../helper/datetime'
 import AIModeInformationView from '../components/AIModeInformationView.vue'
@@ -165,6 +190,7 @@ export default {
     components: {
         HeaderView,
         AIModeInformationView,
+        DeleteVerifyDialogView,
         SnackView
     },
     computed: {
@@ -177,8 +203,18 @@ export default {
     data() {
         return {
             only_favorite: false,
-            is_loading_ai_model: true,
-            is_loading_activities: true,
+            is_loading_activities: false,
+
+            // delete activity
+            delete_activity: null,
+            showDeleteActivityDialog: false,
+            deleteActivityMessage: {title: this.$t('activity.delete_dialog.title'), message: this.$t('activity.delete_dialog.message'),},
+
+            // delete dialog
+            delete_ai_model: null,
+            showDeleteAimodelDialog: false,
+            deleteAimodelMessage: {title: this.$t('aimodel.delete_dialog.title'), message: this.$t('aimodel.delete_dialog.message'),},
+
             search: "",
             headers: [
                 {
@@ -225,12 +261,14 @@ export default {
                         console.log(res);
                         // 推論一覧取得
                         // get predictions
+                        this.is_loading_activities = true
                         this.$store.dispatch('fetchPredictions')
                             .then(res => {
                                 this.is_loading_activities = false
                                 console.log(res);
                             })
                             .catch(err => {
+                                this.is_loading_activities = false
                                 console.log(err);
                             })
                     })
@@ -243,26 +281,38 @@ export default {
             })
     },
     methods: {
+        // 日付文字列取得
+        // get datetime string
         dateTimeString(datetime) {
             return dateTimeString(datetime)
+        },
+        // AIモデルに関するお気に入り情報を取得
+        getFavoriteAimodel(ai_model) {
+            if (this.favorite_aimodels) {
+                const favorite_ai_model = this.favorite_aimodels.filter(favorite_model => favorite_model.ai_model == ai_model.id)
+                if (favorite_ai_model.length) {
+                    return favorite_ai_model[0]
+                } else {
+                    return null
+                }
+            }
+            else return null
         },
         // お気に入りのAIモデル
         isFavoriteAiModel(ai_model) {
             if (this.favorite_aimodels) {
-                const favorite_ai_model = this.favorite_aimodels.filter(favorite_model => favorite_model.ai_model == ai_model.id && favorite_model.is_favorite)
-                if (favorite_ai_model.length) {
-                    return true
-                } else {
-                    return false
+                const favorite_ai_model = this.getFavoriteAimodel(ai_model)
+                if (favorite_ai_model) {
+                    return favorite_ai_model.is_favorite
                 }
             }
+            return false
         },
         // AIモデル新規作成
         // Create AI Model
         onCreateAiModelButton() {
             this.$refs.aiModelDialog.init_ai_model()
             this.$refs.aiModelDialog.showDialog(true)
-            console.log("")
         },
         // AIモデル編集
         // Edit AI Model
@@ -276,25 +326,56 @@ export default {
         // AIモデル削除
         // Delete AI Model
         onDeleteAiModelButton(ai_model) {
+            self.delete_ai_model = ai_model
+            this.showDeleteAimodelDialog = true
             console.log(ai_model)
-            this.$store.dispatch('deleteAiModel', ai_model.id)
-                .then(res => {
-                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
-                    console.log(res);
-                })
-                .catch(err => {
-                    this.$refs.snackView.showError(err.request.response)
-                    console.log(err);
-                })
-        },
+       },
         // AIモデル お気に入り
         // Make AI Model Favorite
-        onFavoriteAiModelButton(ai_model) {
+        onFavoriteAiModelButton(ai_model, is_favorite) {
+            const favorite_ai_model = this.getFavoriteAimodel(ai_model)
+            if (favorite_ai_model) {
+
+                var  favorite = {}
+                Object.assign(favorite, favorite_ai_model)
+                favorite.is_favorite = is_favorite
+
+                delete favorite.id
+
+                const data = {
+                    favorite_id: favorite_ai_model.id,
+                    data: favorite
+                }
+                // 既存レコードがある場合は更新
+                this.$store.dispatch('updateFavoriteAiModel', data)
+                    .then(res => {
+                        console.log(res);
+                    })
+                    .catch(err => {
+                        console.log(err);
+                    })
+            } else {
+                // 新規作成
+                const data = {
+                    ai_model: ai_model.id,
+                    is_favorite: is_favorite
+                }
+                // 既存レコードがある場合は更新
+                this.$store.dispatch('createFavoriteAiModel', data)
+                    .then(res => {
+                        console.log(res);
+                    })
+                    .catch(err => {
+                        console.log(err);
+                    })
+            }
             console.log(ai_model)
         },
         // 推論削除
         // Delete AI Model
         onDeleteActivityButton(activity) {
+            self.delete_activity = activity
+            this.showDeleteActivityDialog = true
             console.log(activity)
         },
         // AIモデル編集ダイアログ 更新成功
@@ -302,14 +383,17 @@ export default {
             this.$refs.snackView.showSuccess(this.$t('common.success_update'))
             console.log(res)
         },
+        // AIモデル編集ダイアログ 更新失敗
         onFailedUpdateAiModel(err) {
             this.$refs.snackView.showError(err.request.response)
             console.log(err)
         },
+        // AIモデル編集ダイアログ 作成成功
         onSuccessCreateAiModel(res) {
             this.$refs.snackView.showSuccess(this.$t('common.success_create'))
             console.log(res)
         },
+        // AIモデル編集ダイアログ 作成失敗
         onFailedCreateAiModel(err) {
             this.$refs.snackView.showError(err.request.response)
             console.log(err)
@@ -320,12 +404,55 @@ export default {
             console.log(selected)
             this.$router.push({ name: 'aimodel' });
         },
+        // AIモデルカード選択
+        // select AI model card
         onClickAiModelCard(ai_model) {
             const selected = this.aimodels.indexOf(ai_model);
             console.log(selected)
             this.$router.push({ name: 'aimodel' });
-        }
+        },
+        // AIモデル削除 了解ボタン押下
+        // click ok button
+        deleteAiModelDialog() {
 
+           this.$store.dispatch('deleteAiModel', self.delete_ai_model.id)
+                .then(res => {
+                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                    this.showDeleteAimodelDialog = false
+                    self.delete_ai_model = null
+                    console.log(res);
+                })
+                .catch(err => {
+                    this.$refs.snackView.showError(err.request.response)
+                    this.showDeleteAimodelDialog = false
+                    console.log(err);
+                })
+        },
+        // AIモデル削除 閉じるボタン押下
+        // click close button
+        closeDeleteAimodelDialog() {
+            this.showDeleteAimodelDialog = false
+        },
+        // アクティビティー削除ダイアログ 了解ボタン押下
+        // click ok button
+        deleteActivityDialog() {
+            this.$store.dispatch('deletePrediction', self.delete_activity.id)
+                .then(res => {
+                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                    this.showDeleteActivityDialog = false
+                    console.log(res);
+                })
+                .catch(err => {
+                    this.$refs.snackView.showError(err.request.response)
+                    this.showDeleteActivityDialog = false
+                    console.log(err);
+                })
+        },
+        // アクティビティー削除ダイアログ 閉じるボタン押下
+        // click cancel button
+        closeDeleteActivityDialog() {
+            this.showDeleteActivityDialog = false
+        }
     }
 }
 </script>

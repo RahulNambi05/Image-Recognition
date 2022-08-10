@@ -12,6 +12,18 @@ const mutations = {
     setAnnotations: function(state, payload) {
         state.annotations = payload
     },
+    // アノテーション情報をstateから削除する
+    // remove ai model from state
+    deleteAnnotation: function(state, annotation_id) {
+        var copied = Array.from(state.annotations.results)
+        const index = copied.findIndex(annotation => annotation.id == annotation_id)
+        if (typeof index !== 'undefined') {
+            // 要素削除
+            // delete object
+            copied.splice(index, 1)
+            state.annotations.results = copied
+        }
+    },
 }
 
 const getters = {
@@ -24,7 +36,11 @@ const actions = {
     // get annotation list
     fetchAnnotations: ({commit}, model_id) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/annotations/?model_id=${model_id}`
+            var url = `/api/annotations/`
+
+            if (typeof model_id !== "undefined") {
+                url = `/api/annotations/?model_id=${model_id}`
+            }
 
             axios.get(url)
                 .then(res => {
@@ -42,7 +58,7 @@ const actions = {
     // create annotation
 
     /* data サンプル
-    
+
         data = {
             ai_model": "780883b1-2fe7-4ed6-9726-f4b2a512a8a1",
             file_name": "〇〇物件",
@@ -65,7 +81,7 @@ const actions = {
             rf_uploaded": false,
             image": [画像ファイル],
         }
-    
+
     */
 
     createAnnotation: (context, data) => {
@@ -102,12 +118,13 @@ const actions = {
 
     // アノテーションの削除
     // delete annotation
-    deleteAnnotation: (context, annotation_id) => {
+    deleteAnnotation: ({commit}, annotation_id) => {
         return new Promise((resolve, reject) => {
             const url = `/api/annotations/${annotation_id}/`
 
             axios.delete(url)
                 .then(res => {
+                    commit('deleteAnnotation', annotation_id)
                     resolve(res)
                 })
                 .catch(err => {

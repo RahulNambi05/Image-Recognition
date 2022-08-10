@@ -37,14 +37,23 @@
                 <!-- AIモデルファイル AI model files-->
                 <v-tab-item key="1" transition="false">
                     <v-container class="pa-5">
+                        <!-- ファイル -->
                         <v-file-input
+                            v-model="model_file"
                             ></v-file-input>
+                        <!-- ファイル一覧 -->
                         <v-data-table
                             :headers="headers"
                             item-key="name"
                             show-select
-                            class="elevation-1"
+                            :items="ai_model.model_files"
                             >
+
+                            <!-- 作成日 created_at -->
+                            <template v-slot:[`item.created_at`]="{ item }">
+                                {{ dateTimeString(item.created_at) }}
+                            </template>
+
                         </v-data-table>
                     </v-container>
                 </v-tab-item>
@@ -115,6 +124,7 @@
 
 <script>
 import { mapState } from 'vuex'
+import { dateTimeString } from '../helper/datetime'
 
 export default {
     components: {
@@ -139,17 +149,31 @@ export default {
                 rf_project_name: "",
             },
             tabs: null,
+            model_file: null,
             selected_files: [],
             headers: [
                 {
-                    text: "ファイル名",
+                    text: this.$t('common.file_name'),
                     value: 'file_name'
+                },
+                {
+                    text: this.$t('common.created_at'),
+                    value: 'created_at'
+                },
+                {
+                    text: this.$t('common.created_by'),
+                    value: 'created_by_name'
                 },
             ],
 
         }
     },
     methods: {
+        // 日付文字列取得
+        // get datetime string
+        dateTimeString(datetime) {
+            return dateTimeString(datetime)
+        },
         init_ai_model() {
             this.ai_model_id = ''
             this.ai_model = {

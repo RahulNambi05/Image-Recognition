@@ -27,9 +27,9 @@ class AiModelSerializer(serializers.ModelSerializer):
 
         # 最後の推論のサムネイル画像を取得する
         # get last annotation image
-        last_prediction = Prediction.objects.filter(ai_model=instance).order_by('-created_at')
+        last_prediction = Prediction.objects.filter(ai_model=instance, deleted_at__isnull=True).order_by('-created_at').first()
         if last_prediction:
-            ret['thumbnail'] = settings.SITE_URL + settings.MEDIA_URL + str(last_prediction[0].thumbnail)
+            ret['thumbnail'] = settings.SITE_URL + settings.MEDIA_URL + str(last_prediction.thumbnail)
         else:
             ret['thumbnail'] = ""
 
