@@ -29,7 +29,7 @@
                     class="ma-2 justify-space-between"
                     v-for="(aimodel, i) in aimodels"
                     :key="i"
-                    @click="onClickAiModelCard(item)"
+                    @click="onClickAiModelCard(aimodel)"
                     v-show="!only_favorite || (isFavoriteAiModel(aimodel) && only_favorite)"
                     >
                     <div class="d-flex flex-no-wrap justify-space-between">
@@ -409,7 +409,7 @@ export default {
         onClickAiModelCard(ai_model) {
             const selected = this.aimodels.indexOf(ai_model);
             console.log(selected)
-            this.$router.push({ name: 'aimodel' });
+            this.$router.push({ name: 'aimodel', params: {id: ai_model.id} });
         },
         // AIモデル削除 了解ボタン押下
         // click ok button

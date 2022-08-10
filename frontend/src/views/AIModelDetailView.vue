@@ -7,11 +7,11 @@
             <v-container class="px-16" fluid>
                 <v-row>
                     <v-col cols="2">
-                        <v-sheet min-height="85vh" rounded="lg"  class="pa-2">
+                        <v-sheet elevation="2" min-height="85vh" rounded="lg"  class="pa-2">
                             <v-list>
                                 <v-subheader>
                                     <v-row align="center">
-                                        AIモデル名
+                                         {{ ai_model.name }}
                                         <v-spacer></v-spacer>
                                         <v-btn
                                             icon
@@ -24,14 +24,15 @@
                                 </v-subheader>
                                 <v-divider></v-divider>
                                 <v-list-item-group
-                                    v-model="selectedItem"
-                                    mandatory
+                                    v-model="active_status"
                                     color="primary"
-                                >
+                                    mandatory
+                                    >
                                     <v-list-item
                                         v-for="(menu, i) in menus"
                                         :key="i"
-                                        link>
+                                        link
+                                        >
                                         <v-list-item-icon>
                                             <v-icon v-text="menu.icon"></v-icon>
                                         </v-list-item-icon>
@@ -49,47 +50,134 @@
                     <v-col>
                         <v-sheet elevation="2" min-height="85vh" rounded="lg">
                             <v-container class="d-flex justify-center" fluid>
-                                <!--  -->
-                                <FileDragAndDropView></FileDragAndDropView>
+
+                                <!-- ファイルドラッグ&ドロップ  -->
+                                <FileDragAndDropView v-if="active_status==status.FILE_DRAG_AND_DROP" />
+
+                                <!-- 推論 predict -->
+                                <PredictView  v-else-if="active_status==status.PREDICT" />
+
+                                <!-- アノテーション annotatin list-->
+                                <HistoryListView  v-else-if="active_status==status.HISTORY_LIST"/>
+
+                                <!-- アノテーション annotatin list-->
+                                <AnnotationListView v-else-if="active_status==status.ANNOTATION_LIST"/>
+
+                                <!-- クラス一覧 class list -->
+                                <ClassListView v-else-if="active_status==status.CLASS_LIST" />
+
                             </v-container>
 
                         </v-sheet>
+
                     </v-col>
                 </v-row>
             </v-container>
 
+            <!-- AI Model information view-->
+            <AIModeInformationView
+                ref="aiModelDialog"
+                @onSuccessUpdateAiModel="onSuccessUpdateAiModel"
+                @onFailedUpdateAiModel="onFailedUpdateAiModel"
+                @onSuccessCreateAiModel="onSuccessCreateAiModel"
+                @onFailedCreateAiModel="onFailedCreateAiModel"
+                >
+            </AIModeInformationView>
 
+            <!-- SnackView View -->
+            <SnackView ref="snackView"></SnackView>
         </v-main>
     </div>
 </template>
 
 <script>
+import { mapState } from 'vuex'
+import SnackView from '../components/SnackView'
 import HeaderView from '../components/HeaderView'
-import FileDragAndDropView from '../components/FileDragAndDrop.vue'
+import FileDragAndDropView from '../components/FileDragAndDropView'
+import PredictView from '../components/PredictView'
+import HistoryListView from '../components/HistoryListView'
+import AnnotationListView from '../components/AnnotationListView'
+import ClassListView from '../components/ClassListView'
+import AIModeInformationView from '../components/AIModeInformationView.vue'
 
 export default {
     components: {
         HeaderView,
         FileDragAndDropView,
+        PredictView,
+        HistoryListView,
+        AnnotationListView,
+        ClassListView,
+        AIModeInformationView,
+        SnackView
+    },
+    computed: {
+        ...mapState({
+            aimodels: state => state.aimodel.aimodels.results,
+        })
     },
     data() {
         return {
-            aimodes: null,
+            ai_model: null,
+            active_status: 0,
+            status: {
+                FILE_DRAG_AND_DROP: 0,
+                PREDICT: 1,
+                HISTORY_LIST: 2,
+                ANNOTATION_LIST: 3,
+                CLASS_LIST: 4,
+            },
             menus: [
+                { text: this.$t('common.file_select'), icon: 'mdi-cloud-upload' },
                 { text: this.$t('aimodel.predict'), icon: 'mdi-image-filter-center-focus-weak' },
                 { text: this.$t('aimodel.history'), icon: 'mdi-clipboard-text-clock-outline' },
                 { text: this.$t('aimodel.annotation'), icon: 'mdi-vector-square' },
                 { text: this.$t('aimodel.class'), icon: 'mdi-tag-outline' },
             ],
-            selectedItem: 0,
+
+        }
+    },
+    mounted: function () {
+        if (typeof this.$route.params['id'] !== "undefined") {
+            this.getAiModelObject(this.$route.params['id'])
         }
     },
     methods: {
+        getAiModelObject(ai_model_id) {
+            let filtered_model = this.aimodels.filter(aimodel => aimodel.id == ai_model_id)
+            if (filtered_model.length == 1) {
+                this.ai_model = filtered_model[0]
+            }
+        },
         // AIモデル設定ボタン押下
         // click ai model settting button
         onClickAiModelSettingButton() {
+            var edit_ai_model = {}
+            Object.assign(edit_ai_model, this.ai_model)
+            this.$refs.aiModelDialog.setEditAiModel(edit_ai_model)
+            this.$refs.aiModelDialog.showDialog(true)
+        },
 
-        }
+        // AIモデル編集ダイアログ 更新成功
+        onSuccessUpdateAiModel(res) {
+            this.getAiModelObject(this.ai_model.id)
+            this.$refs.snackView.showSuccess(this.$t('common.success_update'))
+            console.log(res)
+        },
+        // AIモデル編集ダイアログ 更新失敗
+        onFailedUpdateAiModel(err) {
+            this.$refs.snackView.showError(err.request.response)
+            console.log(err)
+        },
+        // AIモデル編集ダイアログ 作成成功
+        onSuccessCreateAiModel(res) {
+            console.log(res)
+        },
+        // AIモデル編集ダイアログ 作成失敗
+        onFailedCreateAiModel(err) {
+            console.log(err)
+        },
     }
 }
 </script>

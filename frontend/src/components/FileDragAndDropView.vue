@@ -62,7 +62,7 @@ export default {
 }
 </script>
 
-<style lnag="sass">
+<style scoped lnag="sass">
 
 .drop_area {
     display: flex;
