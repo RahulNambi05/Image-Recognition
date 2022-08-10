@@ -4,6 +4,7 @@ from django.contrib.auth.models import Group
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from aimodels.serializers.contract import ContractSerializer
+from aimodels.models.contract import Contract
 
 # User serializer
 # ユーザー用シリアライザー
@@ -17,7 +18,7 @@ class UserSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             'password': {'write_only': True},
         }
-        read_only_fields = ('contract',)
+        # read_only_fields = ('contract',)
 
     def validate_password(self, value):
         """
@@ -30,7 +31,11 @@ class UserSerializer(serializers.ModelSerializer):
         ret = super().to_representation(instance)
         # 契約情報を追加
         # add contract
-        ret['contract'] = ContractSerializer(instance=instance.contract).data
+        if not instance.is_superuser:
+            contract = Contract.objects.get(id=instance.contract.id)
+            if contract:
+                ret['contract'] = contract.id
+                ret['company_name'] = contract.company_name
         return ret
 
 # Group serializer

@@ -105,7 +105,7 @@ export default {
     },
     computed: {
         ...mapState({
-            currentUser: state => state.account.loggedInUser
+            currentUser: state => state.account.loggedInUser,
         })
     },
     data() {
@@ -121,7 +121,7 @@ export default {
             search: '',
             headers: [
                 { text: this.$t('user.table_header.name'), align: 'start',value: 'last_name'},
-                { text: this.$t('user.table_header.company_name'), sortable: false, value: 'contract' },
+                { text: this.$t('user.table_header.company_name'), sortable: false, value: 'company_name' },
                 { text: this.$t('user.table_header.email'), sortable: false, value: 'email' },
                 { text: this.$t('user.table_header.is_admin'), sortable: false, value: 'is_staff' },
                 { text: '', sortable: false, value: 'actions', align: 'right' },
@@ -134,10 +134,13 @@ export default {
         initialize() {
             this.editUserIndex = -1;
             this.editUserInfo={
+                contract: this.currentUser.contract,
                 last_name: '',
                 first_name: '',
                 email: '',
                 is_staff: false,
+                password: '',
+                password_confirm: '',
             };
         },
         // information dialog event
