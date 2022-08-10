@@ -153,7 +153,7 @@ export default {
         saveInfo() {
             // save process
             if (this.editUserIndex > -1) {
-                this.$store.dispatch('updateUser', this.editUserInfo.id, this.editUserInfo)
+                this.$store.dispatch('updateUser', { id:this.editUserInfo.id, data:this.editUserInfo })
                     .then(res => {
                         Object.assign(this.users[this.editUserIndex], this.editUserInfo);
                         this.$refs.snackView.showSuccess(this.$t('common.success_update'));

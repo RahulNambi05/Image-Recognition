@@ -129,7 +129,7 @@ export default {
         saveInfo() {
             // save process
             if (this.editContractIndex > -1) {
-                this.$store.dispatch('updateContract', this.editContractInfo.id, this.editContractInfo)
+                this.$store.dispatch('updateContract', { id:this.editContractInfo.id, data:this.editContractInfo})
                     .then(res => {
                         Object.assign(this.contracts[this.editContractIndex], this.editContractInfo);
                         this.$refs.snackView.showSuccess(this.$t('common.success_update'));

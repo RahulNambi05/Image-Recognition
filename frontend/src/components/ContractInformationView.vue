@@ -40,33 +40,45 @@
                             <v-col>
                                 <v-row>
                                     <v-text-field
-                                        :label="$t('contract.table_header.company_name')"
                                         outlined
                                         class="ma-2"
                                         v-model="editContractInfo.company_name"
-                                    ></v-text-field>
+                                    >
+                                        <template v-slot:label>
+                                            <fieldRequireChipView> {{ $t('contract.table_header.company_name') }} </fieldRequireChipView>
+                                        </template>
+                                    </v-text-field>
                                     <v-text-field
-                                        :label="$t('contract.company_name_kana')"
                                         outlined
                                         class="ma-2"
                                         v-model="editContractInfo.company_name_kana"
-                                    ></v-text-field>
+                                    >
+                                        <template v-slot:label>
+                                            <fieldRequireChipView> {{ $t('contract.company_name_kana') }} </fieldRequireChipView>
+                                        </template>
+                                    </v-text-field>
                                 </v-row>
                             </v-col>
                             <v-col>
                                 <v-row>
                                     <v-text-field
-                                        :label="$t('contract.table_header.model_num')"
                                         outlined
                                         class="ma-2"
                                         v-model="editContractInfo.ai_model_max"
-                                    ></v-text-field>
+                                    >
+                                        <template v-slot:label>
+                                            <fieldRequireChipView> {{ $t('contract.table_header.model_num') }} </fieldRequireChipView>
+                                        </template>
+                                    </v-text-field>
                                     <v-text-field
-                                        :label="$t('contract.table_header.user_num')"
                                         outlined
                                         class="ma-2"
                                         v-model="editContractInfo.user_max"
-                                    ></v-text-field>
+                                    >
+                                        <template v-slot:label>
+                                            <fieldRequireChipView> {{ $t('contract.table_header.user_num') }} </fieldRequireChipView>
+                                        </template>
+                                    </v-text-field>
                                 </v-row>
                             </v-col>
                         </v-card-text>
@@ -159,6 +171,8 @@
             >
             </DeleteVerifyDialogView>
         </v-card>
+        <!-- SnackView View -->
+        <SnackView ref="snackView"></SnackView>
     </v-dialog>
 </template>
 
@@ -166,12 +180,14 @@
 import UserInformationView from './UserInformationView'
 import EditDeleteMenuView from './EditDeleteMenuView'
 import DeleteVerifyDialogView from './DeleteVerifyDialogView'
+import SnackView from '../components/SnackView'
 
 export default {
     components: {
         UserInformationView,
         EditDeleteMenuView,
         DeleteVerifyDialogView,
+        SnackView,
     },
     name: 'ContractInformationView',
     props: ['contractInfo', 'editItem'],
@@ -217,7 +233,30 @@ export default {
             this.openUserDialog();
         },
         saveUser() {
-            this.infoDialog = false;
+            if (this.editUserIndex > -1) {
+                this.$store.dispatch('updateUser', { id:this.editUserInfo.id, data:this.editUserInfo })
+                    .then(res => {
+                        Object.assign(this.users[this.editUserIndex], this.editUserInfo);
+                        this.$refs.snackView.showSuccess(this.$t('common.success_update'));
+                        console.log(res);
+                    })
+                    .catch(err => {
+                        this.$refs.snackView.showError(err.request.response);
+                        console.log(err);
+                    })
+            } else {
+                this.$store.dispatch('createUser', this.editUserInfo)
+                    .then(res => {
+                        this.users.push(res.data);
+                        this.$refs.snackView.showSuccess(this.$t('common.success_create'));
+                        console.log(res);
+                    })
+                    .catch(err => {
+                        this.$refs.snackView.showError(err.request.response);
+                        console.log(err);
+                    })
+            }
+            this.closeUserDialog();
         },
         openUserDialog() {
             this.$refs.userInfonfoDialog.setInfo(this.editUserInfo);
@@ -229,9 +268,21 @@ export default {
         },
         deleteUser() {
             // delete process
+            this.$store.dispatch('deleteUser', this.editUserInfo.id)
+                .then(res => {
+                    this.users.splice(this.editUserIndex, 1);
+                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
+                    console.log(res);
+                })
+                .catch(err => {
+                    this.$refs.snackView.showError(err.request.response);
+                    console.log(err);
+                })
             this.closeDeleteDialog();
         },
-        deleteConfirm() {
+        deleteConfirm(item) {
+            this.editUserIndex = this.users.indexOf(item);
+            this.editUserInfo = Object.assign({}, item);
             this.deleteDialog = true;
         },
         closeDeleteDialog() {
