@@ -35,27 +35,36 @@
                             <v-col>
                                 <v-row>
                                     <v-text-field
-                                        :label="$t('user.last_name')"
                                         outlined
                                         class="ma-2"
                                         v-model="userData.last_name"
-                                    ></v-text-field>
+                                    >
+                                        <template v-slot:label>
+                                            <fieldRequireChipView> {{ $t('user.last_name') }} </fieldRequireChipView>
+                                        </template>
+                                    </v-text-field>
                                     <v-text-field
-                                        :label="$t('user.first_name')"
                                         outlined
                                         class="ma-2"
                                         v-model="userData.first_name"
-                                    ></v-text-field>
+                                    >
+                                        <template v-slot:label>
+                                            <fieldRequireChipView> {{ $t('user.first_name') }} </fieldRequireChipView>
+                                        </template>
+                                    </v-text-field>
                                 </v-row>
                             </v-col>
                             <v-col>
                                 <v-row>
                                     <v-text-field
-                                        :label="$t('user.table_header.email')"
                                         outlined
                                         class="ma-2"
                                         v-model="userData.email"
-                                    ></v-text-field>
+                                    >
+                                        <template v-slot:label>
+                                            <fieldRequireChipView> {{ $t('user.table_header.email') }} </fieldRequireChipView>
+                                        </template>
+                                    </v-text-field>
                                 </v-row>
                             </v-col>
                             <v-col>

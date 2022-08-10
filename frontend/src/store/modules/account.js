@@ -205,11 +205,11 @@ const actions = {
         contract:契約ID
         is_staff:true = 管理者
     */
-    updateUser: (context, user_id, data) => {
+    updateUser: (context, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/users/${user_id}/`
+            const url = `/api/users/${data.id}/`
 
-            axios.put(url, data)
+            axios.put(url, data.data)
                 .then(res => {
                     resolve(res)
                 })
@@ -300,11 +300,11 @@ const actions = {
         }
 
     */
-    updateContract: (context, contract_id, data) => {
+    updateContract: (context, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/contracts/${contract_id}/`
+            const url = `/api/contracts/${data.id}/`
 
-            axios.put(url, data)
+            axios.put(url, data.data)
                 .then(res => {
                     resolve(res)
                 })

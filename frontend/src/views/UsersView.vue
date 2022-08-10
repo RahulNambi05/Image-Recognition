@@ -82,6 +82,8 @@
             @closeDelete="closeDeleteDialog"
         >
         </DeleteVerifyDialogView>
+        <!-- SnackView View -->
+        <SnackView ref="snackView"></SnackView>
     </v-main>
 </template>
 
@@ -91,6 +93,7 @@ import HeaderView from '../components/HeaderView'
 import UserInformationView from '../components//UserInformationView'
 import EditDeleteMenuView from '../components/EditDeleteMenuView'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
+import SnackView from '../components/SnackView'
 
 export default {
     components: {
@@ -98,6 +101,7 @@ export default {
         UserInformationView,
         EditDeleteMenuView,
         DeleteVerifyDialogView,
+        SnackView,
     },
     computed: {
         ...mapState({
@@ -142,28 +146,32 @@ export default {
             this.openInfoDialog();
         },
         editUser(item) {
-            this.editUserIndex = this.users.indexOf(item)
-            this.editUserInfo = Object.assign({}, item)
+            this.editUserIndex = this.users.indexOf(item);
+            this.editUserInfo = Object.assign({}, item);
             this.openInfoDialog();
         },
         saveInfo() {
             // save process
             if (this.editUserIndex > -1) {
-                this.$store.dispatch('updateUser', this.editUserInfo.id, this.editUserInfo)
+                this.$store.dispatch('updateUser', { id:this.editUserInfo.id, data:this.editUserInfo })
                     .then(res => {
+                        Object.assign(this.users[this.editUserIndex], this.editUserInfo);
+                        this.$refs.snackView.showSuccess(this.$t('common.success_update'));
                         console.log(res);
-                        Object.assign(this.users[this.editUserIndex], this.editUserInfo)
                     })
                     .catch(err => {
+                        this.$refs.snackView.showError(err.request.response);
                         console.log(err);
                     })
             } else {
                 this.$store.dispatch('createUser', this.editUserInfo)
                     .then(res => {
+                        this.users.push(res.data);
+                        this.$refs.snackView.showSuccess(this.$t('common.success_create'));
                         console.log(res);
-                        this.users.push(res.data)
                     })
                     .catch(err => {
+                        this.$refs.snackView.showError(err.request.response);
                         console.log(err);
                     })
             }
@@ -181,17 +189,19 @@ export default {
             // delete process
             this.$store.dispatch('deleteUser', this.editUserInfo.id)
                 .then(res => {
+                    this.users.splice(this.editUserIndex, 1);
+                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
                     console.log(res);
-                    this.users.splice(this.editUserIndex, 1)
                 })
                 .catch(err => {
+                    this.$refs.snackView.showError(err.request.response);
                     console.log(err);
                 })
             this.closeDeleteDialog();
         },
         deleteConfirm(item) {
-            this.editUserIndex = this.users.indexOf(item)
-            this.editUserInfo = Object.assign({}, item)
+            this.editUserIndex = this.users.indexOf(item);
+            this.editUserInfo = Object.assign({}, item);
             this.deleteDialog = true;
         },
         closeDeleteDialog() {

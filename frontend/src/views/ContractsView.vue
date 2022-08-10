@@ -61,6 +61,9 @@
             @closeDelete="closeDeleteDialog"
         >
         </DeleteVerifyDialogView>
+
+        <!-- SnackView View -->
+        <SnackView ref="snackView"></SnackView>
     </v-sheet>
 </template>
 
@@ -69,6 +72,7 @@ import ContractInformationView from '../components//ContractInformationView'
 import EditDeleteMenuView from '../components/EditDeleteMenuView'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 import { dateString } from '../helper/datetime'
+import SnackView from '../components/SnackView'
 
 export default {
     name: 'Contracts',
@@ -76,6 +80,7 @@ export default {
         ContractInformationView,
         EditDeleteMenuView,
         DeleteVerifyDialogView,
+        SnackView,
     },
     data()  {
         return {
@@ -117,28 +122,32 @@ export default {
             this.openInfoDialog();
         },
         editContract(item) {
-            this.editContractIndex = this.contracts.indexOf(item)
-            this.editContractInfo = Object.assign({}, item)
+            this.editContractIndex = this.contracts.indexOf(item);
+            this.editContractInfo = Object.assign({}, item);
             this.openInfoDialog();
         },
         saveInfo() {
             // save process
             if (this.editContractIndex > -1) {
-                this.$store.dispatch('updateContract', this.editContractInfo.id, this.editContractInfo)
+                this.$store.dispatch('updateContract', { id:this.editContractInfo.id, data:this.editContractInfo})
                     .then(res => {
+                        Object.assign(this.contracts[this.editContractIndex], this.editContractInfo);
+                        this.$refs.snackView.showSuccess(this.$t('common.success_update'));
                         console.log(res);
-                        Object.assign(this.contracts[this.editContractIndex], this.editContractInfo)
                     })
                     .catch(err => {
+                        this.$refs.snackView.showError(err.request.response);
                         console.log(err);
                     })
             } else {
                 this.$store.dispatch('createContract', this.editContractInfo)
                     .then(res => {
                         console.log(res);
-                        this.contracts.push(res.data)
+                        this.contracts.push(res.data);
+                        this.$refs.snackView.showSuccess(this.$t('common.success_create'));
                     })
                     .catch(err => {
+                        this.$refs.snackView.showError(err.request.response);
                         console.log(err);
                     })
             }
@@ -159,8 +168,10 @@ export default {
                 .then(res => {
                     console.log(res);
                     this.contracts.splice(this.editContractIndex, 1)
+                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
                 })
                 .catch(err => {
+                    this.$refs.snackView.showError(err.request.response)
                     console.log(err);
                 })
             this.closeDeleteDialog();
