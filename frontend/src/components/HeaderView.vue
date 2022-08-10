@@ -68,7 +68,7 @@
                     </template>
 
                     <v-list>
-                        <v-list-item link>
+                        <v-list-item link @click="openProfile">
                             <v-icon left>
                                 mdi-account-circle-outline
                             </v-icon>
@@ -85,17 +85,33 @@
                 </v-menu>
 
         </v-app-bar>
+        <!-- user information dialog -->
+        <UserInformationView
+            ref="infoDialog"
+            :userInfo="infoDialog"
+            :editItem.sync="user"
+            @saveInfo="saveInfo"
+            @closeInfo="closeInfoDialog"
+        ></UserInformationView>
+        <!-- SnackView View -->
+        <SnackView ref="snackView"></SnackView>
     </div>
 </template>
 
 <script>
+import UserInformationView from '../components//UserInformationView'
+import SnackView from '../components/SnackView'
+
 export default {
     components: {
+        UserInformationView,
+        SnackView,
     },
     data() {
         return {
             user: {},
-            icon: "mdi-theme-light-dark"
+            icon: "mdi-theme-light-dark",
+            infoDialog: false,
         }
     },
     methods: {
@@ -115,7 +131,29 @@ export default {
         toggleDarkTheme() {
             this.$vuetify.theme.dark = !this.$vuetify.theme.dark;
             localStorage.setItem("theme", this.$vuetify.theme.dark);
-        }
+        },
+        openProfile() {
+            this.$refs.infoDialog.setInfo(this.user);
+            this.$refs.infoDialog.tab = 0;
+            this.$refs.infoDialog.stffBtn_invalid = true;
+            this.infoDialog = true;
+        },
+        saveInfo() {
+            // save process
+            this.$store.dispatch('updateUser', { id:this.user.id, data:this.user })
+                .then(res => {
+                    this.$refs.snackView.showSuccess(this.$t('common.success_update'));
+                    this.closeInfoDialog();
+                    console.log(res);
+                })
+                .catch(err => {
+                    this.$refs.snackView.showError(err.request.response);
+                    console.log(err);
+                })
+        },
+        closeInfoDialog() {
+            this.infoDialog = false;
+        },
     },
     created: function() {
         this.user = this.$store.getters.loggedInUser;
