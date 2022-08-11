@@ -1,7 +1,7 @@
 <template>
-    <div fluid>
+    <v-container>
         This is Predict view
-    </div>
+    </v-container>
 </template>
 
 <script>

@@ -145,11 +145,33 @@ export default {
     },
     methods: {
         // モデルIDからAIモデル取得する
+        // 推論履歴、アノテーション情報も取得する
         // retreive ai model by id
         getAiModelObject(aimodel_id) {
             let filtered_model = this.aimodels.filter(aimodel => aimodel.id == aimodel_id)
             if (filtered_model.length == 1) {
                 this.aimodel = filtered_model[0]
+
+                // 選択されてAIモデル情報をstateに設定
+                // set selected ai model to state
+                this.$store.dispatch('setSelectedAiModel', this.aimodel)
+
+                // 過去の推論情報を取得
+                this.$store.dispatch('fetchPredictions', this.aimodel.id)
+                    .then(res => {
+                        console.log(res);
+                        // アノテーション情報を取得
+                        this.$store.dispatch('fetchAnnotations', this.aimodel.id)
+                            .then(res => {
+                                console.log(res);
+                            })
+                            .catch(err => {
+                                console.log(err);
+                            })
+                    })
+                    .catch(err => {
+                        console.log(err);
+                    })
             }
         },
         // AIモデル設定ボタン押下

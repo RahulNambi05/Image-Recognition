@@ -30,6 +30,11 @@ const mutations = {
     setFavoriteAiModels: function(state, payload) {
         state.favorite_aimodels = payload
     },
+    // 選択されたAIモデル情報をstateへ設定
+    // set selected ai model to state
+    setSelectedAiModel: function(state, payload) {
+        state.selected_aimodel = payload
+    },
 
     // AIモデル情報をstateに追加する
     // add ai model to state
@@ -115,9 +120,16 @@ const getters = {
     aimodels: (state) => state.aimodels,
     classpairs: (state) => state.classpairs,
     favorite_aimodels: (state) => state.favorite_aimodels,
+    selected_aimodel: (state) => state.selected_aimodel,
 }
 
 const actions = {
+
+    // 選択されたAIモデルをstateに設定する
+    // set selected ai model to state
+    setSelectedAiModel: ({commit}, aimodel) => {
+        commit('setSelectedAiModel', aimodel)
+    },
 
     // AIモデル一覧取得
     // get ai model list

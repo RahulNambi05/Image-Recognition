@@ -1,19 +1,152 @@
 <template>
-    <div fluid>
-        This is History list
-    </div>
+    <v-container>
+        <v-card>
+            <v-card-title>
+                <v-spacer></v-spacer>
+                <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('common.search')">
+                </v-text-field>
+            </v-card-title>
+            <v-data-table
+                style="cursor: pointer"
+                item-key="predictions"
+                :loading="is_loading"
+                :loading-text="$t('common.plrease_wait_now_loading')" single-line hide-details
+                :headers="headers"
+                :items="predictions"
+                :search="search"
+                @click:row="onSelectHistory">
+                <!-- サムネイル thumbnail -->
+                <template v-slot:[`item.thumbnail`]="{ item }">
+                    <v-avatar class="ma-3" size="80">
+                        <v-img :src="item.thumbnail"></v-img>
+                    </v-avatar>
+                </template>
+                <!-- 作成日 created_at -->
+                <template v-slot:[`item.created_at`]="{ item }">
+                    {{ dateTimeString(item.created_at) }}
+                </template>
+
+                <!-- 削除ボタン delete button -->
+                <template v-slot:[`item.action`]="{ item }">
+                    <v-icon class="mr-2" color="error" @click.stop="onDeleteHistoryButton(item)">
+                        mdi-delete-outline
+                    </v-icon>
+                </template>
+            </v-data-table>
+        </v-card>
+
+        <!-- SnackView View -->
+        <SnackView ref="snackView"></SnackView>
+
+        <!-- history delete verify dialog -->
+        <DeleteVerifyDialogView
+            :title="deleteHistoryMessage.title"
+            :message="deleteHistoryMessage.message"
+            :isOpen="showDeleteHistoryDialog"
+            @deleteItem="deleteHistoryDialog"
+            @closeDelete="closeDeleteHistoryDialog"
+        >
+        </DeleteVerifyDialogView>
+    </v-container>
 </template>
 
 <script>
+import { mapState } from 'vuex'
+import SnackView from '../components/SnackView'
+import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
+import { dateTimeString } from '../helper/datetime'
+
 export default {
 
     components: {
+        SnackView,
+        DeleteVerifyDialogView
+    },
+    computed: {
+        ...mapState({
+            predictions: state => state.prediction.predictions.results,
+        })
     },
     data() {
         return {
+            is_loading: false,
+            delete_history: {},
+            showDeleteHistoryDialog: false,
+            deleteHistoryMessage: {title: this.$t('activity.delete_dialog.title'), message: this.$t('activity.delete_dialog.message'),},
+            search: "",
+            headers: [
+                {
+                    text: this.$t('common.thumbnail'),
+                    align: 'start',
+                    sortable: false,
+                    value: 'thumbnail',
+                },
+                {
+                    text: this.$t('aimodel.ai_model_name'),
+                    value: 'ai_model_name'
+                },
+
+                {
+                    text: this.$t('common.file_name'),
+                    value: 'file_name'
+                },
+                {
+                    text: this.$t('common.datetime'),
+                    value: 'created_at'
+                },
+                {
+                    text: this.$t('common.created_by'),
+                    value: 'created_by_name'
+                },
+                {
+                    text: '',
+                    sortable: false,
+                    value: 'action',
+                    align: 'right'
+                },
+            ],
         }
     },
     methods: {
+        // 日付文字列取得
+        // get datetime string
+        dateTimeString(datetime) {
+            return dateTimeString(datetime)
+        },
+        // 過去の拾い情報を選択
+        onSelectHistory(history) {
+            const selected_prediction = this.predictions.indexOf(history);
+            console.log(selected_prediction)
+            if (selected_prediction >= 0) {
+                // AI拾い画面に遷移
+
+            }
+        },
+        onDeleteHistoryButton(history) {
+            self.delete_history = history
+            this.showDeleteHistoryDialog = true
+            console.log(history)
+        },
+        // アクティビティー削除ダイアログ 了解ボタン押下
+        // click ok button
+        deleteHistoryDialog() {
+            this.$store.dispatch('deletePrediction', self.delete_history.id)
+                .then(res => {
+                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                    this.showDeleteHistoryDialog = false
+                    console.log(res);
+                })
+                .catch(err => {
+                    this.$refs.snackView.showError(err.request.response)
+                    this.showDeleteHistoryDialog = false
+                    console.log(err);
+                })
+        },
+        // アクティビティー削除ダイアログ 閉じるボタン押下
+        // click cancel button
+        closeDeleteHistoryDialog() {
+            this.showDeleteHistoryDialog = false
+        }
     }
 
 }

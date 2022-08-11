@@ -399,17 +399,25 @@ export default {
             console.log(err)
         },
         // アクティビティ選択
-        onSelectActivity(item) {
-            const selected = this.predictions.indexOf(item);
-            console.log(selected)
-            this.$router.push({ name: 'aimodel' });
+        onSelectActivity(activity) {
+            const selected_prediction = this.predictions.indexOf(activity);
+            console.log(selected_prediction)
+            if (selected_prediction >= 0) {
+                // AI拾い画面に遷移
+                this.$router.push({ name: 'aimodel', params: {id: selected_prediction.ai_model} });
+            }
+
         },
         // AIモデルカード選択
         // select AI model card
         onClickAiModelCard(aimodel) {
-            const selected = this.aimodels.indexOf(aimodel);
-            console.log(selected)
-            this.$router.push({ name: 'aimodel', params: {id: aimodel.id} });
+            const selected_aimodel = this.aimodels.indexOf(aimodel);
+            console.log(selected_aimodel)
+
+            if (selected_aimodel >= 0) {
+                // AI拾い画面に遷移
+                this.$router.push({ name: 'aimodel', params: {id: aimodel.id} });
+            }
         },
         // AIモデル削除 了解ボタン押下
         // click ok button

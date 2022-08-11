@@ -1,7 +1,7 @@
 <template>
-    <div fluid>
+    <v-container>
         This is Annotation list
-    </div>
+    </v-container>
 </template>
 
 <script>
