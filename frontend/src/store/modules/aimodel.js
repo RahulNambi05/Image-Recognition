@@ -10,6 +10,8 @@ const state = {
     classpairs: {},
     // お気に入りAIモデル
     favorite_aimodels: {},
+    // 選択されたAIモデル
+    selected_aimodel: {}
 }
 
 const mutations = {
@@ -53,7 +55,7 @@ const mutations = {
     // AIモデル情報を更新する
     updateAiModel: function(state, updated_aimodel) {
         var copied = Array.from(state.aimodels.results)
-        const index = copied.findIndex(ai_model => ai_model.id == updated_aimodel.id)
+        const index = copied.findIndex(aimodel => aimodel.id == updated_aimodel.id)
         if (typeof index !== 'undefined') {
             // 要素更新
             copied[index] = updated_aimodel
@@ -63,18 +65,18 @@ const mutations = {
 
 
     // AIモデル情報を追加する
-    addFavoriteAiModel: function(state, favorite_ai_model) {
+    addFavoriteAiModel: function(state, favorite_aimodel) {
         var copied = Array.from(state.favorite_aimodels.results)
-        copied.push(favorite_ai_model)
+        copied.push(favorite_aimodel)
         state.favorite_aimodels.results = copied
     },
     // お気に入り情報を更新する
-    updateFavoriteAiModel: function(state, favorite_ai_model) {
+    updateFavoriteAiModel: function(state, favorite_aimodel) {
         var copied = Array.from(state.favorite_aimodels.results)
-        const index = copied.findIndex(favorite => favorite.id == favorite_ai_model.id)
+        const index = copied.findIndex(favorite => favorite.id == favorite_aimodel.id)
         if (typeof index !== 'undefined') {
             // 要素更新
-            copied[index] = favorite_ai_model
+            copied[index] = favorite_aimodel
             state.favorite_aimodels.results = copied
         }
     },
@@ -82,12 +84,12 @@ const mutations = {
 
     // AIモデルファイル情報をstateに追加する
     // add ai model file to state
-    addAiModelFile: function(state, ai_model_file) {
+    addAiModelFile: function(state, aimodel_file) {
         var copied = Array.from(state.aimodels.results)
 
-        const index = copied.findIndex(aimodel => aimodel.id == ai_model_file.ai_model)
+        const index = copied.findIndex(aimodel => aimodel.id == aimodel_file.ai_model)
         if (typeof index !== 'undefined') {
-            copied[index].model_files.unshift(ai_model_file)
+            copied[index].model_files.unshift(aimodel_file)
             state.aimodels.results = copied
         }
     },
@@ -468,9 +470,9 @@ const actions = {
 
     // お気に入りAIモデルの削除
     // delete favorite ai model
-    deleteFavoriteAiModel: (context, favorite_ai_model_id) => {
+    deleteFavoriteAiModel: (context, favorite_aimodel_id) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/favoriteaimodels/${favorite_ai_model_id}/`
+            const url = `/api/favoriteaimodels/${favorite_aimodel_id}/`
 
             axios.delete(url)
                 .then(res => {

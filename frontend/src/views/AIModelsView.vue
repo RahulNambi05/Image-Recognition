@@ -287,11 +287,11 @@ export default {
             return dateTimeString(datetime)
         },
         // AIモデルに関するお気に入り情報を取得
-        getFavoriteAimodel(ai_model) {
+        getFavoriteAimodel(aimodel) {
             if (this.favorite_aimodels) {
-                const favorite_ai_model = this.favorite_aimodels.filter(favorite_model => favorite_model.ai_model == ai_model.id)
-                if (favorite_ai_model.length) {
-                    return favorite_ai_model[0]
+                const favorite_aimodel = this.favorite_aimodels.filter(favorite_model => favorite_model.ai_model == aimodel.id)
+                if (favorite_aimodel.length) {
+                    return favorite_aimodel[0]
                 } else {
                     return null
                 }
@@ -299,11 +299,11 @@ export default {
             else return null
         },
         // お気に入りのAIモデル
-        isFavoriteAiModel(ai_model) {
+        isFavoriteAiModel(aimodel) {
             if (this.favorite_aimodels) {
-                const favorite_ai_model = this.getFavoriteAimodel(ai_model)
-                if (favorite_ai_model) {
-                    return favorite_ai_model.is_favorite
+                const favorite_aimodel = this.getFavoriteAimodel(aimodel)
+                if (favorite_aimodel) {
+                    return favorite_aimodel.is_favorite
                 }
             }
             return false
@@ -316,34 +316,34 @@ export default {
         },
         // AIモデル編集
         // Edit AI Model
-        onEditAiModelButton(ai_model) {
-            var edit_ai_model = {}
-            Object.assign(edit_ai_model, ai_model)
-            this.$refs.aiModelDialog.setEditAiModel(edit_ai_model)
+        onEditAiModelButton(aimodel) {
+            var edit_aimodel = {}
+            Object.assign(edit_aimodel, aimodel)
+            this.$refs.aiModelDialog.setEditAiModel(edit_aimodel)
             this.$refs.aiModelDialog.showDialog(true)
-            console.log(ai_model)
+            console.log(aimodel)
         },
         // AIモデル削除
         // Delete AI Model
-        onDeleteAiModelButton(ai_model) {
-            self.delete_ai_model = ai_model
+        onDeleteAiModelButton(aimodel) {
+            self.delete_ai_model = aimodel
             this.showDeleteAimodelDialog = true
-            console.log(ai_model)
+            console.log(aimodel)
        },
         // AIモデル お気に入り
         // Make AI Model Favorite
-        onFavoriteAiModelButton(ai_model, is_favorite) {
-            const favorite_ai_model = this.getFavoriteAimodel(ai_model)
-            if (favorite_ai_model) {
+        onFavoriteAiModelButton(aimodel, is_favorite) {
+            const favorite_aimodel = this.getFavoriteAimodel(aimodel)
+            if (favorite_aimodel) {
 
                 var  favorite = {}
-                Object.assign(favorite, favorite_ai_model)
+                Object.assign(favorite, favorite_aimodel)
                 favorite.is_favorite = is_favorite
 
                 delete favorite.id
 
                 const data = {
-                    favorite_id: favorite_ai_model.id,
+                    favorite_id: favorite_aimodel.id,
                     data: favorite
                 }
                 // 既存レコードがある場合は更新
@@ -357,7 +357,7 @@ export default {
             } else {
                 // 新規作成
                 const data = {
-                    ai_model: ai_model.id,
+                    aimodel: aimodel.id,
                     is_favorite: is_favorite
                 }
                 // 既存レコードがある場合は更新
@@ -369,7 +369,7 @@ export default {
                         console.log(err);
                     })
             }
-            console.log(ai_model)
+            console.log(aimodel)
         },
         // 推論削除
         // Delete AI Model
@@ -406,10 +406,10 @@ export default {
         },
         // AIモデルカード選択
         // select AI model card
-        onClickAiModelCard(ai_model) {
-            const selected = this.aimodels.indexOf(ai_model);
+        onClickAiModelCard(aimodel) {
+            const selected = this.aimodels.indexOf(aimodel);
             console.log(selected)
-            this.$router.push({ name: 'aimodel', params: {id: ai_model.id} });
+            this.$router.push({ name: 'aimodel', params: {id: aimodel.id} });
         },
         // AIモデル削除 了解ボタン押下
         // click ok button

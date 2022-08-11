@@ -11,7 +11,7 @@
                             <v-list>
                                 <v-subheader>
                                     <v-row align="center">
-                                         {{ ai_model.name }}
+                                         {{ aimodel.name }}
                                         <v-spacer></v-spacer>
                                         <v-btn
                                             icon
@@ -119,7 +119,7 @@ export default {
     },
     data() {
         return {
-            ai_model: null,
+            aimodel: null,
             active_status: 0,
             status: {
                 FILE_DRAG_AND_DROP: 0,
@@ -144,24 +144,26 @@ export default {
         }
     },
     methods: {
-        getAiModelObject(ai_model_id) {
-            let filtered_model = this.aimodels.filter(aimodel => aimodel.id == ai_model_id)
+        // モデルIDからAIモデル取得する
+        // retreive ai model by id
+        getAiModelObject(aimodel_id) {
+            let filtered_model = this.aimodels.filter(aimodel => aimodel.id == aimodel_id)
             if (filtered_model.length == 1) {
-                this.ai_model = filtered_model[0]
+                this.aimodel = filtered_model[0]
             }
         },
         // AIモデル設定ボタン押下
         // click ai model settting button
         onClickAiModelSettingButton() {
-            var edit_ai_model = {}
-            Object.assign(edit_ai_model, this.ai_model)
-            this.$refs.aiModelDialog.setEditAiModel(edit_ai_model)
+            var edit_aimodel = {}
+            Object.assign(edit_aimodel, this.aimodel)
+            this.$refs.aiModelDialog.setEditAiModel(edit_aimodel)
             this.$refs.aiModelDialog.showDialog(true)
         },
 
         // AIモデル編集ダイアログ 更新成功
         onSuccessUpdateAiModel(res) {
-            this.getAiModelObject(this.ai_model.id)
+            this.getAiModelObject(this.aimodel.id)
             this.$refs.snackView.showSuccess(this.$t('common.success_update'))
             console.log(res)
         },

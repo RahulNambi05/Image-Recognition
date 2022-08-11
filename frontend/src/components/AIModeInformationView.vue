@@ -20,7 +20,7 @@
                             :label="$t('aimodel.ai_model_name')"
                             :placeholder="$t('aimodel.ai_model_name')"
                             outlined
-                            v-model="ai_model.name"
+                            v-model="aimodel.name"
                             >
                             <template v-slot:label>
                                 <fieldRequireChipView>{{ $t('aimodel.ai_model_name') }}</fieldRequireChipView>
@@ -30,7 +30,7 @@
                             outlined
                             :label="$t('common.overview')"
                             :placeholder="$t('common.overview')"
-                            v-model="ai_model.overview"
+                            v-model="aimodel.overview"
                             ></v-textarea>
                     </v-container>
                 </v-tab-item>
@@ -46,7 +46,7 @@
                             :headers="headers"
                             item-key="name"
                             show-select
-                            :items="ai_model.model_files"
+                            :items="aimodel.model_files"
                             >
 
                             <!-- 作成日 created_at -->
@@ -64,38 +64,38 @@
                         <v-switch
                             inset
                             :label="$t('aimodel.tiling')"
-                            v-model="ai_model.image_tiling"
+                            v-model="aimodel.image_tiling"
                         ></v-switch>
                         <div class="d-flex">
-                            <v-text-field v-if="ai_model.image_tiling"
+                            <v-text-field v-if="aimodel.image_tiling"
                                 :label="$t('aimodel.tiling_width')"
                                 :placeholder="$t('aimodel.tiling_width')"
                                 outlined
-                                v-model="ai_model.tile_width"
+                                v-model="aimodel.tile_width"
                                 >
                                 </v-text-field>
                             <v-spacer></v-spacer>
-                            <v-text-field v-if="ai_model.image_tiling"
+                            <v-text-field v-if="aimodel.image_tiling"
                                 :label="$t('aimodel.tiling_height')"
                                 :placeholder="$t('aimodel.tiling_height')"
                                 outlined
-                                v-model="ai_model.tile_height"
+                                v-model="aimodel.tile_height"
                                 >
                                 </v-text-field>
                         </div>
-                        <v-divider class="mb-3" v-if="ai_model.image_tiling"></v-divider>
+                        <v-divider class="mb-3" v-if="aimodel.image_tiling"></v-divider>
                         <v-text-field
                             :label="$t('roboflow.workspace_name')"
                             :placeholder="$t('roboflow.workspace_name')"
                             outlined
-                            v-model="ai_model.rf_workspace_name"
+                            v-model="aimodel.rf_workspace_name"
                             >
                             </v-text-field>
                         <v-text-field
                             label="Roboflow プロジェクト名"
                             placeholder="Roboflow プロジェクト名"
                             outlined
-                            v-model="ai_model.rf_project_name"
+                            v-model="aimodel.rf_project_name"
                             >
                             </v-text-field>
                     </v-container>
@@ -139,7 +139,7 @@ export default {
             is_show: false,
             is_loading: false,
             ai_model_id: '',
-            ai_model: {
+            aimodel: {
                 name: "",
                 overview: "",
                 image_tiling: false,
@@ -176,7 +176,7 @@ export default {
         },
         init_ai_model() {
             this.ai_model_id = ''
-            this.ai_model = {
+            this.aimodel = {
                 contract: "",
                 name: "",
                 overview: "",
@@ -192,10 +192,10 @@ export default {
             this.is_show = show
         },
         // 編集用AIモデル情報設定
-        setEditAiModel(ai_model) {
-            this.ai_model_id = ai_model.id
-            this.ai_model = ai_model
-            delete this.ai_model.id
+        setEditAiModel(aimodel) {
+            this.ai_model_id = aimodel.id
+            this.aimodel = aimodel
+            delete this.aimodel.id
         },
         // OKボタン押下
         // click OK button
@@ -206,7 +206,7 @@ export default {
             // Update
             if (this.ai_model_id) {
 
-                this.$store.dispatch('updateAiModel', { model_id: this.ai_model_id, data:this.ai_model })
+                this.$store.dispatch('updateAiModel', { model_id: this.ai_model_id, data:this.aimodel })
                     .then(res => {
                         this.$emit("onSuccessUpdateAiModel", res)
                         this.is_show = false
@@ -222,8 +222,8 @@ export default {
             // 新規登録
             // Create
             else {
-                this.ai_model.contract = this.loggedInUser.contract.id
-                this.$store.dispatch('createAiModel', this.ai_model)
+                this.aimodel.contract = this.loggedInUser.contract.id
+                this.$store.dispatch('createAiModel', this.aimodel)
                     .then(res => {
                         this.$emit("onSuccessCreateAiModel", res)
                         this.is_show = false
