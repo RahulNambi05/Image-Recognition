@@ -138,7 +138,7 @@ export default {
         return {
             is_show: false,
             is_loading: false,
-            ai_model_id: '',
+            aimodel_id: '',
             aimodel: {
                 name: "",
                 overview: "",
@@ -175,7 +175,7 @@ export default {
             return dateTimeString(datetime)
         },
         init_ai_model() {
-            this.ai_model_id = ''
+            this.aimodel_id = ''
             this.aimodel = {
                 contract: "",
                 name: "",
@@ -193,7 +193,7 @@ export default {
         },
         // 編集用AIモデル情報設定
         setEditAiModel(aimodel) {
-            this.ai_model_id = aimodel.id
+            this.aimodel_id = aimodel.id
             this.aimodel = aimodel
             delete this.aimodel.id
         },
@@ -204,9 +204,9 @@ export default {
             this.is_loading = true
             // 更新
             // Update
-            if (this.ai_model_id) {
+            if (this.aimodel_id) {
 
-                this.$store.dispatch('updateAiModel', { model_id: this.ai_model_id, data:this.aimodel })
+                this.$store.dispatch('updateAiModel', { model_id: this.aimodel_id, data:this.aimodel })
                     .then(res => {
                         this.$emit("onSuccessUpdateAiModel", res)
                         this.is_show = false
