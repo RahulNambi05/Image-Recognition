@@ -74,7 +74,7 @@ export default {
             is_loading: false,
             delete_prediction: {},
             showDeletePredictionDialog: false,
-            deletePredictionMessage: {title: this.$t('activity.delete_dialog.title'), message: this.$t('activity.delete_dialog.message'),},
+            deletePredictionMessage: {title: this.$t('prediction.delete_dialog.title'), message: this.$t('prediction.delete_dialog.message'),},
             search: "",
             headers: [
                 {

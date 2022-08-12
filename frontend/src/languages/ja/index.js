@@ -57,7 +57,7 @@ export default {
             title: "AIモデル削除",
             message: "選択されたAIモデルを削除してもよろしいですか？"
         },
-        predict: '検出',
+        predict: '推論',
         history: "履歴",
         annotation: "アノテーション",
         class: "クラス",
@@ -80,6 +80,12 @@ export default {
             title: "クラスペア削除",
             message: "選択されたクラスペアを削除してもよろしいですか？"
         },
+    },
+    prediction: {
+        delete_dialog: {
+            title: "推論削除",
+            message: "選択された推論を削除してもよろしいですか？"
+        }
     },
     activity: {
         delete_dialog: {
