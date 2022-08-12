@@ -113,11 +113,12 @@
                     </v-card-title>
                     <v-data-table
                         style="cursor: pointer"
-                        item-key="latest_activities"
+                        item-key="id"
                         :loading="is_loading_activities"
                         :loading-text="$t('common.please_wait_now_loading')"
                         single-line
                         hide-details
+                        :hide-default-footer="true"
                         :headers="headers"
                         :items="predictions"
                         :search="search"
@@ -139,6 +140,17 @@
                                 mdi-delete-outline
                             </v-icon>
                         </template>
+
+                        <!-- カスタム ページャー-->
+                        <template v-slot:footer>
+                            <v-pagination
+                                v-model="activity_page"
+                                :length="prediction_count"
+                                :total-visible="10"
+                            >
+                            </v-pagination>
+                        </template>
+
                     </v-data-table>
                 </v-card>
             </v-card>
@@ -199,6 +211,7 @@ export default {
         ...mapState({
             aimodels: state => state.aimodel.aimodels.results,
             predictions: state => state.prediction.predictions.results,
+            prediction_count: state => state.prediction.predictions.count,
             favorite_aimodels: state => state.aimodel.favorite_aimodels.results
         })
     },
@@ -216,6 +229,9 @@ export default {
             delete_ai_model: null,
             showDeleteAimodelDialog: false,
             deleteAimodelMessage: {title: this.$t('aimodel.delete_dialog.title'), message: this.$t('aimodel.delete_dialog.message'),},
+
+            // activity pager
+            activity_page: 1,
 
             search: "",
             headers: [
@@ -251,6 +267,13 @@ export default {
             ],
         }
     },
+    watch: {
+        // pager変更時にアクティビティを再取得
+        activity_page: function() {
+            this.fetchPredictions()
+            console.log(this.activity_page)
+        },
+    },
     mounted: function () {
 
         this.$store.dispatch('fetchFavoriteAiModels')
@@ -261,18 +284,7 @@ export default {
                 this.$store.dispatch('fetchAiModels')
                     .then(res => {
                         console.log(res);
-                        // 推論一覧取得
-                        // get predictions
-                        this.is_loading_activities = true
-                        this.$store.dispatch('fetchPredictions')
-                            .then(res => {
-                                this.is_loading_activities = false
-                                console.log(res);
-                            })
-                            .catch(err => {
-                                this.is_loading_activities = false
-                                console.log(err);
-                            })
+                        this.fetchPredictions()
                     })
                     .catch(err => {
                         console.log(err);
@@ -287,6 +299,20 @@ export default {
         // get datetime string
         dateTimeString(datetime) {
             return dateTimeString(datetime)
+        },
+        // 推論一覧取得
+        fetchPredictions() {
+            // get predictions
+            this.is_loading_activities = true
+            this.$store.dispatch('fetchPredictions', { page: this.activity_page })
+                .then(res => {
+                    this.is_loading_activities = false
+                    console.log(res);
+                })
+                .catch(err => {
+                    this.is_loading_activities = false
+                    console.log(err);
+                })
         },
         // AIモデルに関するお気に入り情報を取得
         getFavoriteAimodel(aimodel) {
@@ -405,6 +431,8 @@ export default {
             const selected_prediction = this.predictions.indexOf(activity);
             console.log(selected_prediction)
             if (selected_prediction >= 0) {
+
+
                 // AI拾い画面に遷移
                 this.$router.push({ name: 'aimodel', params: {id: selected_prediction.ai_model} });
             }
@@ -417,8 +445,30 @@ export default {
             console.log(selected_aimodel)
 
             if (selected_aimodel >= 0) {
-                // AI拾い画面に遷移
-                this.$router.push({ name: 'aimodel', params: {id: aimodel.id} });
+
+                // 選択されてAIモデル情報をstateに設定
+                // set selected ai model to state
+                this.$store.dispatch('setSelectedAiModel', aimodel)
+
+                // 過去の推論情報を取得
+                this.$store.dispatch('fetchPredictions', {model_id: aimodel.id, page: 1})
+                    .then(res => {
+                        console.log(res);
+                        // アノテーション情報を取得
+                        this.$store.dispatch('fetchAnnotations', { model_id:aimodel.id, page: 1 })
+                            .then(res => {
+                                console.log(res);
+
+                                // AI拾い画面に遷移
+                                this.$router.push({ name: 'aimodel', params: {id: aimodel.id} });
+                            })
+                            .catch(err => {
+                                console.log(err);
+                            })
+                    })
+                    .catch(err => {
+                        console.log(err);
+                    })
             }
         },
         // AIモデル削除 了解ボタン押下

@@ -37,18 +37,30 @@ const getters = {
 
 const actions = {
 
+    // アノテーション更新
     setAnnotationsResults: ({commit}, annotations) => {
         commit('setAnnotationsResults', annotations)
     },
+
     // アノテーション一覧取得
     // get annotation list
-    fetchAnnotations: ({commit}, model_id) => {
+    fetchAnnotations: ({commit}, data) => {
         return new Promise((resolve, reject) => {
+
             var url = `/api/annotations/`
 
-            if (typeof model_id !== "undefined") {
-                url = `/api/annotations/?model_id=${model_id}`
+            var query  = ''
+            if ('model_id' in data) {
+                query = `model_id=${data.model_id}`
             }
+            if ('page' in data) {
+                if (query.length > 0) {
+                    query = query + '&'
+                }
+                query = query + `page=${data.page}`
+            }
+
+            url = `${url}?${query}`
 
             axios.get(url)
                 .then(res => {

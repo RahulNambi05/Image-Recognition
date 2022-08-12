@@ -15,6 +15,7 @@
                 hide-details
                 :headers="headers"
                 :items="predictions"
+                :hide-default-footer="true"
                 :search="search"
                 @click:row="onSelectPrediction">
                 <!-- サムネイル thumbnail -->
@@ -34,6 +35,17 @@
                         mdi-delete-outline
                     </v-icon>
                 </template>
+
+                <!-- カスタム ページャー-->
+                <template v-slot:footer>
+                    <v-pagination
+                        v-model="page"
+                        :length="page_count"
+                        :total-visible="10"
+                    >
+                    </v-pagination>
+                </template>
+
             </v-data-table>
         </v-card>
 
@@ -66,7 +78,9 @@ export default {
     },
     computed: {
         ...mapState({
+            selected_aimodel: state => state.aimodel.selected_aimodel,
             predictions: state => state.prediction.predictions.results,
+            page_count: state => state.prediction.predictions.count,
         })
     },
     data() {
@@ -107,7 +121,22 @@ export default {
                     align: 'right'
                 },
             ],
+            page: 1,
         }
+    },
+    watch: {
+        page: function() {
+            console.log(this.page)
+
+            // 過去の推論情報を取得
+            this.$store.dispatch('fetchPredictions', {model_id: this.selected_aimodel.id, page: this.page})
+                .then(res => {
+                    console.log(res);
+                })
+                .catch(err => {
+                    console.log(err);
+                })
+        },
     },
     methods: {
         // 日付文字列取得

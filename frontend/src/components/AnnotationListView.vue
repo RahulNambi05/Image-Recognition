@@ -105,7 +105,17 @@
 
                     </v-card-actions>
             </v-card>
+
+
         </v-card>
+
+        <v-pagination
+            class="mt-2"
+            v-model="page"
+            :length="page_count"
+            :total-visible="10"
+        >
+        </v-pagination>
 
         <!-- SnackView View -->
         <SnackView ref="snackView"></SnackView>
@@ -149,6 +159,8 @@ export default {
     computed: {
         ...mapState({
             annotations: state => state.annotation.annotations.results,
+            page_count: state => state.annotation.annotations.count,
+            selected_aimodel: state => state.aimodel.selected_aimodel,
         })
     },
     data() {
@@ -158,6 +170,7 @@ export default {
             is_loading: false,
             delete_annotation: {},
             checked_annotations: [],
+            page: 1,
 
             // 単一削除
             showDeleteAnnotationDialog: false,
@@ -170,6 +183,7 @@ export default {
             }
     },
     watch: {
+        // 一覧の昇順・降順変更
         disp_order: function() {
             var sorted = []
             if (this.disp_order) {
@@ -183,6 +197,16 @@ export default {
             }
             this.$store.dispatch('setAnnotationsResults', sorted)
         },
+        page: function() {
+            // 過去の推論情報を取得
+            this.$store.dispatch('fetchAnnotations', {model_id: this.selected_aimodel.id, page: this.page})
+                .then(res => {
+                    console.log(res);
+                })
+                .catch(err => {
+                    console.log(err);
+                })
+        }
     },
     methods: {
         // 日付文字列取得

@@ -34,13 +34,24 @@ const actions = {
 
     // 推論結果一覧取得
     // get prediction list
-    fetchPredictions: ({commit}, model_id) => {
+    fetchPredictions: ({commit}, data) => {
         return new Promise((resolve, reject) => {
 
             var url = `/api/predictions/`
-            if (typeof model_id !== "undefined") {
-                url = `/api/predictions/?model_id=${model_id}`
+
+            var query  = ''
+            if ('model_id' in data) {
+                query = `model_id=${data.model_id}`
             }
+            if ('page' in data) {
+                if (query.length > 0) {
+                    query = query + '&'
+                }
+                query = query + `page=${data.page}`
+            }
+
+            url = `${url}?${query}`
+
             axios.get(url)
                 .then(res => {
                     commit('setPredictions', res.data)
