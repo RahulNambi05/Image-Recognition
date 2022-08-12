@@ -1,5 +1,5 @@
 <template>
-    <v-container>
+    <v-container fluid>
         This is Predict view
     </v-container>
 </template>

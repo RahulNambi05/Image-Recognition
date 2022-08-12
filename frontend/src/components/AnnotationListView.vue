@@ -1,19 +1,233 @@
 <template>
-    <v-container>
-        This is Annotation list
+    <v-container fluid>
+
+        <div class="d-flex mb-6" flat>
+            <!-- 全ON -->
+            <div class="align-self-center">
+                <v-btn color="primary" @click="onSelectAllButton()">
+                    {{ $t('common.all_on') }}
+                </v-btn>
+            </div>
+            <!-- 全OFF -->
+            <div class="align-self-center ml-2">
+                <v-btn color="primary" @click="onDeSelectAllButton()">
+                    {{ $t('common.all_off') }}
+                </v-btn>
+            </div>
+            <!-- アップロード -->
+            <div class="align-self-center ml-6">
+                <v-btn color="primary" @click="onUploadAnnotation()">
+                    {{ $t('common.upload') }}
+                </v-btn>
+            </div>
+            <!-- 一括削除 -->
+            <div class="align-self-center ml-6">
+                <v-btn color="error" @click="onDeleteCheckedAnnotationButton()">
+                    {{ $t('common.bulk_delete') }}
+                </v-btn>
+            </div>
+            <!-- お気に入りのみ -->
+            <div flat class="ml-auto">
+                <v-switch inset v-model="only_favorite" :label="$t('annotation.only_no_uploaded')"></v-switch>
+            </div>
+            <v-btn-toggle
+                rounded
+                class="align-self-center ml-6"
+                v-model="disp_order"
+                >
+                <v-btn>
+                    <v-icon>mdi-sort-ascending</v-icon>
+                </v-btn>
+                <v-btn>
+                    <v-icon>mdi-sort-descending</v-icon>
+                </v-btn>
+            </v-btn-toggle>
+        </div>
+
+        <!-- アノテーション annotation-->
+        <v-card
+            oulined
+            class="mt-2 d-flex flex-wrap">
+
+            <!-- AIモデル -->
+            <v-card
+                class="ma-2 justify-space-between"
+                v-for="(annotation, i) in annotations"
+                :key="i"
+                @click="onSelectAnnotationCard(annotation)"
+                >
+                    <v-img
+                        height="200"
+                        width="300"
+                        :src="annotation.thumbnail"
+                    >
+
+                    <v-card-title>
+                        <v-chip
+                            color="success"
+                            label
+                            >
+                            <v-icon left>
+                                mdi-check-circle-outline
+                            </v-icon>
+                                アップロード済み
+                        </v-chip>
+                    </v-card-title>
+
+                    </v-img>
+                    <v-card-subtitle>
+
+                        {{ $t('common.created_at') }} {{ dateTimeString(annotation.created_at) }}
+                        {{ annotation.created_by_name }}
+                    </v-card-subtitle>
+
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn icon @click.stop="onDeleteAnnotationButton(annotation)">
+                            <v-icon color="error">
+                                mdi-delete-outline
+                            </v-icon>
+                        </v-btn>
+
+                    </v-card-actions>
+            </v-card>
+        </v-card>
+
+        <!-- SnackView View -->
+        <SnackView ref="snackView"></SnackView>
+
+        <!-- annotation delete verify dialog -->
+        <DeleteVerifyDialogView
+            :title="deleteAnnotationMessage.title"
+            :message="deleteAnnotationMessage.message"
+            :isOpen="showDeleteAnnotationDialog"
+            @deleteItem="deleteAnnotationDialog"
+            @closeDelete="closeDeleteAnnotationDialog"
+        >
+        </DeleteVerifyDialogView>
+
+        <!-- delete checked annotations -->
+        <DeleteVerifyDialogView
+            :title="deleteCheckedAnnotationMessage.title"
+            :message="deleteCheckedAnnotationMessage.message"
+            :isOpen="showCheckedDeleteAnnotationDialog"
+            @deleteItem="deleteCheckedAnnotationDialog"
+            @closeDelete="closeCheckedDeleteAnnotationDialog"
+        >
+        </DeleteVerifyDialogView>
+
     </v-container>
 </template>
 
 <script>
+import { mapState } from 'vuex'
+import SnackView from '../components/SnackView'
+import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
+import { dateTimeString } from '../helper/datetime'
+
 export default {
 
     components: {
+        SnackView,
+        DeleteVerifyDialogView
+    },
+    computed: {
+        ...mapState({
+            annotations: state => state.annotation.annotations.results,
+        })
     },
     data() {
         return {
-        }
+            disp_order: 0,
+            is_loading: false,
+            delete_annotation: {},
+
+            // 単一削除
+            showDeleteAnnotationDialog: false,
+            deleteAnnotationMessage: {title: this.$t('annotation.delete_dialog.title'), message: this.$t('annotation.delete_dialog.message'),},
+
+            // 選択一括削除
+            showDeleteCheckedAnnotationDialog: false,
+            deleteCheckedAnnotationMessage: {title: this.$t('annotation.delete_checked_dialog.title'), message: this.$t('annotation.delete_checked_dialog.message'),},
+
+            }
     },
     methods: {
+        // 日付文字列取得
+        // get datetime string
+        dateTimeString(datetime) {
+            return dateTimeString(datetime)
+        },
+        // 過去の拾い情報を選択
+        onSelectAnnotationCard(annotation) {
+            const selected_annotation = this.annotation.indexOf(annotation);
+            console.log(selected_annotation)
+            if (selected_annotation >= 0) {
+                // AI拾い画面に遷移
+
+            }
+        },
+
+        // アップロードボタン押下
+        onUploadAnnotation() {
+
+        },
+
+        // アノテーション削除 確認ダイアログを表示
+        onDeleteAnnotationButton(annotation) {
+            self.delete_annotation = annotation
+            this.showDeleteAnnotationDialog = true
+            console.log(annotation)
+        },
+        // アノテーション削除ダイアログ 了解ボタン押下
+        // click ok button
+        deleteAnnotationDialog() {
+            this.$store.dispatch('deleteAnnotation', self.delete_annotation.id)
+                .then(res => {
+                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                    this.showDeleteAnnotationDialog = false
+                    console.log(res);
+                })
+                .catch(err => {
+                    this.$refs.snackView.showError(err.request.response)
+                    this.showDeleteAnnotationDialog = false
+                    console.log(err);
+                })
+        },
+        // アノテーション削除ダイアログ 閉じるボタン押下
+        // click cancel button
+        closeDeleteAnnotationDialog() {
+            this.showDeleteAnnotationDialog = false
+        },
+
+        // 選択アノテーション削除 確認ダイアログを表示
+        onDeleteCheckedAnnotationButton() {
+
+            this.showDeleteCheckedAnnotationDialog = true
+
+        },
+        // アノテーション一括削除ダイアログ 了解ボタン押下
+        // click ok button
+        deleteCheckedAnnotationDialog() {
+            /*
+            this.$store.dispatch('deleteAnnotation', self.delete_annotation.id)
+                .then(res => {
+                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                    this.showDeleteCheckedAnnotationDialog = false
+                    console.log(res);
+                })
+                .catch(err => {
+                    this.$refs.snackView.showError(err.request.response)
+                    this.showDeleteCheckedAnnotationDialog = false
+                    console.log(err);
+                })
+            */
+        },
+        // アノテーション一括削除ダイアログ 閉じるボタン押下
+        // click cancel button
+        closeCheckedDeleteAnnotationDialog() {
+            this.showDeleteCheckedAnnotationDialog = false
+        }
     }
 
 }

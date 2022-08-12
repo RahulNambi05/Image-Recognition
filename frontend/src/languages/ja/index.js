@@ -2,6 +2,7 @@ export default {
     common: {
         create: "新規作成",
         delete: "削除",
+        bulk_delete: "一括削除",
         edit: "編集",
         email: "メールアドレス",
         login: "ログイン",
@@ -23,7 +24,7 @@ export default {
         updated_by: "更新者",
         created_by: "登録者",
         thumbnail: "サムネイル",
-        plrease_wait_now_loading: "読み込み中です。少々お待ちください。",
+        please_wait_now_loading: "読み込み中です。少々お待ちください。",
         file_name: "ファイル名",
         required: "必須",
         success_create: "登録が完了しました",
@@ -31,6 +32,10 @@ export default {
         success_delete: "正常に削除されました",
         file_dd_select: "ファイルをドラッグ&ドロップまたは選択してくだい",
         file_select: "ファイル選択",
+        all_on: "全ON",
+        all_off: "全OFF",
+        upload: "アップロード",
+        color: "色"
     },
     datetime: {
         justnow: "たった今",
@@ -56,11 +61,41 @@ export default {
         annotation: "アノテーション",
         class: "クラス",
     },
+    class: {
+        name: "クラス名",
+        pair: "クラスペア",
+        common_name: "タイトル",
+        remarks: "備考1",
+        remarks1: "備考1",
+        remarks2: "備考2",
+        distance: "距離",
+        min_distance: "最小距離",
+        max_distance: "最大距離",
+        delete_dialog: {
+            title: "クラス削除",
+            message: "選択されたクラスを削除してもよろしいですか？"
+        },
+        pair_delete_dialog: {
+            title: "クラスペア削除",
+            message: "選択されたクラスペアを削除してもよろしいですか？"
+        },
+    },
     activity: {
         delete_dialog: {
             title: "アクティビティー削除",
             message: "選択されたアクティビティーを削除してもよろしいですか？"
         }
+    },
+    annotation: {
+        only_no_uploaded: "未アップロードのみ",
+        delete_dialog: {
+            title: "アノテーション削除",
+            message: "選択されたアノテーションを削除してもよろしいですか？"
+        },
+        delete_checked_dialog: {
+            title: "アノテーション一括削除",
+            message: "選択チェックされたアノテーションを削除してもよろしいですか？"
+        },
     },
     roboflow: {
         workspace_name:"Roboflow ワークスペース名",

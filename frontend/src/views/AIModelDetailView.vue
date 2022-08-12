@@ -58,7 +58,7 @@
                                 <PredictView  v-else-if="active_status==status.PREDICT" />
 
                                 <!-- アノテーション annotatin list-->
-                                <HistoryListView  v-else-if="active_status==status.HISTORY_LIST"/>
+                                <PredictionListView  v-else-if="active_status==status.HISTORY_LIST"/>
 
                                 <!-- アノテーション annotatin list-->
                                 <AnnotationListView v-else-if="active_status==status.ANNOTATION_LIST"/>
@@ -96,7 +96,7 @@ import SnackView from '../components/SnackView'
 import HeaderView from '../components/HeaderView'
 import FileDragAndDropView from '../components/FileDragAndDropView'
 import PredictView from '../components/PredictView'
-import HistoryListView from '../components/HistoryListView'
+import PredictionListView from '../components/PredictionListView'
 import AnnotationListView from '../components/AnnotationListView'
 import ClassListView from '../components/ClassListView'
 import AIModeInformationView from '../components/AIModeInformationView.vue'
@@ -106,7 +106,7 @@ export default {
         HeaderView,
         FileDragAndDropView,
         PredictView,
-        HistoryListView,
+        PredictionListView,
         AnnotationListView,
         ClassListView,
         AIModeInformationView,

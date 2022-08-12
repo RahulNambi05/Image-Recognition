@@ -1,5 +1,5 @@
 <template>
-    <v-container>
+    <v-container fluid>
         <v-card>
             <v-card-title>
                 <v-spacer></v-spacer>
@@ -10,11 +10,13 @@
                 style="cursor: pointer"
                 item-key="predictions"
                 :loading="is_loading"
-                :loading-text="$t('common.plrease_wait_now_loading')" single-line hide-details
+                :loading-text="$t('common.please_wait_now_loading')"
+                single-line
+                hide-details
                 :headers="headers"
                 :items="predictions"
                 :search="search"
-                @click:row="onSelectHistory">
+                @click:row="onSelectPrediction">
                 <!-- サムネイル thumbnail -->
                 <template v-slot:[`item.thumbnail`]="{ item }">
                     <v-avatar class="ma-3" size="80">
@@ -28,7 +30,7 @@
 
                 <!-- 削除ボタン delete button -->
                 <template v-slot:[`item.action`]="{ item }">
-                    <v-icon class="mr-2" color="error" @click.stop="onDeleteHistoryButton(item)">
+                    <v-icon class="mr-2" color="error" @click.stop="onDeletePredictionButton(item)">
                         mdi-delete-outline
                     </v-icon>
                 </template>
@@ -38,13 +40,13 @@
         <!-- SnackView View -->
         <SnackView ref="snackView"></SnackView>
 
-        <!-- history delete verify dialog -->
+        <!-- Prediction delete verify dialog -->
         <DeleteVerifyDialogView
-            :title="deleteHistoryMessage.title"
-            :message="deleteHistoryMessage.message"
-            :isOpen="showDeleteHistoryDialog"
-            @deleteItem="deleteHistoryDialog"
-            @closeDelete="closeDeleteHistoryDialog"
+            :title="deletePredictionMessage.title"
+            :message="deletePredictionMessage.message"
+            :isOpen="showDeletePredictionDialog"
+            @deleteItem="deletePredictionDialog"
+            @closeDelete="closeDeletePredictionDialog"
         >
         </DeleteVerifyDialogView>
     </v-container>
@@ -70,9 +72,9 @@ export default {
     data() {
         return {
             is_loading: false,
-            delete_history: {},
-            showDeleteHistoryDialog: false,
-            deleteHistoryMessage: {title: this.$t('activity.delete_dialog.title'), message: this.$t('activity.delete_dialog.message'),},
+            delete_prediction: {},
+            showDeletePredictionDialog: false,
+            deletePredictionMessage: {title: this.$t('activity.delete_dialog.title'), message: this.$t('activity.delete_dialog.message'),},
             search: "",
             headers: [
                 {
@@ -114,38 +116,38 @@ export default {
             return dateTimeString(datetime)
         },
         // 過去の拾い情報を選択
-        onSelectHistory(history) {
-            const selected_prediction = this.predictions.indexOf(history);
+        onSelectPrediction(prediction) {
+            const selected_prediction = this.predictions.indexOf(prediction);
             console.log(selected_prediction)
             if (selected_prediction >= 0) {
                 // AI拾い画面に遷移
 
             }
         },
-        onDeleteHistoryButton(history) {
-            self.delete_history = history
-            this.showDeleteHistoryDialog = true
-            console.log(history)
+        onDeletePredictionButton(prediction) {
+            self.delete_prediction = prediction
+            this.showDeletePredictionDialog = true
+            console.log(prediction)
         },
-        // アクティビティー削除ダイアログ 了解ボタン押下
+        // 推論履歴削除ダイアログ 了解ボタン押下
         // click ok button
-        deleteHistoryDialog() {
-            this.$store.dispatch('deletePrediction', self.delete_history.id)
+        deletePredictionDialog() {
+            this.$store.dispatch('deletePrediction', self.delete_prediction.id)
                 .then(res => {
                     this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
-                    this.showDeleteHistoryDialog = false
+                    this.showDeletePredictionDialog = false
                     console.log(res);
                 })
                 .catch(err => {
                     this.$refs.snackView.showError(err.request.response)
-                    this.showDeleteHistoryDialog = false
+                    this.showDeletePredictionDialog = false
                     console.log(err);
                 })
         },
-        // アクティビティー削除ダイアログ 閉じるボタン押下
+        // 推論履歴削除ダイアログ 閉じるボタン押下
         // click cancel button
-        closeDeleteHistoryDialog() {
-            this.showDeleteHistoryDialog = false
+        closeDeletePredictionDialog() {
+            this.showDeletePredictionDialog = false
         }
     }
 

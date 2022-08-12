@@ -115,7 +115,9 @@
                         style="cursor: pointer"
                         item-key="latest_activities"
                         :loading="is_loading_activities"
-                        :loading-text="$t('common.plrease_wait_now_loading')" single-line hide-details
+                        :loading-text="$t('common.please_wait_now_loading')"
+                        single-line
+                        hide-details
                         :headers="headers"
                         :items="predictions"
                         :search="search"
