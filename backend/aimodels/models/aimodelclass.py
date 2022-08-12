@@ -11,6 +11,7 @@ class	AiModelClass(models.Model):
 		db_table = 'classes'
 		verbose_name = _('Class')
 		verbose_name_plural = _('Classes')
+		ordering = ['name']
 
 	def __str__(self):
 		return f'{self.ai_model.name} {self.name}'
