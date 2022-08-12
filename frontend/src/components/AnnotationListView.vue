@@ -28,7 +28,7 @@
             </div>
             <!-- お気に入りのみ -->
             <div flat class="ml-auto">
-                <v-switch inset v-model="only_favorite" :label="$t('annotation.only_no_uploaded')"></v-switch>
+                <v-switch inset v-model="only_no_uploaded" :label="$t('annotation.only_no_uploaded')"></v-switch>
             </div>
             <v-btn-toggle
                 rounded
@@ -55,6 +55,7 @@
                 v-for="(annotation, i) in annotations"
                 :key="i"
                 @click="onSelectAnnotationCard(annotation)"
+                v-show="!only_no_uploaded || only_no_uploaded && annotation.rf_uploaded"
                 >
                     <v-img
                         height="200"
@@ -66,19 +67,31 @@
                         <v-chip
                             color="success"
                             label
+                            v-show="!annotation.rf_uploaded"
                             >
                             <v-icon left>
                                 mdi-check-circle-outline
                             </v-icon>
-                                アップロード済み
+                                {{ $t('common.uploaded') }}
                         </v-chip>
                     </v-card-title>
 
                     </v-img>
-                    <v-card-subtitle>
-
-                        {{ $t('common.created_at') }} {{ dateTimeString(annotation.created_at) }}
+                    <v-card-subtitle class="d-flex flex-column">
+                        <v-row align="center">
+                        <v-checkbox
+                            dense
+                            v-model="checked_annotations"
+                            :value="annotation.id"
+                        >
+                        </v-checkbox>
+                        <div class="ml-auto">
+                            {{ $t('common.created_at') }} {{ dateTimeString(annotation.created_at) }}
+                        </div>
+                        </v-row>
+                        <v-row  class="ml-auto">
                         {{ annotation.created_by_name }}
+                        </v-row>
                     </v-card-subtitle>
 
                     <v-card-actions>
@@ -139,8 +152,10 @@ export default {
     data() {
         return {
             disp_order: 0,
+            only_no_uploaded: false,
             is_loading: false,
             delete_annotation: {},
+            checked_annotations: [],
 
             // 単一削除
             showDeleteAnnotationDialog: false,
@@ -167,12 +182,20 @@ export default {
 
             }
         },
-
+        // 全ONボタン押下
+        onSelectAllButton() {
+            let annotation_ids = this.annotations.map(annotation => annotation.id)
+            console.log(annotation_ids)
+            this.checked_annotations = annotation_ids
+        },
+        // 全OFFボタン押下
+        onDeSelectAllButton() {
+            this.checked_annotations = []
+        },
         // アップロードボタン押下
         onUploadAnnotation() {
 
         },
-
         // アノテーション削除 確認ダイアログを表示
         onDeleteAnnotationButton(annotation) {
             self.delete_annotation = annotation

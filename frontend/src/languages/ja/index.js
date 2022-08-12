@@ -35,6 +35,7 @@ export default {
         all_on: "全ON",
         all_off: "全OFF",
         upload: "アップロード",
+        uploaded: "アップロード済み",
         color: "色"
     },
     datetime: {
