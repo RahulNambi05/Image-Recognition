@@ -32,6 +32,7 @@
             </div>
             <v-btn-toggle
                 rounded
+                mandatory
                 class="align-self-center ml-6"
                 v-model="disp_order"
                 >
@@ -123,7 +124,7 @@
         <DeleteVerifyDialogView
             :title="deleteCheckedAnnotationMessage.title"
             :message="deleteCheckedAnnotationMessage.message"
-            :isOpen="showCheckedDeleteAnnotationDialog"
+            :isOpen="showDeleteCheckedAnnotationDialog"
             @deleteItem="deleteCheckedAnnotationDialog"
             @closeDelete="closeCheckedDeleteAnnotationDialog"
         >
@@ -137,6 +138,7 @@ import { mapState } from 'vuex'
 import SnackView from '../components/SnackView'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 import { dateTimeString } from '../helper/datetime'
+import dayjs from 'dayjs'
 
 export default {
 
@@ -166,6 +168,21 @@ export default {
             deleteCheckedAnnotationMessage: {title: this.$t('annotation.delete_checked_dialog.title'), message: this.$t('annotation.delete_checked_dialog.message'),},
 
             }
+    },
+    watch: {
+        disp_order: function() {
+            var sorted = []
+            if (this.disp_order) {
+                sorted = this.annotations.sort(function(value1, value2) {
+                    return dayjs(value1).isBefore(dayjs(value2)) ? 1 : -1
+                })
+            } else {
+                sorted = this.annotations.sort(function(value1, value2) {
+                    return dayjs(value1).isAfter(dayjs(value2)) ? 1 : -1
+                })
+            }
+            this.$store.dispatch('setAnnotationsResults', sorted)
+        },
     },
     methods: {
         // 日付文字列取得

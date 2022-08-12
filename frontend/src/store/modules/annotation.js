@@ -12,6 +12,11 @@ const mutations = {
     setAnnotations: function(state, payload) {
         state.annotations = payload
     },
+    // アノテーション情報のresultsをstateへの設定
+    // save predictions to state
+    setAnnotationsResults: function(state, payload) {
+        state.annotations.results = payload
+    },
     // アノテーション情報をstateから削除する
     // remove ai model from state
     deleteAnnotation: function(state, annotation_id) {
@@ -32,6 +37,9 @@ const getters = {
 
 const actions = {
 
+    setAnnotationsResults: ({commit}, annotations) => {
+        commit('setAnnotationsResults', annotations)
+    },
     // アノテーション一覧取得
     // get annotation list
     fetchAnnotations: ({commit}, model_id) => {
