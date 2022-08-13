@@ -53,8 +53,8 @@
             <!-- AIモデル -->
             <v-card
                 class="ma-2 justify-space-between"
-                v-for="(annotation, i) in annotations"
-                :key="i"
+                v-for="annotation in annotations"
+                :key="annotation.id"
                 @click="onSelectAnnotationCard(annotation)"
                 v-show="!only_no_uploaded || only_no_uploaded && annotation.rf_uploaded"
                 >
@@ -80,18 +80,20 @@
                     </v-img>
                     <v-card-subtitle class="d-flex flex-column">
                         <v-row align="center">
-                        <v-checkbox
-                            dense
-                            v-model="checked_annotations"
-                            :value="annotation.id"
-                        >
-                        </v-checkbox>
-                        <div class="ml-auto">
-                            {{ $t('common.created_at') }} {{ dateTimeString(annotation.created_at) }}
-                        </div>
+                            <!-- チェックボックス @click.stop="" で通知停止-->
+                            <v-checkbox
+                                dense
+                                v-model="checked_annotations"
+                                :value="annotation.id"
+                                @click.stop=""
+                            >
+                            </v-checkbox>
+                            <div class="ml-auto">
+                                {{ $t('common.created_at') }} {{ dateTimeString(annotation.created_at) }}
+                            </div>
                         </v-row>
                         <v-row  class="ml-auto">
-                        {{ annotation.created_by_name }}
+                            {{ annotation.created_by_name }}
                         </v-row>
                     </v-card-subtitle>
 
@@ -202,6 +204,9 @@ export default {
             this.$store.dispatch('fetchAnnotations', {model_id: this.selected_aimodel.id, page: this.page})
                 .then(res => {
                     console.log(res);
+
+                    // チェック状態を更新するためコピー
+                    this.checked_annotations = [...this.checked_annotations]
                 })
                 .catch(err => {
                     console.log(err);
@@ -216,11 +221,11 @@ export default {
         },
         // 過去の拾い情報を選択
         onSelectAnnotationCard(annotation) {
-            const selected_annotation = this.annotation.indexOf(annotation);
+            const selected_annotation = this.annotations.indexOf(annotation);
             console.log(selected_annotation)
             if (selected_annotation >= 0) {
                 // AI拾い画面に遷移
-
+                console.log("move to predict page")
             }
         },
         // 全ONボタン押下
