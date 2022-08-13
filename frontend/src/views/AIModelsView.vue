@@ -368,10 +368,10 @@ export default {
             self.delete_ai_model = aimodel
             this.showDeleteAimodelDialog = true
             console.log(aimodel)
-       },
+        },
         // AIモデル お気に入り
         // Make AI Model Favorite
-        onFavoriteAiModelButton(aimodel, is_favorite) {
+        async onFavoriteAiModelButton(aimodel, is_favorite) {
             const favorite_aimodel = this.getFavoriteAimodel(aimodel)
             if (favorite_aimodel) {
 
@@ -386,13 +386,12 @@ export default {
                     data: favorite
                 }
                 // 既存レコードがある場合は更新
-                this.$store.dispatch('updateFavoriteAiModel', data)
-                    .then(res => {
-                        console.log(res);
-                    })
-                    .catch(err => {
-                        console.log(err);
-                    })
+                try {
+                    const res = await this.$store.dispatch('updateFavoriteAiModel', data)
+                    console.log(res)
+                } catch (err) {
+                    console.log(err)
+                }
             } else {
                 // 新規作成
                 const data = {
@@ -400,13 +399,12 @@ export default {
                     is_favorite: is_favorite
                 }
                 // 既存レコードがある場合は更新
-                this.$store.dispatch('createFavoriteAiModel', data)
-                    .then(res => {
-                        console.log(res);
-                    })
-                    .catch(err => {
-                        console.log(err);
-                    })
+                try {
+                    const res = await this.$store.dispatch('createFavoriteAiModel', data)
+                    console.log(res)
+                } catch (err) {
+                    console.log(err)
+                }
             }
             console.log(aimodel)
         },
@@ -451,53 +449,45 @@ export default {
         },
         // AIモデルカード選択
         // select AI model card
-        onClickAiModelCard(aimodel) {
+        async onClickAiModelCard(aimodel) {
             const selected_aimodel = this.aimodels.indexOf(aimodel);
             console.log(selected_aimodel)
 
             if (selected_aimodel >= 0) {
 
-                // 選択されてAIモデル情報をstateに設定
-                // set selected ai model to state
-                this.$store.dispatch('setSelectedAiModel', aimodel)
+                try {
+                    var res = null
+                    // 選択されてAIモデル情報をstateに設定
+                    // set selected ai model to state
+                    res = await this.$store.dispatch('setSelectedAiModel', aimodel)
+                    // 過去の推論情報を取得
+                    res = await this.$store.dispatch('fetchPredictions', { model_id: aimodel.id, page: 1 })
+                    // アノテーション情報を取得
+                    res = await this.$store.dispatch('fetchAnnotations', { model_id: aimodel.id, page: 1 })
 
-                // 過去の推論情報を取得
-                this.$store.dispatch('fetchPredictions', {model_id: aimodel.id, page: 1})
-                    .then(res => {
-                        console.log(res);
-                        // アノテーション情報を取得
-                        this.$store.dispatch('fetchAnnotations', { model_id:aimodel.id, page: 1 })
-                            .then(res => {
-                                console.log(res);
-
-                                // AI拾い画面に遷移
-                                this.$router.push({ name: 'aimodel', params: {id: aimodel.id} });
-                            })
-                            .catch(err => {
-                                console.log(err);
-                            })
-                    })
-                    .catch(err => {
-                        console.log(err);
-                    })
+                    console.log(res)
+                    // AI拾い画面に遷移
+                    this.$router.push({ name: 'aimodel', params: {id: aimodel.id} });
+                } catch (err) {
+                    console.log(err)
+                }
             }
         },
         // AIモデル削除 了解ボタン押下
         // click ok button
-        deleteAiModelDialog() {
+        async deleteAiModelDialog() {
+            try {
+                const res = await this.$store.dispatch('deleteAiModel', self.delete_ai_model.id)
+                this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                this.showDeleteAimodelDialog = false
+                self.delete_ai_model = null
+                console.log(res);
 
-           this.$store.dispatch('deleteAiModel', self.delete_ai_model.id)
-                .then(res => {
-                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
-                    this.showDeleteAimodelDialog = false
-                    self.delete_ai_model = null
-                    console.log(res);
-                })
-                .catch(err => {
+            } catch (err) {
                     this.$refs.snackView.showError(err.request.response)
                     this.showDeleteAimodelDialog = false
                     console.log(err);
-                })
+            }
         },
         // AIモデル削除 閉じるボタン押下
         // click close button
@@ -506,18 +496,17 @@ export default {
         },
         // アクティビティー削除ダイアログ 了解ボタン押下
         // click ok button
-        deleteActivityDialog() {
-            this.$store.dispatch('deletePrediction', self.delete_activity.id)
-                .then(res => {
-                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
-                    this.showDeleteActivityDialog = false
-                    console.log(res);
-                })
-                .catch(err => {
-                    this.$refs.snackView.showError(err.request.response)
-                    this.showDeleteActivityDialog = false
-                    console.log(err);
-                })
+        async deleteActivityDialog() {
+            try {
+                const res = await this.$store.dispatch('deletePrediction', self.delete_activity.id)
+                this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                this.showDeleteActivityDialog = false
+                console.log(res);
+            } catch (err) {
+                this.$refs.snackView.showError(err.request.response)
+                this.showDeleteActivityDialog = false
+                console.log(err);
+            }
         },
         // アクティビティー削除ダイアログ 閉じるボタン押下
         // click cancel button
