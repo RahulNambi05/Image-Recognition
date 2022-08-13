@@ -216,8 +216,12 @@ export default {
             favorite_aimodels: state => state.aimodel.favorite_aimodels.results
         }),
         page_count: function() {
-            var page = parseInt(this.predictions_count / 10)
-            if (this.predictions_count % 10) {
+            // Django の settings.pyのREST_FRAMEWORK / PAGE_SIZEと同じ値にする
+            // should equal to django settings.py REST_FRAMEWORK / PAGE_SIZE
+            const count_per_page = 10
+
+            var page = parseInt(this.predictions_count / count_per_page)
+            if (this.predictions_count % count_per_page) {
                 page = page + 1
             }
             return page
