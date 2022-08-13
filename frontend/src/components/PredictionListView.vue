@@ -39,6 +39,7 @@
                 <!-- カスタム ページャー-->
                 <template v-slot:footer>
                     <v-pagination
+                        v-show="page_count > 1"
                         v-model="page"
                         :length="page_count"
                         :total-visible="10"
@@ -80,8 +81,15 @@ export default {
         ...mapState({
             selected_aimodel: state => state.aimodel.selected_aimodel,
             predictions: state => state.prediction.predictions.results,
-            page_count: state => state.prediction.predictions.count,
-        })
+            predictions_count: state => state.prediction.predictions.count,
+        }),
+        page_count: function() {
+            var page = parseInt(this.predictions_count / 10)
+            if (this.predictions_count % 10) {
+                page = page + 1
+            }
+            return page
+        }
     },
     data() {
         return {

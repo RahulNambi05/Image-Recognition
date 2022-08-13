@@ -112,6 +112,7 @@
         </v-card>
 
         <v-pagination
+            v-show="page_count > 1"
             class="mt-2"
             v-model="page"
             :length="page_count"
@@ -161,9 +162,16 @@ export default {
     computed: {
         ...mapState({
             annotations: state => state.annotation.annotations.results,
-            page_count: state => state.annotation.annotations.count,
+            annotations_count: state => state.annotation.annotations.count,
             selected_aimodel: state => state.aimodel.selected_aimodel,
-        })
+        }),
+        page_count: function() {
+            var page = parseInt(this.annotations_count / 10)
+            if (this.annotations_count % 10) {
+                page = page + 1
+            }
+            return page
+        }
     },
     data() {
         return {
