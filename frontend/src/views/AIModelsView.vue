@@ -287,24 +287,8 @@ export default {
         },
     },
     mounted: function () {
-
-        this.$store.dispatch('fetchFavoriteAiModels')
-            .then(res => {
-                console.log(res);
-                // AIモデル取得
-                // fetch ai models
-                this.$store.dispatch('fetchAiModels')
-                    .then(res => {
-                        console.log(res);
-                        this.fetchPredictions()
-                    })
-                    .catch(err => {
-                        console.log(err);
-                    })
-            })
-            .catch(err => {
-                console.log(err);
-            })
+        // 初期データ取得
+        this.fetchAll()
     },
     methods: {
         // 日付文字列取得
@@ -312,19 +296,34 @@ export default {
         dateTimeString(datetime) {
             return dateTimeString(datetime)
         },
+        // 初期データ取得
+        async fetchAll() {
+            try {
+                var res = null
+                // AIモデル情報
+                res = await this.$store.dispatch('fetchFavoriteAiModels')
+                // AIモデル取得
+                // fetch ai models
+                res = await this.$store.dispatch('fetchAiModels')
+                // 推論（アクティビティー）
+                res = await this.fetchPredictions()
+                console.log(res)
+            } catch (err) {
+                console.log(err)
+            }
+        },
         // 推論一覧取得
-        fetchPredictions() {
+        async fetchPredictions() {
             // get predictions
             this.is_loading_activities = true
-            this.$store.dispatch('fetchPredictions', { page: this.activity_page })
-                .then(res => {
-                    this.is_loading_activities = false
-                    console.log(res);
-                })
-                .catch(err => {
-                    this.is_loading_activities = false
-                    console.log(err);
-                })
+            try {
+                const res = await this.$store.dispatch('fetchPredictions', { page: this.activity_page })
+                this.is_loading_activities = false
+                console.log(res);
+            } catch (err) {
+                  this.is_loading_activities = false
+                console.log(err);
+            }
         },
         // AIモデルに関するお気に入り情報を取得
         getFavoriteAimodel(aimodel) {
