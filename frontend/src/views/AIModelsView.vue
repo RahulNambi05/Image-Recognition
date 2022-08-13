@@ -385,7 +385,7 @@ export default {
             } else {
                 // 新規作成
                 const data = {
-                    aimodel: aimodel.id,
+                    ai_model: aimodel.id,
                     is_favorite: is_favorite
                 }
                 // 既存レコードがある場合は更新
