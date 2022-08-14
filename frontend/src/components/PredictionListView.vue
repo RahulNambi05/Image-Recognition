@@ -138,16 +138,7 @@ export default {
     },
     watch: {
         page: function() {
-            console.log(this.page)
-
-            // 過去の推論情報を取得
-            this.$store.dispatch('fetchPredictions', {model_id: this.selected_aimodel.id, page: this.page})
-                .then(res => {
-                    console.log(res);
-                })
-                .catch(err => {
-                    console.log(err);
-                })
+            this.fetchPredictions()
         },
     },
     methods: {
@@ -155,6 +146,16 @@ export default {
         // get datetime string
         dateTimeString(datetime) {
             return dateTimeString(datetime)
+        },
+        // // 過去の推論情報を取得
+        async fetchPredictions() {
+            try {
+                const res = await this.$store.dispatch('fetchPredictions', {model_id: this.selected_aimodel.id, page: this.page})
+                console.log(res);
+
+            } catch (err) {
+                console.log(err);
+            }
         },
         // 過去の拾い情報を選択
         onSelectPrediction(prediction) {
@@ -165,6 +166,7 @@ export default {
 
             }
         },
+        // 推論削除
         onDeletePredictionButton(prediction) {
             self.delete_prediction = prediction
             this.showDeletePredictionDialog = true
@@ -172,18 +174,18 @@ export default {
         },
         // 推論履歴削除ダイアログ 了解ボタン押下
         // click ok button
-        deletePredictionDialog() {
-            this.$store.dispatch('deletePrediction', self.delete_prediction.id)
-                .then(res => {
-                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
-                    this.showDeletePredictionDialog = false
-                    console.log(res);
-                })
-                .catch(err => {
-                    this.$refs.snackView.showError(err.request.response)
-                    this.showDeletePredictionDialog = false
-                    console.log(err);
-                })
+        async deletePredictionDialog() {
+
+            try {
+                const res = await this.$store.dispatch('deletePrediction', self.delete_prediction.id)
+                this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                this.showDeletePredictionDialog = false
+                console.log(res);
+            } catch (err) {
+                this.$refs.snackView.showError(err.request.response)
+                this.showDeletePredictionDialog = false
+                console.log(err);
+            }
         },
         // 推論履歴削除ダイアログ 閉じるボタン押下
         // click cancel button

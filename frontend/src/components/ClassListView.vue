@@ -15,7 +15,7 @@
             </v-card-title>
             <v-data-table
                 style="cursor: pointer"
-                item-key="classes"
+                item-key="id"
                 :loading="is_loading"
                 :loading-text="$t('common.please_wait_now_loading')"
                 single-line
@@ -139,24 +139,23 @@ export default {
         },
         // クラス削除ダイアログ 了解ボタン押下
         // click ok button
-        deleteClassDialog() {
+        async deleteClassDialog() {
 
             var data = {
                 aimodel_id: this.selected_aimodel.id,
                 class_id: self.delete_class.id
             }
 
-            this.$store.dispatch('deleteClass', data)
-                .then(res => {
-                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
-                    this.showDeleteClassDialog = false
-                    console.log(res);
-                })
-                .catch(err => {
-                    this.$refs.snackView.showError(err.request.response)
-                    this.showDeleteClassDialog = false
-                    console.log(err);
-                })
+            try {
+                const res = await this.$store.dispatch('deleteClass', data)
+                this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                this.showDeleteClassDialog = false
+                console.log(res);
+            } catch (err) {
+                this.$refs.snackView.showError(err.request.response)
+                this.showDeleteClassDialog = false
+                console.log(err);
+            }
         },
         // クラス削除ダイアログ 閉じるボタン押下
         // click cancel button
