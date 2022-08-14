@@ -154,10 +154,16 @@ export default {
         },
 
         // AIモデル編集ダイアログ 更新成功
-        onSuccessUpdateAiModel(res) {
-            //this.getAiModelObject(this.aimodel.id)
-            this.$refs.snackView.showSuccess(this.$t('common.success_update'))
-            console.log(res)
+        async onSuccessUpdateAiModel() {
+            try {
+                // 選択されているモデル情報を最新に更新
+                // update to latest selected ai model
+                var res = await this.$store.dispatch('reloadSelectedAiModel', this.aimodel.id)
+                this.$refs.snackView.showSuccess(this.$t('common.success_update'))
+                console.log(res)
+            } catch (err) {
+                console.log(err)
+            }
         },
         // AIモデル編集ダイアログ 更新失敗
         onFailedUpdateAiModel(err) {

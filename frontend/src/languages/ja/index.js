@@ -81,6 +81,12 @@ export default {
             message: "選択されたクラスペアを削除してもよろしいですか？"
         },
     },
+    model_file: {
+        delete_dialog: {
+            title: "モデルファイル削除",
+            message: "選択されたモデルファイルを削除してもよろしいですか？"
+        }
+    },
     prediction: {
         delete_dialog: {
             title: "推論削除",

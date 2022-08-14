@@ -131,6 +131,17 @@ const actions = {
         commit('setSelectedAiModel', aimodel)
     },
 
+    // 選択されたAIモデルをstateに設定する
+    // set selected ai model to state
+    reloadSelectedAiModel: ({state, commit}, aimodel_id) => {
+        const index = state.aimodels.results.findIndex(aimodel => aimodel.id == aimodel_id)
+        if (typeof index !== 'undefined') {
+            let selected_aimodel =  Object.assign({}, state.aimodels.results[index])
+            commit('setSelectedAiModel', selected_aimodel)
+        }
+    },
+
+
     // AIモデル一覧取得
     // get ai model list
     fetchAiModels: ({commit}) => {

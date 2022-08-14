@@ -34,19 +34,23 @@
                             ></v-textarea>
                     </v-container>
                 </v-tab-item>
+
                 <!-- AIモデルファイル AI model files-->
                 <v-tab-item key="1" transition="false">
                     <v-container class="pa-5">
                         <!-- ファイル -->
                         <v-file-input
-                            v-model="model_file"
+                            v-model="new_model_file"
                             ></v-file-input>
                         <!-- ファイル一覧 -->
                         <v-data-table
                             :headers="headers"
-                            item-key="name"
+                            item-key="id"
                             show-select
-                            :items="aimodel.model_files"
+                            single-select
+                            hide-default-footer
+                            :items="model_files"
+                            v-model="selected_model_files"
                             >
 
                             <!-- 作成日 created_at -->
@@ -54,9 +58,22 @@
                                 {{ dateTimeString(item.created_at) }}
                             </template>
 
+                            <!-- アクション action -->
+                            <template v-slot:[`item.action`]="{ item }">
+                                <v-btn
+                                    icon
+                                    v-show="!is_active_model_file(item)"
+                                    @click="deleteModelFile(item)">
+                                    <v-icon color="error">
+                                        mdi-delete-outline
+                                    </v-icon>
+                                </v-btn>
+                            </template>
+
                         </v-data-table>
                     </v-container>
                 </v-tab-item>
+
                 <!-- その他 other -->
                 <v-tab-item key="2" transition="false">
                     <v-container class="pa-5">
@@ -92,8 +109,8 @@
                             >
                             </v-text-field>
                         <v-text-field
-                            label="Roboflow プロジェクト名"
-                            placeholder="Roboflow プロジェクト名"
+                            :label="$t('roboflow.project_name')"
+                            :placeholder="$t('roboflow.project_name')"
                             outlined
                             v-model="aimodel.rf_project_name"
                             >
@@ -118,6 +135,16 @@
             </v-card-actions>
         </v-card>
 
+        <!-- model file delete verify dialog -->
+        <DeleteVerifyDialogView
+            :title="deleteModelFileMessage.title"
+            :message="deleteModelFileMessage.message"
+            :isOpen="showDeleteModelFileDialog"
+            @deleteItem="deleteModelFileDialog"
+            @closeDelete="closeDeleteModelFileDialog"
+        >
+        </DeleteVerifyDialogView>
+
     </v-dialog>
 
 </template>
@@ -125,9 +152,11 @@
 <script>
 import { mapState } from 'vuex'
 import { dateTimeString } from '../helper/datetime'
+import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 
 export default {
     components: {
+        DeleteVerifyDialogView,
     },
     computed: {
         ...mapState({
@@ -149,8 +178,13 @@ export default {
                 rf_project_name: "",
             },
             tabs: null,
-            model_file: null,
-            selected_files: [],
+            new_model_file: null,
+
+            model_files: [],
+            selected_model_files: [],
+            delete_file: {},
+            deleted_model_files: [],
+
             headers: [
                 {
                     text: this.$t('common.file_name'),
@@ -164,8 +198,22 @@ export default {
                     text: this.$t('common.created_by'),
                     value: 'created_by_name'
                 },
+                {
+                    sortable: false,
+                    align: 'end',
+                    value: 'action'
+                },
             ],
 
+            // 単一削除
+            showDeleteModelFileDialog: false,
+            deleteModelFileMessage: {title: this.$t('model_file.delete_dialog.title'), message: this.$t('model_file.delete_dialog.message'),},
+
+        }
+    },
+    watch: {
+        selected_model_files: function() {
+            console.log(this.selected_model_files)
         }
     },
     methods: {
@@ -186,6 +234,7 @@ export default {
                 rf_workspace_name: "",
                 rf_project_name: "",
             }
+            this.model_files = []
         },
         showDialog(show) {
             this.tabs = 0
@@ -195,47 +244,85 @@ export default {
         setEditAiModel(aimodel) {
             this.aimodel_id = aimodel.id
             this.aimodel = aimodel
+            // 編集用のモデルファイル一覧をコピー
+            this.model_files = [...aimodel.model_files]
+            this.selected_model_files = this.model_files.filter(model_file => model_file.is_active == true)
             delete this.aimodel.id
+        },
+        // アクティブなモデルファイルかチェック
+        is_active_model_file(model_file) {
+            let index = this.selected_model_files.indexOf(model_file)
+            return index >= 0 ? true : false
         },
         // OKボタン押下
         // click OK button
-        saveInfo() {
+        async saveInfo() {
             // send save event to parent
             this.is_loading = true
             // 更新
             // Update
             if (this.aimodel_id) {
 
-                this.$store.dispatch('updateAiModel', { model_id: this.aimodel_id, data:this.aimodel })
-                    .then(res => {
-                        this.$emit("onSuccessUpdateAiModel", res)
-                        this.is_show = false
-                        this.is_loading = false
-                        console.log(res);
-                    })
-                    .catch(err => {
-                        this.$emit("onFailedUpdateAiModel", err)
-                        this.is_loading = false
-                        console.log(err);
-                    })
+                try {
+                    let res = null
+                    res = await this.$store.dispatch('updateAiModel', { model_id: this.aimodel_id, data:this.aimodel })
+                    // モデルファイルの登録
+                    res = await this.createModelFile(this.aimodel_id)
+
+                    this.$emit("onSuccessUpdateAiModel", res)
+                    this.is_show = false
+                    this.is_loading = false
+                    console.log(res);
+
+                } catch (err) {
+                    this.$emit("onFailedUpdateAiModel", err)
+                    this.is_loading = false
+                    console.log(err);
+                }
             }
             // 新規登録
             // Create
             else {
-                this.aimodel.contract = this.loggedInUser.contract.id
-                this.$store.dispatch('createAiModel', this.aimodel)
-                    .then(res => {
-                        this.$emit("onSuccessCreateAiModel", res)
-                        this.is_show = false
-                        this.is_loading = false
-                        console.log(res);
-                    })
-                    .catch(err => {
-                        this.$emit("onFailedCreateAiModel", err)
-                        this.is_loading = false
-                        console.log(err);
-                    })
+                try {
+                    let res = null
+                    this.aimodel.contract = this.loggedInUser.contract.id
+                    res = await this.$store.dispatch('createAiModel', this.aimodel)
+                    // モデルファイルの登録
+                    res = await this.createModelFile(res.data.id)
+
+                    this.$emit("onSuccessCreateAiModel", res)
+                    this.is_show = false
+                    this.is_loading = false
+                    console.log(res);
+                } catch (err) {
+                    this.$emit("onFailedCreateAiModel", err)
+                    this.is_loading = false
+                    console.log(err);
+                }
             }
+        },
+        // モデルファイルの登録
+        async createModelFile(model_id) {
+            if (this.new_model_file == null) return
+
+            console.log(this.new_model_file)
+
+            // ファイル追加用データ生成
+            const data = {
+                ai_model: model_id,
+                file_name: this.new_model_file.name,
+                weight_file: this.new_model_file
+            }
+
+            try {
+                const res = await this.$store.dispatch('createAiModelFile', data)
+                console.log(res)
+            } catch (err) {
+                console.log(err)
+            }
+
+            // 選択されているファイルを解除
+            this.new_model_file = null
         },
         // 閉じるボタン押下
         // click cancel button
@@ -243,6 +330,33 @@ export default {
             // send close event to parent
             this.is_show = false
         },
+
+        // モデルファイル削除
+        deleteModelFile(model_file) {
+            this.delete_file = model_file
+            this.showDeleteModelFileDialog = true
+        },
+        // モデルファイル削除ダイアログ
+        // 削除ボタン押下
+        deleteModelFileDialog() {
+            var deleted_model_file_index = this.model_files.indexOf(this.delete_file)
+            if (deleted_model_file_index < 0) {
+                this.showDeleteModelFileDialog = false
+                return
+            }
+
+            // テンポラリ削除ファイル一覧に追加
+            this.deleted_model_files.push(this.delete_file)
+            // ファイル一覧から削除
+            this.model_files.splice(deleted_model_file_index, 1)
+
+            this.showDeleteModelFileDialog = false
+        },
+        // モデルファイル削除ダイアログ
+        // 閉じるボタン押下
+        closeDeleteModelFileDialog() {
+            this.showDeleteModelFileDialog = false
+        }
     }
 
 }
