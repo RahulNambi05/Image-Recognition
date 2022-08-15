@@ -22,8 +22,8 @@ class AiModelSerializer(serializers.ModelSerializer):
         ret = super().to_representation(instance)
         # クラスの一覧を表示に追加
         # add classes
-        ret['classes'] = AiModelClasselSerializer(instance=instance.classes, many=True).data
-        ret['model_files'] = AiModelFileSerializer(instance=instance.model_files, many=True).data
+        ret['classes'] = AiModelClasselSerializer(instance=instance.classes.filter(deleted_at__isnull=True), many=True).data
+        ret['model_files'] = AiModelFileSerializer(instance=instance.model_files.filter(deleted_at__isnull=True), many=True).data
 
         # 最後の推論のサムネイル画像を取得する
         # get last annotation image

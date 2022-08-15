@@ -50,7 +50,7 @@ const mutations = {
     deleteAiModel: function(state, model_id) {
         var copied = Array.from(state.aimodels.results)
         const index = copied.findIndex(aimodel => aimodel.id == model_id)
-        if (typeof index !== 'undefined') {
+        if (index >= 0) {
             // 要素削除
             // delete object
             copied.splice(index, 1)
@@ -61,7 +61,7 @@ const mutations = {
     updateAiModel: function(state, updated_aimodel) {
         var copied = Array.from(state.aimodels.results)
         const index = copied.findIndex(aimodel => aimodel.id == updated_aimodel.id)
-        if (typeof index !== 'undefined') {
+        if (index >= 0) {
             // 要素更新
             copied[index] = updated_aimodel
             state.aimodels.results = copied
@@ -79,7 +79,7 @@ const mutations = {
     updateFavoriteAiModel: function(state, favorite_aimodel) {
         var copied = Array.from(state.favorite_aimodels.results)
         const index = copied.findIndex(favorite => favorite.id == favorite_aimodel.id)
-        if (typeof index !== 'undefined') {
+        if (index >= 0) {
             // 要素更新
             copied[index] = favorite_aimodel
             state.favorite_aimodels.results = copied
@@ -93,27 +93,39 @@ const mutations = {
         var copied = Array.from(state.aimodels.results)
 
         const index = copied.findIndex(aimodel => aimodel.id == aimodel_file.ai_model)
-        if (typeof index !== 'undefined') {
+        if (index >= 0) {
             copied[index].model_files.unshift(aimodel_file)
             state.aimodels.results = copied
+        }
+    },
+    // AIモデルファイル情報のstateを更新する
+    // update ai model file
+    updateAiModelFile: function(state, aimodelfile) {
+        // AIモデル分ループする
+        for (let index in state.aimodels.results) {
+            // AIモデルファイルIDで検索
+            const find_index = state.aimodels.results[index].model_files.findIndex(model_file => model_file.id == aimodelfile.id)
+            if (find_index >= 0) {
+                // 配列更新
+                state.aimodels.results[index].model_files[find_index] = aimodelfile
+                break
+            }
         }
     },
     // AIモデルファイル情報をstateから削除する
     // remove ai model file from state
     deleteAiModelFile: function(state, aimodelfile_id) {
-        var copied = Array.from(state.aimodels.results)
-
-        for (let aimodel in copied) {
-            const index = aimodel.model_files.findIndex(model_file => model_file.id == aimodelfile_id)
-            if (typeof index !== 'undefined') {
-                aimodel.model_files.splice(index, 1)
+        // AIモデル分ループする
+        for (let index in state.aimodels.results) {
+            // AIモデルファイルIDで検索
+            const find_index = state.aimodels.results[index].model_files.findIndex(model_file => model_file.id == aimodelfile_id)
+            if (find_index >= 0) {
+                // 配列から削除
+                state.aimodels.results[index].model_files.splice(find_index, 1)
+                break
             }
         }
-
-        state.aimodels.results = copied
     },
-
-
 }
 
 const getters = {
@@ -405,18 +417,13 @@ const actions = {
 
     // AIモデルファイルの更新
     // update ai model file
-    updateAiModelFile: (context, data) => {
+    updateAiModelFile: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/aimodelfiles/${data.model_file_id}/`
 
-            let config = {
-                headers: {
-                    'content-type': 'multipart/form-data'
-                }
-            }
-
-            axios.put(url, data.data, config)
+            axios.put(url, data.data)
                 .then(res => {
+                    commit('updateAiModelFile', res.data)
                     resolve(res)
                 })
                 .catch(err => {

@@ -182,7 +182,7 @@ export default {
 
             model_files: [],
             selected_model_files: [],
-            delete_file: {},
+            delete_file: {}, // 削除処理をテンポラリー
             deleted_model_files: [],
 
             headers: [
@@ -265,7 +265,12 @@ export default {
 
                 try {
                     let res = null
+                    // AIモデル更新
                     res = await this.$store.dispatch('updateAiModel', { model_id: this.aimodel_id, data:this.aimodel })
+
+                    // AIモデルファイル更新・削除
+                    res = await this.updateDeleteExistModelFiles()
+
                     // モデルファイルの登録
                     res = await this.createModelFile(this.aimodel_id)
 
@@ -285,10 +290,14 @@ export default {
             else {
                 try {
                     let res = null
-                    this.aimodel.contract = this.loggedInUser.contract.id
+                    this.aimodel.contract = this.loggedInUser.contract
+
+                    // AIモデル作成
                     res = await this.$store.dispatch('createAiModel', this.aimodel)
+                    const created_ai_model_id = res.data.id
+
                     // モデルファイルの登録
-                    res = await this.createModelFile(res.data.id)
+                    res = await this.createModelFile(created_ai_model_id)
 
                     this.$emit("onSuccessCreateAiModel", res)
                     this.is_show = false
@@ -323,6 +332,58 @@ export default {
 
             // 選択されているファイルを解除
             this.new_model_file = null
+        },
+        // 既存のAIモデル情報を更新・削除
+        async updateDeleteExistModelFiles() {
+
+            // 削除されたモデルファイルを削除
+            for (let index in this.deleted_model_files) {
+                try {
+                    const res = await this.$store.dispatch('deleteAiModelFile', this.deleted_model_files[index].id)
+                    console.log(res)
+                } catch (err) {
+                    console.log(err)
+                }
+            }
+
+            // 新しくモデルファイルが選択された場合、既存のモデルファイル
+            // は、アクティブ（is_active）をOFFにする
+            if (this.new_model_file != null) {
+                for (let index in this.model_files) {
+                    try {
+                        const data = {
+                            model_file_id: this.model_files[index].id,
+                            data: {
+                                is_active : false,
+                            },
+                        }
+                        const res = await this.$store.dispatch('updateAiModelFile', data)
+                        console.log(res)
+                    } catch (err) {
+                        console.log(err)
+                    }
+                }
+            } else {
+                for (let index in this.model_files) {
+
+                    let find_index = this.selected_model_files.findIndex(f => f.id == this.model_files[index].id)
+                    let is_active = find_index >= 0 ? true : false
+
+                    try {
+                        const data = {
+                            model_file_id: this.model_files[index].id,
+                            data: {
+                                is_active : is_active,
+                            },
+                        }
+                        const res = await this.$store.dispatch('updateAiModelFile', data)
+                        console.log(res)
+                    } catch (err) {
+                        console.log(err)
+                    }
+                }
+            }
+
         },
         // 閉じるボタン押下
         // click cancel button
