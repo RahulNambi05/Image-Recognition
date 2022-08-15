@@ -10,6 +10,8 @@
 // https://stackoverflow.com/questions/49758261/draw-rectangle-with-mouse-and-fill-with-color-on-mouseup
 // https://qiita.com/coa00/items/e1b0154116c362921bdf
 // https://konvajs.org/docs/select_and_transform/Rotation_Snaps.html
+// https://konvajs.org/docs/sandbox/
+
 import Konva from 'konva'
 
 export default {
@@ -20,7 +22,8 @@ export default {
         return {
             stage: {},
             layer: {},
-            tr: {}
+            tr: {},
+            image_url: 'http://127.0.0.1:8000/media/ai_models/780883b1-2fe7-4ed6-9726-f4b2a512a8a1/annotations/fa06a103290a429ba3c4b05fb6a6a8e3.jpg'
         }
     },
     mounted() {
@@ -72,17 +75,47 @@ export default {
             // ステージにレイヤ追加
             this.stage.add(this.layer)
 
+            // 図面イメージ描画
+            this.drawImage()
 
-            this.test_bbx()
+        },
+        // 図面イメージ描画
+        drawImage() {
+            var imageObj = new Image();
+
+            imageObj.onload = () => {
+                var backgroundImage = new Konva.Image({
+                    x: this.stage.width() / 2 - 250,
+                    y: this.stage.height() / 2 - 250,
+                    width: 500,
+                    height: 500,
+                    image: imageObj,
+                });
+                this.layer.add(backgroundImage);
+
+                // 画像読み込み完了後の処理
+                this.completeDrawImage()
+            }
+
+            imageObj.src = this.image_url;
+        },
+        // 図面イメージ描画完了
+        completeDrawImage() {
+            // For test
+            this.drawBoundingBox()
 
             // トランスフォーマー生成
             this.tr = new Konva.Transformer({
-                rotateEnabled: false    // 回転無効
+                rotateEnabled: false,   // 回転無効
+                nodes: [],              // node初期化
+                keepRatio: false,       // 縦横比固定無効
             });
 
-            this.tr.nodes([]);
             this.layer.add(this.tr);
-
+        },
+        // バウンディングボックス描画
+        drawBoundingBox() {
+            this.test_bbx()
         },
         // テスト用BBX
         test_bbx() {
