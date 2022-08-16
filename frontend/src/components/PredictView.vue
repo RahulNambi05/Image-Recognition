@@ -1,6 +1,24 @@
 <template>
     <v-container fluid>
         <div id="container" refs="container"></div>
+        <v-btn
+            absolute
+            right
+            bottom
+            :loading="predicting"
+            color="primary"
+            @click="execute_prediction"
+        >
+            {{ $t('common.execute_prediction') }}
+        </v-btn>
+
+        <v-overlay :value="predicting">
+            <v-progress-circular
+            indeterminate
+            size="64"
+            ></v-progress-circular>
+      </v-overlay>
+
     </v-container>
 </template>
 
@@ -13,6 +31,8 @@
 // https://konvajs.org/docs/sandbox/
 
 import Konva from 'konva'
+import * as tf from '@tensorflow/tfjs';
+import {loadGraphModel} from '@tensorflow/tfjs-converter';
 
 export default {
 
@@ -23,7 +43,11 @@ export default {
             stage: {},
             layer: {},
             tr: {},
-            image_url: 'http://127.0.0.1:8000/media/ai_models/780883b1-2fe7-4ed6-9726-f4b2a512a8a1/annotations/fa06a103290a429ba3c4b05fb6a6a8e3.jpg'
+            image_url: 'http://127.0.0.1:8000/media/ai_models/780883b1-2fe7-4ed6-9726-f4b2a512a8a1/annotations/fa06a103290a429ba3c4b05fb6a6a8e3.jpg',
+            model: null, // モデルファイル
+            model_url: 'https://storage.googleapis.com/tfjs-models/savedmodel/mobilenet_v2_1.0_224/model.json',
+            targetImage: {},
+            predicting: false
         }
     },
     mounted() {
@@ -81,15 +105,16 @@ export default {
         },
         // 図面イメージ描画
         drawImage() {
-            var imageObj = new Image();
+            this.targetImage = new Image();
+            this.targetImage.crossOrigin = 'anonymous'
 
-            imageObj.onload = () => {
+            this.targetImage.onload = () => {
                 var backgroundImage = new Konva.Image({
                     x: this.stage.width() / 2 - 250,
                     y: this.stage.height() / 2 - 250,
                     width: 500,
                     height: 500,
-                    image: imageObj,
+                    image: this.targetImage,
                 });
                 this.layer.add(backgroundImage);
 
@@ -97,7 +122,7 @@ export default {
                 this.completeDrawImage()
             }
 
-            imageObj.src = this.image_url;
+            this.targetImage.src = this.image_url;
         },
         // 図面イメージ描画完了
         completeDrawImage() {
@@ -114,8 +139,28 @@ export default {
             this.layer.add(this.tr);
         },
         // バウンディングボックス描画
+        // draw tareget image
         drawBoundingBox() {
             this.test_bbx()
+        },
+        // 推論実行
+        // execute prediction
+        async execute_prediction() {
+            this.predicting = true
+
+            try {
+                if (this.model == null) {
+                    this.model = await loadGraphModel(this.model_url);
+                }
+                const zeros = tf.zeros([1, 224, 224, 3]);
+                const res = this.model.execute(zeros/*tf.browser.fromPixels(this.targetImage)*/);
+
+                console.log(res)
+            } catch (err) {
+                console.log(err)
+            } finally {
+                this.predicting = false
+            }
         },
         // テスト用BBX
         test_bbx() {

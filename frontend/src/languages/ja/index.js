@@ -36,7 +36,8 @@ export default {
         all_off: "全OFF",
         upload: "アップロード",
         uploaded: "アップロード済み",
-        color: "色"
+        color: "色",
+        execute_prediction: "推論実行",
     },
     datetime: {
         justnow: "たった今",
