@@ -151,6 +151,9 @@ export default {
             this.openInfoDialog();
         },
         editUser(item) {
+            if (this.currentUser.id == item.id) {
+                return;
+            }
             this.editUserIndex = this.users.indexOf(item);
             this.editUserInfo = Object.assign({}, item);
             this.openInfoDialog();
