@@ -241,31 +241,23 @@ export default {
             this.editUserInfo = Object.assign({}, item);
             this.openUserDialog();
         },
-        saveUser() {
-            if (this.editUserIndex > -1) {
-                this.$store.dispatch('updateUser', { id:this.editUserInfo.id, data:this.editUserInfo })
-                    .then(res => {
-                        Object.assign(this.users[this.editUserIndex], this.editUserInfo);
-                        this.$refs.snackView.showSuccess(this.$t('common.success_update'));
-                        this.closeUserDialog();
-                        console.log(res);
-                    })
-                    .catch(err => {
-                        this.$refs.snackView.showError(err.request.response);
-                        console.log(err);
-                    })
-            } else {
-                this.$store.dispatch('createUser', this.editUserInfo)
-                    .then(res => {
-                        this.users.push(res.data);
-                        this.$refs.snackView.showSuccess(this.$t('common.success_create'));
-                        this.closeUserDialog();
-                        console.log(res);
-                    })
-                    .catch(err => {
-                        this.$refs.snackView.showError(err.request.response);
-                        console.log(err);
-                    })
+        async saveUser() {
+            try {
+                let res = {};
+                if (this.editUserIndex > -1) {
+                    res = await this.$store.dispatch('updateUser', { id:this.editUserInfo.id, data:this.editUserInfo })
+                    Object.assign(this.users[this.editUserIndex], this.editUserInfo);
+                    this.$refs.snackView.showSuccess(this.$t('common.success_update'));
+                } else {
+                    res = await this.$store.dispatch('createUser', this.editUserInfo);
+                    this.users.push(res.data);
+                    this.$refs.snackView.showSuccess(this.$t('common.success_create'));
+                }
+                this.closeUserDialog();
+                console.log(res);
+            } catch (err) {
+                this.$refs.snackView.showError(err.request.response);
+                console.log(err);
             }
         },
         openUserDialog() {
@@ -276,19 +268,18 @@ export default {
         closeUserDialog() {
             this.infoDialog = false;
         },
-        deleteUser() {
-            // delete process
-            this.$store.dispatch('deleteUser', this.editUserInfo.id)
-                .then(res => {
-                    this.users.splice(this.editUserIndex, 1);
-                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
-                    this.closeDeleteDialog();
-                    console.log(res);
-                })
-                .catch(err => {
-                    this.$refs.snackView.showError(err.request.response);
-                    console.log(err);
-                })
+        async deleteUser() {
+            try {
+                // delete process
+                const res = await this.$store.dispatch('deleteUser', this.editUserInfo.id);
+                this.users.splice(this.editUserIndex, 1);
+                this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
+                this.closeDeleteDialog();
+                console.log(res);
+            } catch (err) {
+                this.$refs.snackView.showError(err.request.response);
+                console.log(err);
+            }
         },
         deleteConfirm(item) {
             this.editUserIndex = this.users.indexOf(item);
@@ -312,17 +303,16 @@ export default {
             // send close event to parent
             this.$emit('closeInfo');
         },
-        getUserFromContract() {
-            if (this.editContractInfo.id != '') {
-                this.$store.dispatch('fetchUsersFromContract', this.editContractInfo.id)
-                    .then(res => {
-                        this.users = res.data.results;
-                        console.log(res);
-                    })
-                    .catch(err => {
-                        this.users = {};
-                        console.log(err);
-                    })
+        async getUserFromContract() {
+            try {
+                if (this.editContractInfo.id != '') {
+                    const res = await this.$store.dispatch('fetchUsersFromContract', this.editContractInfo.id);
+                    this.users = res.data.results;
+                    console.log(res);
+                }
+            } catch (err) {
+                this.users = {};
+                console.log(err);
             }
         }
     },

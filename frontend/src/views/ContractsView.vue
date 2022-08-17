@@ -128,32 +128,24 @@ export default {
             this.editContractInfo = Object.assign({}, item);
             this.openInfoDialog();
         },
-        saveInfo() {
-            // save process
-            if (this.editContractIndex > -1) {
-                this.$store.dispatch('updateContract', { id:this.editContractInfo.id, data:this.editContractInfo})
-                    .then(res => {
-                        Object.assign(this.contracts[this.editContractIndex], this.editContractInfo);
-                        this.$refs.snackView.showSuccess(this.$t('common.success_update'));
-                        this.closeInfoDialog();
-                        console.log(res);
-                    })
-                    .catch(err => {
-                        this.$refs.snackView.showError(err.request.response);
-                        console.log(err);
-                    })
-            } else {
-                this.$store.dispatch('createContract', this.editContractInfo)
-                    .then(res => {
-                        this.contracts.push(res.data);
-                        this.$refs.snackView.showSuccess(this.$t('common.success_create'));
-                        this.closeInfoDialog();
-                        console.log(res);
-                    })
-                    .catch(err => {
-                        this.$refs.snackView.showError(err.request.response);
-                        console.log(err);
-                    })
+        async saveInfo() {
+            try {
+                // save process
+                let res = {};
+                if (this.editContractIndex > -1) {
+                    res = await this.$store.dispatch('updateContract', { id:this.editContractInfo.id, data:this.editContractInfo});
+                    Object.assign(this.contracts[this.editContractIndex], this.editContractInfo);
+                    this.$refs.snackView.showSuccess(this.$t('common.success_update'));
+                } else {
+                    res = await this.$store.dispatch('createContract', this.editContractInfo);
+                    this.contracts.push(res.data);
+                    this.$refs.snackView.showSuccess(this.$t('common.success_create'));
+                }
+                this.closeInfoDialog();
+                console.log(res);
+            } catch (err) {
+                this.$refs.snackView.showError(err.request.response);
+                console.log(err);
             }
         },
         openInfoDialog() {
@@ -165,23 +157,22 @@ export default {
             this.infoDialog = false;
         },
 
-        deleteContract() {
-            // delete process
-            this.$store.dispatch('deleteContract', this.editContractInfo.id)
-                .then(res => {
-                    this.contracts.splice(this.editContractIndex, 1)
-                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
-                    this.closeDeleteDialog();
-                    console.log(res);
-                })
-                .catch(err => {
-                    this.$refs.snackView.showError(err.request.response)
-                    console.log(err);
-                })
+        async deleteContract() {
+            try {
+                // delete process
+                const res = await this.$store.dispatch('deleteContract', this.editContractInfo.id);
+                this.contracts.splice(this.editContractIndex, 1)
+                this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                this.closeDeleteDialog();
+                console.log(res);
+            } catch (err) {
+                this.$refs.snackView.showError(err.request.response);
+                console.log(err);
+            }
         },
         deleteConfirm(item) {
-            this.editContractIndex = this.contracts.indexOf(item)
-            this.editContractInfo = Object.assign({}, item)
+            this.editContractIndex = this.contracts.indexOf(item);
+            this.editContractInfo = Object.assign({}, item);
             this.deleteDialog = true;
         },
         closeDeleteDialog() {
@@ -192,15 +183,14 @@ export default {
         },
     },
 
-    created: function() {
-        this.$store.dispatch('fetchContracts')
-            .then(res => {
-                this.contracts = res.data.results;
-                console.log(res);
-            })
-            .catch(err => {
-                console.log(err);
-            })
+    created: async function() {
+        try {
+            const res = await this.$store.dispatch('fetchContracts');
+            this.contracts = res.data.results;
+            console.log(res);
+        } catch (err) {
+            console.log(err);
+        }
     },
 }
 </script>
