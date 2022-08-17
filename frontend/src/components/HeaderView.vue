@@ -135,7 +135,7 @@ export default {
         openProfile() {
             this.$refs.infoDialog.setInfo(this.user);
             this.$refs.infoDialog.tab = 0;
-            this.$refs.infoDialog.stffBtn_invalid = true;
+            this.$refs.infoDialog.staffBtn_invalid = true;
             this.infoDialog = true;
         },
         saveInfo() {

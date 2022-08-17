@@ -75,7 +75,7 @@
                                     hide-details
                                     class="pa-0 ma-0"
                                     v-model="userData.is_staff"
-                                    :disabled="stffBtn_invalid"
+                                    :disabled="staffBtn_invalid"
                                 ></v-switch>
                             </v-col>
                         </v-card-text>
@@ -141,7 +141,7 @@ export default {
             userData: this.editItem,
             password_show: false,
             password_confirm_show: false,
-            stffBtn_invalid: false,
+            staffBtn_invalid: false,
         }
     },
 
