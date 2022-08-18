@@ -10,6 +10,7 @@ export default {
         password: "パスワード",
         password_confirm: "確認用パスワード",
         search: "検索",
+        ok: "了解",
         close: "閉じる",
         save: "保存",
         basic_info: "基本情報",
@@ -38,6 +39,11 @@ export default {
         uploaded: "アップロード済み",
         color: "色",
         execute_prediction: "推論実行",
+        pdf_preview: "PDFプレビュー",
+        page: "ページ"
+    },
+    pdf: {
+        invalid_format: '未対応なPDFフォーマットです'
     },
     datetime: {
         justnow: "たった今",
