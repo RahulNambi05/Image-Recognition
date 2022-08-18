@@ -122,6 +122,7 @@
                                 class="elevation-1"
                                 style="cursor: pointer"
                                 @click:row="editUser"
+                                :hide-default-footer="true"
                             >
                                 <!-- user name -->
                                 <template v-slot:[`item.last_name`]="{ item }">
@@ -137,6 +138,15 @@
                                         @editItem="editUser(item)"
                                         @deleteItem="deleteConfirm(item)"
                                     ></EditDeleteMenuView>
+                                </template>
+                                <!-- カスタム ページャー-->
+                                <template v-slot:footer>
+                                    <v-pagination
+                                        v-model="page"
+                                        :length="page_count"
+                                        :total-visible="10"
+                                    >
+                                    </v-pagination>
                                 </template>
                             </v-data-table>
                         </v-card-text>
@@ -183,6 +193,7 @@
 </template>
 
 <script>
+import { mapState } from 'vuex'
 import UserInformationView from './UserInformationView'
 import EditDeleteMenuView from './EditDeleteMenuView'
 import DeleteVerifyDialogView from './DeleteVerifyDialogView'
@@ -197,6 +208,15 @@ export default {
     },
     name: 'ContractInformationView',
     props: ['contractInfo', 'editItem'],
+    computed: {
+        ...mapState({
+            users: state => state.account.users.results,
+            users_count: state => state.account.users.count,
+        }),
+        page_count: function() {
+            return this.$Utils.calcPageCount(this.users_count);
+        },
+    },
     data () {
         return {
             infoDialog: false,
@@ -214,8 +234,8 @@ export default {
                 { text: this.$t('user.table_header.is_admin'), sortable: false, value: 'is_staff' },
                 { text: '', sortable: false, value: 'actions' },
             ],
-            users: {},
             editUserInfo: {},
+            page: 1,
         }
     },
     methods: {
@@ -231,6 +251,7 @@ export default {
                 password_confirm: '',
             };
         },
+
         // information dialog event
         addUser() {
             this.initialize();
@@ -292,7 +313,6 @@ export default {
         setInfo(info) {
             // set information to display
             this.editContractInfo = info;
-            this.users = [];
             this.getUserFromContract();
         },
         saveInfo () {
@@ -306,8 +326,7 @@ export default {
         async getUserFromContract() {
             try {
                 if (this.editContractInfo.id != '') {
-                    const res = await this.$store.dispatch('fetchUsersFromContract', this.editContractInfo.id);
-                    this.users = res.data.results;
+                    const res = await this.$store.dispatch('fetchUsersFromContract', { contract_id:this.editContractInfo.id, page: this.page });
                     console.log(res);
                 }
             } catch (err) {
@@ -315,6 +334,11 @@ export default {
                 console.log(err);
             }
         }
+    },
+    watch: {
+        page: function() {
+            this.getUserFromContract();
+        },
     },
 }
 </script>

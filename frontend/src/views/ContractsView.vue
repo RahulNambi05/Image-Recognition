@@ -39,6 +39,7 @@
                     class="elevation-1"
                     style="cursor: pointer"
                     @click:row="editContract"
+                    :hide-default-footer="true"
                 >
                     <!-- contract date -->
                     <template v-slot:[`item.created_at`]="{ item }">
@@ -50,6 +51,15 @@
                             @editItem="editContract(item)"
                             @deleteItem="deleteConfirm(item)"
                         ></EditDeleteMenuView>
+                    </template>
+                    <!-- カスタム ページャー-->
+                    <template v-slot:footer>
+                        <v-pagination
+                            v-model="page"
+                            :length="page_count"
+                            :total-visible="10"
+                        >
+                        </v-pagination>
                     </template>
                 </v-data-table>
             </v-card>
@@ -70,6 +80,7 @@
 </template>
 
 <script>
+import { mapState } from 'vuex'
 import ContractInformationView from '../components//ContractInformationView'
 import EditDeleteMenuView from '../components/EditDeleteMenuView'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
@@ -83,6 +94,15 @@ export default {
         EditDeleteMenuView,
         DeleteVerifyDialogView,
         SnackView,
+    },
+    computed: {
+        ...mapState({
+            contracts: state => state.account.contracts.results,
+            contract_count: state => state.account.contracts.count,
+        }),
+        page_count: function() {
+            return this.$Utils.calcPageCount(this.contract_count);
+        },
     },
     data()  {
         return {
@@ -102,8 +122,8 @@ export default {
                 { text: this.$t('contract.table_header.model_num'), sortable: false, value: 'ai_model_max' },
                 { text: '', sortable: false, value: 'actions', align: 'right' },
             ],
-            contracts: [],
             editContractInfo: {},
+            page: 1,
         }
     },
     methods: {
@@ -117,6 +137,14 @@ export default {
                 user_max: 5,
                 ai_model_max: 5,
             };
+        },
+        async fetchContracts() {
+            try {
+                const res = await this.$store.dispatch('fetchContracts', {page: this.page});
+                console.log(res);
+            } catch(err) {
+                console.log(err);
+            }
         },
         // information dialog event
         addContract() {
@@ -182,15 +210,13 @@ export default {
             return dateString(date);
         },
     },
-
-    created: async function() {
-        try {
-            const res = await this.$store.dispatch('fetchContracts');
-            this.contracts = res.data.results;
-            console.log(res);
-        } catch (err) {
-            console.log(err);
-        }
+    watch: {
+        page: function() {
+            this.fetchContracts();
+        },
+    },
+    created: function() {
+        this.fetchContracts();
     },
 }
 </script>

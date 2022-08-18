@@ -49,6 +49,7 @@
                             class="elevation-1"
                             style="cursor: pointer"
                             @click:row="editUser"
+                            :hide-default-footer="true"
                         >
                             <!-- user name -->
                             <template v-slot:[`item.last_name`]="{ item }">
@@ -70,6 +71,16 @@
                                 @deleteItem="deleteConfirm(item)"
                             ></EditDeleteMenuView>
                             </template>
+                            <!-- カスタム ページャー-->
+                            <template v-slot:footer>
+                                <v-pagination
+                                    v-model="page"
+                                    :length="page_count"
+                                    :total-visible="10"
+                                >
+                                </v-pagination>
+                            </template>
+
                         </v-data-table>
                     </v-card>
                 </v-col>
@@ -108,7 +119,12 @@ export default {
     computed: {
         ...mapState({
             currentUser: state => state.account.loggedInUser,
-        })
+            users: state => state.account.users.results,
+            users_count: state => state.account.users.count,
+        }),
+        page_count: function() {
+            return this.$Utils.calcPageCount(this.users_count);
+        },
     },
     data() {
         return {
@@ -128,8 +144,8 @@ export default {
                 { text: this.$t('user.table_header.is_admin'), sortable: false, value: 'is_staff' },
                 { text: '', sortable: false, value: 'actions', align: 'right' },
             ],
-            users: [],
             editUserInfo: {},
+            page: 1,
         }
     },
     methods: {
@@ -144,6 +160,14 @@ export default {
                 password: '',
                 password_confirm: '',
             };
+        },
+        async fetchUsers() {
+            try {
+                const res = await this.$store.dispatch('fetchUsers', {page: this.page});
+                console.log(res);
+            } catch(err) {
+                console.log(err);
+            }
         },
         // information dialog event
         addUser() {
@@ -208,14 +232,13 @@ export default {
             this.deleteDialog = false;
         },
     },
-    created: async function() {
-        try {
-            const res = await this.$store.dispatch('fetchUsers');
-            this.users = res.data.results;
-            console.log(res);
-        } catch(err) {
-            console.log(err);
-        }
+    watch: {
+        page: function() {
+            this.fetchUsers();
+        },
+    },
+    created: function() {
+        this.fetchUsers();
         this.headers[1].sortable = this.currentUser.is_superuser;
     },
 }
