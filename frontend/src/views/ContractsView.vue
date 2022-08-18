@@ -42,7 +42,7 @@
                 >
                     <!-- contract date -->
                     <template v-slot:[`item.created_at`]="{ item }">
-                        {{ formtDatte(item.created_at) }}
+                        {{ formatDate(item.created_at) }}
                     </template>
                     <!-- set icon for edit or delete -->
                     <template v-slot:[`item.actions`]="{ item }">
@@ -178,7 +178,7 @@ export default {
         closeDeleteDialog() {
             this.deleteDialog = false;
         },
-        formtDatte(date) {
+        formatDate(date) {
             return dateString(date);
         },
     },
