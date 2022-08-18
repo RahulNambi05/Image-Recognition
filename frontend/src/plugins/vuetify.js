@@ -25,16 +25,16 @@ export default new Vuetify({
     theme: {
         dark: convertStrToBool(localStorage.getItem("theme")),
         options: {
-          customProperties: true,
+            customProperties: true,
         },
         themes: {
 
-          light: {
-            background: '#eeeeee',
-          },
-          dark: {
-            background: '#222222',
-          },
+            light: {
+                background: '#eeeeee',
+            },
+            dark: {
+                background: '#222222',
+            },
 
         },
       },

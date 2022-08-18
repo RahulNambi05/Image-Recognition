@@ -49,6 +49,7 @@
                             class="elevation-1"
                             style="cursor: pointer"
                             @click:row="editUser"
+                            :hide-default-footer="true"
                         >
                             <!-- user name -->
                             <template v-slot:[`item.last_name`]="{ item }">
@@ -70,6 +71,16 @@
                                 @deleteItem="deleteConfirm(item)"
                             ></EditDeleteMenuView>
                             </template>
+                            <!-- カスタム ページャー-->
+                            <template v-slot:footer>
+                                <v-pagination
+                                    v-model="page"
+                                    :length="page_count"
+                                    :total-visible="10"
+                                >
+                                </v-pagination>
+                            </template>
+
                         </v-data-table>
                     </v-card>
                 </v-col>
@@ -108,7 +119,12 @@ export default {
     computed: {
         ...mapState({
             currentUser: state => state.account.loggedInUser,
-        })
+            users: state => state.account.users.results,
+            users_count: state => state.account.users.count,
+        }),
+        page_count: function() {
+            return this.$Utils.calcPageCount(this.users_count);
+        },
     },
     data() {
         return {
@@ -128,8 +144,8 @@ export default {
                 { text: this.$t('user.table_header.is_admin'), sortable: false, value: 'is_staff' },
                 { text: '', sortable: false, value: 'actions', align: 'right' },
             ],
-            users: [],
             editUserInfo: {},
+            page: 1,
         }
     },
     methods: {
@@ -145,42 +161,45 @@ export default {
                 password_confirm: '',
             };
         },
+        async fetchUsers() {
+            try {
+                const res = await this.$store.dispatch('fetchUsers', {page: this.page});
+                console.log(res);
+            } catch(err) {
+                console.log(err);
+            }
+        },
         // information dialog event
         addUser() {
             this.initialize();
             this.openInfoDialog();
         },
         editUser(item) {
+            if (this.currentUser.id == item.id) {
+                return;
+            }
             this.editUserIndex = this.users.indexOf(item);
             this.editUserInfo = Object.assign({}, item);
             this.openInfoDialog();
         },
-        saveInfo() {
-            // save process
-            if (this.editUserIndex > -1) {
-                this.$store.dispatch('updateUser', { id:this.editUserInfo.id, data:this.editUserInfo })
-                    .then(res => {
-                        Object.assign(this.users[this.editUserIndex], this.editUserInfo);
-                        this.$refs.snackView.showSuccess(this.$t('common.success_update'));
-                        this.closeInfoDialog();
-                        console.log(res);
-                    })
-                    .catch(err => {
-                        this.$refs.snackView.showError(err.request.response);
-                        console.log(err);
-                    })
-            } else {
-                this.$store.dispatch('createUser', this.editUserInfo)
-                    .then(res => {
-                        this.users.push(res.data);
-                        this.$refs.snackView.showSuccess(this.$t('common.success_create'));
-                        this.closeInfoDialog();
-                        console.log(res);
-                    })
-                    .catch(err => {
-                        this.$refs.snackView.showError(err.request.response);
-                        console.log(err);
-                    })
+        async saveInfo() {
+            try {
+                // save process
+                let res = {};
+                if (this.editUserIndex > -1) {
+                    res = await this.$store.dispatch('updateUser', { id:this.editUserInfo.id, data:this.editUserInfo });
+                    Object.assign(this.users[this.editUserIndex], this.editUserInfo);
+                    this.$refs.snackView.showSuccess(this.$t('common.success_update'));
+                } else {
+                    res = await this.$store.dispatch('createUser', this.editUserInfo);
+                    this.users.push(res.data);
+                    this.$refs.snackView.showSuccess(this.$t('common.success_create'));
+                }
+                this.closeInfoDialog();
+                console.log(res);
+            } catch (err) {
+                this.$refs.snackView.showError(err.request.response);
+                console.log(err);
             }
         },
         openInfoDialog() {
@@ -191,19 +210,18 @@ export default {
         closeInfoDialog() {
             this.infoDialog = false;
         },
-        deleteUser() {
-            // delete process
-            this.$store.dispatch('deleteUser', this.editUserInfo.id)
-                .then(res => {
-                    this.users.splice(this.editUserIndex, 1);
-                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
-                    this.closeDeleteDialog();
-                    console.log(res);
-                })
-                .catch(err => {
-                    this.$refs.snackView.showError(err.request.response);
-                    console.log(err);
-                })
+        async deleteUser() {
+            try {
+                // delete process
+                const res = await this.$store.dispatch('deleteUser', this.editUserInfo.id);
+                this.users.splice(this.editUserIndex, 1);
+                this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
+                this.closeDeleteDialog();
+                console.log(res);
+            } catch (err) {
+                this.$refs.snackView.showError(err.request.response);
+                console.log(err);
+            }
         },
         deleteConfirm(item) {
             this.editUserIndex = this.users.indexOf(item);
@@ -214,15 +232,13 @@ export default {
             this.deleteDialog = false;
         },
     },
+    watch: {
+        page: function() {
+            this.fetchUsers();
+        },
+    },
     created: function() {
-        this.$store.dispatch('fetchUsers')
-            .then(res => {
-                this.users = res.data.results;
-                console.log(res);
-            })
-            .catch(err => {
-                console.log(err);
-            })
+        this.fetchUsers();
         this.headers[1].sortable = this.currentUser.is_superuser;
     },
 }

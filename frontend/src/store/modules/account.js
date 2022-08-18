@@ -131,9 +131,15 @@ const actions = {
 
     // ユーザー情報の取得
     // get user data
-    fetchUsers: ({commit}) => {
+    fetchUsers: ({commit}, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/users/`
+            let url = `/api/users/`
+            let query = '';
+
+            if ('page' in data) {
+                query = `page=${data.page}`;
+            }
+            url = `${url}?${query}`;
 
             axios.get(url)
                 .then(res => {
@@ -149,12 +155,24 @@ const actions = {
 
     // ユーザー情報の取得
     // get user data related to contract
-    fetchUsersFromContract: (context, contract_id) => {
+    fetchUsersFromContract: ({commit}, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/users/?contract_id=${contract_id}`
+            let url = `/api/users/`
+            let query = '';
 
+            if ('contract_id' in data) {
+                query = `contract_id=${data.contract_id}`;
+            }
+            if ('page' in data) {
+                if (query.length > 0) {
+                    query = query + '&'
+                }
+                query += `page=${data.page}`;
+            }
+            url = `${url}?${query}`;
             axios.get(url)
                 .then(res => {
+                    commit('setUsers', res.data)
                     resolve(res)
                 })
                 .catch(err => {
@@ -241,10 +259,15 @@ const actions = {
     // 紐付いた契約情報
     // if is superuser, get all contracts
     // else other users, get only a belong contract
-    fetchContracts: ({commit}) => {
+    fetchContracts: ({commit}, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/contracts/`
+            let url = `/api/contracts/`
+            let query = '';
 
+            if ('page' in data) {
+                query = `page=${data.page}`;
+            }
+            url = `${url}?${query}`;
             axios.get(url)
                 .then(res => {
                     commit('setContracts', res.data)

@@ -39,10 +39,11 @@
                     class="elevation-1"
                     style="cursor: pointer"
                     @click:row="editContract"
+                    :hide-default-footer="true"
                 >
                     <!-- contract date -->
                     <template v-slot:[`item.created_at`]="{ item }">
-                        {{ formtDatte(item.created_at) }}
+                        {{ formatDate(item.created_at) }}
                     </template>
                     <!-- set icon for edit or delete -->
                     <template v-slot:[`item.actions`]="{ item }">
@@ -50,6 +51,15 @@
                             @editItem="editContract(item)"
                             @deleteItem="deleteConfirm(item)"
                         ></EditDeleteMenuView>
+                    </template>
+                    <!-- カスタム ページャー-->
+                    <template v-slot:footer>
+                        <v-pagination
+                            v-model="page"
+                            :length="page_count"
+                            :total-visible="10"
+                        >
+                        </v-pagination>
                     </template>
                 </v-data-table>
             </v-card>
@@ -70,6 +80,7 @@
 </template>
 
 <script>
+import { mapState } from 'vuex'
 import ContractInformationView from '../components//ContractInformationView'
 import EditDeleteMenuView from '../components/EditDeleteMenuView'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
@@ -83,6 +94,15 @@ export default {
         EditDeleteMenuView,
         DeleteVerifyDialogView,
         SnackView,
+    },
+    computed: {
+        ...mapState({
+            contracts: state => state.account.contracts.results,
+            contract_count: state => state.account.contracts.count,
+        }),
+        page_count: function() {
+            return this.$Utils.calcPageCount(this.contract_count);
+        },
     },
     data()  {
         return {
@@ -102,8 +122,8 @@ export default {
                 { text: this.$t('contract.table_header.model_num'), sortable: false, value: 'ai_model_max' },
                 { text: '', sortable: false, value: 'actions', align: 'right' },
             ],
-            contracts: [],
             editContractInfo: {},
+            page: 1,
         }
     },
     methods: {
@@ -118,6 +138,14 @@ export default {
                 ai_model_max: 5,
             };
         },
+        async fetchContracts() {
+            try {
+                const res = await this.$store.dispatch('fetchContracts', {page: this.page});
+                console.log(res);
+            } catch(err) {
+                console.log(err);
+            }
+        },
         // information dialog event
         addContract() {
             this.initialize();
@@ -128,32 +156,24 @@ export default {
             this.editContractInfo = Object.assign({}, item);
             this.openInfoDialog();
         },
-        saveInfo() {
-            // save process
-            if (this.editContractIndex > -1) {
-                this.$store.dispatch('updateContract', { id:this.editContractInfo.id, data:this.editContractInfo})
-                    .then(res => {
-                        Object.assign(this.contracts[this.editContractIndex], this.editContractInfo);
-                        this.$refs.snackView.showSuccess(this.$t('common.success_update'));
-                        this.closeInfoDialog();
-                        console.log(res);
-                    })
-                    .catch(err => {
-                        this.$refs.snackView.showError(err.request.response);
-                        console.log(err);
-                    })
-            } else {
-                this.$store.dispatch('createContract', this.editContractInfo)
-                    .then(res => {
-                        this.contracts.push(res.data);
-                        this.$refs.snackView.showSuccess(this.$t('common.success_create'));
-                        this.closeInfoDialog();
-                        console.log(res);
-                    })
-                    .catch(err => {
-                        this.$refs.snackView.showError(err.request.response);
-                        console.log(err);
-                    })
+        async saveInfo() {
+            try {
+                // save process
+                let res = {};
+                if (this.editContractIndex > -1) {
+                    res = await this.$store.dispatch('updateContract', { id:this.editContractInfo.id, data:this.editContractInfo});
+                    Object.assign(this.contracts[this.editContractIndex], this.editContractInfo);
+                    this.$refs.snackView.showSuccess(this.$t('common.success_update'));
+                } else {
+                    res = await this.$store.dispatch('createContract', this.editContractInfo);
+                    this.contracts.push(res.data);
+                    this.$refs.snackView.showSuccess(this.$t('common.success_create'));
+                }
+                this.closeInfoDialog();
+                console.log(res);
+            } catch (err) {
+                this.$refs.snackView.showError(err.request.response);
+                console.log(err);
             }
         },
         openInfoDialog() {
@@ -165,42 +185,38 @@ export default {
             this.infoDialog = false;
         },
 
-        deleteContract() {
-            // delete process
-            this.$store.dispatch('deleteContract', this.editContractInfo.id)
-                .then(res => {
-                    this.contracts.splice(this.editContractIndex, 1)
-                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
-                    this.closeDeleteDialog();
-                    console.log(res);
-                })
-                .catch(err => {
-                    this.$refs.snackView.showError(err.request.response)
-                    console.log(err);
-                })
+        async deleteContract() {
+            try {
+                // delete process
+                const res = await this.$store.dispatch('deleteContract', this.editContractInfo.id);
+                this.contracts.splice(this.editContractIndex, 1)
+                this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                this.closeDeleteDialog();
+                console.log(res);
+            } catch (err) {
+                this.$refs.snackView.showError(err.request.response);
+                console.log(err);
+            }
         },
         deleteConfirm(item) {
-            this.editContractIndex = this.contracts.indexOf(item)
-            this.editContractInfo = Object.assign({}, item)
+            this.editContractIndex = this.contracts.indexOf(item);
+            this.editContractInfo = Object.assign({}, item);
             this.deleteDialog = true;
         },
         closeDeleteDialog() {
             this.deleteDialog = false;
         },
-        formtDatte(date) {
+        formatDate(date) {
             return dateString(date);
         },
     },
-
+    watch: {
+        page: function() {
+            this.fetchContracts();
+        },
+    },
     created: function() {
-        this.$store.dispatch('fetchContracts')
-            .then(res => {
-                this.contracts = res.data.results;
-                console.log(res);
-            })
-            .catch(err => {
-                console.log(err);
-            })
+        this.fetchContracts();
     },
 }
 </script>
