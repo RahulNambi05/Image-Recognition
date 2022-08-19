@@ -66,11 +66,25 @@ export default {
                 draggable: true,
                 })
 
+            this.initClickEvent()
+            this.initZoomEvent()
+
+            // レイヤ生成
+            this.layer = new Konva.Layer();
+
+            // ステージにレイヤ追加
+            this.stage.add(this.layer)
+
+            // 図面イメージ描画
+            this.drawImage()
+
+        },
+        initClickEvent() {
             // ステージクリック
             this.stage.on('click tap', (e) => {
 
                 // ステージのクリックで矩形の選択解除
-                if (e.target === this.stage) {
+                if (e.target === this.stage || e.target.hasName('image')) {
                     this.tr.nodes([]);
                     return;
                 }
@@ -94,20 +108,9 @@ export default {
                 }
             });
 
-            this.initStateZoom()
-
-            // レイヤ生成
-            this.layer = new Konva.Layer();
-
-            // ステージにレイヤ追加
-            this.stage.add(this.layer)
-
-            // 図面イメージ描画
-            this.drawImage()
-
         },
         // ステージzoom設定
-        initStateZoom() {
+        initZoomEvent() {
             var scaleBy = 2.01;
             this.stage.on('wheel', (e) => {
                 // stop default scrolling
@@ -149,6 +152,7 @@ export default {
 
             this.targetImage.onload = () => {
                 var backgroundImage = new Konva.Image({
+                    name: 'image',
                     x: this.stage.width() / 2 - 250,
                     y: this.stage.height() / 2 - 250,
                     width: 500,
