@@ -51,9 +51,24 @@
                         :key="i"
                         transition="false">
                         <v-container relative>
-
-                            <v-btn absolute left top color="primary">
-                                選択</v-btn>
+                            <!-- 選択済み ボタン-->
+                            <v-btn v-if="isUsePage(i)"
+                                absolute left top
+                                color="success"
+                                @click="selectedUsePage(i)"
+                                >
+                                <v-icon class="mr-2">mdi-checkbox-marked-outline</v-icon>
+                                {{ $t('common.selected') }}
+                            </v-btn>
+                            <!-- 未選択選択 ボタン-->
+                            <v-btn v-else
+                                absolute left top
+                                color="default"
+                                @click="selectedUsePage(i)"
+                                >
+                                <v-icon class="mr-2">mdi-checkbox-blank-outline</v-icon>
+                                {{ $t('common.not_selected') }}
+                            </v-btn>
 
                             <canvas class="d-flex justify-center" :id="'canvas-'+i" />
 
@@ -69,7 +84,10 @@
                         >
                         <v-icon>mdi-chevron-left</v-icon>
                     </v-btn>
-                    <v-text-field :value="pdfPageNumber" @input="onMovePdfPage"></v-text-field> / {{ pdfPageCount() }}{{ $t('common.page')}}
+                    <div class="move-page-input">
+                        <v-text-field :value="pdfPageNumber" @input="onMovePdfPage"></v-text-field>
+                    </div>
+                     / {{ pdfPageCount() }}{{ $t('common.page')}}
                     <v-btn
                         icon
                         @click="onNextPdfPage">
@@ -115,6 +133,7 @@ export default {
             isFileSelected: false,
             use_pages: [],
             files: [],
+            images: [],
             pdfDoc: null,
             pdfPageNumber: 1,
             isPdfPageRendering: false,
@@ -127,20 +146,33 @@ export default {
         resetValue() {
             this.isFileSelected = false
             this.files = []
+            this.images = []
             this.pdfDoc = null
             this.pdfPageNumber = 1
             this.isPdfPageRendering = false
             this.pdfPagePending = null
             this.imgDoc = null
             this.tabs = null
+            this.use_pages = []
         },
         isUsePage(pageNumber) {
             const index = this.use_pages.findIndex(page => page == pageNumber)
             return index >= 0
         },
+        // 読み込みページとして読み込みor削除
+        selectedUsePage(pageNumber) {
+            const index = this.use_pages.findIndex(page => page == pageNumber)
+            if (index >= 0) {
+                this.use_pages.splice(index)
+                return
+            }
+            this.use_pages.push(pageNumber)
+        },
+        // PDFページ数
         pdfPageCount() {
             return this.pdfDoc == null ? 0 : this.pdfDoc.numPages
         },
+        // ファイル読み込み処理
         async readFile() {
             const fileData = await this.readFileAsync(this.files[0])
 
@@ -235,12 +267,18 @@ export default {
         },
         // PDFページ番号指定
         onMovePdfPage(newPageNumber) {
-            if (newPageNumber > this.pdfDoc.numPages) {
-                this.pdfPageNumber = this.pdfDoc.numPages
+            newPageNumber = parseInt(newPageNumber)
+
+            // 数値でない
+            if (isNaN(newPageNumber)) {
                 return
             }
+            // 最大ページ数超え
+            if (newPageNumber > this.pdfDoc.numPages) {
+                return
+            }
+            // 最小ページ数より小さい
             if (newPageNumber < 1) {
-                this.pdfPageNumber = 1
                 return
             }
 
@@ -306,10 +344,19 @@ export default {
         },
         // PDFプレビューダイアログ 了解
         onPdfPreviewDialogOKButton() {
+            this.images = []
+
+            this.use_pages.forEach ( i => {
+                const canvas = document.getElementById('canvas-' + i)
+                this.images.push(canvas.toDataURL("image/png"))
+            })
+
+            this.$emit('onSelectedFiles', this.images)
             this.resetValue()
         },
         // PDFプレビューダイアログ 閉じる
         onPdfPreviewDialogCancelButton() {
+            this.files = []
             this.resetValue()
         },
     },
@@ -330,6 +377,10 @@ export default {
 
 .enter {
     border: 3px dashed rgb(18, 92, 102);
+}
+
+.move-page-input {
+    width: 50px;
 }
 
 </style>

@@ -47,7 +47,8 @@ export default {
             model: null, // モデルファイル
             model_url: 'https://storage.googleapis.com/tfjs-models/savedmodel/mobilenet_v2_1.0_224/model.json',
             targetImage: {},
-            predicting: false
+            predicting: false,
+            images: [],
         }
     },
     mounted() {
@@ -74,10 +75,12 @@ export default {
 
             // ステージにレイヤ追加
             this.stage.add(this.layer)
-
+        },
+        // イメージ設定
+        setImages(images){
+            this.images = images
             // 図面イメージ描画
-            this.drawImage()
-
+            this.drawImage(0)
         },
         initClickEvent() {
             // ステージクリック
@@ -146,7 +149,7 @@ export default {
             });
         },
         // 図面イメージ描画
-        drawImage() {
+        drawImage(i) {
             this.targetImage = new Image();
             this.targetImage.crossOrigin = 'anonymous'
 
@@ -160,17 +163,16 @@ export default {
                     image: this.targetImage,
                 });
                 this.layer.add(backgroundImage);
-
-                // 画像読み込み完了後の処理
-                this.completeDrawImage()
             }
 
-            this.targetImage.src = this.image_url;
+            // this.targetImage.src = this.image_url;
+            this.targetImage.src = this.images[i]
         },
-        // 図面イメージ描画完了
-        completeDrawImage() {
+        // バウンディングボックス描画
+        // draw tareget image
+        drawBoundingBox() {
             // For test
-            this.drawBoundingBox()
+            this.test_bbx()
 
             // トランスフォーマー生成
             this.tr = new Konva.Transformer({
@@ -180,11 +182,6 @@ export default {
             });
 
             this.layer.add(this.tr);
-        },
-        // バウンディングボックス描画
-        // draw tareget image
-        drawBoundingBox() {
-            this.test_bbx()
         },
         // 推論実行
         // execute prediction
@@ -198,6 +195,7 @@ export default {
                 const zeros = tf.zeros([1, 224, 224, 3]);
                 const res = this.model.execute(zeros/*tf.browser.fromPixels(this.targetImage)*/);
 
+                this.drawBoundingBox()
                 console.log(res)
             } catch (err) {
                 console.log(err)
