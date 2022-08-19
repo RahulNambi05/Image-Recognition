@@ -193,7 +193,6 @@
 </template>
 
 <script>
-import { mapState } from 'vuex'
 import UserInformationView from './UserInformationView'
 import EditDeleteMenuView from './EditDeleteMenuView'
 import DeleteVerifyDialogView from './DeleteVerifyDialogView'
@@ -209,12 +208,8 @@ export default {
     name: 'ContractInformationView',
     props: ['contractInfo', 'editItem'],
     computed: {
-        ...mapState({
-            users: state => state.account.users.results,
-            users_count: state => state.account.users.count,
-        }),
         page_count: function() {
-            return this.$Utils.calcPageCount(this.users_count);
+            return this.$Utils.calcPageCount(this.user_count);
         },
     },
     data () {
@@ -234,6 +229,8 @@ export default {
                 { text: this.$t('user.table_header.is_admin'), sortable: false, value: 'is_staff' },
                 { text: '', sortable: false, value: 'actions' },
             ],
+            users: {},
+            user_count: 0,
             editUserInfo: {},
             page: 1,
         }
@@ -327,10 +324,16 @@ export default {
             try {
                 if (this.editContractInfo.id != '') {
                     const res = await this.$store.dispatch('fetchUsersFromContract', { contract_id:this.editContractInfo.id, page: this.page });
+                    this.users = res.data.results;
+                    this.user_count = res.data.count;
                     console.log(res);
                 }
+                else {
+                    this.users = [];
+                    this.user_count = 0;
+                }
             } catch (err) {
-                this.users = {};
+                this.users = [];
                 console.log(err);
             }
         }
