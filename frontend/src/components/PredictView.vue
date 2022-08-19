@@ -63,13 +63,28 @@ export default {
                 container: 'container',   // id of container <div>
                 width: width * 0.7,
                 height: height,
+                draggable: true,
                 })
 
+            this.initClickEvent()
+            this.initZoomEvent()
+
+            // レイヤ生成
+            this.layer = new Konva.Layer();
+
+            // ステージにレイヤ追加
+            this.stage.add(this.layer)
+
+            // 図面イメージ描画
+            this.drawImage()
+
+        },
+        initClickEvent() {
             // ステージクリック
             this.stage.on('click tap', (e) => {
 
                 // ステージのクリックで矩形の選択解除
-                if (e.target === this.stage) {
+                if (e.target === this.stage || e.target.hasName('image')) {
                     this.tr.nodes([]);
                     return;
                 }
@@ -93,15 +108,42 @@ export default {
                 }
             });
 
-            // レイヤ生成
-            this.layer = new Konva.Layer();
+        },
+        // ステージzoom設定
+        initZoomEvent() {
+            var scaleBy = 2.01;
+            this.stage.on('wheel', (e) => {
+                // stop default scrolling
+                e.evt.preventDefault();
 
-            // ステージにレイヤ追加
-            this.stage.add(this.layer)
+                var oldScale = this.stage.scaleX();
+                var pointer = this.stage.getPointerPosition();
 
-            // 図面イメージ描画
-            this.drawImage()
+                var mousePointTo = {
+                    x: (pointer.x - this.stage.x()) / oldScale,
+                    y: (pointer.y - this.stage.y()) / oldScale,
+                };
 
+                // how to scale? Zoom in? Or zoom out?
+                let direction = e.evt.deltaY > 0 ? -1 : 1;
+
+                // when we zoom on trackpad, e.evt.ctrlKey is true
+                // in that case lets revert direction
+                if (e.evt.ctrlKey) {
+                    direction = -direction;
+                }
+
+                var newScale = direction > 0 ? oldScale * scaleBy : oldScale / scaleBy;
+
+                this.stage.scale({ x: newScale, y: newScale });
+
+                var newPos = {
+                    x: pointer.x - mousePointTo.x * newScale,
+                    y: pointer.y - mousePointTo.y * newScale,
+                };
+
+                this.stage.position(newPos);
+            });
         },
         // 図面イメージ描画
         drawImage() {
@@ -110,6 +152,7 @@ export default {
 
             this.targetImage.onload = () => {
                 var backgroundImage = new Konva.Image({
+                    name: 'image',
                     x: this.stage.width() / 2 - 250,
                     y: this.stage.height() / 2 - 250,
                     width: 500,
