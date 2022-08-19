@@ -212,20 +212,20 @@ export default {
 
                 var viewport = page.getViewport({scale: 1.0});
                 var scale = 600 / viewport.width
-                var scaledViewport = page.getViewport({scale: scale});
+                viewport = page.getViewport({scale: scale});
 
                 const canvas = document.getElementById('canvas-' + pageNumber)
                 const context = canvas.getContext('2d')
 
-                canvas.width = Math.floor(scaledViewport.width);
-                canvas.height = Math.floor(scaledViewport.height);
+                canvas.width = Math.floor(viewport.width);
+                canvas.height = Math.floor(viewport.height);
                 //canvas.style.width = Math.floor(scaledViewport.width) + "px";
                 //canvas.style.height =  Math.floor(scaledViewport.height) + "px";
 
                 // Render PDF page into canvas context
                 var renderContext = {
                     canvasContext: context,
-                    viewport: scaledViewport
+                    viewport: viewport
                 };
 
                 var renderTask = page.render(renderContext);

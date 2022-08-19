@@ -1,10 +1,19 @@
 <template>
     <v-container fluid>
+        <v-tabs v-model="tabs" show-arrows>
+            <v-tab
+                v-for="(image, i) in images"
+                :key="i"
+                @click="onTabSelected(i)"
+                >
+                {{ $t('common.page')}} {{ i+1 }}
+            </v-tab>
+        </v-tabs>
         <div id="container" refs="container"></div>
         <v-btn
             absolute
             right
-            bottom
+            top
             :loading="predicting"
             color="primary"
             @click="execute_prediction"
@@ -147,6 +156,11 @@ export default {
 
                 this.stage.position(newPos);
             });
+        },
+        // タブ選択
+        onTabSelected(i) {
+            this.layer.removeChildren()
+            this.drawImage(i)
         },
         // 図面イメージ描画
         drawImage(i) {
