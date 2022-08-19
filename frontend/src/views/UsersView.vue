@@ -19,10 +19,10 @@
                 <!-- user information dialog -->
                 <UserInformationView
                     ref="infoDialog"
-                    :userInfo="infoDialog"
-                    :editItem.sync="editUserInfo"
-                    @saveInfo="saveInfo"
-                    @closeInfo="closeInfoDialog"
+                    @onSuccessUpdateUser="onSuccessUpdateUser"
+                    @onFailedUpdateUser="onFailedUpdateUser"
+                    @onSuccessCreateUser="onSuccessCreateUser"
+                    @onFailedCreateUser="onFailedCreateUser"
                 ></UserInformationView>
 
                 <v-col>
@@ -128,9 +128,6 @@ export default {
     },
     data() {
         return {
-            // detail info dialog
-            infoDialog: false,
-            editUserIndex: -1,
             // delete dialog
             deleteDialog: false,
             deleteMessage: {title: this.$t('user.delete_dialog.title'), message: this.$t('user.delete_dialog.message'),},
@@ -150,8 +147,8 @@ export default {
     },
     methods: {
         initialize() {
-            this.editUserIndex = -1;
             this.editUserInfo={
+                id: '',
                 contract: this.currentUser.contract,
                 last_name: '',
                 first_name: '',
@@ -178,45 +175,38 @@ export default {
             if (this.currentUser.id == item.id) {
                 return;
             }
-            this.editUserIndex = this.users.indexOf(item);
             this.editUserInfo = Object.assign({}, item);
             this.openInfoDialog();
         },
-        async saveInfo() {
-            try {
-                // save process
-                let res = {};
-                if (this.editUserIndex > -1) {
-                    res = await this.$store.dispatch('updateUser', { id:this.editUserInfo.id, data:this.editUserInfo });
-                    Object.assign(this.users[this.editUserIndex], this.editUserInfo);
-                    this.$refs.snackView.showSuccess(this.$t('common.success_update'));
-                } else {
-                    res = await this.$store.dispatch('createUser', this.editUserInfo);
-                    this.users.push(res.data);
-                    this.$refs.snackView.showSuccess(this.$t('common.success_create'));
-                }
-                this.closeInfoDialog();
-                console.log(res);
-            } catch (err) {
-                this.$refs.snackView.showError(err.request.response);
-                console.log(err);
-            }
-        },
         openInfoDialog() {
             this.$refs.infoDialog.setInfo(this.editUserInfo);
-            this.$refs.infoDialog.tab = 0;
-            this.infoDialog = true;
+            this.$refs.infoDialog.showDialog(true);
         },
-        closeInfoDialog() {
-            this.infoDialog = false;
+        // user detail dialog response
+        onSuccessUpdateUser(res) {
+            this.$refs.snackView.showSuccess(this.$t('common.success_update'));
+            console.log(res)
         },
+        onFailedUpdateUser(err) {
+            this.$refs.snackView.showError(err.request.response)
+            console.log(err)
+        },
+        onSuccessCreateUser(res) {
+            this.$refs.snackView.showSuccess(this.$t('common.success_create'));
+            console.log(res)
+        },
+        onFailedCreateUser(err) {
+            this.$refs.snackView.showError(err.request.response)
+            console.log(err)
+        },
+
+        // delete user
         async deleteUser() {
             try {
                 // delete process
                 const res = await this.$store.dispatch('deleteUser', this.editUserInfo.id);
-                this.users.splice(this.editUserIndex, 1);
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
-                this.closeDeleteDialog();
+                this.deleteDialog = false;
                 console.log(res);
             } catch (err) {
                 this.$refs.snackView.showError(err.request.response);
@@ -224,7 +214,6 @@ export default {
             }
         },
         deleteConfirm(item) {
-            this.editUserIndex = this.users.indexOf(item);
             this.editUserInfo = Object.assign({}, item);
             this.deleteDialog = true;
         },

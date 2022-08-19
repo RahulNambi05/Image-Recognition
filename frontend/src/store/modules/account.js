@@ -33,12 +33,47 @@ const mutations = {
     setContracts: function(state, payload) {
         state.contracts = payload
     },
-    // 契約情報をstateに保持
+    // ユーザー情報をstateに保持
     // is_superuserは全てのユーザー、それ以外はアカウントに紐づく契約のみ
     // save users, if super user, get all users,
     // while othere users, get only same contract users
     setUsers: function(state, payload) {
         state.users = payload
+    },
+    // ユーザー情報をstateに追加する
+    // add user to state
+    addUser: function(state, created_user) {
+        var copied = Array.from(state.users.results)
+        // 先頭に追加
+        // add first
+        copied.unshift(created_user)
+        state.users.results = copied
+    },
+    // ユーザー情報をstateから削除する
+    // remove users from state
+    deleteUser: function(state, user_id) {
+        var copied = Array.from(state.users.results)
+        const index = copied.findIndex(user => user.id == user_id)
+        if (index >= 0) {
+            // 要素削除
+            // delete object
+            copied.splice(index, 1)
+            state.users.results = copied
+        }
+    },
+    // ユーザー情報を更新する
+    updateUser: function(state, updated_user) {
+        var copied = Array.from(state.users.results)
+        const index = copied.findIndex(user => user.id == updated_user.id)
+        if (index >= 0) {
+            // 要素更新
+            copied[index] = updated_user
+            state.users.results = copied
+        }
+        // loggedInUserのstateを更新
+        if (state.loggedInUser.id == updated_user.id) {
+            state.loggedInUser = updated_user;
+        }
     },
     // ログアウト時にstateをクリアする
     // clear state when logged out
@@ -195,12 +230,13 @@ const actions = {
         contract:契約ID
         is_staff:true = 管理者
     */
-    createUser: (context, data) => {
+    createUser: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/users/`
 
             axios.post(url, data)
                 .then(res => {
+                    commit('addUser', res.data)
                     resolve(res)
                 })
                 .catch(err => {
@@ -223,12 +259,13 @@ const actions = {
         contract:契約ID
         is_staff:true = 管理者
     */
-    updateUser: (context, data) => {
+    updateUser: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/users/${data.id}/`
 
             axios.put(url, data.data)
                 .then(res => {
+                    commit('updateUser', res.data)
                     resolve(res)
                 })
                 .catch(err => {
@@ -239,12 +276,13 @@ const actions = {
     },
 
     // ユーザー情報の削除
-    deleteUser: (context, user_id) => {
+    deleteUser: ({commit}, user_id) => {
         return new Promise((resolve, reject) => {
             const url = `/api/users/${user_id}/`
 
             axios.delete(url)
                 .then(res => {
+                    commit('deleteUser', user_id)
                     resolve(res)
                 })
                 .catch(err => {

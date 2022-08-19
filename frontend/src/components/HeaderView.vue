@@ -88,10 +88,8 @@
         <!-- user information dialog -->
         <UserInformationView
             ref="infoDialog"
-            :userInfo="infoDialog"
-            :editItem.sync="user"
-            @saveInfo="saveInfo"
-            @closeInfo="closeInfoDialog"
+            @onSuccessUpdateUser="onSuccessUpdateUser"
+            @onFailedUpdateUser="onFailedUpdateUser"
         ></UserInformationView>
         <!-- SnackView View -->
         <SnackView ref="snackView"></SnackView>
@@ -99,6 +97,7 @@
 </template>
 
 <script>
+import { mapState } from 'vuex'
 import UserInformationView from '../components//UserInformationView'
 import SnackView from '../components/SnackView'
 
@@ -107,9 +106,14 @@ export default {
         UserInformationView,
         SnackView,
     },
+    computed: {
+        ...mapState({
+            user: state => state.account.loggedInUser,
+        }),
+    },
     data() {
         return {
-            user: {},
+            //user: {},
             icon: "mdi-theme-light-dark",
             infoDialog: false,
         }
@@ -133,30 +137,20 @@ export default {
             localStorage.setItem("theme", this.$vuetify.theme.dark);
         },
         openProfile() {
-            this.$refs.infoDialog.setInfo(this.user);
-            this.$refs.infoDialog.tab = 0;
+            let loginUser = Object.assign({}, this.user);
+            this.$refs.infoDialog.setInfo(loginUser);
             this.$refs.infoDialog.staffBtn_invalid = true;
-            this.infoDialog = true;
+            this.$refs.infoDialog.showDialog(true);
         },
-        saveInfo() {
-            // save process
-            this.$store.dispatch('updateUser', { id:this.user.id, data:this.user })
-                .then(res => {
-                    this.$refs.snackView.showSuccess(this.$t('common.success_update'));
-                    this.closeInfoDialog();
-                    console.log(res);
-                })
-                .catch(err => {
-                    this.$refs.snackView.showError(err.request.response);
-                    console.log(err);
-                })
+        // user profile dialog response
+        onSuccessUpdateUser(res) {
+            this.$refs.snackView.showSuccess(this.$t('common.success_update'));
+            console.log(res)
         },
-        closeInfoDialog() {
-            this.infoDialog = false;
+        onFailedUpdateUser(err) {
+            this.$refs.snackView.showError(err.request.response)
+            console.log(err)
         },
     },
-    created: function() {
-        this.user = this.$store.getters.loggedInUser;
-    }
 }
 </script>
