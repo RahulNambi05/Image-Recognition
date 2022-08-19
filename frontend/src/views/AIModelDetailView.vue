@@ -52,19 +52,30 @@
                             <v-container class="d-flex justify-center" fluid>
 
                                 <!-- ファイルドラッグ&ドロップ  -->
-                                <FileDragAndDropView v-if="active_status==status.FILE_DRAG_AND_DROP" />
+                                <FileDragAndDropView v-show="active_status==status.FILE_DRAG_AND_DROP"
+                                    ref="fileDragAndDropView"
+                                    @onSelectedFiles="onSelectedFiles"
+                                />
 
                                 <!-- 推論 predict -->
-                                <PredictView  v-else-if="active_status==status.PREDICT" />
+                                <PredictView v-show="active_status==status.PREDICT"
+                                    ref="predictView"
+                                    />
 
                                 <!-- アノテーション annotatin list-->
-                                <PredictionListView  v-else-if="active_status==status.HISTORY_LIST"/>
+                                <PredictionListView v-show="active_status==status.HISTORY_LIST"
+                                    ref="predictionListView"
+                                />
 
                                 <!-- アノテーション annotatin list-->
-                                <AnnotationListView v-else-if="active_status==status.ANNOTATION_LIST"/>
+                                <AnnotationListView v-show="active_status==status.ANNOTATION_LIST"
+                                    ref="annotationListView"
+                                />
 
                                 <!-- クラス一覧 class list -->
-                                <ClassListView v-else-if="active_status==status.CLASS_LIST" />
+                                <ClassListView v-show="active_status==status.CLASS_LIST"
+                                    ref="classListView"
+                                />
 
                             </v-container>
 
@@ -135,7 +146,7 @@ export default {
                 { text: this.$t('aimodel.annotation'), icon: 'mdi-vector-square' },
                 { text: this.$t('aimodel.class'), icon: 'mdi-tag-outline' },
             ],
-
+            images: []
         }
     },
     mounted: function () {
@@ -178,6 +189,14 @@ export default {
         onFailedCreateAiModel(err) {
             console.log(err)
         },
+        // ファイル選択完了
+        onSelectedFiles(images) {
+            this.images = images
+
+            this.$refs.predictView.setImages(this.images)
+
+            this.active_status = this.status.PREDICT
+        }
     }
 }
 </script>

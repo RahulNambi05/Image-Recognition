@@ -40,7 +40,9 @@ export default {
         color: "色",
         execute_prediction: "推論実行",
         pdf_preview: "PDFプレビュー",
-        page: "ページ"
+        page: "ページ",
+        selected: "選択済み",
+        not_selected: "未選択"
     },
     pdf: {
         invalid_format: '未対応なPDFフォーマットです'
