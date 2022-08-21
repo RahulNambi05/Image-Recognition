@@ -25,6 +25,13 @@
                 :items="selected_aimodel.classes"
                 @click:row="onSelectClass">
                 <!-- サムネイル thumbnail -->
+                <template v-slot:[`item.thumbnail`]="{ item }">
+                    <v-avatar class="ma-3" size="40">
+                        <v-img :src="item.thumbnail"></v-img>
+                    </v-avatar>
+                </template>
+
+                <!-- 色 color -->
                 <template v-slot:[`item.color`]="{ item }">
                     <v-avatar
                         size="10"
@@ -82,6 +89,11 @@ export default {
             deleteClassMessage: {title: this.$t('activity.delete_dialog.title'), message: this.$t('activity.delete_dialog.message'),},
 
             headers: [
+                {
+                    text: this.$t('common.thumbnail'),
+                    sortable: false,
+                    value: 'thumbnail'
+                },
                 {
                     text: this.$t('common.color'),
                     sortable: false,
