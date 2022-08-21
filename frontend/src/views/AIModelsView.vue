@@ -22,7 +22,7 @@
             </div>
             <v-card
                 oulined
-                class="mt-2 d-flex flex-wrap justify-center">
+                class="mt-2 d-flex flex-wrap">
 
                 <!-- AIモデル -->
                 <v-card
