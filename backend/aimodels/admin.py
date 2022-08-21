@@ -30,7 +30,7 @@ class ContractAdmin(admin.ModelAdmin):
 class AiModelClassInlineAdmin(admin.StackedInline):
 
     model=AiModelClass
-    extra = 1 
+    extra = 1
 
 # AIモデル
 # AiModel
@@ -53,12 +53,20 @@ class AiModelClassAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('id', 'name', 'ai_model', \
+    list_display = ('id', 'preview', 'name', 'common_name', 'ai_model', 'thumbnail', \
          'updated_by', 'updated_at', 'created_by', 'created_at', 'deleted_by', 'deleted_at')
 
     # search fields
     # 検索に利用する項目
+
     search_fields = ['name', 'ai_model__name']
+
+    def preview(self, obj):
+        return format_html('<img src="{}" style="max-height: 80px"; />'.format(obj.thumbnail.url))
+
+    preview.short_description=_('preview')
+    preview.allow_tags = True
+
 
 # AIモデルペアクラスクラス
 # ClassPair
