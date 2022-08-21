@@ -1,5 +1,5 @@
 <template>
-    <v-dialog :value="userInfo" max-width="600px" persistent>
+    <v-dialog :value="is_show" max-width="600px" persistent>
         <v-card
             elevation="2"
             rounded="lg"
@@ -119,7 +119,7 @@
                 <v-card-actions class="pa-4">
                 <v-spacer></v-spacer>
                 <v-btn color="primary" @click="saveInfo"> {{ $t('common.save') }} </v-btn>
-                <v-btn outlined text @click="closeInfo"> {{ $t('common.close') }} </v-btn>
+                <v-btn outlined text @click="showDialog(false)"> {{ $t('common.close') }} </v-btn>
             </v-card-actions>
         </v-card>
     </v-dialog>
@@ -129,16 +129,16 @@
 
 export default {
     name: 'UserInformationView',
-    props: ['userInfo', 'editItem'],
 
     data () {
         return {
+            is_show: false,
             // effect to display tab
             tabTransition: "fade",
             tabMinHeight: "18rem",
             // initialize tab index
             tab: 0,
-            userData: this.editItem,
+            userData: {},
             password_show: false,
             password_confirm_show: false,
             staffBtn_invalid: false,
@@ -150,13 +150,33 @@ export default {
             // set information to display
             this.userData = info;
         },
-        saveInfo() {
+        async saveInfo() {
             // send save event to parent
-            this.$emit('saveInfo');
+            let res;
+            if (this.userData.id === '') {
+                try {
+                    // create
+                    res = await this.$store.dispatch('createUser', this.userData);
+                    this.$emit('onSuccessCreateUser', res);
+                    this.is_show = false;
+                } catch (err) {
+                    this.$emit('onFailedCreateUser', err);
+                }
+            }
+            else {
+                try {
+                    // update
+                    res = await this.$store.dispatch('updateUser', { id:this.userData.id, data:this.userData });
+                    this.$emit('onSuccessUpdateUser', res);
+                    this.is_show = false;
+                } catch (err) {
+                    this.$emit('onFailedUpdateUser', err);
+                }
+            }
         },
-        closeInfo() {
-            // send close event to parent
-            this.$emit('closeInfo');
+        showDialog(show) {
+            this.tab = 0;
+            this.is_show = show;
         },
     }
 }
