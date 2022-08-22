@@ -361,16 +361,16 @@ const actions = {
 
     // AIモデルクラスの更新
     // update ai model class
-    updateAiModelClass: ({commit}, class_id, data) => {
+    updateAiModelClass: ({commit}, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/aimodelclasses/${class_id}/`
+            const url = `/api/aimodelclasses/${data.class_id}/`
 
             let config = {
                 headers: {
                     'content-type': 'multipart/form-data'
                 }
             }
-            axios.put(url, data, config)
+            axios.put(url, data.data, config)
                 .then(res => {
                     commit('updateAiModelClass', res.data)
                     resolve(res)
@@ -400,6 +400,23 @@ const actions = {
         })
     },
 
+
+    // AIモデルクラスペア取得
+    fetchAiModelClassPair: ({commit}, model_id) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/classpairs/?model_id=${model_id}`
+
+            axios.get(url)
+                .then(res => {
+                    commit('setClasspairs', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
     // AIモデルクラスペアの生成
     // create ai model class
 

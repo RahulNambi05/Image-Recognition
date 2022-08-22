@@ -156,6 +156,7 @@ export default {
             const selected_index = this.selected_aimodel.classes.indexOf(aimodel_class);
             console.log(aimodel_class)
             if (selected_index >= 0) {
+                console.log(this.selected_aimodel.classes[selected_index])
                 this.$refs.classinformationView.setEditAiModelClass(this.selected_aimodel.classes[selected_index])
                 this.$refs.classinformationView.showDialog(true)
             }

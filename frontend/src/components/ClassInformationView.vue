@@ -234,7 +234,7 @@ export default {
                 ai_model: "",
                 name: "",
                 common_name: "",
-                thumbnail : "",
+                thumbnail : null,
                 color: "",
                 remarks1: "",
                 remarks2: "",
@@ -251,13 +251,16 @@ export default {
             this.tabs = 0
             this.aimodel_class_id  = aimodel_class.id
             this.aimodel_class = aimodel_class
+
+            this.aimodel_class.thumbnail = null
+
             // 編集用のクラスペアをコピー
-            if (this.$store.state.aimodel.classpairs.length) {
-                this.classpairs = [...this.$store.state.aimodel.classpairs]
+            if (this.$store.state.aimodel.classpairs.count) {
+                this.classpairs = this.$store.state.aimodel.classpairs.results.filter(classpair => classpair.main_class == this.aimodel_class_id)
             }
 
             // 編集時はidを削除
-            delete this.aimodel_class.id
+            //delete this.aimodel_class.id
         },
         // OKボタン押下
         // click OK button
@@ -270,6 +273,10 @@ export default {
 
                 try {
                     let res = null
+
+                    // id削除
+                    //delete this.aimodel_class.id
+
                     // AIモデルクラス更新
                     res = await this.$store.dispatch('updateAiModelClass', { class_id: this.aimodel_class_id, data:this.aimodel_class })
 

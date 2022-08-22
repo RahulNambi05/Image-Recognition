@@ -464,6 +464,8 @@ export default {
                     res = await this.$store.dispatch('fetchPredictions', { model_id: aimodel.id, page: 1 })
                     // アノテーション情報を取得
                     res = await this.$store.dispatch('fetchAnnotations', { model_id: aimodel.id, page: 1 })
+                    // クラスペア
+                    res = await this.$store.dispatch('fetchAiModelClassPair', aimodel.id)
 
                     console.log(res)
                     // AI拾い画面に遷移
