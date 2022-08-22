@@ -11,7 +11,7 @@
                 rounded="lg"
             >
                 <v-col>
-                    <v-btn color="primary" dark v-on:click="addUser">
+                    <v-btn color="primary" v-on:click="addUser" :disabled="currentUser.is_superuser">
                         {{ $t('common.create') }}
                     </v-btn>
                 </v-col>
