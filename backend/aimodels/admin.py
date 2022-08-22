@@ -62,7 +62,8 @@ class AiModelClassAdmin(admin.ModelAdmin):
     search_fields = ['name', 'ai_model__name']
 
     def preview(self, obj):
-        return format_html('<img src="{}" style="max-height: 80px"; />'.format(obj.thumbnail.url))
+        if obj.thumbnail:
+            return format_html('<img src="{}" style="max-height: 80px"; />'.format(obj.thumbnail.url))
 
     preview.short_description=_('preview')
     preview.allow_tags = True

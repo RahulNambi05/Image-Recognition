@@ -86,6 +86,77 @@ const mutations = {
         }
     },
 
+    // AIモデルクラス情報をstateに追加する
+    // add ai model class to state
+    addAiModelClass: function(state, aimodel_class) {
+        var copied = Array.from(state.aimodels.results)
+
+        const index = copied.findIndex(aimodel => aimodel.id == aimodel_class.ai_model)
+        if (index >= 0) {
+            copied[index].classes.unshift(aimodel_class)
+            state.aimodels.results = copied
+        }
+    },
+    // AIモデルファイル情報のstateを更新する
+    // update ai model class
+    updateAiModelClass: function(state, aimodel_class) {
+        // AIモデル分ループする
+        for (let index in state.aimodels.results) {
+            // AIモデルファイルIDで検索
+            const find_index = state.aimodels.results[index].classes.findIndex(c => c.id == aimodel_class.id)
+            if (find_index >= 0) {
+                // 配列更新
+                state.aimodels.results[index].classes[find_index] = aimodel_class
+                break
+            }
+        }
+    },
+    // AIモデルクラス情報をstateから削除する
+    // remove ai model class from state
+    deleteAiModelClass: function(state, aimodelclass_id) {
+        // AIモデル分ループする
+        for (let index in state.aimodels.results) {
+            // AIモデルファイルIDで検索
+            const find_index = state.aimodels.results[index].model_files.findIndex(c => c.id == aimodelclass_id)
+            if (find_index >= 0) {
+                // 配列から削除
+                state.aimodels.results[index].classes.splice(find_index, 1)
+                break
+            }
+        }
+    },
+
+
+    // AIモデルクラスペアをstateに追加する
+    // add ai model class pair to state
+    addAiModelClassPair: function(state, class_pair) {
+        var copied = Array.from(state.classpairs.results)
+        copied.push(class_pair)
+        state.classpairs.results = copied
+    },
+    // AIモデルクラスペア情報のstateを更新する
+    // update ai model class pair
+    updateAiModelClassPair: function(state, updated_class_pair) {
+        var copied = Array.from(state.classpairs.results)
+        const index = copied.findIndex(class_pair => class_pair.id == updated_class_pair.id)
+        if (index >= 0) {
+            // 要素更新
+            copied[index] = updated_class_pair
+            state.classpairs.results = copied
+        }
+    },
+    // AIモデルクラスペア情報をstateから削除する
+    // remove ai model class pair from state
+    deleteAiModelClassPair: function(state, class_pair_id) {
+        var copied = Array.from(state.classpairs.results)
+        const index = copied.findIndex(class_pair => class_pair.id == class_pair_id)
+        if (index >= 0) {
+            // 要素削除
+            // delete object
+            copied.splice(index, 1)
+            state.classpairs.results = copied
+        }
+    },
 
     // AIモデルファイル情報をstateに追加する
     // add ai model file to state
@@ -147,7 +218,7 @@ const actions = {
     // set selected ai model to state
     reloadSelectedAiModel: ({state, commit}, aimodel_id) => {
         const index = state.aimodels.results.findIndex(aimodel => aimodel.id == aimodel_id)
-        if (typeof index !== 'undefined') {
+        if (index >= 0) {
             let selected_aimodel =  Object.assign({}, state.aimodels.results[index])
             commit('setSelectedAiModel', selected_aimodel)
         }
@@ -266,12 +337,19 @@ const actions = {
             remarks2: "",
         }
     */
-    createAiModelClass: (context, data) => {
+    createAiModelClass: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/aimodelclasses/`
 
-            axios.post(url, data)
+            let config = {
+                headers: {
+                    'content-type': 'multipart/form-data'
+                }
+            }
+
+            axios.post(url, data, config)
                 .then(res => {
+                    commit('addAiModelClass', res.data)
                     resolve(res)
                 })
                 .catch(err => {
@@ -283,12 +361,18 @@ const actions = {
 
     // AIモデルクラスの更新
     // update ai model class
-    updateAiModelClass: (context, class_id, data) => {
+    updateAiModelClass: ({commit}, class_id, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/aimodelclasses/${class_id}/`
 
-            axios.put(url, data)
+            let config = {
+                headers: {
+                    'content-type': 'multipart/form-data'
+                }
+            }
+            axios.put(url, data, config)
                 .then(res => {
+                    commit('updateAiModelClass', res.data)
                     resolve(res)
                 })
                 .catch(err => {
@@ -300,12 +384,13 @@ const actions = {
 
     // AIモデルクラスの削除
     // delete ai model class
-    deleteAiModelClass: (context, model_id) => {
+    deleteAiModelClass: ({commit}, class_id) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/aimodelclasses/${model_id}/`
+            const url = `/api/aimodelclasses/${class_id}/`
 
             axios.delete(url)
                 .then(res => {
+                    commit('deleteAiModelClass', class_id)
                     resolve(res)
                 })
                 .catch(err => {
@@ -331,12 +416,13 @@ const actions = {
         main_class: 基準となるモデルクラスID
         set_class: 対象となるモデルクラスID
     */
-    createAiModelClassPair: (context, data) => {
+    createAiModelClassPair: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/classpairs/`
 
             axios.post(url, data)
                 .then(res => {
+                    commit('addAiModelClassPair', res.data)
                     resolve(res)
                 })
                 .catch(err => {
@@ -348,12 +434,13 @@ const actions = {
 
     // AIモデルクラスペアの更新
     // update ai model class pair
-    updateAiModelClassPair: (context, classpair_id, data) => {
+    updateAiModelClassPair: ({commit}, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/classpairs/${classpair_id}/`
+            const url = `/api/classpairs/${data.class_pair_id}/`
 
-            axios.put(url, data)
+            axios.put(url, data.data)
                 .then(res => {
+                    commit('updateAiModelClassPair', res.data)
                     resolve(res)
                 })
                 .catch(err => {
@@ -365,12 +452,13 @@ const actions = {
 
     // AIモデルクラスペアの削除
     // delete ai model class pair
-    deleteAiModelClassPair: (context, classpair_id) => {
+    deleteAiModelClassPair: ({commit}, classpair_id) => {
         return new Promise((resolve, reject) => {
             const url = `/api/classpairs/${classpair_id}/`
 
             axios.delete(url)
                 .then(res => {
+                    commit('deleteAiModelClassPair', classpair_id)
                     resolve(res)
                 })
                 .catch(err => {
