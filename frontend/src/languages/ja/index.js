@@ -73,6 +73,7 @@ export default {
     },
     class: {
         settings: "クラス設定",
+        pair_settings: "クラスペア設定",
         tab_baseinfo: "基本情報",
         tab_classpair: "クラスペア",
         name: "クラス名",

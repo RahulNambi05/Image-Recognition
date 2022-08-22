@@ -93,6 +93,7 @@
                         <!-- 新規作成ボタン -->
                         <v-btn
                             color="primary"
+                            @click="onClickCreateClassPair"
                             >
                             {{ $t('common.create') }}
                         </v-btn>
@@ -101,10 +102,10 @@
                         <v-data-table
                             :headers="headers"
                             item-key="id"
-                            show-select
                             single-select
                             hide-default-footer
                             :items="classpairs"
+                            @click:row="onSelectClassPair"
                             >
 
                             <!-- アクション action -->
@@ -151,6 +152,11 @@
         >
         </DeleteVerifyDialogView>
 
+        <!-- クラスペア新規作成・編集画面 -->
+        <ClassPairInformationDialogView
+            ref="classPairInformationDialogView"
+            @onSuccessUpdateAiModelClassPair = "onSuccessUpdateAiModelClassPair"
+            ></ClassPairInformationDialogView>
     </v-dialog>
 
 </template>
@@ -159,10 +165,12 @@
 import { mapState } from 'vuex'
 import { dateTimeString } from '../helper/datetime'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
+import ClassPairInformationDialogView from '../components/ClassPairInformationView'
 
 export default {
     components: {
         DeleteVerifyDialogView,
+        ClassPairInformationDialogView,
     },
     computed: {
         ...mapState({
@@ -420,7 +428,21 @@ export default {
         // 閉じるボタン押下
         closeDeleteModelPairClassDialog() {
             this.showDeleteModelPairClassDialog = false
-        }
+        },
+        // クラスペアデータ選択
+        onSelectClassPair(class_pair) {
+            this.$refs.classPairInformationDialogView.setEditAiModelClassPair(class_pair)
+            this.$refs.classPairInformationDialogView.showDialog(true)
+        },
+        // クラスペア新規作成ボタン押下
+        onClickCreateClassPair() {
+            this.$refs.classPairInformationDialogView.init()
+            this.$refs.classPairInformationDialogView.showDialog(true)
+        },
+        // クラスペア了解ボタン押下
+        onSuccessUpdateAiModelClassPair(data) {
+            console.log(data)
+        },
     }
 
 }

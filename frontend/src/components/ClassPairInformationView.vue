@@ -1,0 +1,157 @@
+<template>
+    <v-dialog :value="is_show" persistent max-width="600">
+        <v-card height="600">
+            <v-card-title>
+                {{ $t('class.pair_settings') }}
+            </v-card-title>
+
+            <!-- タブアイテム tab items-->
+            <v-tabs v-model="tabs">
+                <v-tab key="0">{{ $t('class.tab_baseinfo') }}</v-tab>
+            </v-tabs>
+
+            <v-tabs-items v-model="tabs">
+                <!-- 基本情報 Base info-->
+                <v-tab-item key="0" transition="false">
+                    <v-container class="pa-5">
+                        <v-row>
+                            <v-col>
+                                <!-- クラス class -->
+                                <v-select
+                                    :items="aimodel.classes"
+                                    :label="$t('class.name')"
+                                    v-model="data.set_class"
+                                    item-text="name"
+                                    item-value="id"
+                                    outlined
+                                ></v-select>
+                            </v-col>
+                            <v-col>
+                                <!-- 備考 remarks -->
+                                <v-text-field
+                                    :label="$t('class.remarks')"
+                                    :placeholder="$t('class.remarks')"
+                                    outlined
+                                    v-model="data.remarks"
+                                    ></v-text-field>
+
+                            </v-col>
+                        </v-row>
+
+                        <v-row>
+                            <v-col>
+                                <!--最小距離 thresh_min -->
+                                <v-text-field
+                                    :label="$t('class.min_distance')"
+                                    :placeholder="$t('class.min_distance')"
+                                    outlined
+                                    v-model="data.thresh_min"
+                                    ></v-text-field>
+                            </v-col>
+                            <v-col>
+                                <!-- 最大距離 thresh_max -->
+                                <v-text-field
+                                    :label="$t('class.max_distance')"
+                                    :placeholder="$t('class.max_distance')"
+                                    outlined
+                                    v-model="data.thresh_max"
+                                    >
+                                    <template v-slot:label>
+                                        <fieldRequireChipView>{{ $t('class.max_distance') }}</fieldRequireChipView>
+                                    </template>
+                                    </v-text-field>
+                            </v-col>
+                        </v-row>
+
+                    </v-container>
+                </v-tab-item>
+
+            </v-tabs-items>
+
+            <v-divider></v-divider>
+            <v-card-actions>
+                <v-spacer></v-spacer>
+                <v-btn
+                    color="primary"
+                    @click="saveInfo()">
+                    {{ $t('common.save') }}
+                </v-btn>
+                <v-btn
+                    @click="closeInfo()">
+                    {{ $t('common.close') }}
+                </v-btn>
+            </v-card-actions>
+        </v-card>
+
+    </v-dialog>
+
+</template>
+
+<script>
+import { mapState } from 'vuex'
+
+export default {
+    components: {
+    },
+    computed: {
+        ...mapState({
+            aimodel: state => state.aimodel.selected_aimodel,
+        })
+    },
+    data() {
+        return {
+            is_show: false,
+            data : {
+                id: null,
+                set_class: null,
+                remarks: "",
+                thresh_min: 0,
+                thresh_max: 0,
+                tabs: 0,
+            }
+        }
+    },
+    watch: {
+    },
+    methods: {
+        init() {
+            this.data.id = null
+            this.data.set_class = null
+            this.data.remarks = "",
+            this.data.thresh_min = 0
+            this.data.thresh_max = 0
+        },
+        showDialog(show) {
+            this.tabs = 0
+            this.is_show = show
+        },
+        // 編集用AIモデルクラスペア情報設定
+        setEditAiModelClassPair(class_pair) {
+            this.tabs = 0
+            this.data = class_pair
+        },
+        // OKボタン押下
+        // click OK button
+        saveInfo() {
+            this.$emit("onSuccessUpdateAiModelClassPair", this.data)
+            this.is_show = false
+        },
+        // 閉じるボタン押下
+        // click cancel button
+        closeInfo() {
+            // send close event to parent
+            this.is_show = false
+        },
+    }
+
+}
+</script>
+
+<style scoped lnag="sass">
+
+/* fix modal height */
+.v-window {
+    height: calc(100% - 180px);
+}
+
+</style>
