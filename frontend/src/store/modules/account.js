@@ -215,9 +215,18 @@ const actions = {
         return new Promise((resolve, reject) => {
             let url = `/api/users/`
             let query = '';
+            let symbol = '';
+            if (1 < Object.keys(data).length) {
+                symbol = '&';
+            }
 
             if ('page' in data) {
                 query = `page=${data.page}`;
+            }
+            if ('search' in data) {
+                if (data.search != '') {
+                    query += symbol + `search=${data.search}`;
+                }
             }
             url = `${url}?${query}`;
 
@@ -351,9 +360,18 @@ const actions = {
         return new Promise((resolve, reject) => {
             let url = `/api/contracts/`
             let query = '';
+            let symbol = '';
+            if (1 < Object.keys(data).length) {
+                symbol = '&';
+            }
 
             if ('page' in data) {
                 query = `page=${data.page}`;
+            }
+            if ('search' in data) {
+                if (data.search != '') {
+                    query += symbol + `search=${data.search}`;
+                }
             }
             url = `${url}?${query}`;
             axios.get(url)

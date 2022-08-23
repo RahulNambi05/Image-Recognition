@@ -35,7 +35,6 @@
                 <v-data-table
                     :headers="headers"
                     :items="contracts"
-                    :search="search"
                     class="elevation-1"
                     style="cursor: pointer"
                     @click:row="editContract"
@@ -140,7 +139,7 @@ export default {
         },
         async fetchContracts() {
             try {
-                const res = await this.$store.dispatch('fetchContracts', {page: this.page});
+                const res = await this.$store.dispatch('fetchContracts', {page: this.page, search: this.search});
                 console.log(res);
             } catch(err) {
                 console.log(err);
@@ -228,6 +227,10 @@ export default {
     watch: {
         page: function() {
             this.fetchContracts();
+        },
+        search: function() {
+           this.page = 1;
+           this.fetchContracts();
         },
     },
     created: function() {

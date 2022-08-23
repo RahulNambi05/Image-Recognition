@@ -6,6 +6,7 @@ from rest_framework import permissions
 from .serializers import UserSerializer, GroupSerializer, CustomTokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework.exceptions import NotFound
+from django.db.models import Q
 
 # User list
 # ユーザー一覧
@@ -32,6 +33,13 @@ class UserViewSet(viewsets.ModelViewSet):
             contract_id = self.request.query_params.get('contract_id')
             if contract_id:
                 queryset = queryset.filter(contract__id=contract_id)
+
+        search_string = self.request.query_params.get('search')
+        if search_string:
+            queryset = queryset.filter(Q(contract__company_name__icontains=search_string)| \
+                                        Q(last_name__icontains=search_string)| \
+                                        Q(first_name__icontains=search_string)| \
+                                        Q(email__icontains=search_string))
 
         return queryset
 
