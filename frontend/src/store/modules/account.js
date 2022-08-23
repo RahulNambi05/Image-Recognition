@@ -33,6 +33,40 @@ const mutations = {
     setContracts: function(state, payload) {
         state.contracts = payload
     },
+    // 契約情報をstateに追加する
+    // add contract to state
+    addContract: function(state, created_contract) {
+        var copied = Array.from(state.contracts.results)
+        // 先頭に追加
+        // add first
+        copied.unshift(created_contract)
+        state.contracts.results = copied
+    },
+    // 契約情報をstateから削除する
+    // remove contract from state
+    deleteContract: function(state, contract_id) {
+        var copied = Array.from(state.contracts.results)
+        const index = copied.findIndex(contract => contract.id == contract_id)
+        if (index >= 0) {
+            // 要素削除
+            // delete object
+            copied.splice(index, 1)
+            state.contracts.results = copied
+        }
+    },
+    // 契約情報を更新する
+    // update contract
+    updateContract: function(state, updated_contract) {
+        var copied = Array.from(state.contracts.results)
+        const index = copied.findIndex(contract => contract.id == updated_contract.id)
+        if (index >= 0) {
+            // 要素更新
+            // update object
+            copied[index] = updated_contract
+            state.contracts.results = copied
+        }
+    },
+
     // ユーザー情報をstateに保持
     // is_superuserは全てのユーザー、それ以外はアカウントに紐づく契約のみ
     // save users, if super user, get all users,
@@ -62,19 +96,30 @@ const mutations = {
         }
     },
     // ユーザー情報を更新する
+    // update users
     updateUser: function(state, updated_user) {
         var copied = Array.from(state.users.results)
         const index = copied.findIndex(user => user.id == updated_user.id)
         if (index >= 0) {
             // 要素更新
+            // update object
             copied[index] = updated_user
             state.users.results = copied
         }
         // loggedInUserのstateを更新
+        // if updated user equals login user, update loggedInUser object
         if (state.loggedInUser.id == updated_user.id) {
             state.loggedInUser = updated_user;
         }
     },
+
+    // ユーザー情報をstateからクリアする
+    // clear users
+    clearUsers: function(state) {
+        state.users.results = [];
+        state.users.count = 0;
+    },
+
     // ログアウト時にstateをクリアする
     // clear state when logged out
     clearUserData: function(state) {
@@ -292,6 +337,11 @@ const actions = {
         })
     },
 
+    // ユーザー情報のクリア
+    clearUser: ({commit}) => {
+        commit('clearUsers')
+    },
+
     // 契約情報の取得
     // スーパーユーザーの場合は全ての契約情報、それ以外は、ユーザーに
     // 紐付いた契約情報
@@ -332,12 +382,13 @@ const actions = {
         }
 
     */
-    createContract: (context, data) => {
+    createContract: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/contracts/`
 
             axios.post(url, data)
                 .then(res => {
+                    commit('addContract', res.data)
                     resolve(res)
                 })
                 .catch(err => {
@@ -361,12 +412,13 @@ const actions = {
         }
 
     */
-    updateContract: (context, data) => {
+    updateContract: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/contracts/${data.id}/`
 
             axios.put(url, data.data)
                 .then(res => {
+                    commit('updateContract', res.data)
                     resolve(res)
                 })
                 .catch(err => {
@@ -377,12 +429,13 @@ const actions = {
     },
 
     // 契約情報の削除
-    deleteContract: (context, contract_id) => {
+    deleteContract: ({commit}, contract_id) => {
         return new Promise((resolve, reject) => {
             const url = `/api/contracts/${contract_id}/`
 
             axios.delete(url)
                 .then(res => {
+                    commit('deleteContract', contract_id)
                     resolve(res)
                 })
                 .catch(err => {
