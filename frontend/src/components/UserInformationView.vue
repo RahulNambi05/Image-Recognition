@@ -6,7 +6,7 @@
         >
             <!-- title -->
             <v-card-title class="text-h5 font-weight-bold">
-                {{ $t('user.setting') }}
+                {{ isProfileView ? $t('appbar.menus.profile') : $t('user.setting') }}
             </v-card-title>
             <v-tabs
                 v-model="tab"
@@ -75,7 +75,7 @@
                                     hide-details
                                     class="pa-0 ma-0"
                                     v-model="userData.is_staff"
-                                    :disabled="staffBtn_invalid"
+                                    :disabled="isProfileView"
                                 ></v-switch>
                             </v-col>
                         </v-card-text>
@@ -141,7 +141,7 @@ export default {
             userData: {},
             password_show: false,
             password_confirm_show: false,
-            staffBtn_invalid: false,
+            isProfileView: false,
         }
     },
 

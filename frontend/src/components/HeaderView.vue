@@ -87,7 +87,7 @@
         </v-app-bar>
         <!-- user information dialog -->
         <UserInformationView
-            ref="infoDialog"
+            ref="profileDialog"
             @onSuccessUpdateUser="onSuccessUpdateUser"
             @onFailedUpdateUser="onFailedUpdateUser"
         ></UserInformationView>
@@ -113,9 +113,7 @@ export default {
     },
     data() {
         return {
-            //user: {},
             icon: "mdi-theme-light-dark",
-            infoDialog: false,
         }
     },
     methods: {
@@ -138,9 +136,9 @@ export default {
         },
         openProfile() {
             let loginUser = Object.assign({}, this.user);
-            this.$refs.infoDialog.setInfo(loginUser);
-            this.$refs.infoDialog.staffBtn_invalid = true;
-            this.$refs.infoDialog.showDialog(true);
+            this.$refs.profileDialog.setInfo(loginUser);
+            this.$refs.profileDialog.isProfileView = true;
+            this.$refs.profileDialog.showDialog(true);
         },
         // user profile dialog response
         onSuccessUpdateUser(res) {
