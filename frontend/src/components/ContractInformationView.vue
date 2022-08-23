@@ -113,7 +113,7 @@
                 >
                     <v-card flat :min-height="tabMinHeight">
                         <v-card-text>
-                            <v-btn color="primary" dark v-on:click="addUser" class="mb-2">
+                            <v-btn color="primary" v-on:click="addUser" class="mb-2">
                                 {{ $t('common.create') }}
                             </v-btn>
                             <v-data-table
