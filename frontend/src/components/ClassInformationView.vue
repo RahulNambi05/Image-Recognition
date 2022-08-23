@@ -1,0 +1,458 @@
+<template>
+    <v-dialog :value="is_show" persistent max-width="600">
+        <v-card height="600">
+            <v-card-title>
+                {{ $t('class.settings') }}
+            </v-card-title>
+
+            <!-- タブアイテム tab items-->
+            <v-tabs v-model="tabs">
+                <v-tab key="0">{{ $t('class.tab_baseinfo') }}</v-tab>
+                <v-tab key="1">{{ $t('class.tab_classpair') }}</v-tab>
+            </v-tabs>
+
+            <v-tabs-items v-model="tabs">
+                <!-- 基本情報 Base info-->
+                <v-tab-item key="0" transition="false">
+                    <v-container class="pa-5">
+                        <v-row>
+                            <v-col>
+                            <!-- 名前 -->
+                            <v-text-field
+                                :label="$t('class.name')"
+                                :placeholder="$t('class.name')"
+                                outlined
+                                v-model="aimodel_class.name"
+                                >
+                                <template v-slot:label>
+                                    <fieldRequireChipView>{{ $t('class.name') }}</fieldRequireChipView>
+                                </template>
+                                </v-text-field>
+                            </v-col>
+                            <v-col>
+                                <!-- タイトル -->
+                                <v-text-field
+                                    :label="$t('class.common_name')"
+                                    :placeholder="$t('class.common_name')"
+                                    outlined
+                                    v-model="aimodel_class.common_name"
+                                    ></v-text-field>
+
+                            </v-col>
+                        </v-row>
+
+                        <v-row>
+                            <v-col>
+                                <!-- 備考1 remarks1 -->
+                                <v-text-field
+                                    :label="$t('class.remarks1')"
+                                    :placeholder="$t('class.remarks1')"
+                                    outlined
+                                    v-model="aimodel_class.remarks1"
+                                    ></v-text-field>
+                            </v-col>
+                            <v-col>
+                                <!-- 備考2 remarks2 -->
+                                <v-text-field
+                                    :label="$t('class.remarks2')"
+                                    :placeholder="$t('class.remarks2')"
+                                    outlined
+                                    v-model="aimodel_class.remarks2"
+                                    ></v-text-field>
+                            </v-col>
+                        </v-row>
+
+                        <v-row>
+                            <v-col>
+                                <!-- 色 color -->
+                                <v-color-picker
+                                    hide-canvas
+                                    hide-inputs
+                                    hide-sliders
+                                    mode="hexa"
+                                    show-swatches
+                                    swatches-max-height="100"
+                                    v-model="aimodel_class.color"
+                                ></v-color-picker>
+                            </v-col>
+                            <v-col>
+                                <!-- サムネイル thumbnail-->
+                                <v-file-input
+                                    v-model="aimodel_class.thumbnail"
+                                    ></v-file-input>
+                            </v-col>
+                        </v-row>
+
+                    </v-container>
+                </v-tab-item>
+
+                <!-- クラスペア class pair-->
+                <v-tab-item key="1" transition="false">
+                    <v-container class="pa-5">
+
+                        <!-- 新規作成ボタン -->
+                        <v-btn
+                            color="primary"
+                            @click="onClickCreateClassPair"
+                            >
+                            {{ $t('common.create') }}
+                        </v-btn>
+
+                        <!-- クラスペア一覧 -->
+                        <v-data-table
+                            :headers="headers"
+                            item-key="id"
+                            single-select
+                            hide-default-footer
+                            :items="classpairs"
+                            @click:row="onSelectClassPair"
+                            >
+
+                            <!-- アクション action -->
+                            <template v-slot:[`item.action`]="{ item }">
+                                <v-btn
+                                    icon
+                                    @click="deleteModelClassPair(item)">
+                                    <v-icon color="error">
+                                        mdi-delete-outline
+                                    </v-icon>
+                                </v-btn>
+                            </template>
+
+                        </v-data-table>
+                    </v-container>
+                </v-tab-item>
+
+
+            </v-tabs-items>
+
+            <v-divider></v-divider>
+            <v-card-actions>
+                <v-spacer></v-spacer>
+                <v-btn
+                    :loading="is_loading"
+                    color="primary"
+                    @click="saveInfo()">
+                    {{ $t('common.save') }}
+                </v-btn>
+                <v-btn
+                    @click="closeInfo()">
+                    {{ $t('common.close') }}
+                </v-btn>
+            </v-card-actions>
+        </v-card>
+
+        <!-- class pair delete verify dialog -->
+        <DeleteVerifyDialogView
+            :title="deleteModelPairClassMessage.title"
+            :message="deleteModelPairClassMessage.message"
+            :isOpen="showDeleteModelPairClassDialog"
+            @deleteItem="deleteModelPairClassDialog"
+            @closeDelete="closeDeleteModelPairClassDialog"
+        >
+        </DeleteVerifyDialogView>
+
+        <!-- クラスペア新規作成・編集画面 -->
+        <ClassPairInformationDialogView
+            ref="classPairInformationDialogView"
+            @onSuccessUpdateAiModelClassPair = "onSuccessUpdateAiModelClassPair"
+            ></ClassPairInformationDialogView>
+    </v-dialog>
+
+</template>
+
+<script>
+import { mapState } from 'vuex'
+import { dateTimeString } from '../helper/datetime'
+import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
+import ClassPairInformationDialogView from '../components/ClassPairInformationView'
+
+export default {
+    components: {
+        DeleteVerifyDialogView,
+        ClassPairInformationDialogView,
+    },
+    computed: {
+        ...mapState({
+            aimodel: state => state.aimodel.selected_aimodel,
+        })
+    },
+    data() {
+        return {
+            is_show: false,
+            is_loading: false,
+            aimodel_class_id: '',
+            aimodel_class: {
+                id: "",
+                ai_model: "",
+                name: "",
+                common_name: "",
+                thumbnail : "",
+                color: "",
+                remarks1: "",
+                remarks2: "",
+                ai_model_name: ""
+            },
+            tabs: 0,
+
+            classpairs: [],
+
+            delete_class_pair: {}, // 削除処理をテンポラリー
+            deleted_class_pairs: [],
+            created_class_paris: [],
+
+            headers: [
+                {
+                    text: this.$t('class.name'),
+                    value: 'name'
+                },
+                {
+                    text: this.$t('class.distance'),
+                    value: 'distance'
+                },
+                {
+                    text: this.$t('class.remarks'),
+                    value: 'remarks'
+                },
+                {
+                    sortable: false,
+                    align: 'end',
+                    value: 'action'
+                },
+            ],
+
+            // 単一削除
+            showDeleteModelPairClassDialog: false,
+            deleteModelPairClassMessage: {title: this.$t('class.pair_delete_dialog.title'), message: this.$t('class.pair_delete_dialog.message'),},
+
+        }
+    },
+    watch: {
+    },
+    methods: {
+        // 日付文字列取得
+        // get datetime string
+        dateTimeString(datetime) {
+            return dateTimeString(datetime)
+        },
+        init_model_class() {
+            this.aimodel_class_id = ''
+            this.aimodel_class = {
+                id: "",
+                ai_model: "",
+                name: "",
+                common_name: "",
+                thumbnail : null,
+                color: "",
+                remarks1: "",
+                remarks2: "",
+                ai_model_name: ""
+            }
+        },
+        showDialog(show) {
+            this.tabs = 0
+            this.aimodel_class.ai_model = this.aimodel.id
+            this.is_show = show
+        },
+        // 編集用AIモデルクラス情報設定
+        setEditAiModelClass(aimodel_class) {
+            this.tabs = 0
+            this.aimodel_class_id  = aimodel_class.id
+            this.aimodel_class = aimodel_class
+
+            this.aimodel_class.thumbnail = null
+
+            // 編集用のクラスペアをコピー
+            if (this.$store.state.aimodel.classpairs.count) {
+                this.classpairs = this.$store.state.aimodel.classpairs.results.filter(classpair => classpair.main_class == this.aimodel_class_id)
+            }
+
+            // 編集時はidを削除
+            //delete this.aimodel_class.id
+        },
+        // OKボタン押下
+        // click OK button
+        async saveInfo() {
+            // send save event to parent
+            this.is_loading = true
+            // 更新
+            // Update
+            if (this.aimodel_class_id) {
+
+                try {
+                    let res = null
+
+                    // id削除
+                    //delete this.aimodel_class.id
+
+                    // AIモデルクラス更新
+                    res = await this.$store.dispatch('updateAiModelClass', { class_id: this.aimodel_class_id, data:this.aimodel_class })
+
+                    // AIクラスペア削除
+                    res = await this.deleteExistModelFiles()
+
+                    // AIクラスペアの登録・更新
+                    res = await this.createUpdateModelClassPairs(this.aimodel_class_id)
+
+                    // 選択されたAIモデル情報stateを更新する
+                    res = await this.$store.dispatch('reloadSelectedAiModel', this.aimodel.id)
+
+                    this.$emit("onSuccessUpdateAiModelClass", res)
+                    this.is_show = false
+                    this.is_loading = false
+                    console.log(res);
+
+                } catch (err) {
+                    this.$emit("onFailedUpdateAiModelClass", err)
+                    this.is_loading = false
+                    console.log(err);
+                }
+            }
+            // 新規登録
+            // Create
+            else {
+                try {
+                    let res = null
+
+                    // AIモデルクラス作成
+                    res = await this.$store.dispatch('createAiModelClass', this.aimodel_class)
+                    const created_ai_model_class_id = res.data.id
+
+                    // AIクラスペアの登録・更新
+                    res = await this.createUpdateModelClassPairs(created_ai_model_class_id)
+
+                    // 選択されたAIモデル情報stateを更新する
+                    res = await this.$store.dispatch('reloadSelectedAiModel', this.aimodel.id)
+
+                    this.$emit("onSuccessCreateAiModelClass", res)
+                    this.is_show = false
+                    this.is_loading = false
+                    console.log(res);
+                } catch (err) {
+                    this.$emit("onFailedCreateAiModelClass", err)
+                    this.is_loading = false
+                    console.log(err);
+                }
+            }
+        },
+        // クラスペアの登録
+        async createUpdateModelClassPairs(class_id) {
+
+            for (let index in this.classpairs) {
+
+                var class_pair = this.classpairs[index]
+
+                // クラスペアの新規作成
+                if (class_pair.id == null) {
+
+                    // 新規作成時は削除
+                    delete class_pair.id
+
+                    const data = {
+                        main_class: class_id,
+                        set_class: class_pair.id,
+                        remarks: class_pair.remarks,
+                        thresh_min: class_pair.thresh_min,
+                        thresh_max: class_pair.thresh_max,
+                    }
+                    try {
+                        const res = await this.$store.dispatch('createAiModelClassPair', data)
+                        console.log(res)
+                    } catch (err) {
+                        console.log(err)
+                    }
+                }
+                // クラスペアの更新
+                else {
+
+                    const data = {
+                        class_pair_id: class_pair.id,
+                        data: {
+                            main_class: class_id,
+                            set_class: class_pair.id,
+                            remarks: class_pair.remarks,
+                            thresh_min: class_pair.thresh_min,
+                            thresh_max: class_pair.thresh_max,
+                        }
+                    }
+                    try {
+                        const res = await this.$store.dispatch('updateAiModelClassPair', data)
+                        console.log(res)
+                    } catch (err) {
+                        console.log(err)
+                    }
+                }
+            }
+        },
+        // 既存のクラスペアを削除
+        async deleteExistModelFiles() {
+
+            // 削除されたクラスペアを削除
+            for (let index in this.deleted_class_pairs) {
+                try {
+                    const res = await this.$store.dispatch('deleteAiModelClass', this.deleted_class_pairs[index].id)
+                    console.log(res)
+                } catch (err) {
+                    console.log(err)
+                }
+            }
+        },
+        // 閉じるボタン押下
+        // click cancel button
+        closeInfo() {
+            // send close event to parent
+            this.is_show = false
+        },
+        // クラスペア削除
+        deleteModelClassPair(class_pair) {
+            this.delete_class_pair = class_pair
+            this.showDeleteModelPairClassDialog = true
+        },
+        // モデルペア削除ダイアログ
+        // 削除ボタン押下
+        deleteModelPairClassDialog() {
+            var deleted_model_class_index = this.classparis.indexOf(this.delete_class_pair)
+            if (deleted_model_class_index < 0) {
+                this.showDeleteModelPairClassDialog = false
+                return
+            }
+
+            // テンポラリ削除クラスペア一覧に追加
+            this.deleted_class_pairs.push(this.delete_class_pair)
+            // ファイル一覧から削除
+            this.classparis.splice(deleted_model_class_index, 1)
+
+            this.showDeleteModelPairClassDialog = false
+        },
+        // モデルペア削除ダイアログ
+        // 閉じるボタン押下
+        closeDeleteModelPairClassDialog() {
+            this.showDeleteModelPairClassDialog = false
+        },
+        // クラスペアデータ選択
+        onSelectClassPair(class_pair) {
+            this.$refs.classPairInformationDialogView.setEditAiModelClassPair(class_pair)
+            this.$refs.classPairInformationDialogView.showDialog(true)
+        },
+        // クラスペア新規作成ボタン押下
+        onClickCreateClassPair() {
+            this.$refs.classPairInformationDialogView.init()
+            this.$refs.classPairInformationDialogView.showDialog(true)
+        },
+        // クラスペア了解ボタン押下
+        onSuccessUpdateAiModelClassPair(data) {
+            console.log(data)
+        },
+    }
+
+}
+</script>
+
+<style scoped lnag="sass">
+
+/* fix modal height */
+.v-window {
+    height: calc(100% - 180px);
+}
+
+</style>

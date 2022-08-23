@@ -25,6 +25,13 @@
                 :items="selected_aimodel.classes"
                 @click:row="onSelectClass">
                 <!-- サムネイル thumbnail -->
+                <template v-slot:[`item.thumbnail`]="{ item }">
+                    <v-avatar class="ma-3" size="40">
+                        <v-img :src="item.thumbnail"></v-img>
+                    </v-avatar>
+                </template>
+
+                <!-- 色 color -->
                 <template v-slot:[`item.color`]="{ item }">
                     <v-avatar
                         size="10"
@@ -53,6 +60,16 @@
             @closeDelete="closeDeleteClassDialog"
         >
         </DeleteVerifyDialogView>
+
+        <!-- class pair create / edit dialog-->
+        <ClassInformationDialogView
+            ref="classinformationView"
+            @onSuccessUpdateAiModelClass="onSuccessUpdateAiModelClass"
+            @onFailedUpdateAiModelClass="onFailedUpdateAiModelClass"
+            @onSuccessCreateAiModelClass="onSuccessCreateAiModelClass"
+            @onFailedCreateAiModelClass="onFailedCreateAiModelClass"
+            >
+        </ClassInformationDialogView>
     </v-container>
 </template>
 
@@ -60,13 +77,15 @@
 import { mapState } from 'vuex'
 import SnackView from '../components/SnackView'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
+import ClassInformationDialogView from '../components/ClassInformationView.vue'
 import { dateTimeString } from '../helper/datetime'
 
 export default {
 
     components: {
         SnackView,
-        DeleteVerifyDialogView
+        DeleteVerifyDialogView,
+        ClassInformationDialogView
     },
     computed: {
         ...mapState({
@@ -82,6 +101,11 @@ export default {
             deleteClassMessage: {title: this.$t('activity.delete_dialog.title'), message: this.$t('activity.delete_dialog.message'),},
 
             headers: [
+                {
+                    text: this.$t('common.thumbnail'),
+                    sortable: false,
+                    value: 'thumbnail'
+                },
                 {
                     text: this.$t('common.color'),
                     sortable: false,
@@ -124,11 +148,18 @@ export default {
         },
         // クラス新規作成ボタン押下
         onCreateClassButton() {
-
+            this.$refs.classinformationView.init_model_class()
+            this.$refs.classinformationView.showDialog(true)
         },
         // クラス情報を選択
         onSelectClass(aimodel_class) {
+            const selected_index = this.selected_aimodel.classes.indexOf(aimodel_class);
             console.log(aimodel_class)
+            if (selected_index >= 0) {
+                console.log(this.selected_aimodel.classes[selected_index])
+                this.$refs.classinformationView.setEditAiModelClass(this.selected_aimodel.classes[selected_index])
+                this.$refs.classinformationView.showDialog(true)
+            }
         },
         // 一覧のクラス削除ボタン押下
         // click delete class button
@@ -161,7 +192,23 @@ export default {
         // click cancel button
         closeDeleteClassDialog() {
             this.showDeleteClassDialog = false
-        }
+        },
+        // AIモデルクラス更新 完了
+        onSuccessUpdateAiModelClass(res) {
+            console.log(res)
+        },
+        // AIモデルクラス更新 失敗
+        onFailedUpdateAiModelClass(err) {
+            console.log(err)
+        },
+        // AIモデルクラス生成 完了
+        onSuccessCreateAiModelClass(res) {
+            console.log(res)
+        },
+        // AIモデルクラス生成 失敗
+        onFailedCreateAiModelClass(err) {
+            console.log(err)
+        },
     }
 
 }

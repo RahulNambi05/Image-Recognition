@@ -23,6 +23,10 @@ class AiModelSerializer(serializers.ModelSerializer):
         # クラスの一覧を表示に追加
         # add classes
         ret['classes'] = AiModelClasselSerializer(instance=instance.classes.filter(deleted_at__isnull=True), many=True).data
+        for index ,value in enumerate(ret['classes']):
+            if value['thumbnail'] != '':
+                ret['classes'][index]['thumbnail'] = settings.SITE_URL + str(ret['classes'][index]['thumbnail'])
+
         ret['model_files'] = AiModelFileSerializer(instance=instance.model_files.filter(deleted_at__isnull=True), many=True).data
 
         # 最後の推論のサムネイル画像を取得する

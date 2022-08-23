@@ -10,6 +10,7 @@ class AiModelClasselSerializer(serializers.ModelSerializer):
     class Meta:
         model = AiModelClass
         fields = ['id', 'ai_model', 'name', 'common_name', \
+        'thumbnail', \
         'color', 'remarks1', 'remarks2', \
         'updated_at', 'created_at', \
         'updated_by', 'created_by']

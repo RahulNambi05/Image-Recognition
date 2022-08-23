@@ -1,8 +1,15 @@
 import uuid
+import os
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from users.models import CustomUser
 from .aimodel import AiModel
+
+# ファイル名uuidで生成する
+def get_image_path(instance, filename):
+	name = str(uuid.uuid4()).replace('-', '')
+	extension = os.path.splitext(filename)[-1]
+	return 'ai_models/{0}/classes/{1}{2}'.format(instance.ai_model.id, name, extension)
 
 # T201. クラス
 class	AiModelClass(models.Model):
@@ -50,6 +57,15 @@ class	AiModelClass(models.Model):
 	color = models.CharField(
 		verbose_name=_('color'),
 		max_length=10,
+	)
+
+	# 画像サムネイル
+	thumbnail = models.ImageField(
+		verbose_name=_('thumbnail'),
+		upload_to=get_image_path,
+		null=True,
+		blank=True,
+		default=None,
 	)
 
 	# 備考1
