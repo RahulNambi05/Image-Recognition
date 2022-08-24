@@ -26,7 +26,7 @@
             indeterminate
             size="64"
             ></v-progress-circular>
-      </v-overlay>
+        </v-overlay>
 
     </v-container>
 </template>
@@ -49,6 +49,7 @@ export default {
     },
     data() {
         return {
+            tabs: 0,
             stage: {},
             layer: {},
             tr: {},
