@@ -25,6 +25,8 @@ class UserSerializer(serializers.ModelSerializer):
         ハッシュ値に変換する
         make password hash
         """
+        if value != self.initial_data['password_confirm']:
+            raise serializers.ValidationError('確認用パスワードが一致しません')
         return make_password(value)
 
     def to_representation(self, instance):
@@ -35,6 +37,7 @@ class UserSerializer(serializers.ModelSerializer):
             contract = Contract.objects.get(id=instance.contract.id)
             if contract:
                 ret['contract'] = contract.id
+                ret['contract_users'] = contract.user_max
                 ret['company_name'] = contract.company_name
         return ret
 

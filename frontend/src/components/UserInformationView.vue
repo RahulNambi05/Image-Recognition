@@ -104,6 +104,7 @@
                                         :label="$t('common.password_confirm')"
                                         outlined
                                         class="ma-2"
+                                        v-model="userData.password_confirm"
                                         :append-icon="password_confirm_show ? 'mdi-eye' : 'mdi-eye-off'"
                                         @click:append="password_confirm_show = !password_confirm_show"
                                         :type="password_confirm_show ? 'text' : 'password'"
