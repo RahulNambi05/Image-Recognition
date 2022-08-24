@@ -94,6 +94,9 @@ export default {
             title: "クラスペア削除",
             message: "選択されたクラスペアを削除してもよろしいですか？"
         },
+        error: {
+            same_class_exist: "既に同じクラスに対する設定が登録されています"
+        }
     },
     model_file: {
         delete_dialog: {
