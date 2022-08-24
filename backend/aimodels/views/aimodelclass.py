@@ -61,7 +61,7 @@ class AiModelClassViewSet(viewsets.ModelViewSet):
     # Delete data
     def perform_destroy(self, instance):
         # 契約が異なる場合は、405エラー
-        if instance.contract != self.request.user.contract:
+        if instance.ai_model.contract != self.request.user.contract:
             raise MethodNotAllowed()
 
         # 論理削除、削除者、日付を設定しレコードを更新

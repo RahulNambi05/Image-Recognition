@@ -44,6 +44,7 @@
                                 <v-text-field
                                     :label="$t('class.min_distance')"
                                     :placeholder="$t('class.min_distance')"
+                                    type="number"
                                     outlined
                                     v-model="data.thresh_min"
                                     ></v-text-field>
@@ -56,6 +57,7 @@
                                 <v-text-field
                                     :label="$t('class.max_distance')"
                                     :placeholder="$t('class.max_distance')"
+                                    type="number"
                                     outlined
                                     v-model="data.thresh_max"
                                     >

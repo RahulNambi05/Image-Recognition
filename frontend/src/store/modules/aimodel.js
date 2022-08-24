@@ -117,7 +117,7 @@ const mutations = {
         // AIモデル分ループする
         for (let index in state.aimodels.results) {
             // AIモデルファイルIDで検索
-            const find_index = state.aimodels.results[index].model_files.findIndex(c => c.id == aimodelclass_id)
+            const find_index = state.aimodels.results[index].classes.findIndex(c => c.id == aimodelclass_id)
             if (find_index >= 0) {
                 // 配列から削除
                 state.aimodels.results[index].classes.splice(find_index, 1)
@@ -220,6 +220,8 @@ const actions = {
         const index = state.aimodels.results.findIndex(aimodel => aimodel.id == aimodel_id)
         if (index >= 0) {
             let selected_aimodel =  Object.assign({}, state.aimodels.results[index])
+            // クラスをアルファベットでソート
+            selected_aimodel.classes.sort((a, b) => a.name.localeCompare(b.name))
             commit('setSelectedAiModel', selected_aimodel)
         }
     },

@@ -250,6 +250,7 @@ export default {
             return dateTimeString(datetime)
         },
         init_model_class() {
+            this.classpairs = []
             this.aimodel_class_id = ''
             this.aimodel_class = {
                 id: "",
@@ -298,6 +299,11 @@ export default {
 
                     // id削除
                     //delete this.aimodel_class.id
+
+                    // 画像未選択の場合、dataから削除
+                    if (this.aimodel_class.thumbnail == null) {
+                        delete this.aimodel_class.thumbnail
+                    }
 
                     // AIモデルクラス更新
                     res = await this.$store.dispatch('updateAiModelClass', { class_id: this.aimodel_class_id, data:this.aimodel_class })
@@ -359,12 +365,9 @@ export default {
                 // クラスペアの新規作成
                 if (class_pair.id == null) {
 
-                    // 新規作成時は削除
-                    delete class_pair.id
-
                     const data = {
                         main_class: class_id,
-                        set_class: class_pair.id,
+                        set_class: class_pair.set_class,
                         remarks: class_pair.remarks,
                         thresh_min: class_pair.thresh_min,
                         thresh_max: class_pair.thresh_max,
@@ -383,7 +386,7 @@ export default {
                         class_pair_id: class_pair.id,
                         data: {
                             main_class: class_id,
-                            set_class: class_pair.id,
+                            set_class: class_pair.set_class,
                             remarks: class_pair.remarks,
                             thresh_min: class_pair.thresh_min,
                             thresh_max: class_pair.thresh_max,
@@ -404,7 +407,7 @@ export default {
             // 削除されたクラスペアを削除
             for (let index in this.deleted_class_pairs) {
                 try {
-                    const res = await this.$store.dispatch('deleteAiModelClass', this.deleted_class_pairs[index].id)
+                    const res = await this.$store.dispatch('deleteAiModelClassPair', this.deleted_class_pairs[index].id)
                     console.log(res)
                 } catch (err) {
                     console.log(err)

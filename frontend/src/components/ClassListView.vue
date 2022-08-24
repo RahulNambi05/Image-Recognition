@@ -98,7 +98,7 @@ export default {
 
             delete_class: {},
             showDeleteClassDialog: false,
-            deleteClassMessage: {title: this.$t('activity.delete_dialog.title'), message: this.$t('activity.delete_dialog.message'),},
+            deleteClassMessage: {title: this.$t('class.delete_dialog.title'), message: this.$t('class.delete_dialog.message'),},
 
             headers: [
                 {
@@ -172,13 +172,8 @@ export default {
         // click ok button
         async deleteClassDialog() {
 
-            var data = {
-                aimodel_id: this.selected_aimodel.id,
-                class_id: self.delete_class.id
-            }
-
             try {
-                const res = await this.$store.dispatch('deleteClass', data)
+                const res = await this.$store.dispatch('deleteAiModelClass', self.delete_class.id)
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
                 this.showDeleteClassDialog = false
                 console.log(res);
@@ -194,7 +189,8 @@ export default {
             this.showDeleteClassDialog = false
         },
         // AIモデルクラス更新 完了
-        onSuccessUpdateAiModelClass(res) {
+        async onSuccessUpdateAiModelClass(res) {
+            res = await this.$store.dispatch('reloadSelectedAiModel', this.selected_aimodel.id)
             console.log(res)
         },
         // AIモデルクラス更新 失敗
@@ -202,7 +198,8 @@ export default {
             console.log(err)
         },
         // AIモデルクラス生成 完了
-        onSuccessCreateAiModelClass(res) {
+        async onSuccessCreateAiModelClass(res) {
+            res = await this.$store.dispatch('reloadSelectedAiModel', this.selected_aimodel.id)
             console.log(res)
         },
         // AIモデルクラス生成 失敗

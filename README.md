@@ -2,7 +2,7 @@
 Web AI prediction system using Django and Vue.js
 
 # Requirements
-This document was written on Ubuntu18.04  
+This document was written on Ubuntu18.04
 
 - Python >= 3.7
 - npm >= 8.11.0
@@ -42,11 +42,11 @@ STRONG Length >= 8, numeric, mixed case, special characters and dictionary      
 Please enter 0 = LOW, 1 = MEDIUM and 2 = STRONG: 0
 Please set the password for root here.
 
-New password: 
+New password:
 
-Re-enter new password: 
+Re-enter new password:
 
-Estimated strength of the password: 50 
+Estimated strength of the password: 50
 Do you wish to continue with the password provided?(Press y|Y for Yes, any other key for No) : y
 By default, a MySQL installation has an anonymous user,
 allowing anyone to log into MySQL without having to have
@@ -85,30 +85,30 @@ made so far will take effect immediately.
 Reload privilege tables now? (Press y|Y for Yes, any other key for No) : y
 Success.
 
-All done! 
+All done!
 ```
 
 ## Install mysqclient
 `sudo apt-get install libmysqlclient-dev build-essential libssl-dev libffi-dev python3.7-dev`  
 `pip3 install --upgrade pip setuptools`  
-`pip3 install mysqlclient`
+`pip3 install mysqlclient`  
 
 
-## Create database 
-`sudo mysql`  
+## Create database
+`sudo mysql`
 ```
 mysql> ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY '1qaz2wsx';
-mysql> 
-mysql> CREATE DATABASE ai_prediction;
+mysql>
+mysql> CREATE DATABASE ai_prediction DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci;
 ```
 
 ## Clone repository
-`git clone https://github.com/systemsnakashima/ai_prediction.git`  
+`git clone https://github.com/systemsnakashima/ai_prediction.git`
 `cd ai_prediction`
 
 ## Create python virtual environment
-`python3 -m venv venv`  
-`source venv/bin/activate`  
+`python3 -m venv venv`
+`source venv/bin/activate`
 
 ## Install python modules
 `pip3 install -r requirements.txt`
@@ -119,17 +119,17 @@ mysql> CREATE DATABASE ai_prediction;
 `python3 manage.py migrate`
 
 ## Create superuser
-`python3 manage.py createsuperuser`  
+`python3 manage.py createsuperuser`
 
 ```
 ユーザー名 (leave blank to use 'ubuntu'): admin
 メールアドレス: admin@aiprediction.com
-Password: 
-Password (again): 
+Password:
+Password (again):
 ```
 
 ## Install Vue.js
-`sudo npm install -g @vue/cli ` 
+`sudo npm install -g @vue/cli `
 
 # Appendix
 
@@ -142,3 +142,12 @@ http://127.0.0.1:8000/admin/
 ## Uninstall MySQL
 `sudo apt-get remove --purge mysql-server* mysql-common`  
 `sudo apt-get autoremove --purge`  
+
+## Recreate data base and add django superuser
+`mysql -u root -p`  
+`mysql> DROP DATABASE ai_prediction;`  
+`mysql> DROP CREATE DATABASE ai_prediction DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci;`  
+`python3 manage.py makemigrations`  
+`python3 manage.py migrate`  
+`python3 manage.py createsuperuser`  
+
