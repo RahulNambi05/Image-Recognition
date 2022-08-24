@@ -152,6 +152,7 @@
 <script>
 import { mapState } from 'vuex'
 import { dateTimeString } from '../helper/datetime'
+import _ from 'lodash'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 
 export default {
@@ -243,9 +244,9 @@ export default {
         // 編集用AIモデル情報設定
         setEditAiModel(aimodel) {
             this.aimodel_id = aimodel.id
-            this.aimodel = aimodel
+            this.aimodel = _.cloneDeep(aimodel)
             // 編集用のモデルファイル一覧をコピー
-            this.model_files = [...aimodel.model_files]
+            this.model_files = _.cloneDeep(aimodel.model_files)
             this.selected_model_files = this.model_files.filter(model_file => model_file.is_active == true)
             delete this.aimodel.id
         },

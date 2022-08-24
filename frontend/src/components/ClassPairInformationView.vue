@@ -94,6 +94,7 @@
 
 <script>
 import { mapState } from 'vuex'
+import _ from 'lodash'
 
 export default {
     components: {
@@ -134,7 +135,7 @@ export default {
         // 編集用AIモデルクラスペア情報設定
         setEditAiModelClassPair(class_pair) {
             this.tabs = 0
-            this.data = {...class_pair}
+            this.data = _.cloneDeep(class_pair)
         },
         // OKボタン押下
         // click OK button
@@ -145,7 +146,7 @@ export default {
                 this.data.set_class_name = this.aimodel.classes[index].name
             }
 
-            this.$emit("onSuccessUpdateAiModelClassPair", {...this.data})
+            this.$emit("onSuccessUpdateAiModelClassPair", this.data)
             this.is_show = false
         },
         // 閉じるボタン押下

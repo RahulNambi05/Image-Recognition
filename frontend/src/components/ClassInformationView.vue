@@ -167,6 +167,7 @@
 
 <script>
 import { mapState } from 'vuex'
+import _ from 'lodash'
 import { dateTimeString } from '../helper/datetime'
 import DeleteVerifyDialogView from './DeleteVerifyDialogView'
 import ClassPairInformationDialogView from './ClassPairInformationView'
@@ -273,7 +274,7 @@ export default {
         setEditAiModelClass(aimodel_class) {
             this.tabs = 0
             this.aimodel_class_id  = aimodel_class.id
-            this.aimodel_class = {...aimodel_class}
+            this.aimodel_class = _.cloneDeep(aimodel_class)
 
             this.aimodel_class.thumbnail = null
 
@@ -487,7 +488,7 @@ export default {
             }
 
             // テーブル表示更新
-            this.classpairs = [...this.classpairs]
+            this.classpairs = _.cloneDeep(this.classpairs).sort((a, b) => a.set_class_name.localeCompare(b.set_class_name))
         },
     }
 

@@ -1,4 +1,5 @@
 import axios from "axios"
+import _ from "lodash"
 
 const state = {
     // AIモデル一覧
@@ -39,7 +40,7 @@ const mutations = {
     // AIモデル情報をstateに追加する
     // add ai model to state
     addAiModel: function(state, created_aimodel) {
-        var copied = Array.from(state.aimodels.results)
+        var copied = _.cloneDeep(state.aimodels.results)
         // 先頭に追加
         // add first
         copied.unshift(created_aimodel)
@@ -48,7 +49,7 @@ const mutations = {
     // AIモデル情報をstateから削除する
     // remove ai model from state
     deleteAiModel: function(state, model_id) {
-        var copied = Array.from(state.aimodels.results)
+        var copied = _.cloneDeep(state.aimodels.results)
         const index = copied.findIndex(aimodel => aimodel.id == model_id)
         if (index >= 0) {
             // 要素削除
@@ -59,7 +60,7 @@ const mutations = {
     },
     // AIモデル情報を更新する
     updateAiModel: function(state, updated_aimodel) {
-        var copied = Array.from(state.aimodels.results)
+        var copied = _.cloneDeep(state.aimodels.results)
         const index = copied.findIndex(aimodel => aimodel.id == updated_aimodel.id)
         if (index >= 0) {
             // 要素更新
@@ -71,13 +72,13 @@ const mutations = {
 
     // AIモデル情報を追加する
     addFavoriteAiModel: function(state, favorite_aimodel) {
-        var copied = Array.from(state.favorite_aimodels.results)
+        var copied = _.cloneDeep(state.favorite_aimodels.results)
         copied.push(favorite_aimodel)
         state.favorite_aimodels.results = copied
     },
     // お気に入り情報を更新する
     updateFavoriteAiModel: function(state, favorite_aimodel) {
-        var copied = Array.from(state.favorite_aimodels.results)
+        var copied = _.cloneDeep(state.favorite_aimodels.results)
         const index = copied.findIndex(favorite => favorite.id == favorite_aimodel.id)
         if (index >= 0) {
             // 要素更新
@@ -89,7 +90,7 @@ const mutations = {
     // AIモデルクラス情報をstateに追加する
     // add ai model class to state
     addAiModelClass: function(state, aimodel_class) {
-        var copied = Array.from(state.aimodels.results)
+        var copied = _.cloneDeep(state.aimodels.results)
 
         const index = copied.findIndex(aimodel => aimodel.id == aimodel_class.ai_model)
         if (index >= 0) {
@@ -130,14 +131,14 @@ const mutations = {
     // AIモデルクラスペアをstateに追加する
     // add ai model class pair to state
     addAiModelClassPair: function(state, class_pair) {
-        var copied = Array.from(state.classpairs.results)
+        var copied = _.cloneDeep(state.classpairs.results)
         copied.push(class_pair)
         state.classpairs.results = copied
     },
     // AIモデルクラスペア情報のstateを更新する
     // update ai model class pair
     updateAiModelClassPair: function(state, updated_class_pair) {
-        var copied = Array.from(state.classpairs.results)
+        var copied = _.cloneDeep(state.classpairs.results)
         const index = copied.findIndex(class_pair => class_pair.id == updated_class_pair.id)
         if (index >= 0) {
             // 要素更新
@@ -148,7 +149,7 @@ const mutations = {
     // AIモデルクラスペア情報をstateから削除する
     // remove ai model class pair from state
     deleteAiModelClassPair: function(state, class_pair_id) {
-        var copied = Array.from(state.classpairs.results)
+        var copied = _.cloneDeep(state.classpairs.results)
         const index = copied.findIndex(class_pair => class_pair.id == class_pair_id)
         if (index >= 0) {
             // 要素削除
@@ -161,7 +162,7 @@ const mutations = {
     // AIモデルファイル情報をstateに追加する
     // add ai model file to state
     addAiModelFile: function(state, aimodel_file) {
-        var copied = Array.from(state.aimodels.results)
+        var copied = _.cloneDeep(state.aimodels.results)
 
         const index = copied.findIndex(aimodel => aimodel.id == aimodel_file.ai_model)
         if (index >= 0) {
