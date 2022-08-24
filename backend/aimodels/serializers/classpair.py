@@ -1,5 +1,7 @@
+from os import sched_setscheduler
 from rest_framework import serializers
 from ..models.classpair import ClassPair
+from ..models.aimodelclass import AiModelClass
 from users.models import CustomUser
 
 # ClassPair serializer
@@ -15,6 +17,13 @@ class ClassPairSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         ret = super().to_representation(instance)
+
+        # ペアクラス名
+        ret["set_class_name"] = ""
+        if instance.set_class:
+            set_class = AiModelClass.objects.get(id=instance.set_class.id)
+            if set_class:
+                ret["set_class_name"] = set_class.name
 
         # 登録者
         # created_by

@@ -42,7 +42,8 @@ export default {
         pdf_preview: "PDFプレビュー",
         page: "ページ",
         selected: "選択済み",
-        not_selected: "未選択"
+        not_selected: "未選択",
+        from_to: "〜"
     },
     pdf: {
         invalid_format: '未対応なPDFフォーマットです'

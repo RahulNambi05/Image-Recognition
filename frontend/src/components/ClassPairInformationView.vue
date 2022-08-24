@@ -39,7 +39,7 @@
                         </v-row>
 
                         <v-row>
-                            <v-col>
+                            <v-col cols="5">
                                 <!--最小距離 thresh_min -->
                                 <v-text-field
                                     :label="$t('class.min_distance')"
@@ -48,7 +48,10 @@
                                     v-model="data.thresh_min"
                                     ></v-text-field>
                             </v-col>
-                            <v-col>
+                            <v-col cols="2" class="text-center">
+                                {{ $t('common.from_to') }}
+                            </v-col>
+                            <v-col cols="5">
                                 <!-- 最大距離 thresh_max -->
                                 <v-text-field
                                     :label="$t('class.max_distance')"
@@ -101,13 +104,14 @@ export default {
     data() {
         return {
             is_show: false,
+            mode: 0, // 0:create, 1:update
+            tabs: 0,
             data : {
                 id: null,
                 set_class: null,
                 remarks: "",
                 thresh_min: 0,
                 thresh_max: 0,
-                tabs: 0,
             }
         }
     },
@@ -128,12 +132,18 @@ export default {
         // 編集用AIモデルクラスペア情報設定
         setEditAiModelClassPair(class_pair) {
             this.tabs = 0
-            this.data = class_pair
+            this.data = {...class_pair}
         },
         // OKボタン押下
         // click OK button
         saveInfo() {
-            this.$emit("onSuccessUpdateAiModelClassPair", this.data)
+            // 選択されたクラスの名称を設定する
+            let index = this.aimodel.classes.findIndex(item => item.id == this.data.set_class)
+            if (index >= 0) {
+                this.data.set_class_name = this.aimodel.classes[index].name
+            }
+
+            this.$emit("onSuccessUpdateAiModelClassPair", {...this.data})
             this.is_show = false
         },
         // 閉じるボタン押下

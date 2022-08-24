@@ -100,6 +100,7 @@
 
                         <!-- クラスペア一覧 -->
                         <v-data-table
+                            ref="tableClassPair"
                             :headers="headers"
                             item-key="id"
                             single-select
@@ -112,7 +113,7 @@
                             <template v-slot:[`item.action`]="{ item }">
                                 <v-btn
                                     icon
-                                    @click="deleteModelClassPair(item)">
+                                    @click.stop="deleteModelClassPair(item)">
                                     <v-icon color="error">
                                         mdi-delete-outline
                                     </v-icon>
@@ -142,6 +143,9 @@
             </v-card-actions>
         </v-card>
 
+        <!-- SnackView View -->
+        <SnackView ref="snackView"></SnackView>
+
         <!-- class pair delete verify dialog -->
         <DeleteVerifyDialogView
             :title="deleteModelPairClassMessage.title"
@@ -164,13 +168,15 @@
 <script>
 import { mapState } from 'vuex'
 import { dateTimeString } from '../helper/datetime'
-import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
-import ClassPairInformationDialogView from '../components/ClassPairInformationView'
+import DeleteVerifyDialogView from './DeleteVerifyDialogView'
+import ClassPairInformationDialogView from './ClassPairInformationView'
+import SnackView from './SnackView'
 
 export default {
     components: {
         DeleteVerifyDialogView,
         ClassPairInformationDialogView,
+        SnackView,
     },
     computed: {
         ...mapState({
@@ -204,14 +210,22 @@ export default {
             headers: [
                 {
                     text: this.$t('class.name'),
-                    value: 'name'
+                    sortable: false,
+                    value: 'set_class_name'
                 },
                 {
-                    text: this.$t('class.distance'),
-                    value: 'distance'
+                    text: this.$t('class.min_distance'),
+                    sortable: false,
+                    value: 'thresh_min'
+                },
+                {
+                    text: this.$t('class.max_distance'),
+                    sortable: false,
+                    value: 'thresh_max'
                 },
                 {
                     text: this.$t('class.remarks'),
+                    sortable: false,
                     value: 'remarks'
                 },
                 {
@@ -289,7 +303,7 @@ export default {
                     res = await this.$store.dispatch('updateAiModelClass', { class_id: this.aimodel_class_id, data:this.aimodel_class })
 
                     // AIクラスペア削除
-                    res = await this.deleteExistModelFiles()
+                    res = await this.deleteExistClassPairs()
 
                     // AIクラスペアの登録・更新
                     res = await this.createUpdateModelClassPairs(this.aimodel_class_id)
@@ -385,7 +399,7 @@ export default {
             }
         },
         // 既存のクラスペアを削除
-        async deleteExistModelFiles() {
+        async deleteExistClassPairs() {
 
             // 削除されたクラスペアを削除
             for (let index in this.deleted_class_pairs) {
@@ -411,16 +425,18 @@ export default {
         // モデルペア削除ダイアログ
         // 削除ボタン押下
         deleteModelPairClassDialog() {
-            var deleted_model_class_index = this.classparis.indexOf(this.delete_class_pair)
+            var deleted_model_class_index = this.classpairs.indexOf(this.delete_class_pair)
             if (deleted_model_class_index < 0) {
                 this.showDeleteModelPairClassDialog = false
                 return
             }
 
             // テンポラリ削除クラスペア一覧に追加
-            this.deleted_class_pairs.push(this.delete_class_pair)
+            if (this.delete_class_pair.id) {
+                this.deleted_class_pairs.push(this.delete_class_pair)
+            }
             // ファイル一覧から削除
-            this.classparis.splice(deleted_model_class_index, 1)
+            this.classpairs.splice(deleted_model_class_index, 1)
 
             this.showDeleteModelPairClassDialog = false
         },
@@ -441,7 +457,34 @@ export default {
         },
         // クラスペア了解ボタン押下
         onSuccessUpdateAiModelClassPair(data) {
-            console.log(data)
+
+            // 新規
+            if (data.id == null) {
+                const index = this.classpairs.findIndex(item => item.set_class == data.set_class)
+                // 既に同一のクラスがある場合
+                if (index >= 0) {
+                    // 既存レコードはエラー
+                    if (this.classpairs[index].id != null) {
+                        this.$refs.snackView.showError(this.$t('class.error.same_class_exist'))
+                    }
+                    // 新規追加であれば更新
+                    else {
+                        this.classpairs[index] = data
+                    }
+                } else {
+                    this.classpairs.push(data)
+                }
+            }
+            // 既存情報の更新
+            else {
+                const index = this.classpairs.findIndex(item => item.id == data.id)
+                if (index >= 0) {
+                    this.classpairs[index] = data
+                }
+            }
+
+            // テーブル表示更新
+            this.classpairs = [...this.classpairs]
         },
     }
 
