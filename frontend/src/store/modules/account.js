@@ -41,6 +41,7 @@ const mutations = {
         // add first
         copied.unshift(created_contract)
         state.contracts.results = copied
+        state.contracts.count += 1
     },
     // 契約情報をstateから削除する
     // remove contract from state
@@ -52,6 +53,7 @@ const mutations = {
             // delete object
             copied.splice(index, 1)
             state.contracts.results = copied
+            state.contracts.count -= 1
         }
     },
     // 契約情報を更新する
@@ -82,6 +84,7 @@ const mutations = {
         // add first
         copied.unshift(created_user)
         state.users.results = copied
+        state.users.count += 1
     },
     // ユーザー情報をstateから削除する
     // remove users from state
@@ -93,6 +96,7 @@ const mutations = {
             // delete object
             copied.splice(index, 1)
             state.users.results = copied
+            state.users.count -= 1
         }
     },
     // ユーザー情報を更新する

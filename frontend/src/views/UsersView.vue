@@ -11,7 +11,7 @@
                 rounded="lg"
             >
                 <v-col>
-                    <v-btn color="primary" v-on:click="addUser" :disabled="currentUser.is_superuser">
+                    <v-btn color="primary" v-on:click="addUser" :disabled="currentUser.is_superuser || addUserBtn">
                         {{ $t('common.create') }}
                     </v-btn>
                 </v-col>
@@ -123,6 +123,9 @@ export default {
         }),
         page_count: function() {
             return this.$Utils.calcPageCount(this.users_count);
+        },
+        addUserBtn: function() {
+            return this.currentUser.contract_users <= this.users_count;
         },
     },
     data() {

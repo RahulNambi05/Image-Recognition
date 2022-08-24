@@ -113,7 +113,7 @@
                 >
                     <v-card flat :min-height="tabMinHeight">
                         <v-card-text>
-                            <v-btn color="primary" v-on:click="addUser" class="mb-2">
+                            <v-btn color="primary" v-on:click="addUser" class="mb-2" :disabled="addUserBtn">
                                 {{ $t('common.create') }}
                             </v-btn>
                             <v-data-table
@@ -215,6 +215,9 @@ export default {
         page_count: function() {
             return this.$Utils.calcPageCount(this.users_count);
         },
+        addUserBtn: function() {
+            return this.editContractInfo.user_max <= this.users_count;
+        },
     },
     data () {
         return {
@@ -265,14 +268,21 @@ export default {
                     this.editContractInfo.id = res.data.id;
                     this.initialize();
                     this.openUserDialog();
+                    console.log(res)
                 } catch (err) {
                     this.$emit('onFailedCreateContract', err);
                     return;
                 }
             }
             else {
-                this.initialize();
-                this.openUserDialog();
+                try {
+                    const res = await this.$store.dispatch('updateContract', { id:this.editContractInfo.id, data:this.editContractInfo});
+                    this.initialize();
+                    this.openUserDialog();
+                    console.log(res)
+                } catch (err) {
+                    this.$emit('onFailedUpdateContract', err);
+                }
             }
 
         },
