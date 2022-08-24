@@ -1,5 +1,5 @@
 <template>
-    <v-dialog :value="contractInfo" max-width="600px" persistent>
+    <v-dialog :value="is_show" max-width="600px" persistent>
         <v-card
             elevation="2"
             rounded="lg"
@@ -113,7 +113,7 @@
                 >
                     <v-card flat :min-height="tabMinHeight">
                         <v-card-text>
-                            <v-btn color="primary" dark v-on:click="addUser" class="mb-2">
+                            <v-btn color="primary" v-on:click="addUser" class="mb-2" :disabled="addUserBtn">
                                 {{ $t('common.create') }}
                             </v-btn>
                             <v-data-table
@@ -167,15 +167,15 @@
                 ></v-switch>
                 <v-spacer></v-spacer>
                 <v-btn color="primary" @click="saveInfo"> {{ $t('common.save') }} </v-btn>
-                <v-btn outlined text @click="closeInfo"> {{ $t('common.close') }} </v-btn>
+                <v-btn outlined text @click="showDialog(false)"> {{ $t('common.close') }} </v-btn>
             </v-card-actions>
             <!-- user information dialog -->
             <UserInformationView
-                ref="userInfonfoDialog"
-                :userInfo="infoDialog"
-                :editItem.sync="editUserInfo"
-                @saveInfo="saveUser"
-                @closeInfo="closeUserDialog"
+                ref="userInfoDialog"
+                @onSuccessUpdateUser="onSuccessUpdateUser"
+                @onFailedUpdateUser="onFailedUpdateUser"
+                @onSuccessCreateUser="onSuccessCreateUser"
+                @onFailedCreateUser="onFailedCreateUser"
             ></UserInformationView>
             <!-- delete verify dialog -->
             <DeleteVerifyDialogView
@@ -193,6 +193,7 @@
 </template>
 
 <script>
+import { mapState } from 'vuex'
 import UserInformationView from './UserInformationView'
 import EditDeleteMenuView from './EditDeleteMenuView'
 import DeleteVerifyDialogView from './DeleteVerifyDialogView'
@@ -206,16 +207,24 @@ export default {
         SnackView,
     },
     name: 'ContractInformationView',
-    props: ['contractInfo', 'editItem'],
     computed: {
+        ...mapState({
+            users: state => state.account.users.results,
+            users_count: state => state.account.users.count,
+        }),
         page_count: function() {
-            return this.$Utils.calcPageCount(this.user_count);
+            return this.$Utils.calcPageCount(this.users_count);
+        },
+        addUserBtn: function() {
+            return this.editContractInfo.user_max <= this.users_count;
         },
     },
     data () {
         return {
+            is_show: false,
+            editContractInfo: {},
+
             infoDialog: false,
-            editContractInfo: this.editItem,
             editUserIndex: -1,
             // delete dialog
             deleteDialog: false,
@@ -229,16 +238,14 @@ export default {
                 { text: this.$t('user.table_header.is_admin'), sortable: false, value: 'is_staff' },
                 { text: '', sortable: false, value: 'actions' },
             ],
-            users: {},
-            user_count: 0,
             editUserInfo: {},
             page: 1,
         }
     },
     methods: {
         initialize() {
-            this.editUserIndex = -1,
             this.editUserInfo={
+                id: '',
                 contract: this.editContractInfo.id,
                 last_name: '',
                 first_name: '',
@@ -248,49 +255,69 @@ export default {
                 password_confirm: '',
             };
         },
+        showDialog(show) {
+            this.tab = 0;
+            this.is_show = show;
+        },
 
         // information dialog event
-        addUser() {
-            this.initialize();
-            this.openUserDialog();
+        async addUser() {
+            if (this.editContractInfo.id === '') {
+                try {
+                    const res = await this.$store.dispatch('createContract', this.editContractInfo);
+                    this.editContractInfo.id = res.data.id;
+                    this.initialize();
+                    this.openUserDialog();
+                    console.log(res)
+                } catch (err) {
+                    this.$emit('onFailedCreateContract', err);
+                    return;
+                }
+            }
+            else {
+                try {
+                    const res = await this.$store.dispatch('updateContract', { id:this.editContractInfo.id, data:this.editContractInfo});
+                    this.initialize();
+                    this.openUserDialog();
+                    console.log(res)
+                } catch (err) {
+                    this.$emit('onFailedUpdateContract', err);
+                }
+            }
+
         },
         editUser(item) {
-            this.editUserIndex = this.users.indexOf(item);
             this.editUserInfo = Object.assign({}, item);
             this.openUserDialog();
         },
-        async saveUser() {
-            try {
-                let res = {};
-                if (this.editUserIndex > -1) {
-                    res = await this.$store.dispatch('updateUser', { id:this.editUserInfo.id, data:this.editUserInfo })
-                    Object.assign(this.users[this.editUserIndex], this.editUserInfo);
-                    this.$refs.snackView.showSuccess(this.$t('common.success_update'));
-                } else {
-                    res = await this.$store.dispatch('createUser', this.editUserInfo);
-                    this.users.push(res.data);
-                    this.$refs.snackView.showSuccess(this.$t('common.success_create'));
-                }
-                this.closeUserDialog();
-                console.log(res);
-            } catch (err) {
-                this.$refs.snackView.showError(err.request.response);
-                console.log(err);
-            }
-        },
         openUserDialog() {
-            this.$refs.userInfonfoDialog.setInfo(this.editUserInfo);
-            this.$refs.userInfonfoDialog.tab = 0;
-            this.infoDialog = true;
+            this.$refs.userInfoDialog.setInfo(this.editUserInfo);
+            this.$refs.userInfoDialog.showDialog(true);
         },
         closeUserDialog() {
             this.infoDialog = false;
+        },
+        // user detail dialog response
+        onSuccessUpdateUser(res) {
+            this.$refs.snackView.showSuccess(this.$t('common.success_update'));
+            console.log(res)
+        },
+        onFailedUpdateUser(err) {
+            this.$refs.snackView.showError(err.request.response)
+            console.log(err)
+        },
+        onSuccessCreateUser(res) {
+            this.$refs.snackView.showSuccess(this.$t('common.success_create'));
+            console.log(res)
+        },
+        onFailedCreateUser(err) {
+            this.$refs.snackView.showError(err.request.response)
+            console.log(err)
         },
         async deleteUser() {
             try {
                 // delete process
                 const res = await this.$store.dispatch('deleteUser', this.editUserInfo.id);
-                this.users.splice(this.editUserIndex, 1);
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
                 this.closeDeleteDialog();
                 console.log(res);
@@ -307,33 +334,47 @@ export default {
         closeDeleteDialog() {
             this.deleteDialog = false;
         },
+
         setInfo(info) {
             // set information to display
             this.editContractInfo = info;
             this.getUserFromContract();
         },
-        saveInfo () {
-            // send save event to parent
-            this.$emit('saveInfo');
+        async saveInfo () {
+            let res;
+            if (this.editContractInfo.id === '') {
+                // create
+                try {
+                    res = await this.$store.dispatch('createContract', this.editContractInfo);
+                    this.$emit('onSuccessCreateContract', res);
+                    this.is_show = false;
+                } catch (err) {
+                    this.$emit('onFailedCreateContract', err);
+                }
+            }
+            else {
+                // update
+                try {
+                    res = await this.$store.dispatch('updateContract', { id:this.editContractInfo.id, data:this.editContractInfo});
+                    this.$emit('onSuccessUpdateContract', res);
+                    this.is_show = false;
+                } catch (err) {
+                    this.$emit('onFailedUpdateContract', err);
+                }
+            }
+
         },
-        closeInfo () {
-            // send close event to parent
-            this.$emit('closeInfo');
-        },
+
         async getUserFromContract() {
             try {
                 if (this.editContractInfo.id != '') {
                     const res = await this.$store.dispatch('fetchUsersFromContract', { contract_id:this.editContractInfo.id, page: this.page });
-                    this.users = res.data.results;
-                    this.user_count = res.data.count;
                     console.log(res);
                 }
                 else {
-                    this.users = [];
-                    this.user_count = 0;
+                    this.$store.dispatch('clearUser');
                 }
             } catch (err) {
-                this.users = [];
                 console.log(err);
             }
         }

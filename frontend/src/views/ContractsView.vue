@@ -1,7 +1,7 @@
 <template>
     <v-sheet elevation="2" min-height="85vh" rounded="lg">
         <v-col>
-            <v-btn color="primary" dark v-on:click="addContract">
+            <v-btn color="primary" v-on:click="addContract">
                 {{ $t('common.create') }}
             </v-btn>
         </v-col>
@@ -9,10 +9,10 @@
         <!-- contract information dialog -->
         <ContractInformationView
             ref="infoDialog"
-            :contractInfo="infoDialog"
-            :editItem.sync="editContractInfo"
-            @saveInfo="saveInfo"
-            @closeInfo="closeInfoDialog"
+            @onSuccessUpdateContract="onSuccessUpdateContract"
+            @onFailedUpdateContract="onFailedUpdateContract"
+            @onSuccessCreateContract="onSuccessCreateContract"
+            @onFailedCreateContract="onFailedCreateContract"
         ></ContractInformationView>
 
         <v-col>
@@ -35,7 +35,6 @@
                 <v-data-table
                     :headers="headers"
                     :items="contracts"
-                    :search="search"
                     class="elevation-1"
                     style="cursor: pointer"
                     @click:row="editContract"
@@ -128,7 +127,6 @@ export default {
     },
     methods: {
         initialize() {
-            this.editContractIndex = -1;
             this.editContractInfo={
                 id: '',
                 created_at: '',
@@ -136,11 +134,12 @@ export default {
                 company_name_kana: '',
                 user_max: 5,
                 ai_model_max: 5,
+                is_active: true,
             };
         },
         async fetchContracts() {
             try {
-                const res = await this.$store.dispatch('fetchContracts', {page: this.page});
+                const res = await this.$store.dispatch('fetchContracts', {page: this.page, search: this.search});
                 console.log(res);
             } catch(err) {
                 console.log(err);
@@ -152,7 +151,6 @@ export default {
             this.openInfoDialog();
         },
         editContract(item) {
-            this.editContractIndex = this.contracts.indexOf(item);
             this.editContractInfo = Object.assign({}, item);
             this.openInfoDialog();
         },
@@ -178,18 +176,34 @@ export default {
         },
         openInfoDialog() {
             this.$refs.infoDialog.setInfo(this.editContractInfo)
-            this.$refs.infoDialog.tab = 0;
-            this.infoDialog = true;
+            this.$refs.infoDialog.showDialog(true)
         },
         closeInfoDialog() {
-            this.infoDialog = false;
+            this.$refs.infoDialog.showDialog(false)
+        },
+
+        // contract detail dialog response
+        onSuccessUpdateContract(res) {
+            this.$refs.snackView.showSuccess(this.$t('common.success_update'));
+            console.log(res)
+        },
+        onFailedUpdateContract(err) {
+            this.$refs.snackView.showError(err.request.response)
+            console.log(err)
+        },
+        onSuccessCreateContract(res) {
+            this.$refs.snackView.showSuccess(this.$t('common.success_create'));
+            console.log(res)
+        },
+        onFailedCreateContract(err) {
+            this.$refs.snackView.showError(err.request.response)
+            console.log(err)
         },
 
         async deleteContract() {
             try {
                 // delete process
                 const res = await this.$store.dispatch('deleteContract', this.editContractInfo.id);
-                this.contracts.splice(this.editContractIndex, 1)
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
                 this.closeDeleteDialog();
                 console.log(res);
@@ -213,6 +227,10 @@ export default {
     watch: {
         page: function() {
             this.fetchContracts();
+        },
+        search: function() {
+           this.page = 1;
+           this.fetchContracts();
         },
     },
     created: function() {

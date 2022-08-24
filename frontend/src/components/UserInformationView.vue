@@ -6,7 +6,7 @@
         >
             <!-- title -->
             <v-card-title class="text-h5 font-weight-bold">
-                {{ $t('user.setting') }}
+                {{ isProfileView ? $t('appbar.menus.profile') : $t('user.setting') }}
             </v-card-title>
             <v-tabs
                 v-model="tab"
@@ -75,7 +75,7 @@
                                     hide-details
                                     class="pa-0 ma-0"
                                     v-model="userData.is_staff"
-                                    :disabled="staffBtn_invalid"
+                                    :disabled="isProfileView"
                                 ></v-switch>
                             </v-col>
                         </v-card-text>
@@ -104,6 +104,7 @@
                                         :label="$t('common.password_confirm')"
                                         outlined
                                         class="ma-2"
+                                        v-model="userData.password_confirm"
                                         :append-icon="password_confirm_show ? 'mdi-eye' : 'mdi-eye-off'"
                                         @click:append="password_confirm_show = !password_confirm_show"
                                         :type="password_confirm_show ? 'text' : 'password'"
@@ -141,7 +142,7 @@ export default {
             userData: {},
             password_show: false,
             password_confirm_show: false,
-            staffBtn_invalid: false,
+            isProfileView: false,
         }
     },
 

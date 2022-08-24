@@ -3,6 +3,7 @@ from ..serializers.contract import ContractSerializer
 from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed, PermissionDenied
 from django.utils import timezone
+from django.db.models import Q
 
 # Contract list
 # 契約一覧
@@ -28,7 +29,13 @@ class ContractViewSet(viewsets.ModelViewSet):
                 raise NotFound()
 
             queryset = queryset.filter(id=self.request.user.contract.id)
-
+        search_string = self.request.query_params.get('search')
+        if search_string:
+            queryset = queryset.filter(Q(company_name__icontains=search_string)| \
+                                        Q(company_name_kana__icontains=search_string)| \
+                                        Q(ai_model_max__icontains=search_string)| \
+                                        Q(user_max__icontains=search_string)| \
+                                        Q(created_at__icontains=search_string))
         return queryset
 
     # 新規追加
@@ -39,7 +46,7 @@ class ContractViewSet(viewsets.ModelViewSet):
         if not self.request.user.is_superuser:
             raise PermissionDenied()
 
-        serializer.save(is_active=True, created_by=self.request.user, created_at=timezone.now())
+        serializer.save(created_by=self.request.user, created_at=timezone.now())
 
     # 部分更新を有功にする
     # Enable partial update

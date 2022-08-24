@@ -11,7 +11,7 @@
                 rounded="lg"
             >
                 <v-col>
-                    <v-btn color="primary" dark v-on:click="addUser">
+                    <v-btn color="primary" v-on:click="addUser" :disabled="currentUser.is_superuser || addUserBtn">
                         {{ $t('common.create') }}
                     </v-btn>
                 </v-col>
@@ -45,7 +45,6 @@
                         <v-data-table
                             :headers="headers"
                             :items="users"
-                            :search="search"
                             class="elevation-1"
                             style="cursor: pointer"
                             @click:row="editUser"
@@ -125,6 +124,9 @@ export default {
         page_count: function() {
             return this.$Utils.calcPageCount(this.users_count);
         },
+        addUserBtn: function() {
+            return this.currentUser.contract_users <= this.users_count;
+        },
     },
     data() {
         return {
@@ -160,7 +162,7 @@ export default {
         },
         async fetchUsers() {
             try {
-                const res = await this.$store.dispatch('fetchUsers', {page: this.page});
+                const res = await this.$store.dispatch('fetchUsers', {page: this.page, search: this.search});
                 console.log(res);
             } catch(err) {
                 console.log(err);
@@ -223,6 +225,10 @@ export default {
     },
     watch: {
         page: function() {
+            this.fetchUsers();
+        },
+        search: function() {
+            this.page = 1;
             this.fetchUsers();
         },
     },

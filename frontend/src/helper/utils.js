@@ -5,7 +5,6 @@ export default {
 
     const data_per_page = 10;
     var page = Math.ceil(dataCount / data_per_page);
-    console.log(page);
     return page;
     }
 }
