@@ -273,7 +273,7 @@ export default {
         setEditAiModelClass(aimodel_class) {
             this.tabs = 0
             this.aimodel_class_id  = aimodel_class.id
-            this.aimodel_class = aimodel_class
+            this.aimodel_class = {...aimodel_class}
 
             this.aimodel_class.thumbnail = null
 
