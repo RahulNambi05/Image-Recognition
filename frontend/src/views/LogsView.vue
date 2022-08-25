@@ -24,13 +24,30 @@
                 </v-card-title>
                 <v-data-table
                     :headers="headers"
-                    :items="tableData"
-                    :search="search"
+                    :items="logs"
                     :single-select="singleSelect"
                     item-key="date"
                     show-select
                     class="elevation-1"
+                    :hide-default-footer="true"
                 >
+                    <!-- log date -->
+                    <template v-slot:[`item.date`]="{ item }">
+                        {{ formatDate(item.date) }}
+                    </template>
+                    <!-- user autholity -->
+                    <template v-slot:[`item.type`]="{ item }">
+                        {{ $t(`log.types.${item.type}`) }}
+                    </template>
+                    <!-- カスタム ページャー-->
+                    <template v-slot:footer>
+                        <v-pagination
+                            v-model="page"
+                            :length="page_count"
+                            :total-visible="10"
+                        >
+                        </v-pagination>
+                    </template>
                 </v-data-table>
             </v-card>
         </v-col>
@@ -46,11 +63,22 @@
 </template>
 
 <script>
+import { mapState } from 'vuex'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
+import { dateTimeFormatString } from '../helper/datetime'
 
 export default {
     components: {
         DeleteVerifyDialogView,
+    },
+    computed: {
+        ...mapState({
+            logs: state => state.log.logs.results,
+            log_count: state => state.log.logs.count,
+        }),
+        page_count: function() {
+            return this.$Utils.calcPageCount(this.log_count);
+        },
     },
     name: 'Logs',
     data()  {
@@ -66,15 +94,24 @@ export default {
             headers: [
                 { text: this.$t('log.table_header.date'), align: 'start', value: 'date' },
                 { text: this.$t('log.table_header.company_name'), sortable: false, value: 'company_name' },
-                { text: this.$t('log.table_header.user_name'), sortable: false, value: 'cuser_name' },
-                { text: this.$t('log.table_header.display'), sortable: false, value: 'display' },
-                { text: this.$t('log.table_header.function'), sortable: false, value: 'function' },
+                { text: this.$t('log.table_header.user_name'), sortable: false, value: 'user_name' },
+                { text: this.$t('log.table_header.display'), sortable: false, value: 'function' },
+                { text: this.$t('log.table_header.type'), sortable: false, value: 'type' },
                 { text: this.$t('log.table_header.detail'), sortable: false, value: 'detail' },
             ],
             tableData: [],
+            page: 1,
         }
     },
     methods: {
+        async fetchLogs() {
+            try {
+                const res = await this.$store.dispatch('fetchLogs', {page: this.page, search: this.search});
+                console.log(res);
+            } catch(err) {
+                console.log(err);
+            }
+        },
         // delete confirm dialog event
         openDeleteDialog() {
             this.deleteDialog = true;
@@ -85,6 +122,22 @@ export default {
         deleteItem() {
             this.closeDeleteDialog();
         },
+        formatDate(date) {
+            return dateTimeFormatString(date);
+        },
+
+    },
+    watch: {
+        page: function() {
+            this.fetchLogs();
+        },
+        search: function() {
+            this.page = 1;
+            this.fetchLogs();
+        },
+    },
+    created: function() {
+        this.fetchLogs();
     }
 }
 </script>

@@ -4,6 +4,7 @@ import account from './modules/account'
 import aimodel from './modules/aimodel'
 import prediction from './modules/prediction'
 import annotation from './modules/annotation'
+import log from './modules/log'
 import createPersistedState from 'vuex-persistedstate'
 
 Vue.use(Vuex)
@@ -16,12 +17,13 @@ export default new Vuex.Store({
     },
     mutations: {
     },
-    actions: { 
+    actions: {
     },
     modules: {
         account,
         aimodel,
         prediction,
-        annotation
+        annotation,
+        log
     }
 })
