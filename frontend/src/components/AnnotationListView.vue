@@ -148,6 +148,7 @@
 
 <script>
 import { mapState } from 'vuex'
+import _ from 'lodash'
 import SnackView from '../components/SnackView'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 import { dateTimeString } from '../helper/datetime'
@@ -228,7 +229,7 @@ export default {
                 console.log(res);
 
                 // チェック状態を更新するためコピー
-                this.checked_annotations = [...this.checked_annotations]
+                this.checked_annotations = _.cloneDeep(this.checked_annotations)
             } catch (err) {
                 console.log(err);
             }

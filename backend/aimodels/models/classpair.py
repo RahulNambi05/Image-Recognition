@@ -11,9 +11,11 @@ class	ClassPair(models.Model):
 		db_table = 'class_pairs'
 		verbose_name = _('Class pair')
 		verbose_name_plural = _('Class pairs')
+		"""
 		constraints = [
 			models.UniqueConstraint(fields=['main_class', 'set_class'], name='class_pair')
        ]
+	   """
 
 	def __str__(self):
 		return self.main_class.name + " " + self.set_class.name

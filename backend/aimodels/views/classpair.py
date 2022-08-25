@@ -14,7 +14,7 @@ class ClassPaisrViewSet(viewsets.ModelViewSet):
 
     # 削除されていないもの
     # not deleted records
-    queryset = ClassPair.objects.filter(deleted_at__isnull=True).order_by('-created_at')
+    queryset = ClassPair.objects.filter(deleted_at__isnull=True).order_by('set_class__name')
     serializer_class = ClassPairSerializer
     permission_classes = [permissions.IsAuthenticated]
 

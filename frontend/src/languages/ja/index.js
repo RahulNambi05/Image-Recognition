@@ -42,7 +42,8 @@ export default {
         pdf_preview: "PDFプレビュー",
         page: "ページ",
         selected: "選択済み",
-        not_selected: "未選択"
+        not_selected: "未選択",
+        from_to: "〜"
     },
     pdf: {
         invalid_format: '未対応なPDFフォーマットです'
@@ -93,6 +94,9 @@ export default {
             title: "クラスペア削除",
             message: "選択されたクラスペアを削除してもよろしいですか？"
         },
+        error: {
+            same_class_exist: "既に同じクラスに対する設定が登録されています"
+        }
     },
     model_file: {
         delete_dialog: {
@@ -164,7 +168,7 @@ export default {
             title: "利用者削除",
             message: "選択された利用者を削除してもよろしいですか？",
         },
-        last_name: "性",
+        last_name: "姓",
         first_name: "名",
     },
 
