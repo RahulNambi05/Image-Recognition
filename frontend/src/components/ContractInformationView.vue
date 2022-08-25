@@ -8,6 +8,7 @@
             <v-card-title class="text-h5 font-weight-bold">
                 {{ $t('contract.info') }}
             </v-card-title>
+            <v-divider></v-divider>
             <v-tabs
                 v-model="tab"
             >
