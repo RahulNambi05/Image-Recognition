@@ -168,7 +168,7 @@ export default {
             title: "利用者削除",
             message: "選択された利用者を削除してもよろしいですか？",
         },
-        last_name: "性",
+        last_name: "姓",
         first_name: "名",
     },
 
