@@ -4,6 +4,7 @@ from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed, PermissionDenied
 from django.utils import timezone
 from django.db.models import Q
+from .log import LogViewSet
 
 # Contract list
 # 契約一覧
@@ -18,6 +19,7 @@ class ContractViewSet(viewsets.ModelViewSet):
     queryset = Contract.objects.filter(deleted_at__isnull=True, is_active=True).order_by('-created_at')
     serializer_class = ContractSerializer
     permission_classes = [permissions.IsAuthenticated]
+    function_name = '契約'
 
     def get_queryset(self):
         queryset = super(ContractViewSet, self).get_queryset()
@@ -31,11 +33,12 @@ class ContractViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(id=self.request.user.contract.id)
         search_string = self.request.query_params.get('search')
         if search_string:
+            search_date_string = search_string.replace('/', '-')
             queryset = queryset.filter(Q(company_name__icontains=search_string)| \
                                         Q(company_name_kana__icontains=search_string)| \
                                         Q(ai_model_max__icontains=search_string)| \
                                         Q(user_max__icontains=search_string)| \
-                                        Q(created_at__icontains=search_string))
+                                        Q(created_at__icontains=search_date_string))
         return queryset
 
     # 新規追加
@@ -47,6 +50,7 @@ class ContractViewSet(viewsets.ModelViewSet):
             raise PermissionDenied()
 
         serializer.save(created_by=self.request.user, created_at=timezone.now())
+        LogViewSet.add_log(self.request, type=1, function=self.function_name, detail=self.request.data['company_name'])
 
     # 部分更新を有功にする
     # Enable partial update
@@ -63,6 +67,7 @@ class ContractViewSet(viewsets.ModelViewSet):
             raise PermissionDenied()
 
         serializer.save(updated_by=self.request.user, updated_at=timezone.now())
+        LogViewSet.add_log(self.request, type=2, function=self.function_name, detail=self.request.data['company_name'])
 
     def perform_destroy(self, instance):
         # 契約が異なる場合は、405エラー
@@ -74,3 +79,4 @@ class ContractViewSet(viewsets.ModelViewSet):
         instance.deleted_by = self.request.user
         instance.deleted_at = timezone.now()
         instance.save()
+        LogViewSet.add_log(self.request, type=3, function=self.function_name, detail=instance.company_name)

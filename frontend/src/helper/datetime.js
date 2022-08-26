@@ -41,3 +41,8 @@ export function dateString(datetime) {
 
     return dayjs(datetime).format('YYYY/MM/DD')
 }
+
+export function dateTimeFormatString(datetime) {
+
+    return dayjs(datetime).format('YYYY/MM/DD HH:mm:ss')
+}

@@ -203,12 +203,18 @@ export default {
             company_name: "会社名",
             user_name: "利用者名",
             display: "画面",
-            function: "処理",
+            type: "処理",
             detail: "概要",
         },
         delete_dialog: {
             title: "ログ削除",
             message: "選択されたログを削除してもよろしいですか？",
+        },
+        types: {
+            0: "",
+            1: "追加",
+            2: "編集",
+            3: "削除",
         },
     },
 }

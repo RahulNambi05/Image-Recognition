@@ -106,7 +106,6 @@ export default {
     data()  {
         return {
            // detail info dialog
-            infoDialog: false,
             editContractIndex: -1,
             // delete dialog
             deleteDialog: false,
@@ -153,26 +152,6 @@ export default {
         editContract(item) {
             this.editContractInfo = Object.assign({}, item);
             this.openInfoDialog();
-        },
-        async saveInfo() {
-            try {
-                // save process
-                let res = {};
-                if (this.editContractIndex > -1) {
-                    res = await this.$store.dispatch('updateContract', { id:this.editContractInfo.id, data:this.editContractInfo});
-                    Object.assign(this.contracts[this.editContractIndex], this.editContractInfo);
-                    this.$refs.snackView.showSuccess(this.$t('common.success_update'));
-                } else {
-                    res = await this.$store.dispatch('createContract', this.editContractInfo);
-                    this.contracts.push(res.data);
-                    this.$refs.snackView.showSuccess(this.$t('common.success_create'));
-                }
-                this.closeInfoDialog();
-                console.log(res);
-            } catch (err) {
-                this.$refs.snackView.showError(err.request.response);
-                console.log(err);
-            }
         },
         openInfoDialog() {
             this.$refs.infoDialog.setInfo(this.editContractInfo)
