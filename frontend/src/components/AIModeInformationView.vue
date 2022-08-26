@@ -4,7 +4,7 @@
             <v-card-title>
                 {{ $t('aimodel.settings') }}
             </v-card-title>
-
+            <v-divider></v-divider>
             <!-- タブアイテム tab items-->
             <v-tabs v-model="tabs">
                 <v-tab key="0">{{ $t('aimodel.tab_baseinfo') }}</v-tab>

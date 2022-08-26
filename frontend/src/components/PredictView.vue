@@ -173,8 +173,8 @@ export default {
                     name: 'image',
                     x: this.stage.width() / 2 - 250,
                     y: this.stage.height() / 2 - 250,
-                    width: 500,
-                    height: 500,
+                    //width: 500,
+                    //height: 500,
                     image: this.targetImage,
                 });
                 this.layer.add(backgroundImage);
