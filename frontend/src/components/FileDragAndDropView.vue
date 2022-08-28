@@ -50,6 +50,7 @@
                         @click="onTabSelected(i)"
                         >
                         <v-checkbox
+                            :input-value="isUsePage(i)"
                             @click.stop="selectedUsePage(i)"
                         ></v-checkbox>
                         {{ $t('common.page')}} {{ i }}
@@ -121,7 +122,7 @@
                             <v-icon>mdi-chevron-right</v-icon>
                             </v-btn>
                         <div v-show="isPdfSelected">
-                        {{ $t('pdf.scale')}}
+                        {{ $t('file.scale')}}
                         </div>
                         <v-btn-toggle
                             v-show="isPdfSelected"
@@ -235,7 +236,7 @@ export default {
             this.isFileSelected = false
             this.files = []
             this.pdfDoc = null
-            this.currentPageNumber = 1
+            this.currentPageNumber = 1 // 開始番号：1
             this.isPdfPageRendering = false
             this.pdfPagePending = null
             this.imgDocs = []
@@ -310,7 +311,7 @@ export default {
                 (reason) => {
                     // PDF loading error
                     console.error(reason);
-                    this.$refs.snackView.showError(this.$t('pdf.invalid_format'))
+                    this.$refs.snackView.showError(this.$t('file.invalid_format'))
                     this.isFileSelected = false
                 })
         },
@@ -386,7 +387,7 @@ export default {
                 (reason) => {
                     // PDF loading error
                     console.error(reason);
-                    this.$refs.snackView.showError(this.$t('pdf.invalid_format'))
+                    this.$refs.snackView.showError(this.$t('file.invalid_format'))
                     this.isPdfPageRendering = false
                 });
             });
@@ -474,13 +475,13 @@ export default {
                 }
             })
 
-            if (pdf_count>=1 && img_count>=1) {
+            if (pdf_count >= 1 && img_count >= 1) {
                 // 画像とPDFが同時に選択されている場合はエラー
-                this.$refs.snackView.showError(this.$t('pdf.please_select_images_or_pdf'))
+                this.$refs.snackView.showError(this.$t('file.please_select_images_or_pdf'))
                 return
             } else if (pdf_count >= 2) {
                 // 複数のPDFファイルが選択された場合はエラー
-                this.$refs.snackView.showError(this.$t('pdf.please_select_one_pdf'))
+                this.$refs.snackView.showError(this.$t('file.please_select_one_pdf'))
                 return
             }
 
@@ -493,7 +494,15 @@ export default {
             this.isFileSelected = true
 
             // ファイル読み込み
-            setTimeout(() => {this.readFile()},500)
+            setTimeout(() => {
+                this.readFile()
+
+                // 画像1ファイルが選択された場合、チェックを入れる
+                if (pdf_count == 0 && img_count == 1) {
+                    this.use_pages.push(1)
+                }
+             
+             },500)
         },
         // ドラッグ開始
         // drag start
@@ -580,7 +589,7 @@ export default {
                         // PDF loading error
                         console.error(reason);
                         reject(reason)
-                        this.$refs.snackView.showError(this.$t('pdf.invalid_format'))
+                        this.$refs.snackView.showError(this.$t('file.invalid_format'))
                     })
                 })
             })
@@ -590,7 +599,7 @@ export default {
         async onPdfPreviewDialogOKButton() {
 
             if (this.use_pages.length == 0) {
-                this.$refs.snackView.showError(this.$t('common.please_check_load_page'))
+                this.$refs.snackView.showError(this.$t('file.please_check_load_page'))
                 return
             }
 
@@ -705,7 +714,7 @@ export default {
                 (reason) => {
                     // PDF loading error
                     console.error(reason);
-                    this.$refs.snackView.showError(this.$t('pdf.invalid_format'))
+                    this.$refs.snackView.showError(this.$t('file.invalid_format'))
                     this.isFullScreenRendering = false
                 });
             });

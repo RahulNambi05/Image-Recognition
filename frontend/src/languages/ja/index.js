@@ -44,13 +44,13 @@ export default {
         selected: "選択済み",
         not_selected: "未選択",
         from_to: "〜",
-        please_check_load_page: "読み込むページにチェックを入れてください。",
         failed_to_create_img: "画像の生成に失敗しました。再度お試しください。",
     },
-    pdf: {
+    file: {
         invalid_format: "未対応なPDFフォーマットです。",
         please_select_images_or_pdf: "画像ファイルとPDFファイルを同時に選択できません。",
         please_select_one_pdf: "複数のPDFファイルを同時に選択できません。",
+        please_check_load_page: "読み込むページにチェックを入れてください。",
         scale: "スケール",
     },
     datetime: {
