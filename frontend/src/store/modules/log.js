@@ -132,6 +132,24 @@ const actions = {
                 })
         })
     },
+    /*
+    // ログ情報の削除
+    deleteLogs: ({commit}, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/logs/${log_id}/`
+
+            axios.delete(url)
+                .then(res => {
+                    commit('deleteLog', log_id)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+    */
 }
 export default {
     state,
