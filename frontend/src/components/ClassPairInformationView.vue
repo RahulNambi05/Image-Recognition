@@ -4,7 +4,7 @@
             <v-card-title>
                 {{ $t('class.pair_settings') }}
             </v-card-title>
-
+            <v-divider></v-divider>
             <!-- タブアイテム tab items-->
             <v-tabs v-model="tabs">
                 <v-tab key="0">{{ $t('class.tab_baseinfo') }}</v-tab>

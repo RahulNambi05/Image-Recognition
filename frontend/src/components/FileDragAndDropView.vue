@@ -18,36 +18,49 @@
                     @click="onFileSelectButton">
                         {{ $t('common.file_select') }}
                     </v-btn>
+
                 <input
                     style="display: none"
                     type="file"
                     accept=".jpg,.jpeg,.png,.pdf"
+                    multiple="multiple"
                     ref="fileInput"
                     @change.prevent="selectedFiles" />
             </div>
         </div>
 
         <!-- PDFプレビューダイアログ -->
-        <v-dialog :value="isFileSelected" persistent max-width="620">
+        <v-dialog
+            :value="isFileSelected"
+            persistent
+            :width="dialog_width"
+            :height="dialog_height"
+            scrollable
+            >
             <v-card
                 :loading=isPdfPageRendering>
                 <v-card-title>
                     {{ $t('common.pdf_preview') }}
                 </v-card-title>
-
+                <v-divider></v-divider>
                 <v-tabs v-model="tabs" show-arrows>
                     <v-tab
-                        v-for="i in pdfPageCount()"
+                        v-for="i in pageCount()"
                         :key="i"
                         @click="onTabSelected(i)"
                         >
+                        <v-checkbox
+                            :input-value="isUsePage(i)"
+                            @click.stop="selectedUsePage(i)"
+                        ></v-checkbox>
                         {{ $t('common.page')}} {{ i }}
                     </v-tab>
                 </v-tabs>
+                <v-card-text>
 
                 <v-tabs-items v-model="tabs">
                     <v-tab-item
-                        v-for="i in pdfPageCount()"
+                        v-for="i in pageCount()"
                         :key="i"
                         transition="false">
                         <v-container relative>
@@ -55,19 +68,28 @@
                             <v-btn v-if="isUsePage(i)"
                                 absolute left top
                                 color="success"
-                                @click="selectedUsePage(i)"
                                 >
-                                <v-icon class="mr-2">mdi-checkbox-marked-outline</v-icon>
                                 {{ $t('common.selected') }}
                             </v-btn>
                             <!-- 未選択選択 ボタン-->
                             <v-btn v-else
                                 absolute left top
                                 color="default"
-                                @click="selectedUsePage(i)"
                                 >
-                                <v-icon class="mr-2">mdi-checkbox-blank-outline</v-icon>
                                 {{ $t('common.not_selected') }}
+                            </v-btn>
+
+                            <v-btn
+                                class="mb-8"
+                                fab
+                                dark
+                                absolute right bottom
+                                color="primary"
+                                @click="onShowFullScreenDialog"
+                            >
+                                <v-icon dark>
+                                    mdi-monitor
+                                </v-icon>
                             </v-btn>
 
                             <canvas class="d-flex justify-center" :id="'canvas-'+i" />
@@ -76,31 +98,82 @@
                     </v-tab-item>
                 </v-tabs-items>
 
+                </v-card-text>
+
                 <v-divider></v-divider>
                 <v-card-actions>
-                    <v-btn
-                        icon
-                        @click="onPrevPdfPage"
-                        >
-                        <v-icon>mdi-chevron-left</v-icon>
-                    </v-btn>
-                    <div class="move-page-input">
-                        <v-text-field :value="pdfPageNumber" @input="onMovePdfPage"></v-text-field>
-                    </div>
-                     / {{ pdfPageCount() }}{{ $t('common.page')}}
-                    <v-btn
-                        icon
-                        @click="onNextPdfPage">
-                        <v-icon>mdi-chevron-right</v-icon>
+                        <v-btn
+                            icon
+                            @click="onPrevPage"
+                            >
+                            <v-icon>mdi-chevron-left</v-icon>
                         </v-btn>
+                        <div
+                            class="move-page-input">
+                            <v-text-field :value="currentPageNumber" @input="onMovePage"></v-text-field>
+                        </div>
+                        <div v-show="isPdfSelected">
+                        / {{ pageCount() }}{{ $t('common.page')}}
+                        </div>
+                        <v-btn
+                            class="mr-4"
+                            icon
+                            @click="onNextPage">
+                            <v-icon>mdi-chevron-right</v-icon>
+                            </v-btn>
+                        <div v-show="isPdfSelected">
+                        {{ $t('file.scale')}}
+                        </div>
+                        <v-btn-toggle
+                            v-show="isPdfSelected"
+                            class="ml-2"
+                            v-model="scale">
+                            <v-btn
+                                v-for="i in 4"
+                                :value="i"
+                                :key="i"
+                                >
+                            ×{{ i }}
+                            </v-btn>
+                        </v-btn-toggle>
                     <v-spacer></v-spacer>
                     <v-btn
+                        :loading="is_loading" 
                         color="primary"
                         @click="onPdfPreviewDialogOKButton()">
                         {{ $t('common.ok') }}
                     </v-btn>
                     <v-btn
                         @click="onPdfPreviewDialogCancelButton()">
+                        {{ $t('common.close') }}
+                    </v-btn>
+                </v-card-actions>
+            </v-card>
+            
+        </v-dialog> 
+        <!-- フルスクリーン -->
+        <v-dialog
+            :value="showFullScreen"
+            persistent
+            fullscreen
+            scrollable
+            >
+            <v-card
+                :loading=isFullScreenRendering>
+                <v-card-title>
+                    {{ $t('common.pdf_preview') }}
+                </v-card-title>
+                <v-divider></v-divider>
+                
+                <v-card-text>
+                    <div class="d-flex justify-center" id="fullscreen-container" />   
+                </v-card-text>
+
+                <v-divider></v-divider>
+                <v-card-actions>  
+                    <v-spacer></v-spacer>
+                    <v-btn
+                        @click="onFullScreenPreviewDialogCloseButton()">
                         {{ $t('common.close') }}
                     </v-btn>
                 </v-card-actions>
@@ -122,6 +195,7 @@ import * as pdfjsLib from "pdfjs-dist/build/pdf";
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   "https://cdn.jsdelivr.net/npm/pdfjs-dist@2.15.349/build/pdf.worker.min.js";
 import SnackView from './SnackView'
+import Konva from 'konva'
 
 export default {
     components: {
@@ -133,27 +207,42 @@ export default {
             isFileSelected: false,
             use_pages: [],
             files: [],
-            images: [],
             pdfDoc: null,
-            pdfPageNumber: 1,
+            currentPageNumber: 1,
             isPdfPageRendering: false,
             pdfPagePending: null,
-            imgDoc: null,
+            imgDocs: [],
             tabs: null,
+            scale: 1,
+            is_loading: false,
+            dialog_width: 700,
+            dialog_height: 600,
+
+            showFullScreen: false,
+            isFullScreenRendering: false,
+            stage: null,
+            layer: null,
+            fullscreen_canvas: null,
+
+            isPdfSelected: false,
+            canvas_width: 0,
+            canvas_height: 0,
+
+            canvas_for_data: null,
         }
     },
     methods: {
         resetValue() {
             this.isFileSelected = false
             this.files = []
-            this.images = []
             this.pdfDoc = null
-            this.pdfPageNumber = 1
+            this.currentPageNumber = 1 // 開始番号：1
             this.isPdfPageRendering = false
             this.pdfPagePending = null
-            this.imgDoc = null
+            this.imgDocs = []
             this.tabs = null
             this.use_pages = []
+            this.scale = 1
         },
         isUsePage(pageNumber) {
             const index = this.use_pages.findIndex(page => page == pageNumber)
@@ -168,17 +257,44 @@ export default {
             }
             this.use_pages.push(pageNumber)
         },
-        // PDFページ数
-        pdfPageCount() {
-            return this.pdfDoc == null ? 0 : this.pdfDoc.numPages
+        // ページ数
+        pageCount() {
+            if (this.isPdfSelected) {
+                return this.pdfDoc == null ? 0 : this.pdfDoc.numPages
+            } else {
+                return this.imgDocs.length
+            }
         },
         // ファイル読み込み処理
         async readFile() {
-            const fileData = await this.readFileAsync(this.files[0])
+            // PDFデータ読み込み
+            if (this.isPdfSelected) {
+                const fileData = await this.readFileAsync(this.files[0], this.isPdfSelected)
+                this.readPdfFile(fileData)
+            }
+            // 画像読み込み
+            else {
+                for (let index=0; index<this.files.length; index++) {
+                    const fileData = await this.readFileAsync(this.files[index], this.isPdfSelected)
+                    this.imgDocs.push(fileData)
+                }
+                this.renderImagePage(this.currentPageNumber)
+            }
+        },
+        // ファイル読み込み
+        readFileAsync(file, read_as_buffer) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader()
+                reader.onload = () => {
+                    resolve(reader.result)
+                }
+                reader.onerror = reject
 
-            // TODO ファイルの種類をチェック
-            //this.imgDoc
-            this.readPdfFile(fileData)
+                if (read_as_buffer)
+                    reader.readAsArrayBuffer(file)
+                else
+                    reader.readAsDataURL(file)
+            })
         },
         // PDFファイル読み込み
         readPdfFile(fileData) {
@@ -190,15 +306,47 @@ export default {
 
             loadingTask.promise.then((pdf) => {
                     this.pdfDoc = pdf
-                    this.renderPdfPage(this.pdfPageNumber)
-
+                    this.renderPdfPage(this.currentPageNumber)
                 },
                 (reason) => {
                     // PDF loading error
                     console.error(reason);
-                    this.$refs.snackView.showError(this.$t('pdf.invalid_format'))
+                    this.$refs.snackView.showError(this.$t('file.invalid_format'))
                     this.isFileSelected = false
                 })
+        },
+        // 画像を描画
+        renderImagePage(pageNumber) {
+            
+            var img = new Image()
+
+            img.onload = () => {
+
+                var width = img.width
+                var height = img.height
+
+                // 画像サイズをダイアログに収まるようにリサイズ
+                if (width > height) {
+                    if (width > this.dialog_width) {
+                        height = height * (this.dialog_width / width)
+                        width = this.dialog_width
+                    }
+                } else {
+                    if (height > this.dialog_height) {
+                        width = width * (this.dialog_height / height)
+                        height = this.dialog_height
+                    }
+                }
+
+                const canvas = document.getElementById('canvas-' + pageNumber.toString())
+                const context = canvas.getContext('2d')
+
+                canvas.width = width
+                canvas.height = height
+
+                context.drawImage(img, 0, 0, width, height)
+            }
+            img.src = this.imgDocs[pageNumber-1]
         },
         // PDFページ描画
         renderPdfPage(pageNumber) {
@@ -211,7 +359,7 @@ export default {
                 console.log('Page loaded');
 
                 var viewport = page.getViewport({scale: 1.0});
-                var scale = 600 / viewport.width
+                var scale = this.dialog_width*0.9 / viewport.width
                 viewport = page.getViewport({scale: scale});
 
                 const canvas = document.getElementById('canvas-' + pageNumber)
@@ -219,8 +367,6 @@ export default {
 
                 canvas.width = Math.floor(viewport.width);
                 canvas.height = Math.floor(viewport.height);
-                //canvas.style.width = Math.floor(scaledViewport.width) + "px";
-                //canvas.style.height =  Math.floor(scaledViewport.height) + "px";
 
                 // Render PDF page into canvas context
                 var renderContext = {
@@ -241,32 +387,32 @@ export default {
                 (reason) => {
                     // PDF loading error
                     console.error(reason);
-                    this.$refs.snackView.showError(this.$t('pdf.invalid_format'))
+                    this.$refs.snackView.showError(this.$t('file.invalid_format'))
                     this.isPdfPageRendering = false
                 });
             });
 
         },
-        // PDFページ次へボタン
-        onNextPdfPage() {
-            if (this.pdfPageNumber >= this.pdfDoc.numPages) {
+        // ページ次へボタン
+        onNextPage() {
+            if (this.currentPageNumber >= this.pageCount()) {
                 return
             }
-            this.pdfPageNumber ++
-            this.tabs = this.pdfPageNumber - 1
-            this.queuePdfRenderPage(this.pdfPageNumber )
+            this.currentPageNumber ++
+            this.tabs = this.currentPageNumber - 1
+            this.queueRenderPage(this.currentPageNumber )
         },
-        // PDFページ前へボタン
-        onPrevPdfPage() {
-            if (this.pdfPageNumber <= 1) {
+        // ページ前へボタン
+        onPrevPage() {
+            if (this.currentPageNumber <= 1) {
                 return
             }
-            this.pdfPageNumber --
-            this.tabs = this.pdfPageNumber - 1
-            this.queuePdfRenderPage(this.pdfPageNumber )
+            this.currentPageNumber --
+            this.tabs = this.currentPageNumber - 1
+            this.queueRenderPage(this.currentPageNumber )
         },
-        // PDFページ番号指定
-        onMovePdfPage(newPageNumber) {
+        // ページ番号指定
+        onMovePage(newPageNumber) {
             newPageNumber = parseInt(newPageNumber)
 
             // 数値でない
@@ -274,7 +420,7 @@ export default {
                 return
             }
             // 最大ページ数超え
-            if (newPageNumber > this.pdfDoc.numPages) {
+            if (newPageNumber > this.pageCount()) {
                 return
             }
             // 最小ページ数より小さい
@@ -282,41 +428,81 @@ export default {
                 return
             }
 
-            this.pdfPageNumber = newPageNumber
+            this.currentPageNumber = newPageNumber
 
-            this.tabs = this.pdfPageNumber - 1
-            this.queuePdfRenderPage(this.pdfPageNumber )
+            this.tabs = this.currentPageNumber - 1
+            this.queueRenderPage(this.currentPageNumber )
         },
-        // PDFページ描画キュー追加
-        queuePdfRenderPage(pageNumber) {
-            if (this.isPdfPageRendering) {
-                this.pdfPagePending = pageNumber;
-            } else {
-                this.renderPdfPage(pageNumber);
+        // ページ描画キュー追加
+        queueRenderPage(pageNumber) {
+            // PDF描画
+            if (this.isPdfSelected) {
+                if (this.isPdfPageRendering) {
+                    this.pdfPagePending = pageNumber;
+                } else {
+                    this.renderPdfPage(pageNumber);
+                }
+            }
+            // 画像描画
+            else {
+                this.renderImagePage(pageNumber)
             }
         },
         // タブ選択
         onTabSelected(tabIndex) {
-            this.pdfPageNumber = tabIndex
-            this.queuePdfRenderPage(this.pdfPageNumber )
-        },
-        // ファイル読み込み
-        readFileAsync(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader()
-                reader.onload = () => {
-                    resolve(reader.result)
-                }
-                reader.onerror = reject
-                reader.readAsArrayBuffer(file)
-            })
+            this.currentPageNumber = tabIndex
+            this.queueRenderPage(this.currentPageNumber )
         },
         // ファイル選択完了
         // complete file select
         selectedFiles() {
             this.files = [...this.$refs.fileInput.files]
+
+            // 選択された画像をチェック
+            // PDFの場合、1ファイル
+            // 画像の場合は複数の選択が可能
+            // PDFと画像の同時選択はNG
+
+            var pdf_count = 0
+            var img_count = 0
+
+            // 選択されたファイルの画像、PDFの数をチェック
+            this.files.forEach(file => {
+                if (this.$Utils.getFileExtension(file.name) == 'pdf') {
+                    pdf_count ++
+                } else {
+                    img_count++
+                }
+            })
+
+            if (pdf_count >= 1 && img_count >= 1) {
+                // 画像とPDFが同時に選択されている場合はエラー
+                this.$refs.snackView.showError(this.$t('file.please_select_images_or_pdf'))
+                return
+            } else if (pdf_count >= 2) {
+                // 複数のPDFファイルが選択された場合はエラー
+                this.$refs.snackView.showError(this.$t('file.please_select_one_pdf'))
+                return
+            }
+
+            if (pdf_count>=1) {
+                this.isPdfSelected = true
+            } else {
+                this.isPdfSelected = false
+            }
+
             this.isFileSelected = true
-            this.readFile()
+
+            // ファイル読み込み
+            setTimeout(() => {
+                this.readFile()
+
+                // 画像1ファイルが選択された場合、チェックを入れる
+                if (pdf_count == 0 && img_count == 1) {
+                    this.use_pages.push(1)
+                }
+             
+             },500)
         },
         // ドラッグ開始
         // drag start
@@ -342,22 +528,265 @@ export default {
         onFileSelectButton() {
             this.$refs.fileInput.click();
         },
-        // PDFプレビューダイアログ 了解
-        onPdfPreviewDialogOKButton() {
-            this.images = []
+        // Pページ画像を生成する
+        cratePageImage(pageNumber) {
+            
+            return new Promise((resolve, reject) => {
 
-            this.use_pages.forEach ( i => {
-                const canvas = document.getElementById('canvas-' + i)
-                this.images.push(canvas.toDataURL("image/png"))
+                var img = new Image()
+
+                img.onload = () => {
+                    var width = img.width
+                    var height = img.height
+
+                    this.canvas_for_data = document.createElement('canvas')
+
+                    const context = this.canvas_for_data.getContext('2d')
+
+                    this.canvas_for_data.width = width
+                    this.canvas_for_data.height = height
+
+                    context.drawImage(img, 0, 0, width, height)
+
+                    resolve(this.canvas_for_data.toDataURL("image/png"))
+                }
+                img.onerror = (error) => {
+                    reject(error)
+                }
+                img.src = this.imgDocs[pageNumber-1]
+            })     
+        },
+        // PDFのページ画像を生成する
+        cratePdfPageImage(pageNumber) {
+
+            return new Promise((resolve, reject) => {
+
+                this.pdfDoc.getPage(pageNumber).then((page) => {
+
+                    console.log('Page loaded');
+
+                    var viewport = page.getViewport({scale: parseFloat(this.scale)});
+
+                    this.canvas_for_data = document.createElement('canvas')
+
+                    const context = this.canvas_for_data.getContext('2d')
+
+                    this.canvas_for_data.width = Math.floor(viewport.width);
+                    this.canvas_for_data.height = Math.floor(viewport.height);
+
+                    // Render PDF page into canvas context
+                    var renderContext = {
+                        canvasContext: context,
+                        viewport: viewport
+                    };
+
+                    var renderTask = page.render(renderContext);
+
+                    renderTask.promise.then(() => {
+                        resolve(this.canvas_for_data.toDataURL("image/png"))
+                    },
+                    (reason) => {
+                        // PDF loading error
+                        console.error(reason);
+                        reject(reason)
+                        this.$refs.snackView.showError(this.$t('file.invalid_format'))
+                    })
+                })
             })
+            
+        },
+        // PDFプレビューダイアログ 了解
+        async onPdfPreviewDialogOKButton() {
 
-            this.$emit('onSelectedFiles', this.images)
+            if (this.use_pages.length == 0) {
+                this.$refs.snackView.showError(this.$t('file.please_check_load_page'))
+                return
+            }
+
+            var images = []
+            this.is_loading = true
+
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            for (let i in this.use_pages) {
+                var data = null
+                
+                try {
+                    if (this.isPdfSelected) {
+                        data =  await this.cratePdfPageImage(this.use_pages[i])
+                    } else {
+                        data =  await this.cratePageImage(this.use_pages[i])
+                    }
+                } catch(error) {
+                    this.$refs.snackView.showError(this.$t('common.failed_to_create_img'))
+                }
+
+                if (data) {
+                    images.push(data)
+                }
+            }
+
+            this.is_loading = false
+            this.$emit('onSelectedFiles', images)
             this.resetValue()
         },
         // PDFプレビューダイアログ 閉じる
         onPdfPreviewDialogCancelButton() {
+            // キャンバス初期化
+            for (let index=0; index<this.pageCount(); index++) {
+                var canvas = document.getElementById('canvas-'+ (index+1))
+                if (canvas) {
+                    const context = canvas.getContext('2d')
+                    context.clearRect(0, 0, canvas.width , canvas.height)  
+                }
+            }         
             this.files = []
             this.resetValue()
+        },
+        // フルスクリーンプレビュー表示
+        onShowFullScreenDialog() {
+            this.showFullScreen = true
+            this.isFullScreenRendering = true
+
+            if (this.isPdfSelected) {
+                this.renderFullScreenPdf()
+            } else {
+                // ダイアログが表示されDOMが生成されるまで500ms待つ
+                setTimeout(() => {this.renderFullScreenImage()},500)
+            }
+        },
+        // キャンバスのクリア
+        clearFullScreenCanvas() {
+            const context = this.fullscreen_canvas.getContext('2d')
+            context.clearRect(0, 0, this.fullscreen_canvas.width , this.fullscreen_canvas.height)
+            this.layer.batchDraw()
+        },
+        // フルスクリーンで画像を描画
+        renderFullScreenImage() {
+            this.initFullScreenStage()
+
+            var img = new Image()
+
+            img.onload = () => {
+                var width = img.width
+                var height = img.height
+
+                const context = this.fullscreen_canvas.getContext('2d')
+
+                this.fullscreen_canvas.width = width
+                this.fullscreen_canvas.height = height
+
+                context.drawImage(img, 0, 0, width, height)
+                this.layer.batchDraw()
+
+                this.isFullScreenRendering = false
+            }
+            img.src = this.imgDocs[this.currentPageNumber-1]            
+        },
+        // フルスクリーンでPDFを描画
+        renderFullScreenPdf() {
+            // PDFの指定ページ番号を取得1
+            this.pdfDoc.getPage(this.currentPageNumber).then((page) => {
+
+                this.initFullScreenStage()
+
+                console.log('Page loaded');
+
+                var viewport = page.getViewport({scale: 1.0});
+
+                const context = this.fullscreen_canvas.getContext('2d')
+
+                this.fullscreen_canvas.width = Math.floor(viewport.width);
+                this.fullscreen_canvas.height = Math.floor(viewport.height);
+
+                // Render PDF page into canvas context
+                var renderContext = {
+                    canvasContext: context,
+                    viewport: viewport
+                };
+
+                var renderTask = page.render(renderContext);
+                renderTask.promise.then(() => {
+                    this.layer.batchDraw() // 再描画
+                    this.isFullScreenRendering = false
+                    console.log('Page rendered');
+                },
+                (reason) => {
+                    // PDF loading error
+                    console.error(reason);
+                    this.$refs.snackView.showError(this.$t('file.invalid_format'))
+                    this.isFullScreenRendering = false
+                });
+            });
+        },
+        // フルスクリーンプレビュー閉じる
+        onFullScreenPreviewDialogCloseButton() {
+            this.clearFullScreenCanvas()
+            this.showFullScreen = false         
+        },
+        // フルスクリーン用のステージ初期化
+        initFullScreenStage() {
+            if (this.stage) return
+            var width = window.innerWidth;
+            var height = window.innerHeight;
+            this.stage = new Konva.Stage({
+                            container: 'fullscreen-container',   // id of container <div>
+                            draggable: true,
+                            width: width,
+                            height: height,
+                            })
+
+            this.initZoomEvent()
+
+            // レイヤ生成
+            this.layer = new Konva.Layer();
+
+            this.fullscreen_canvas = document.createElement('canvas');
+            var image = new Konva.Image({
+                image: this.fullscreen_canvas,
+                draggable: true,
+            });
+
+            this.layer.add(image)
+
+            // ステージにレイヤ追加
+            this.stage.add(this.layer)
+        },
+        // フルスクリーン画面のズーム対応
+        initZoomEvent() {
+            var scaleBy = 2.01;
+            this.stage.on('wheel', (e) => {
+                // stop default scrolling
+                e.evt.preventDefault();
+
+                var oldScale = this.stage.scaleX();
+                var pointer = this.stage.getPointerPosition();
+
+                var mousePointTo = {
+                    x: (pointer.x - this.stage.x()) / oldScale,
+                    y: (pointer.y - this.stage.y()) / oldScale,
+                };
+
+                // how to scale? Zoom in? Or zoom out?
+                let direction = e.evt.deltaY > 0 ? -1 : 1;
+
+                // when we zoom on trackpad, e.evt.ctrlKey is true
+                // in that case lets revert direction
+                if (e.evt.ctrlKey) {
+                    direction = -direction;
+                }
+
+                var newScale = direction > 0 ? oldScale * scaleBy : oldScale / scaleBy;
+
+                this.stage.scale({ x: newScale, y: newScale });
+
+                var newPos = {
+                    x: pointer.x - mousePointTo.x * newScale,
+                    y: pointer.y - mousePointTo.y * newScale,
+                };
+
+                this.stage.position(newPos);
+            });
         },
     },
 }

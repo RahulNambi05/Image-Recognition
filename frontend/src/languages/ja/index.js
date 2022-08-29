@@ -31,7 +31,7 @@ export default {
         success_create: "登録が完了しました",
         success_update: "更新が完了しました",
         success_delete: "正常に削除されました",
-        file_dd_select: "ファイルをドラッグ&ドロップまたは選択してくだい",
+        file_dd_select: "ファイルをドラッグ&ドロップまたは選択してくだい。",
         file_select: "ファイル選択",
         all_on: "全ON",
         all_off: "全OFF",
@@ -43,10 +43,15 @@ export default {
         page: "ページ",
         selected: "選択済み",
         not_selected: "未選択",
-        from_to: "〜"
+        from_to: "〜",
+        failed_to_create_img: "画像の生成に失敗しました。再度お試しください。",
     },
-    pdf: {
-        invalid_format: '未対応なPDFフォーマットです'
+    file: {
+        invalid_format: "未対応なPDFフォーマットです。",
+        please_select_images_or_pdf: "画像ファイルとPDFファイルを同時に選択できません。",
+        please_select_one_pdf: "複数のPDFファイルを同時に選択できません。",
+        please_check_load_page: "読み込むページにチェックを入れてください。",
+        scale: "スケール",
     },
     datetime: {
         justnow: "たった今",
