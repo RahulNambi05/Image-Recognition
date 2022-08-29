@@ -41,7 +41,8 @@
 
 import Konva from 'konva'
 import * as tf from '@tensorflow/tfjs';
-import {loadGraphModel} from '@tensorflow/tfjs-converter';
+import { loadGraphModel } from '@tensorflow/tfjs-converter';
+import { AIModelUtil } from '../helper/aimodelutil'
 
 export default {
 
@@ -202,6 +203,9 @@ export default {
         // execute prediction
         async execute_prediction() {
             this.predicting = true
+
+            var mu = new AIModelUtil()
+            mu.predict()
 
             try {
                 if (this.model == null) {
