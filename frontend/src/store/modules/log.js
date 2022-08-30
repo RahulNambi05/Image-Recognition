@@ -23,16 +23,19 @@ const mutations = {
     },
     // ログ情報をstateから削除する
     // remove logs from state
-    deleteLog: function(state, log_id) {
+    deleteLog: function(state, log_ids) {
         var copied = Array.from(state.logs.results)
-        const index = copied.findIndex(log => log.id == log_id)
-        if (index >= 0) {
-            // 要素削除
-            // delete object
-            copied.splice(index, 1)
-            state.logs.results = copied
-            state.logs.count -= 1
-        }
+        log_ids.forEach(function(id) {
+            let index = copied.findIndex(log => log.id == id)
+            if (index >= 0) {
+                // 要素削除
+                // delete object
+                copied.splice(index, 1)
+                state.logs.count -= 1
+            }
+          });
+        state.logs.results = copied
+
     },
 }
 
@@ -132,15 +135,20 @@ const actions = {
                 })
         })
     },
-    /*
+
     // ログ情報の削除
     deleteLogs: ({commit}, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/logs/${log_id}/`
+            let log_ids  = data.map(function (value) {
+                // idの一覧を取得
+                return value.id;
+            });
+            log_ids.reverse()
+            const url = `/api/logs/${log_ids}`
 
             axios.delete(url)
                 .then(res => {
-                    commit('deleteLog', log_id)
+                    commit('deleteLog', log_ids)
                     resolve(res)
                 })
                 .catch(err => {
@@ -149,7 +157,6 @@ const actions = {
                 })
         })
     },
-    */
 }
 export default {
     state,

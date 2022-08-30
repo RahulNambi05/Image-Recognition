@@ -4,6 +4,8 @@ from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound
 from django.db.models import Q
 from django.utils import timezone
+from rest_framework.response import Response
+from rest_framework import status as http_status
 
 # Log  list
 # ログ一覧
@@ -35,6 +37,18 @@ class LogViewSet(viewsets.ModelViewSet):
                                         Q(detail__icontains=search_string))
 
         return queryset
+
+    def destroy(self, request, *args, **kwargs):
+        log_ids = kwargs['pk']
+        if (log_ids):
+            ids = log_ids.split(',')
+
+        # get selected objects
+        instance = Log.objects.filter(id__in=ids)
+        instance.delete()
+
+        # return response
+        return Response(status=http_status.HTTP_200_OK)
 
     def add_log(request, type, function, detail):
         company_name = ""
