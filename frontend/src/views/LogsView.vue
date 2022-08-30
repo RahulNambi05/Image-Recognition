@@ -23,6 +23,7 @@
                     ></v-text-field>
                 </v-card-title>
                 <v-data-table
+                    v-model="selectItem"
                     :headers="headers"
                     :items="logs"
                     :single-select="singleSelect"
@@ -101,6 +102,7 @@ export default {
             ],
             tableData: [],
             page: 1,
+            selectItem: [],
         }
     },
     methods: {
@@ -119,8 +121,17 @@ export default {
         closeDeleteDialog() {
             this.deleteDialog = false
         },
-        deleteItem() {
-            this.closeDeleteDialog();
+        async deleteItem() {
+            try {
+                // delete process
+                const res = await this.$store.dispatch('deleteLog', this.selectItem.id);
+                this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
+                this.closeDeleteDialog();
+                console.log(res);
+            } catch (err) {
+                this.$refs.snackView.showError(err.request.response);
+                console.log(err);
+            }
         },
         formatDate(date) {
             return dateTimeFormatString(date);
