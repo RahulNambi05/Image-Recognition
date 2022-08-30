@@ -1,3 +1,5 @@
+import os
+import json
 from rest_framework import serializers
 from ..models.aimodel import AiModel
 from ..models.prediction import Prediction
@@ -28,6 +30,12 @@ class AiModelSerializer(serializers.ModelSerializer):
                 ret['classes'][index]['thumbnail'] = settings.SITE_URL + str(ret['classes'][index]['thumbnail'])
 
         ret['model_files'] = AiModelFileSerializer(instance=instance.model_files.filter(deleted_at__isnull=True), many=True).data
+
+        for index ,value in enumerate(ret['model_files']):
+            if value['weight_file'] != '':
+                ret['model_files'][index]['weight_file'] = settings.SITE_URL + str(ret['model_files'][index]['weight_file'])
+
+
 
         # 最後の推論のサムネイル画像を取得する
         # get last annotation image
