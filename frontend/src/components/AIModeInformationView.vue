@@ -40,7 +40,9 @@
                     <v-container class="pa-5">
                         <!-- ファイル -->
                         <v-file-input
-                            v-model="new_model_file"
+                            multiple
+                            chips
+                            v-model="new_model_files"
                             ></v-file-input>
                         <!-- ファイル一覧 -->
                         <v-data-table
@@ -179,7 +181,7 @@ export default {
                 rf_project_name: "",
             },
             tabs: null,
-            new_model_file: null,
+            new_model_files: [],
 
             model_files: [],
             selected_model_files: [],
@@ -313,26 +315,29 @@ export default {
         },
         // モデルファイルの登録
         async createModelFile(model_id) {
-            if (this.new_model_file == null) return
+            if (this.new_model_files.length == 0) return
 
-            console.log(this.new_model_file)
+            for (let index=0; index<this.new_model_files.length; index++) {
+                const new_file = this.new_model_files[index]
 
-            // ファイル追加用データ生成
-            const data = {
-                ai_model: model_id,
-                file_name: this.new_model_file.name,
-                weight_file: this.new_model_file
-            }
+                // ファイル追加用データ生成
+                const data = {
+                    ai_model: model_id,
+                    file_name: new_file.name,
+                    weight_file: new_file,
+                    is_active: this.$Utils.getFileExtension(new_file.name) == 'json' ? true : false
+                }
 
-            try {
-                const res = await this.$store.dispatch('createAiModelFile', data)
-                console.log(res)
-            } catch (err) {
-                console.log(err)
+                try {
+                    const res = await this.$store.dispatch('createAiModelFile', data)
+                    console.log(res)
+                } catch (err) {
+                    console.log(err)
+                }
             }
 
             // 選択されているファイルを解除
-            this.new_model_file = null
+            this.new_model_files = []
         },
         // 既存のAIモデル情報を更新・削除
         async updateDeleteExistModelFiles() {
@@ -349,7 +354,7 @@ export default {
 
             // 新しくモデルファイルが選択された場合、既存のモデルファイル
             // は、アクティブ（is_active）をOFFにする
-            if (this.new_model_file != null) {
+            if (this.new_model_files.length != 0) {
                 for (let index in this.model_files) {
                     try {
                         const data = {
