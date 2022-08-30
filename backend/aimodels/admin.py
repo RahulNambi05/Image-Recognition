@@ -24,6 +24,7 @@ class ContractAdmin(admin.ModelAdmin):
     # 検索に利用する項目
     search_fields = ['company_name', 'company_name_kana']
 
+    ordering = ('-created_at',)
 
 # AIモデルインラインクラス
 # AiModelClass
@@ -47,6 +48,8 @@ class AiModelAdmin(admin.ModelAdmin):
 
     inlines = [AiModelClassInlineAdmin]
 
+    ordering = ('-created_at',)
+
 # AIモデルクラス
 # AiModelClass
 class AiModelClassAdmin(admin.ModelAdmin):
@@ -68,6 +71,7 @@ class AiModelClassAdmin(admin.ModelAdmin):
     preview.short_description=_('preview')
     preview.allow_tags = True
 
+    ordering = ('-created_at',)
 
 # AIモデルペアクラスクラス
 # ClassPair
@@ -81,6 +85,8 @@ class ClassPairAdmin(admin.ModelAdmin):
     # search fields
     # 検索に利用する項目
     search_fields = ['main_class__name', 'set_class__name']
+
+    ordering = ('-created_at',)
 
 # お気に入りAIモデルクラス
 # FavoriteAiModel
@@ -108,6 +114,8 @@ class AiModelFileAdmin(admin.ModelAdmin):
     # 検索に利用する項目
     search_fields = ['ai_model__name', 'file_name']
 
+    ordering = ('-created_at',)
+
 # アノテーションクラス
 # Annotation
 class AnnotationAdmin(admin.ModelAdmin):
@@ -120,6 +128,8 @@ class AnnotationAdmin(admin.ModelAdmin):
     # search fields
     # 検索に利用する項目
     search_fields = ['ai_model__name', 'file_name']
+
+    ordering = ('-created_at',)
 
     def preview(self, obj):
         return format_html('<img src="{}" style="max-height: 80px"; />'.format(obj.thumbnail.url))
@@ -139,6 +149,8 @@ class PredictionAdmin(admin.ModelAdmin):
     # search fields
     # 検索に利用する項目
     search_fields = ['ai_model__name', 'file_name']
+
+    ordering = ('-created_at',)
 
     def preview(self, obj):
         return format_html('<img src="{}" style="max-height: 80px"; />'.format(obj.thumbnail.url))
