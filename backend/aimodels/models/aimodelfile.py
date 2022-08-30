@@ -9,7 +9,11 @@ from .aimodel import AiModel
 def get_file_path(instance, filename):
 	name = str(uuid.uuid4()).replace('-', '')
 	extension = os.path.splitext(filename)[-1]
-	return 'ai_models/{0}/weights/{1}{2}'.format(instance.ai_model.id, name, extension)
+	if (extension == '.bin'):
+		return 'ai_models/{0}/weights/{1}'.format(instance.ai_model.id, filename)
+	else:
+		return 'ai_models/{0}/weights/{1}{2}'.format(instance.ai_model.id, name, extension)
+
 
 # T205. AIモデルファイル
 class	AiModelFile(models.Model):

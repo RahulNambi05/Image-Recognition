@@ -40,26 +40,26 @@
 // https://konvajs.org/docs/sandbox/
 
 import Konva from 'konva'
-import * as tf from '@tensorflow/tfjs';
-import { loadGraphModel } from '@tensorflow/tfjs-converter';
 import { AIModelUtil } from '../helper/aimodelutil'
+import { mapState } from 'vuex'
 
 export default {
 
     components: {
     },
+    computed: {
+        ...mapState({
+            aimodel: state => state.aimodel.selected_aimodel,
+        }),
+    },
     data() {
         return {
             tabs: 0,
-            stage: {},
-            layer: {},
-            tr: {},
-            image_url: 'http://127.0.0.1:8000/media/ai_models/780883b1-2fe7-4ed6-9726-f4b2a512a8a1/annotations/fa06a103290a429ba3c4b05fb6a6a8e3.jpg',
-            model: null, // モデルファイル
-            model_url: 'https://storage.googleapis.com/tfjs-models/savedmodel/mobilenet_v2_1.0_224/model.json',
-            targetImage: {},
+            stage: null,
+            targetImage: null,
             predicting: false,
             images: [],
+            aimodelUtil: null,
         }
     },
     mounted() {
@@ -86,6 +86,11 @@ export default {
 
             // ステージにレイヤ追加
             this.stage.add(this.layer)
+
+            // aimodel util生成
+            if (this.aimodelUtil == null) {
+                this.aimodelUtil = new AIModelUtil(this.aimodel, this.layer)
+            }
         },
         // イメージ設定
         setImages(images){
@@ -172,8 +177,10 @@ export default {
             this.targetImage.onload = () => {
                 var backgroundImage = new Konva.Image({
                     name: 'image',
-                    x: this.stage.width() / 2 - 250,
-                    y: this.stage.height() / 2 - 250,
+                    x: 0,
+                    y: 0,
+                    //x: this.stage.width() / 2 - 250,
+                    //y: this.stage.height() / 2 - 250,
                     //width: 500,
                     //height: 500,
                     image: this.targetImage,
@@ -184,63 +191,12 @@ export default {
             // this.targetImage.src = this.image_url;
             this.targetImage.src = this.images[i]
         },
-        // バウンディングボックス描画
-        // draw tareget image
-        drawBoundingBox() {
-            // For test
-            this.test_bbx()
-
-            // トランスフォーマー生成
-            this.tr = new Konva.Transformer({
-                rotateEnabled: false,   // 回転無効
-                nodes: [],              // node初期化
-                keepRatio: false,       // 縦横比固定無効
-            });
-
-            this.layer.add(this.tr);
-        },
         // 推論実行
         // execute prediction
         async execute_prediction() {
             this.predicting = true
-
-            var mu = new AIModelUtil()
-            mu.predict()
-
-            try {
-                if (this.model == null) {
-                    this.model = await loadGraphModel(this.model_url);
-                }
-                const zeros = tf.zeros([1, 224, 224, 3]);
-                const res = this.model.execute(zeros/*tf.browser.fromPixels(this.targetImage)*/);
-
-                this.drawBoundingBox()
-                console.log(res)
-            } catch (err) {
-                console.log(err)
-            } finally {
-                this.predicting = false
-            }
-        },
-        // テスト用BBX
-        test_bbx() {
-            for (let i=0; i<10; i++) {
-                // create our shape
-                var rect = new Konva.Rect({
-                    name: 'rect',
-                    x: this.stage.width() * Math.random(),
-                    y: this.stage.height() * Math.random(),
-                    width: 100,
-                    height: 50,
-                    stroke: 'red',
-                    strokeWidth: 1,
-                    draggable: true
-                })
-
-                // add the shape to the layer
-                this.layer.add(rect)
-            }
-
+            await this.aimodelUtil.predict(this.targetImage)
+            this.predicting = false
         }
     }
 
