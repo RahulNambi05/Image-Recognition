@@ -14,18 +14,6 @@ export class AIModelUtil {
         this.image_height = 0
     }
 
-    // モデル読み込み
-    async loadModel() {
-        try {
-            if (this.model == null) {
-                this.model = await loadGraphModel(this.getModelFile());
-                console.log('loaded model')
-            }
-        } catch (err) {
-            console.log(err)
-        }
-    }
-
     // モデルファイル取得
     getModelFile() {
         var model_files  = this.aimodel.model_files.filter(model_file => model_file.is_active == true)
@@ -45,27 +33,27 @@ export class AIModelUtil {
         this.image_height = image.height
 
         // モデル読み込み
-        loadGraphModel(this.getModelFile(), {
-            onProgress: (fractions) => {
-                console.log(fractions)
-            },
-          }).then(async (model) => {
+        if (this.model == null) {
+            this.model = await loadGraphModel(this.getModelFile(), {
+                                    onProgress: (fractions) => {
+                                        console.log(fractions)
+                                    },
+                                })
+        }
+          
+        let [modelWidth, modelHeight] = this.model.inputs[0].shape.slice(1, 3)
 
-                this.model = model
-                // inputサイズ取得
-                let [modelWidth, modelHeight] = this.model.inputs[0].shape.slice(1, 3)
+        // tensoflowの形式に変換
+        const input = tf.tidy(() => {
+            return tf.image.resizeBilinear(tf.browser.fromPixels(image), [modelWidth, modelHeight])
+            .div(255.0).expandDims(0);
+        })
 
-                // tensoflowの形式に変換
-                const input = tf.tidy(() => {
-                    return tf.image.resizeBilinear(tf.browser.fromPixels(image), [modelWidth, modelHeight])
-                    .div(255.0).expandDims(0);
-                })
+        // 推論実行
+        this.model.executeAsync(input).then(res => {
+            this.drawResult(res)
+        }) 
 
-                // 推論実行
-                this.model.executeAsync(input).then(res => {
-                    this.drawResult(res)
-                }) 
-            })
     }
 
     // 認識結果を描画
@@ -125,8 +113,6 @@ export class AIModelUtil {
 
         }
         */
-
-        this.addTransformer()
     }
 
     // バウンディングボックス描画
@@ -146,17 +132,5 @@ export class AIModelUtil {
 
         // add the shape to the layer
         this.layer.add(rect)
-    }
-
-    // トランスフォーマーを追加
-    addTransformer() {
-        // トランスフォーマー生成
-        this.tr = new Konva.Transformer({
-            rotateEnabled: false,   // 回転無効
-            nodes: [],              // node初期化
-            keepRatio: false,       // 縦横比固定無効
-        });
-
-        this.layer.add(this.tr)
     }
 }
