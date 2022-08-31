@@ -60,6 +60,8 @@
             @deleteItem="deleteItem"
             @closeDelete="closeDeleteDialog"
         ></DeleteVerifyDialogView>
+        <!-- SnackView View -->
+        <SnackView ref="snackView"></SnackView>
     </v-sheet>
 </template>
 
@@ -67,10 +69,12 @@
 import { mapState } from 'vuex'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 import { dateTimeFormatString } from '../helper/datetime'
+import SnackView from '../components/SnackView'
 
 export default {
     components: {
         DeleteVerifyDialogView,
+        SnackView,
     },
     computed: {
         ...mapState({
@@ -124,9 +128,12 @@ export default {
         async deleteItem() {
             try {
                 // delete process
-                const res = await this.$store.dispatch('deleteLog', this.selectItem.id);
+                let res = await this.$store.dispatch('deleteLogs', this.selectItem);
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
                 this.closeDeleteDialog();
+                this.selectItem = [];
+                res = await this.fetchLogs();
+
                 console.log(res);
             } catch (err) {
                 this.$refs.snackView.showError(err.request.response);
