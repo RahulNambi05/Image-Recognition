@@ -1,7 +1,7 @@
 <template>
     <v-sheet elevation="2" min-height="85vh" rounded="lg">
         <v-col>
-            <v-btn color="error" v-on:click="openDeleteDialog">
+            <v-btn color="error" v-on:click="openDeleteDialog" :disabled="deleteBtnDisabled">
                 {{deleteBtnText}}
             </v-btn>
         </v-col>
@@ -89,11 +89,11 @@ export default {
     data()  {
         return {
             deleteBtnText: this.$t('common.delete'),
+            deleteBtnDisabled: true,
             // delete dialog
             deleteDialog: false,
             deleteMessage: {title: this.$t('log.delete_dialog.title'), message: this.$t('log.delete_dialog.message'),},
             // data table setting
-            editedIndex: -1,
             search: '',
             singleSelect: false,
             headers: [
@@ -104,7 +104,6 @@ export default {
                 { text: this.$t('log.table_header.type'), sortable: false, value: 'type' },
                 { text: this.$t('log.table_header.detail'), sortable: false, value: 'detail' },
             ],
-            tableData: [],
             page: 1,
             selectItem: [],
         }
@@ -112,6 +111,7 @@ export default {
     methods: {
         async fetchLogs() {
             try {
+                this.pageCheck();
                 const res = await this.$store.dispatch('fetchLogs', {page: this.page, search: this.search});
                 console.log(res);
             } catch(err) {
@@ -132,8 +132,7 @@ export default {
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
                 this.closeDeleteDialog();
                 this.selectItem = [];
-                res = await this.fetchLogs();
-
+                this.fetchLogs();
                 console.log(res);
             } catch (err) {
                 this.$refs.snackView.showError(err.request.response);
@@ -143,6 +142,11 @@ export default {
         formatDate(date) {
             return dateTimeFormatString(date);
         },
+        pageCheck() {
+            if(this.page_count < this.page) {
+                this.page = this.page_count;
+            }
+        }
 
     },
     watch: {
@@ -153,6 +157,14 @@ export default {
             this.page = 1;
             this.fetchLogs();
         },
+        selectItem: function() {
+            if(0 < this.selectItem.length) {
+                this.deleteBtnDisabled = false;
+            }
+            else {
+                this.deleteBtnDisabled = true;
+            }
+        }
     },
     created: function() {
         this.fetchLogs();
