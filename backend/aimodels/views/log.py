@@ -43,12 +43,14 @@ class LogViewSet(viewsets.ModelViewSet):
         if (log_ids):
             ids = log_ids.split(',')
 
-        # get selected objects
-        instance = Log.objects.filter(id__in=ids)
-        instance.delete()
-
-        # return response
-        return Response(status=http_status.HTTP_200_OK)
+        try:
+            # get selected objects
+            instance = Log.objects.filter(id__in=ids)
+            instance.delete()
+        except:
+            return Response(data='ログデータを正しく削除できませんでした', status=http_status.HTTP_500_INTERNAL_SERVER_ERROR)
+        else:
+            return Response(status=http_status.HTTP_200_OK)
 
     def add_log(request, type, function, detail):
         company_name = ""
