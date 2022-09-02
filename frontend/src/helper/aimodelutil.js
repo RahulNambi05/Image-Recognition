@@ -12,6 +12,10 @@ export class AIModelUtil {
 
         this.image_width = 0
         this.image_height = 0
+
+        this.images = []
+        this.col_pts = []
+        this.row_pts = []
     }
 
     // モデルファイル取得
@@ -24,13 +28,100 @@ export class AIModelUtil {
         return null
     }
 
+    // overlapの割合でラップさせた場合の座標の基準位置を取得
+    // size: 画像の縦or横
+    // split_size: 分割長さ
+    // overlap: オーバーラップさせる割合
+    start_overlap_points(size, split_size=416, overlap=0.15) {
+        var points = [0]
+        const stride = parseInt(split_size * (1 - overlap))
+        var counter = 1
+
+        var loop = true
+
+        while (loop) {
+            var pt = stride * counter
+            if ((pt + split_size) >= size) {
+                points.push(pt)
+                loop = false
+            } else {
+                points.push(pt)
+            }
+
+            counter++
+        }
+
+        return points
+    }
+
+    // モデルの設定により画像をタイル状に分割する
+    async tilingImage(image) {
+        this.images = []
+
+        // モデルの画像タイル処理が有効
+        if (this.aimodel.image_tiling) {
+            const tile_width = this.aimodel.tile_width
+            const tile_height = this.aimodel.tile_height
+
+            // 画像の縦・横
+            this.image_width = tile_width
+            this.image_height = tile_height
+
+            // 画像をオーバーラップさせて座標を取得
+            this.col_pts = this.start_overlap_points(image.width, tile_width, 0.15)
+            this.row_pts = this.start_overlap_points(image.height, tile_height, 0.15)
+            
+            const canvas = document.createElement('canvas')
+            canvas.width = tile_width
+            canvas.height = tile_height
+            const ctx = canvas.getContext('2d')
+            
+            // 分割処理実行
+            for (var i=0; i<this.row_pts.length; i++) {
+                var y = this.row_pts[i]
+
+                for (var j=0; j<this.col_pts.length; j++) {
+                    var x = this.col_pts[j]
+
+                    ctx.clearRect(0, 0, tile_width, tile_height)
+                    ctx.drawImage(image, x, y, tile_width, tile_height, 0, 0, tile_width, tile_height)
+
+                    try {
+                        var tiled_image = await new Promise((resolve, reject) => {
+                            var img = new Image();
+                            img.crossOrigin = 'anonymous'
+        
+                            img.onload = () => {
+                                resolve(img)
+                            }
+                            img.onerror = (err) => {
+                                reject(err)
+                            }
+        
+                            img.src = canvas.toDataURL("image/png")
+                        })
+                        this.images.push(tiled_image)
+                    }
+                    catch(err) {
+                        console.log(err)
+                    }
+                }
+            }
+        } else {
+            // 画像の縦・横
+            this.image_width = image.width
+            this.image_height = image.height
+
+            this.col_pts = [0]
+            this.row_pts = [0]
+
+            this.images.push(image)
+        }
+    }
+
     // 推論実行
     // image: HTMLimageElement
     async predict(image) {
-
-        // 画像の縦・横
-        this.image_width = image.width
-        this.image_height = image.height
 
         // モデル読み込み
         if (this.model == null) {
@@ -43,22 +134,33 @@ export class AIModelUtil {
           
         let [modelWidth, modelHeight] = this.model.inputs[0].shape.slice(1, 3)
 
-        // tensoflowの形式に変換
-        const input = tf.tidy(() => {
-            return tf.image.resizeBilinear(tf.browser.fromPixels(image), [modelWidth, modelHeight])
-            .div(255.0).expandDims(0);
-        })
+        await this.tilingImage(image)
 
-        // 推論実行
-        this.model.executeAsync(input).then(res => {
-            this.drawResult(res)
-        }) 
+        // イメージ数分、推論を実行
+        // タイリング処理が有効の場合、その分繰り返し推論を実行
+        for (let index=0; index<this.images.length; index++) {
 
+            var tmp_image = this.images[index]
+
+            // tensoflowの形式に変換
+            const input = tf.tidy(() => {
+                return tf.image.resizeBilinear(tf.browser.fromPixels(tmp_image), [modelWidth, modelHeight])
+                .div(255.0).expandDims(0);
+            })
+
+            // 推論実行
+            var res = await this.model.executeAsync(input)
+
+            var x_index = index % this.col_pts.length
+            var y_index = Math.floor(index/this.col_pts.length)
+            this.drawResult(res, this.col_pts[x_index], this.row_pts[y_index])
+
+        }
     }
 
     // 認識結果を描画
-    drawResult(res) {
-        console.log(res)
+    drawResult(res, offset_x, offset_y) {
+        console.log(res, offset_x, offset_y)
 
         // Font options.
         //const font = "16px sans-serif"
@@ -76,10 +178,10 @@ export class AIModelUtil {
         var i
         for (i = 0; i < valid_detections_data; ++i) {
             let [x1, y1, x2, y2] = boxes_data.slice(i * 4, (i + 1) * 4)
-            x1 *= this.image_width
-            x2 *= this.image_width
-            y1 *= this.image_height
-            y2 *= this.image_height
+            x1 = x1 * this.image_width + offset_x
+            x2 = x2 * this.image_width + offset_x
+            y1 = y1 * this.image_height + offset_y
+            y2 = y2 * this.image_height + offset_y
             const width = x2 - x1
             const height = y2 - y1
             const label = classes_data[i] /*this.model.classes[classes_data[i]]*/
@@ -102,8 +204,8 @@ export class AIModelUtil {
         /*
         for (i = 0; i < valid_detections_data; ++i){
             let [x1, y1, , ] = boxes_data.slice(i * 4, (i + 1) * 4);
-            x1 *= this.image_width;
-            y1 *= this.image_height;
+            x1 = x1 * this.image_width + offset_x
+            y1 = y1 * this.image_height + offset_y
             const label = names[classes_data[i]];
             const score = scores_data[i].toFixed(2);
 
