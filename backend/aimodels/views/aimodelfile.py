@@ -42,7 +42,7 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
     # 新規追加
     # Create New data
     def perform_create(self, serializer):
-        serializer.save(is_active=True, created_by=self.request.user, created_at=timezone.now())
+        serializer.save(created_by=self.request.user, created_at=timezone.now())
 
     # 部分更新を有功にする
     # Enable partial update

@@ -95,6 +95,10 @@ export default {
         // イメージ設定
         setImages(images){
             this.images = images
+
+            // 既存の要素を削除
+            this.layer.removeChildren()
+
             // 図面イメージ描画
             this.drawImage(0)
         },
@@ -195,7 +199,18 @@ export default {
         // execute prediction
         async execute_prediction() {
             this.predicting = true
+
             await this.aimodelUtil.predict(this.targetImage)
+            
+            // トランスフォーマー生成
+            this.tr = new Konva.Transformer({
+                rotateEnabled: false,   // 回転無効
+                nodes: [],              // node初期化
+                keepRatio: false,       // 縦横比固定無効
+            });
+
+            this.layer.add(this.tr)
+
             this.predicting = false
         }
     }
