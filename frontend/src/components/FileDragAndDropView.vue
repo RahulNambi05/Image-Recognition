@@ -40,7 +40,7 @@
             <v-card
                 :loading=isPdfPageRendering>
                 <v-card-title>
-                    {{ $t('common.pdf_preview') }}
+                    {{ $t('common.file_preview') }}
                 </v-card-title>
                 <v-divider></v-divider>
                 <v-tabs v-model="tabs" show-arrows>
@@ -161,7 +161,7 @@
             <v-card
                 :loading=isFullScreenRendering>
                 <v-card-title>
-                    {{ $t('common.pdf_preview') }}
+                    {{ $t('common.file_preview') }}
                 </v-card-title>
                 <v-divider></v-divider>
                 
