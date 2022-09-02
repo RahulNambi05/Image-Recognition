@@ -171,6 +171,7 @@ export default {
                 // update to latest selected ai model
                 var res = await this.$store.dispatch('reloadSelectedAiModel', this.aimodel.id)
                 this.$refs.snackView.showSuccess(this.$t('common.success_update'))
+                this.$refs.predictView.initAIModelUtil()
                 console.log(res)
             } catch (err) {
                 console.log(err)

@@ -39,7 +39,7 @@ export default {
         uploaded: "アップロード済み",
         color: "色",
         execute_prediction: "推論実行",
-        pdf_preview: "PDFプレビュー",
+        file_preview: "ファイルプレビュー",
         page: "ページ",
         selected: "選択済み",
         not_selected: "未選択",

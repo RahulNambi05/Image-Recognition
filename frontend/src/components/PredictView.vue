@@ -88,9 +88,12 @@ export default {
             this.stage.add(this.layer)
 
             // aimodel util生成
-            if (this.aimodelUtil == null) {
-                this.aimodelUtil = new AIModelUtil(this.aimodel, this.layer)
-            }
+            this.initAIModelUtil()
+
+        },
+        // aimodel util生成
+        initAIModelUtil() {
+            this.aimodelUtil = new AIModelUtil(this.aimodel, this.layer)
         },
         // イメージ設定
         setImages(images){
