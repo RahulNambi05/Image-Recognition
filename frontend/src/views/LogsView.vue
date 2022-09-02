@@ -143,7 +143,7 @@ export default {
             return dateTimeFormatString(date);
         },
         pageCheck() {
-            if(this.page_count < this.page) {
+            if(0 < this.page_count && this.page_count < this.page) {
                 this.page = this.page_count;
             }
         }

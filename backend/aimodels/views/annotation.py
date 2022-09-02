@@ -3,6 +3,7 @@ from ..serializers.annotation import AnnotationSerializer
 from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
+from .log import LogViewSet
 
 # Annotation list
 # アノテーション一覧
@@ -17,6 +18,7 @@ class AnnotationViewSet(viewsets.ModelViewSet):
     queryset = Annotation.objects.filter(deleted_at__isnull=True).order_by('-created_at')
     serializer_class = AnnotationSerializer
     permission_classes = [permissions.IsAuthenticated]
+    log_function_name = "アノテーション"
 
     def get_queryset(self):
         queryset = super(AnnotationViewSet, self).get_queryset()
@@ -45,6 +47,8 @@ class AnnotationViewSet(viewsets.ModelViewSet):
     # Create New data
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user, created_at=timezone.now())
+        detail = self.createLogDetailString({"ai_model_name":serializer.instance.ai_model.name, "file_name":self.request.data["file_name"]})
+        LogViewSet.add_log(self.request, type=1, function=self.log_function_name, detail=detail)
 
     # 部分更新を有功にする
     # Enable partial update
@@ -56,6 +60,8 @@ class AnnotationViewSet(viewsets.ModelViewSet):
     # Update data
     def perform_update(self, serializer):
         serializer.save(updated_by=self.request.user, updated_at=timezone.now())
+        detail = self.createLogDetailString({"ai_model_name":serializer.instance.ai_model.name, "file_name":serializer.instance.file_name})
+        LogViewSet.add_log(self.request, type=2, function=self.log_function_name, detail=detail)
 
     def perform_destroy(self, instance):
         # 契約が異なる場合は、405エラー
@@ -67,3 +73,8 @@ class AnnotationViewSet(viewsets.ModelViewSet):
         instance.deleted_by = self.request.user
         instance.deleted_at = timezone.now()
         instance.save()
+        detail = self.createLogDetailString({"ai_model_name":instance.ai_model.name, "file_name":instance.file_name})
+        LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=detail)
+
+    def createLogDetailString(self, data):
+        return data['ai_model_name'] + ":"  + data['file_name']

@@ -55,7 +55,7 @@ class LogViewSet(viewsets.ModelViewSet):
     def add_log(request, type, function, detail):
         company_name = ""
         if(request.user.contract):
-            company_name = request.user.company_name
+            company_name = request.user.contract.company_name
         else:
             company_name = "システムズナカシマ"
         name = request.user.last_name + ' ' + request.user.first_name

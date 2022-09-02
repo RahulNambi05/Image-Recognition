@@ -21,7 +21,7 @@ class UserViewSet(viewsets.ModelViewSet):
     queryset = CustomUser.objects.filter(is_active=True).order_by('-date_joined')
     serializer_class = UserSerializer
     permission_classes = [permissions.IsAuthenticated]
-    function_name = '利用者'
+    log_function_name = '利用者'
 
     def get_queryset(self):
         queryset = super(UserViewSet, self).get_queryset()
@@ -51,7 +51,8 @@ class UserViewSet(viewsets.ModelViewSet):
     # Create New data
     def perform_create(self, serializer):
         serializer.save()
-        LogViewSet.add_log(self.request, type=1, function=self.function_name, detail=self.request.data['last_name'] + '' + self.request.data['first_name'])
+        detail = self.createLogDetailString(self.request.data)
+        LogViewSet.add_log(self.request, type=1, function=self.log_function_name, detail=detail)
 
     # 部分更新を有功にする
     # Enable partial update
@@ -63,13 +64,18 @@ class UserViewSet(viewsets.ModelViewSet):
     # Update data
     def perform_update(self, serializer):
         serializer.save()
-        LogViewSet.add_log(self.request, type=2, function=self.function_name, detail=self.request.data['last_name'] + '' + self.request.data['first_name'])
+        detail = self.createLogDetailString(self.request.data)
+        LogViewSet.add_log(self.request, type=2, function=self.log_function_name, detail=detail)
 
     # 削除処理
     # Delete data
     def perform_destroy(self, instance):
         instance.delete()
-        LogViewSet.add_log(self.request, type=3, function=self.function_name, detail=instance.last_name + '' + instance.first_name)
+        detail = self.createLogDetailString({"last_name":instance.last_name, "first_name":instance.first_name})
+        LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=detail)
+
+    def createLogDetailString(self, data):
+        return data["last_name"] + " " + data["first_name"]
 
 # Group list
 # グループ一覧
