@@ -84,15 +84,7 @@ export default {
             predictions_count: state => state.prediction.predictions.count,
         }),
         page_count: function() {
-            // Django の settings.pyのREST_FRAMEWORK / PAGE_SIZEと同じ値にする
-            // should equal to django settings.py REST_FRAMEWORK / PAGE_SIZE
-            const count_per_page = 10
-
-            var page = parseInt(this.predictions_count / count_per_page)
-            if (this.predictions_count % count_per_page) {
-                page = page + 1
-            }
-            return page
+            return this.$Utils.calcPageCount(this.predictions_count);
         }
     },
     data() {

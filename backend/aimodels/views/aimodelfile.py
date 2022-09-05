@@ -3,6 +3,7 @@ from ..serializers.aimodelfile import AiModelFileSerializer
 from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
+from .log import LogViewSet
 
 # AI model file list
 # AIモデルファイル一覧
@@ -17,6 +18,7 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
     queryset = AiModelFile.objects.filter(deleted_at__isnull=True).order_by('-created_at')
     serializer_class = AiModelFileSerializer
     permission_classes = [permissions.IsAuthenticated]
+    log_function_name = 'モデルファイル'
 
     def get_queryset(self):
         queryset = super(AiModelFileViewSet, self).get_queryset()
@@ -43,6 +45,7 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
     # Create New data
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user, created_at=timezone.now())
+        LogViewSet.add_log(self.request, type=1, function=self.log_function_name, detail=self.request.data['file_name'])
 
     # 部分更新を有功にする
     # Enable partial update
@@ -54,6 +57,7 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
     # Update data
     def perform_update(self, serializer):
         serializer.save(updated_by=self.request.user, updated_at=timezone.now())
+        LogViewSet.add_log(self.request, type=2, function=self.log_function_name, detail=serializer.instance.file_name)
 
     def perform_destroy(self, instance):
         # 契約が異なる場合は、405エラー
@@ -65,3 +69,4 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
         instance.deleted_by = self.request.user
         instance.deleted_at = timezone.now()
         instance.save()
+        LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=instance.file_name)

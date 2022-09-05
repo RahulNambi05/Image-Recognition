@@ -3,6 +3,7 @@ from ..serializers.prediction import PredictionSerializer
 from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
+from .log import LogViewSet
 
 # Prediction list
 # 推論一覧
@@ -17,6 +18,7 @@ class PredictionViewSet(viewsets.ModelViewSet):
     queryset = Prediction.objects.filter(deleted_at__isnull=True).order_by('-created_at')
     serializer_class = PredictionSerializer
     permission_classes = [permissions.IsAuthenticated]
+    log_function_name = '推論'
 
     def get_queryset(self):
         queryset = super(PredictionViewSet, self).get_queryset()
@@ -65,3 +67,8 @@ class PredictionViewSet(viewsets.ModelViewSet):
         instance.deleted_by = self.request.user
         instance.deleted_at = timezone.now()
         instance.save()
+        detail = self.createLogDetailString({"ai_model_name":instance.ai_model.name,"file_name":instance.file_name, "created_at":instance.created_at})
+        LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=detail)
+
+    def createLogDetailString(self, data):
+        return data['ai_model_name'] + ":" + data['created_at'] + " "  + data['file_name']

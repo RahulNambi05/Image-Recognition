@@ -19,7 +19,7 @@ class ContractViewSet(viewsets.ModelViewSet):
     queryset = Contract.objects.filter(deleted_at__isnull=True, is_active=True).order_by('-created_at')
     serializer_class = ContractSerializer
     permission_classes = [permissions.IsAuthenticated]
-    function_name = '契約'
+    log_function_name = '契約'
 
     def get_queryset(self):
         queryset = super(ContractViewSet, self).get_queryset()
@@ -50,7 +50,7 @@ class ContractViewSet(viewsets.ModelViewSet):
             raise PermissionDenied()
 
         serializer.save(created_by=self.request.user, created_at=timezone.now())
-        LogViewSet.add_log(self.request, type=1, function=self.function_name, detail=self.request.data['company_name'])
+        LogViewSet.add_log(self.request, type=1, function=self.log_function_name, detail=self.request.data['company_name'])
 
     # 部分更新を有功にする
     # Enable partial update
@@ -67,7 +67,7 @@ class ContractViewSet(viewsets.ModelViewSet):
             raise PermissionDenied()
 
         serializer.save(updated_by=self.request.user, updated_at=timezone.now())
-        LogViewSet.add_log(self.request, type=2, function=self.function_name, detail=self.request.data['company_name'])
+        LogViewSet.add_log(self.request, type=2, function=self.log_function_name, detail=self.request.data['company_name'])
 
     def perform_destroy(self, instance):
         # 契約が異なる場合は、405エラー
@@ -79,4 +79,4 @@ class ContractViewSet(viewsets.ModelViewSet):
         instance.deleted_by = self.request.user
         instance.deleted_at = timezone.now()
         instance.save()
-        LogViewSet.add_log(self.request, type=3, function=self.function_name, detail=instance.company_name)
+        LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=instance.company_name)

@@ -1,4 +1,3 @@
-from os import sched_setscheduler
 from rest_framework import serializers
 from ..models.classpair import ClassPair
 from ..models.aimodelclass import AiModelClass

@@ -31,11 +31,10 @@ const mutations = {
                 // 要素削除
                 // delete object
                 copied.splice(index, 1)
-                state.logs.count -= 1
             }
           });
         state.logs.results = copied
-
+        state.logs.count -= log_ids.length
     },
 }
 

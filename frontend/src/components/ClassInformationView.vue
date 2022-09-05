@@ -268,6 +268,7 @@ export default {
         showDialog(show) {
             this.tabs = 0
             this.aimodel_class.ai_model = this.aimodel.id
+            this.aimodel_class.ai_model_name = this.aimodel.name
             this.is_show = show
         },
         // 編集用AIモデルクラス情報設定
