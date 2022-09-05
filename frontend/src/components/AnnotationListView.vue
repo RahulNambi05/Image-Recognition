@@ -167,15 +167,7 @@ export default {
             selected_aimodel: state => state.aimodel.selected_aimodel,
         }),
         page_count: function() {
-            // Django の settings.pyのREST_FRAMEWORK / PAGE_SIZEと同じ値にする
-            // should equal to django settings.py REST_FRAMEWORK / PAGE_SIZE
-            const count_per_page = 10
-
-            var page = parseInt(this.annotations_count / count_per_page)
-            if (this.annotations_count % count_per_page) {
-                page = page + 1
-            }
-            return page
+            return this.$Utils.calcPageCount(this.annotations_count);
         }
     },
     data() {
