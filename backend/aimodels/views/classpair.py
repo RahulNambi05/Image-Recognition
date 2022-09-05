@@ -38,6 +38,13 @@ class ClassPaisrViewSet(viewsets.ModelViewSet):
                     raise NotFound()
 
                 queryset = queryset.filter(main_class__ai_model__id=model_id, main_class__ai_model__contract__id=self.request.user.contract.id)
+        else:
+            # スーパーユーザーの場合は、契約情報を無視する
+            # if superuser, ignore contract
+            model_id = self.request.query_params.get('model_id')
+            if not model_id:
+                raise NotFound()
+            queryset = queryset.filter(main_class__ai_model__id=model_id)
 
         return queryset
 

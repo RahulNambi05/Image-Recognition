@@ -40,6 +40,13 @@ class AnnotationViewSet(viewsets.ModelViewSet):
                     raise NotFound()
 
                 queryset = queryset.filter(ai_model__id=model_id, ai_model__contract__id=self.request.user.contract.id)
+        else:
+            # スーパーユーザーの場合は、契約情報を無視する
+            # if superuser, ignore contract
+            model_id = self.request.query_params.get('model_id')
+            if not model_id:
+                raise NotFound()
+            queryset = queryset.filter(ai_model__id=model_id)
 
         return queryset
 
