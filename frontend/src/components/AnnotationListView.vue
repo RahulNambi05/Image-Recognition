@@ -56,7 +56,7 @@
                 v-for="annotation in annotations"
                 :key="annotation.id"
                 @click="onSelectAnnotationCard(annotation)"
-                v-show="!only_no_uploaded || only_no_uploaded && annotation.rf_uploaded"
+                v-show="!only_no_uploaded || (only_no_uploaded && !annotation.rf_uploaded)"
                 >
                     <v-img
                         height="200"
@@ -68,7 +68,7 @@
                         <v-chip
                             color="success"
                             label
-                            v-show="!annotation.rf_uploaded"
+                            v-show="annotation.rf_uploaded"
                             >
                             <v-icon left>
                                 mdi-check-circle-outline
