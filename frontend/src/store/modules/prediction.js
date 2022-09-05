@@ -98,7 +98,20 @@ const actions = {
         return new Promise((resolve, reject) => {
             const url = `/api/predictions/`
 
-            axios.post(url, data)
+            let config = {
+                headers: {
+                    'content-type': 'multipart/form-data'
+                }
+            }
+
+            // formデータ生成
+            const formData = new FormData()
+            formData.append('file_name', data.file_name)
+            formData.append('prediction', data.prediction)
+            formData.append('ai_model', data.ai_model)
+            formData.append('image', data.image, 'prediction.png')
+
+            axios.post(url, formData, config)
                 .then(res => {
                     resolve(res)
                 })
@@ -115,7 +128,20 @@ const actions = {
         return new Promise((resolve, reject) => {
             const url = `/api/predictions/${prediction_id}/`
 
-            axios.put(url, data)
+            let config = {
+                headers: {
+                    'content-type': 'multipart/form-data'
+                }
+            }
+
+            // formデータ生成
+            const formData = new FormData()
+            formData.append('file_name', data.file_name)
+            formData.append('prediction', data.prediction)
+            formData.append('ai_model', data.ai_model)
+            formData.append('image', data.image, 'prediction.png')
+
+            axios.put(url, formData, config)
                 .then(res => {
                     resolve(res)
                 })

@@ -108,7 +108,20 @@ const actions = {
         return new Promise((resolve, reject) => {
             const url = `/api/annotations/`
 
-            axios.post(url, data)
+            let config = {
+                headers: {
+                    'content-type': 'multipart/form-data'
+                }
+            }
+
+            // formデータ生成
+            const formData = new FormData()
+            formData.append('file_name', data.file_name)
+            formData.append('annotation', data.annotation)
+            formData.append('ai_model', data.ai_model)
+            formData.append('image', data.image, 'annotation.png')
+
+            axios.post(url, formData, config)
                 .then(res => {
                     resolve(res)
                 })
@@ -125,7 +138,20 @@ const actions = {
         return new Promise((resolve, reject) => {
             const url = `/api/annotations/${annotation_id}/`
 
-            axios.put(url, data)
+            let config = {
+                headers: {
+                    'content-type': 'multipart/form-data'
+                }
+            }
+
+            // formデータ生成
+            const formData = new FormData()
+            formData.append('file_name', data.file_name)
+            formData.append('annotation', data.annotation)
+            formData.append('ai_model', data.ai_model)
+            formData.append('image', data.image, 'annotation.png')
+
+            axios.put(url, formData, config)
                 .then(res => {
                     resolve(res)
                 })

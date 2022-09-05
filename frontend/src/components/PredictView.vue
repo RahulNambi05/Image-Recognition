@@ -116,7 +116,7 @@ export default {
                 }
 
                 // バウンディングボックスが選択されていなければ処理終了
-                if (!e.target.hasName('rect')) {
+                if (!e.target.hasName('bbox')) {
                     return;
                 }
 
@@ -204,6 +204,8 @@ export default {
             this.predicting = true
 
             await this.aimodelUtil.predict(this.targetImage)
+
+            this.aimodelUtil.createPrediction(this.tabs)
             
             // トランスフォーマー生成
             this.tr = new Konva.Transformer({

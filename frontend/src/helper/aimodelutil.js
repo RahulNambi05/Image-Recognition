@@ -1,3 +1,4 @@
+import store from '../store'
 import Konva from 'konva'
 import * as tf from '@tensorflow/tfjs';
 import { loadGraphModel } from '@tensorflow/tfjs-converter';
@@ -13,9 +14,13 @@ export class AIModelUtil {
         this.image_width = 0
         this.image_height = 0
 
-        this.images = []
+        this.image = null
+        this.images = []    // 分割したイメージ
         this.col_pts = []
         this.row_pts = []
+
+        this.predictions = {}
+        this.annotations = {}
     }
 
     // モデルファイル取得
@@ -56,6 +61,7 @@ export class AIModelUtil {
 
     // モデルの設定により画像をタイル状に分割する
     async tilingImage(image) {
+        this.image = image
         this.images = []
 
         // モデルの画像タイル処理が有効
@@ -222,7 +228,7 @@ export class AIModelUtil {
         console.log(label + " " + score)
 
         var rect = new Konva.Rect({
-            name: 'rect',
+            name: 'bbox',
             x: x,
             y: y,
             width: width,
@@ -232,7 +238,65 @@ export class AIModelUtil {
             draggable: true
         })
 
+        // 追加の属性付加
+        rect.setAttrs({
+            label: label,
+            score: score
+        })
+
         // add the shape to the layer
         this.layer.add(rect)
+    }
+
+    // 推論結果をサーバーに送信する
+    async createPrediction(page) {
+
+        // バウンディングボックスを取得
+        var bboxs = this.layer.getChildren(function(node){
+            return node.hasName('bbox');
+        });
+
+        var preds = []
+        for (var index=0; index<bboxs.length; index++) {
+            preds.push(bboxs[index].getAttrs())
+        }
+
+        this.predictions[page] = preds
+
+        var data = {
+            file_name: 'テスト',
+            prediction: JSON.stringify(preds),
+            ai_model: this.aimodel.id,
+            image: this.imageToBlob(this.image, 'image/png')
+        }
+
+        try {
+            var res = await store.dispatch('createPrediction', data)
+            console.log(res)
+        } catch(err) {
+            console.log(err)
+        }
+    }
+
+    // HtmlImageElementをBlobに変換
+    imageToBlob(img, mime_type) {
+        // キャンバス作成
+        var canvas = document.createElement('canvas');
+        canvas.width  = img.width;
+        canvas.height = img.height;
+
+        // 画像描画
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        // Base64
+        var base64data = canvas.toDataURL(mime_type)
+        var bin = window.atob(base64data.split(",")[1])
+        var buffer = new Uint8Array(bin.length)
+        for (let i = 0; i < bin.length; i++) {
+            buffer[i] = bin.charCodeAt(i);
+        }
+
+        return new Blob([buffer.buffer], {type: "image/png"})
     }
 }
