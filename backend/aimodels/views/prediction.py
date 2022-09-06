@@ -86,4 +86,5 @@ class PredictionViewSet(viewsets.ModelViewSet):
         LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=detail)
 
     def createLogDetailString(self, data):
-        return data['ai_model_name'] + ":" + data['created_at'] + " "  + data['file_name']
+        time = data['created_at'].strftime('%Y/%m/%d %H:%M:%S')
+        return data['ai_model_name'] + ":" + time + " "  + data['file_name']
