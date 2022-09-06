@@ -5,8 +5,10 @@
         <v-navigation-drawer app v-model="drawer" clipped>
             <v-list>
                 <v-subheader>
-                    <v-row align="center">
+                    <v-row class="pl-4" align="center">
+                        <div style="font-weight: bold;">
                             {{ aimodel.name }}
+                        </div> 
                         <v-spacer></v-spacer>
                         <v-btn
                             icon
