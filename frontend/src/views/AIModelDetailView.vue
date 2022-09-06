@@ -2,90 +2,83 @@
     <div>
         <!-- ヘッダー header -->
         <HeaderView></HeaderView>
+        <v-navigation-drawer app v-model="drawer" clipped>
+            <v-list>
+                <v-subheader>
+                    <v-row align="center">
+                            {{ aimodel.name }}
+                        <v-spacer></v-spacer>
+                        <v-btn
+                            icon
+                            @click="onClickAiModelSettingButton">
+                            <v-icon>
+                                mdi-cog
+                            </v-icon>
+                        </v-btn>
+                    </v-row>
+                </v-subheader>
+                <v-divider></v-divider>
+                <v-list-item-group
+                    v-model="active_status"
+                    color="primary"
+                    mandatory
+                    >
+                    <v-list-item
+                        v-for="(menu, i) in menus"
+                        :key="i"
+                        link
+                        >
+                        <v-list-item-icon>
+                            <v-icon v-text="menu.icon"></v-icon>
+                        </v-list-item-icon>
+                        <v-list-item-content>
+                            <v-list-item-title>
+                                {{ menu.text }}
+                            </v-list-item-title>
+                        </v-list-item-content>
+                    </v-list-item>
+                </v-list-item-group>
+            </v-list>
+        </v-navigation-drawer>
         <!-- メイン main -->
         <v-main>
             <v-container class="px-16" fluid>
-                <v-row>
-                    <v-col cols="2">
-                        <v-sheet elevation="2" min-height="85vh" rounded="lg"  class="pa-2">
-                            <v-list>
-                                <v-subheader>
-                                    <v-row align="center">
-                                         {{ aimodel.name }}
-                                        <v-spacer></v-spacer>
-                                        <v-btn
-                                            icon
-                                            @click="onClickAiModelSettingButton">
-                                            <v-icon>
-                                                mdi-cog
-                                            </v-icon>
-                                        </v-btn>
-                                    </v-row>
-                                </v-subheader>
-                                <v-divider></v-divider>
-                                <v-list-item-group
-                                    v-model="active_status"
-                                    color="primary"
-                                    mandatory
-                                    >
-                                    <v-list-item
-                                        v-for="(menu, i) in menus"
-                                        :key="i"
-                                        link
-                                        >
-                                        <v-list-item-icon>
-                                            <v-icon v-text="menu.icon"></v-icon>
-                                        </v-list-item-icon>
-                                        <v-list-item-content>
-                                            <v-list-item-title>
-                                                {{ menu.text }}
-                                            </v-list-item-title>
-                                        </v-list-item-content>
-                                    </v-list-item>
-                                </v-list-item-group>
-                            </v-list>
-                        </v-sheet>
-                    </v-col>
 
-                    <v-col cols="10">
-                        <v-sheet elevation="2" min-height="85vh" rounded="lg">
-                            <v-container class="d-flex justify-center" fluid>
+                <v-sheet elevation="2" min-height="85vh" rounded="lg">
+                    <v-container class="d-flex justify-center" fluid>
 
-                                <!-- ファイルドラッグ&ドロップ  -->
-                                <FileDragAndDropView v-show="active_status==status.FILE_DRAG_AND_DROP"
-                                    ref="fileDragAndDropView"
-                                    @onSelectedFiles="onSelectedFiles"
-                                />
+                        <!-- ファイルドラッグ&ドロップ  -->
+                        <FileDragAndDropView v-show="active_status==status.FILE_DRAG_AND_DROP"
+                            ref="fileDragAndDropView"
+                            @onSelectedFiles="onSelectedFiles"
+                        />
 
-                                <!-- 推論 predict -->
-                                <PredictView v-show="active_status==status.PREDICT"
-                                    ref="predictView"
-                                    />
+                        <!-- 推論 predict -->
+                        <PredictView v-show="active_status==status.PREDICT"
+                            ref="predictView"
+                            />
 
-                                <!-- アノテーション annotatin list-->
-                                <PredictionListView v-show="active_status==status.HISTORY_LIST"
-                                    ref="predictionListView"
-                                    @onSelectedPrediction="onSelectedPrediction"
-                                    
-                                />
+                        <!-- アノテーション annotatin list-->
+                        <PredictionListView v-show="active_status==status.HISTORY_LIST"
+                            ref="predictionListView"
+                            @onSelectedPrediction="onSelectedPrediction"
+                            
+                        />
 
-                                <!-- アノテーション annotatin list-->
-                                <AnnotationListView v-show="active_status==status.ANNOTATION_LIST"
-                                    ref="annotationListView"
-                                    @onSelectedAnnotation="onSelectedAnnotation"
-                                />
+                        <!-- アノテーション annotatin list-->
+                        <AnnotationListView v-show="active_status==status.ANNOTATION_LIST"
+                            ref="annotationListView"
+                            @onSelectedAnnotation="onSelectedAnnotation"
+                        />
 
-                                <!-- クラス一覧 class list -->
-                                <ClassListView v-show="active_status==status.CLASS_LIST"
-                                    ref="classListView"
-                                />
+                        <!-- クラス一覧 class list -->
+                        <ClassListView v-show="active_status==status.CLASS_LIST"
+                            ref="classListView"
+                        />
 
-                            </v-container>
+                    </v-container>
 
-                        </v-sheet>
-
-                    </v-col>
-                </v-row>
+                </v-sheet>
             </v-container>
 
             <!-- AI Model information view-->
