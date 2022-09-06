@@ -1,5 +1,6 @@
 import axios from "axios"
 import _ from "lodash"
+import utils from "../../helper/utils"
 
 const state = {
     // AIモデル一覧
@@ -230,9 +231,10 @@ const actions = {
 
     // AIモデル一覧取得
     // get ai model list
-    fetchAiModels: ({commit}) => {
+    fetchAiModels: ({commit}, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/aimodels/`
+            let url = `/api/aimodels/`
+            url += utils.createQueryParam(data)
 
             axios.get(url)
                 .then(res => {

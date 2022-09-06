@@ -29,6 +29,9 @@ export default {
     createQueryParam : function(param) {
         let query  = '';
         let paramCount = 0;
+        if(param === void 0) {
+            return query;
+        }
         if( Object.keys(param).length == 0) {
             return query;
         }
