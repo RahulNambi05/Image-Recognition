@@ -95,7 +95,7 @@ export default {
         },
         // aimodel util生成
         initAIModelUtil() {
-            this.aimodelUtil = new AIModelUtil(this.aimodel, this.layer)
+            this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer)
         },
         // イメージ設定
         async setImages(images, file_names){
@@ -161,7 +161,7 @@ export default {
                 
                 var id = nodes[i].getAttr('id').split('-')[1]
                 var label = this.stage.find("#label-"+id)[0]
-                
+
                 if (typeof label !== "undefined") {
                     label.x(nodes[i].x())
                     label.y(nodes[i].y()-28)

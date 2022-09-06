@@ -6,8 +6,9 @@ import { loadGraphModel } from '@tensorflow/tfjs-converter';
 export class AIModelUtil {
 
     // コンストラクタ
-    constructor(aimodel, layer) {
+    constructor(aimodel, stage, layer) {
         this.aimodel = aimodel
+        this.stage = stage
         this.layer = layer
         this.model = null
 
@@ -264,6 +265,22 @@ export class AIModelUtil {
             id: 'bbox-'+index,
             label: label,
             score: score
+        })
+
+        rect.on('dragstart', () => {
+            var label = this.stage.find("#label-"+index)[0]
+            if (typeof label !== "undefined") {
+                label.hide()
+            }
+        })
+
+        rect.on('dragend', () => {
+            var label = this.stage.find("#label-"+index)[0]
+            if (typeof label !== "undefined") {
+                label.x(rect.x())
+                label.y(rect.y()-28)
+                label.show()
+            }
         })
 
         // add the shape to the layer
