@@ -70,7 +70,7 @@
                     class="ma-2 justify-space-between"
                     v-for="prediction in predictions"
                     :key="prediction.id"
-                    @click="onSelectPrediction"
+                    @click="onSelectPrediction(prediction)"
                     >
                     <v-img
                         height="200"
