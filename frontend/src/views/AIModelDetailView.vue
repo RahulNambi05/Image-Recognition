@@ -47,7 +47,7 @@
                         </v-sheet>
                     </v-col>
 
-                    <v-col>
+                    <v-col cols="10">
                         <v-sheet elevation="2" min-height="85vh" rounded="lg">
                             <v-container class="d-flex justify-center" fluid>
 
@@ -65,11 +65,14 @@
                                 <!-- アノテーション annotatin list-->
                                 <PredictionListView v-show="active_status==status.HISTORY_LIST"
                                     ref="predictionListView"
+                                    @onSelectedPrediction="onSelectedPrediction"
+                                    
                                 />
 
                                 <!-- アノテーション annotatin list-->
                                 <AnnotationListView v-show="active_status==status.ANNOTATION_LIST"
                                     ref="annotationListView"
+                                    @onSelectedAnnotation="onSelectedAnnotation"
                                 />
 
                                 <!-- クラス一覧 class list -->
@@ -151,8 +154,18 @@ export default {
         }
     },
     mounted: function () {
-        //if (typeof this.$route.params['id'] !== "undefined") {
-        //}
+        // 推論の選択
+        if (typeof this.$route.params['prediction'] !== "undefined") {
+            var prediction = this.$route.params['prediction']
+
+            this.onSelectedPrediction(prediction)
+        }
+        // アノテーションデータの選択
+        else if (typeof this.$route.params['annotation'] !== "undefined") {
+            var annotation = this.$route.params['annotation']
+
+            this.onSelectedAnnotation(annotation)
+        }
     },
     methods: {
 
@@ -164,7 +177,30 @@ export default {
             this.$refs.aiModelDialog.setEditAiModel(edit_aimodel)
             this.$refs.aiModelDialog.showDialog(true)
         },
+        // 推論結果の選択
+        onSelectedPrediction(prediction) {
+            this.active_status = this.status.PREDICT
 
+            this.images = []
+            this.file_names = []
+
+            this.images.push(prediction.image)
+            this.file_names.push(prediction.file_name)
+
+            this.$refs.predictView.setPrediction(prediction)
+        },
+        // アノテーションの選択
+        onSelectedAnnotation(annotation) {
+            this.active_status = this.status.PREDICT
+
+            this.images = []
+            this.file_names = []
+
+            this.images.push(annotation.image)
+            this.file_names.push(annotation.file_name)
+
+            this.$refs.predictView.setAnnotation(annotation)
+        },
         // AIモデル編集ダイアログ 更新成功
         async onSuccessUpdateAiModel() {
             try {

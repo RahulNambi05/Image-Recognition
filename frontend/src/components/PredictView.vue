@@ -97,7 +97,7 @@ export default {
             this.aimodelUtil = new AIModelUtil(this.aimodel, this.layer)
         },
         // イメージ設定
-        setImages(images, file_names){
+        async setImages(images, file_names){
             this.images = images
             this.file_names = file_names
 
@@ -105,8 +105,51 @@ export default {
             this.layer.removeChildren()
 
             // 図面イメージ描画
-            this.drawImage(0)
+            await this.drawImage(0)
         },
+        // 推論情報を設定する
+        async setPrediction(prediction) {
+            
+            this.images = [prediction.image]
+            this.file_names = [prediction.file_name]
+
+            // 既存の要素を削除
+            this.layer.removeChildren()
+
+            // 図面イメージ描画
+            await this.drawImage(0)
+
+            this.predicting = true
+        
+            this.aimodelUtil.drawBoundingBoxes(prediction.prediction)
+
+            // トランスフォーマー追加
+            this.addTransformer()
+
+            this.predicting = false
+        },
+        // アノテーション情報を設定する
+        async setAnnotation(annotation) {
+
+            this.images = [annotation.image]
+            this.file_names = [annotation.file_name]
+            
+            // 既存の要素を削除
+            this.layer.removeChildren()
+
+            // 図面イメージ描画
+            await this.drawImage(0)
+            
+            this.predicting = true
+        
+            this.aimodelUtil.drawBoundingBoxes(annotation.annotation)
+
+            // トランスフォーマー追加
+            this.addTransformer()
+
+            this.predicting = false
+        },
+        // クリックイベント設定
         initClickEvent() {
             // ステージクリック
             this.stage.on('click tap', (e) => {
@@ -174,31 +217,40 @@ export default {
             });
         },
         // タブ選択
-        onTabSelected(i) {
+        async onTabSelected(index) {
             this.layer.removeChildren()
-            this.drawImage(i)
+            await this.drawImage(index)
         },
         // 図面イメージ描画
-        drawImage(i) {
-            this.targetImage = new Image();
-            this.targetImage.crossOrigin = 'anonymous'
+        drawImage(index) {
 
-            this.targetImage.onload = () => {
-                var backgroundImage = new Konva.Image({
-                    name: 'image',
-                    x: 0,
-                    y: 0,
-                    //x: this.stage.width() / 2 - 250,
-                    //y: this.stage.height() / 2 - 250,
-                    //width: 500,
-                    //height: 500,
-                    image: this.targetImage,
-                });
-                this.layer.add(backgroundImage);
-            }
+            return new Promise((resolve, reject) => {
+                this.targetImage = new Image();
+                this.targetImage.crossOrigin = 'anonymous'
 
-            // this.targetImage.src = this.image_url;
-            this.targetImage.src = this.images[i]
+                this.targetImage.onload = () => {
+                    var backgroundImage = new Konva.Image({
+                        name: 'image',
+                        x: 0,
+                        y: 0,
+                        //x: this.stage.width() / 2 - 250,
+                        //y: this.stage.height() / 2 - 250,
+                        //width: 500,
+                        //height: 500,
+                        image: this.targetImage,
+                    });
+                    this.layer.add(backgroundImage);
+
+                    resolve()
+                }
+                this.targetImage.onerror = (err) => {
+                    reject(err)
+                }
+
+                // this.targetImage.src = this.image_url;
+                this.targetImage.src = this.images[index]
+            })
+
         },
         // 推論実行
         // execute prediction
@@ -208,8 +260,15 @@ export default {
             await this.aimodelUtil.predict(this.targetImage)
 
             this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
-            this.aimodelUtil.createCropAnnotation(this.tabs, 100, 100, 416, 416, this.file_names[this.tabs])
+            //this.aimodelUtil.createCropAnnotation(this.tabs, 100, 100, 416, 416, this.file_names[this.tabs])
             
+            // トランスフォーマー追加
+            this.addTransformer()
+
+            this.predicting = false
+        },
+        // トランスフォーマー追加
+        addTransformer() {
             // トランスフォーマー生成
             this.tr = new Konva.Transformer({
                 rotateEnabled: false,   // 回転無効
@@ -218,8 +277,6 @@ export default {
             });
 
             this.layer.add(this.tr)
-
-            this.predicting = false
         }
     }
 
