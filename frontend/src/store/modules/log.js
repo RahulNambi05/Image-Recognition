@@ -1,6 +1,8 @@
 import axios from "axios"
 import dayjs from 'dayjs'
 import 'dayjs/locale/ja';
+import utils from "../../helper/utils"
+
 const state = {
     logs: {},
 }
@@ -48,21 +50,7 @@ const actions = {
     fetchLogs: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             let url = `/api/logs/`
-            let query = '';
-            let symbol = '';
-            if (1 < Object.keys(data).length) {
-                symbol = '&';
-            }
-
-            if ('page' in data) {
-                query = `page=${data.page}`;
-            }
-            if ('search' in data) {
-                if (data.search != '') {
-                    query += symbol + `search=${data.search}`;
-                }
-            }
-            url = `${url}?${query}`;
+            url += utils.createQueryParam(data)
             console.log(url);
             axios.get(url)
                 .then(res => {

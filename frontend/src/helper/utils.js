@@ -16,4 +16,34 @@ export default {
             return ""
         return baseName.slice(pos + 1).toLowerCase()
     },
+
+    // オブジェクトからクエリパラメータを作成する
+    // create query parameter from object
+    /*
+        data = {
+            page: 1,
+            search: "検索文字列",
+        }
+        query: ?page=1&search=検索文字列
+    */
+    createQueryParam : function(param) {
+        let query  = '';
+        let paramCount = 0;
+        if( Object.keys(param).length == 0) {
+            return query;
+        }
+        Object.keys(param).forEach(function(key){
+            if (param[key] != '') {
+                if (paramCount == 0) {
+                    query = `?${key}=${param[key]}`;
+                }
+                else {
+                    query += `&${key}=${param[key]}`;
+                }
+                paramCount += 1;
+            }
+        })
+        console.log(query)
+        return query;
+    }
 }

@@ -1,4 +1,5 @@
 import axios from "axios"
+import utils from "../../helper/utils"
 
 const state = {
     accessToken: '',
@@ -218,21 +219,7 @@ const actions = {
     fetchUsers: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             let url = `/api/users/`
-            let query = '';
-            let symbol = '';
-            if (1 < Object.keys(data).length) {
-                symbol = '&';
-            }
-
-            if ('page' in data) {
-                query = `page=${data.page}`;
-            }
-            if ('search' in data) {
-                if (data.search != '') {
-                    query += symbol + `search=${data.search}`;
-                }
-            }
-            url = `${url}?${query}`;
+            url += utils.createQueryParam(data)
 
             axios.get(url)
                 .then(res => {
@@ -251,18 +238,8 @@ const actions = {
     fetchUsersFromContract: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             let url = `/api/users/`
-            let query = '';
+            url += utils.createQueryParam(data)
 
-            if ('contract_id' in data) {
-                query = `contract_id=${data.contract_id}`;
-            }
-            if ('page' in data) {
-                if (query.length > 0) {
-                    query = query + '&'
-                }
-                query += `page=${data.page}`;
-            }
-            url = `${url}?${query}`;
             axios.get(url)
                 .then(res => {
                     commit('setUsers', res.data)
@@ -363,21 +340,8 @@ const actions = {
     fetchContracts: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             let url = `/api/contracts/`
-            let query = '';
-            let symbol = '';
-            if (1 < Object.keys(data).length) {
-                symbol = '&';
-            }
+            url += utils.createQueryParam(data)
 
-            if ('page' in data) {
-                query = `page=${data.page}`;
-            }
-            if ('search' in data) {
-                if (data.search != '') {
-                    query += symbol + `search=${data.search}`;
-                }
-            }
-            url = `${url}?${query}`;
             axios.get(url)
                 .then(res => {
                     commit('setContracts', res.data)
