@@ -604,30 +604,43 @@ export default {
             }
 
             var images = []
+            var file_names = []
             this.is_loading = true
 
             await new Promise(resolve => setTimeout(resolve, 1000));
 
             for (let i in this.use_pages) {
                 var data = null
+                var pageNumber = this.use_pages[i] // 1始まり
                 
                 try {
                     if (this.isPdfSelected) {
-                        data =  await this.cratePdfPageImage(this.use_pages[i])
+                        data =  await this.cratePdfPageImage(pageNumber)
                     } else {
-                        data =  await this.cratePageImage(this.use_pages[i])
+                        data =  await this.cratePageImage(pageNumber)
                     }
                 } catch(error) {
                     this.$refs.snackView.showError(this.$t('common.failed_to_create_img'))
                 }
 
                 if (data) {
+
+                    // PDFの場合、ページ名のあとに○ページを追加
+                    var file_name = ""
+                    if (this.isPdfSelected) {
+                        file_name = this.files[0].name
+                        file_names.push(file_name + " " + String(pageNumber) + this.$t('common.page'))
+                    } else {
+                        file_name = this.files[pageNumber-1].name
+                        file_names.push(file_name)
+                    }
+                    
                     images.push(data)
                 }
             }
 
             this.is_loading = false
-            this.$emit('onSelectedFiles', images)
+            this.$emit('onSelectedFiles', images, file_names)
             this.resetValue()
         },
         // PDFプレビューダイアログ 閉じる

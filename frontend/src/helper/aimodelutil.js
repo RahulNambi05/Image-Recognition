@@ -249,7 +249,7 @@ export class AIModelUtil {
     }
 
     // 推論結果をサーバーに送信する
-    async createPrediction(page) {
+    async createPrediction(page, file_name) {
 
         // バウンディングボックスを取得
         var bboxs = this.layer.getChildren(function(node){
@@ -258,13 +258,20 @@ export class AIModelUtil {
 
         var preds = []
         for (var index=0; index<bboxs.length; index++) {
-            preds.push(bboxs[index].getAttrs())
+            preds.push({
+                x: bboxs[index].getAttr('x'),
+                y: bboxs[index].getAttr('y'),
+                width: bboxs[index].getAttr('width'),
+                height: bboxs[index].getAttr('height'),
+                label: bboxs[index].getAttr('label'),
+                score: bboxs[index].getAttr('score'),
+            })
         }
 
         this.predictions[page] = preds
 
         var data = {
-            file_name: 'テスト',
+            file_name: file_name,
             prediction: JSON.stringify(preds),
             ai_model: this.aimodel.id,
             image: this.imageToBlob(this.image, 'image/png')
@@ -272,6 +279,104 @@ export class AIModelUtil {
 
         try {
             var res = await store.dispatch('createPrediction', data)
+            console.log(res)
+        } catch(err) {
+            console.log(err)
+        }
+    }
+
+    // アノテーションデータをサーバーに送信する
+    async createAnnotation(page, file_name) {
+
+        // バウンディングボックスを取得
+        var bboxs = this.layer.getChildren(function(node){
+            return node.hasName('bbox');
+        });
+
+        var annos = []
+        for (var index=0; index<bboxs.length; index++) {
+            annos.push({
+                x: bboxs[index].getAttr('x'),
+                y: bboxs[index].getAttr('y'),
+                width: bboxs[index].getAttr('width'),
+                height: bboxs[index].getAttr('height'),
+                label: bboxs[index].getAttr('label'),
+                score: bboxs[index].getAttr('score'),
+            })
+        }
+
+        this.annotations[page] = annos
+        
+        var data = {
+            file_name: file_name,
+            annotation: JSON.stringify(annos),
+            ai_model: this.aimodel.id,
+            image: this.imageToBlob(this.image, 'image/png')
+        }
+
+        try {
+            var res = await store.dispatch('createAnnotation', data)
+            console.log(res)
+        } catch(err) {
+            console.log(err)
+        }
+    }
+
+    // 特定領域アノテーションデータをサーバーに送信する
+    async createCropAnnotation(page, x, y, width, height, file_name) {
+
+        // バウンディングボックスを取得
+        var bboxs = this.layer.getChildren(function(node){
+
+            return node.hasName('bbox');
+        });
+
+        var annos = []
+        // 特定領域にて重なっているバウンディングボックスを
+        // 抽出する
+        for (var index=0; index<bboxs.length; index++) {
+            var attr = bboxs[index].getAttrs()
+
+            var left = Math.max(attr.x, x)
+            var right = Math.min(attr.x+attr.width, x+width)
+            var top = Math.max(attr.y, y)
+            var bottom = Math.min(attr.y+attr.height, y+height)
+
+            var crop_width = right - left
+            var crop_height = bottom - top
+
+            // 重なっていない
+            if (crop_width < 0 || crop_height < 0) {
+                continue
+            }
+
+            // バウンディングボックスの属性更新
+            attr.x = left
+            attr.y = top
+            attr.width = crop_width
+            attr.height = crop_height
+
+            annos.push({
+                x: attr.x,
+                y: attr.y,
+                width: attr.width,
+                height: attr.height,
+                label: attr.label,
+                score: attr.score,
+            })
+        }
+
+        this.annotations[page] = annos
+        
+        var data = {
+            file_name: file_name,
+            annotation: JSON.stringify(annos),
+            ai_model: this.aimodel.id,
+            image: this.cropImageToBlob(this.image, x, y, width, height, 'image/png')
+        }
+
+        try {
+            var res = await store.dispatch('createAnnotation', data)
             console.log(res)
         } catch(err) {
             console.log(err)
@@ -288,6 +393,28 @@ export class AIModelUtil {
         // 画像描画
         var ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0);
+
+        // Base64
+        var base64data = canvas.toDataURL(mime_type)
+        var bin = window.atob(base64data.split(",")[1])
+        var buffer = new Uint8Array(bin.length)
+        for (let i = 0; i < bin.length; i++) {
+            buffer[i] = bin.charCodeAt(i);
+        }
+
+        return new Blob([buffer.buffer], {type: "image/png"})
+    }
+
+    // HtmlImageElementの一部分をBlobに変換
+    cropImageToBlob(img, x, y, width, height, mime_type) {
+        // キャンバス作成
+        var canvas = document.createElement('canvas');
+        canvas.width  = width;
+        canvas.height = height;
+
+        // 画像描画
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, x, y, width, height, 0, 0, width, height);
 
         // Base64
         var base64data = canvas.toDataURL(mime_type)

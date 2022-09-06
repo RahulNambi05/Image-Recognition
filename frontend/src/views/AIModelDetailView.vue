@@ -146,7 +146,8 @@ export default {
                 { text: this.$t('aimodel.annotation'), icon: 'mdi-vector-square' },
                 { text: this.$t('aimodel.class'), icon: 'mdi-tag-outline' },
             ],
-            images: []
+            images: [],
+            file_names: []
         }
     },
     mounted: function () {
@@ -191,10 +192,11 @@ export default {
             console.log(err)
         },
         // ファイル選択完了
-        onSelectedFiles(images) {
+        onSelectedFiles(images, file_names) {
             this.images = images
+            this.file_names = file_names
 
-            this.$refs.predictView.setImages(this.images)
+            this.$refs.predictView.setImages(this.images, this.file_names)
 
             this.active_status = this.status.PREDICT
         }
