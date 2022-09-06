@@ -31,6 +31,9 @@ ALLOWED_HOSTS = []
 
 SITE_URL = "http://127.0.0.1:8000"
 
+# Upload file size 100M
+DATA_UPLOAD_MAX_MEMORY_SIZE=104857600
+
 # Application definition
 
 INSTALLED_APPS = [

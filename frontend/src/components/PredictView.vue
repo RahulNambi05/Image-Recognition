@@ -59,6 +59,7 @@ export default {
             targetImage: null,
             predicting: false,
             images: [],
+            file_names: [],
             aimodelUtil: null,
         }
     },
@@ -96,8 +97,9 @@ export default {
             this.aimodelUtil = new AIModelUtil(this.aimodel, this.layer)
         },
         // イメージ設定
-        setImages(images){
+        setImages(images, file_names){
             this.images = images
+            this.file_names = file_names
 
             // 既存の要素を削除
             this.layer.removeChildren()
@@ -116,7 +118,7 @@ export default {
                 }
 
                 // バウンディングボックスが選択されていなければ処理終了
-                if (!e.target.hasName('rect')) {
+                if (!e.target.hasName('bbox')) {
                     return;
                 }
 
@@ -204,6 +206,9 @@ export default {
             this.predicting = true
 
             await this.aimodelUtil.predict(this.targetImage)
+
+            this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
+            this.aimodelUtil.createCropAnnotation(this.tabs, 100, 100, 416, 416, this.file_names[this.tabs])
             
             // トランスフォーマー生成
             this.tr = new Konva.Transformer({
