@@ -268,19 +268,19 @@ export class AIModelUtil {
     async createPrediction(page, file_name) {
 
         // バウンディングボックスを取得
-        var bboxs = this.layer.getChildren(function(node){
+        var bboxes = this.layer.getChildren(function(node){
             return node.hasName('bbox');
         });
 
         var preds = []
-        for (var index=0; index<bboxs.length; index++) {
+        for (var index=0; index<bboxes.length; index++) {
             preds.push({
-                x: bboxs[index].getAttr('x'),
-                y: bboxs[index].getAttr('y'),
-                width: bboxs[index].getAttr('width'),
-                height: bboxs[index].getAttr('height'),
-                label: bboxs[index].getAttr('label'),
-                score: bboxs[index].getAttr('score'),
+                x: bboxes[index].getAttr('x'),
+                y: bboxes[index].getAttr('y'),
+                width: bboxes[index].getAttr('width'),
+                height: bboxes[index].getAttr('height'),
+                label: bboxes[index].getAttr('label'),
+                score: bboxes[index].getAttr('score'),
             })
         }
 
@@ -305,19 +305,19 @@ export class AIModelUtil {
     async createAnnotation(page, file_name) {
 
         // バウンディングボックスを取得
-        var bboxs = this.layer.getChildren(function(node){
+        var bboxes = this.layer.getChildren(function(node){
             return node.hasName('bbox');
         });
 
         var annos = []
-        for (var index=0; index<bboxs.length; index++) {
+        for (var index=0; index<bboxes.length; index++) {
             annos.push({
-                x: bboxs[index].getAttr('x'),
-                y: bboxs[index].getAttr('y'),
-                width: bboxs[index].getAttr('width'),
-                height: bboxs[index].getAttr('height'),
-                label: bboxs[index].getAttr('label'),
-                score: bboxs[index].getAttr('score'),
+                x: bboxes[index].getAttr('x'),
+                y: bboxes[index].getAttr('y'),
+                width: bboxes[index].getAttr('width'),
+                height: bboxes[index].getAttr('height'),
+                label: bboxes[index].getAttr('label'),
+                score: bboxes[index].getAttr('score'),
             })
         }
 
@@ -342,16 +342,15 @@ export class AIModelUtil {
     async createCropAnnotation(page, x, y, width, height, file_name) {
 
         // バウンディングボックスを取得
-        var bboxs = this.layer.getChildren(function(node){
-
+        var bboxes = this.layer.getChildren(function(node){
             return node.hasName('bbox');
         });
 
         var annos = []
         // 特定領域にて重なっているバウンディングボックスを
         // 抽出する
-        for (var index=0; index<bboxs.length; index++) {
-            var attr = bboxs[index].getAttrs()
+        for (var index=0; index<bboxes.length; index++) {
+            var attr = bboxes[index].getAttrs()
 
             var left = Math.max(attr.x, x)
             var right = Math.min(attr.x+attr.width, x+width)
@@ -367,8 +366,9 @@ export class AIModelUtil {
             }
 
             // バウンディングボックスの属性更新
-            attr.x = left
-            attr.y = top
+            // x、yを引いてクロップした左上を原点とする
+            attr.x = left - x
+            attr.y = top - y
             attr.width = crop_width
             attr.height = crop_height
 
