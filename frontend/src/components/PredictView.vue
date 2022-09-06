@@ -97,7 +97,7 @@ export default {
             this.aimodelUtil = new AIModelUtil(this.aimodel, this.layer)
         },
         // イメージ設定
-        setImages(images, file_names){
+        async setImages(images, file_names){
             this.images = images
             this.file_names = file_names
 
@@ -105,22 +105,19 @@ export default {
             this.layer.removeChildren()
 
             // 図面イメージ描画
-            this.drawImage(0)
+            await this.drawImage(0)
         },
         // 推論情報を設定する
-        setPrediction(prediction) {
+        async setPrediction(prediction) {
             
-            this.images = []
-            this.file_names = []
-
-            this.images.push(prediction.image)
-            this.file_names.push(prediction.file_name)
+            this.images = [prediction.image]
+            this.file_names = [prediction.file_name]
 
             // 既存の要素を削除
             this.layer.removeChildren()
 
             // 図面イメージ描画
-            this.drawImage(0)
+            await this.drawImage(0)
 
             this.predicting = true
         
@@ -132,20 +129,17 @@ export default {
             this.predicting = false
         },
         // アノテーション情報を設定する
-        setAnnotation(annotation) {
+        async setAnnotation(annotation) {
 
-            this.images = []
-            this.file_names = []
-
-            this.images.push(annotation.image)
-            this.file_names.push(annotation.file_name)
+            this.images = [annotation.image]
+            this.file_names = [annotation.file_name]
             
             // 既存の要素を削除
             this.layer.removeChildren()
 
             // 図面イメージ描画
-            this.drawImage(0)
-
+            await this.drawImage(0)
+            
             this.predicting = true
         
             this.aimodelUtil.drawBoundingBoxes(annotation.annotation)
@@ -223,31 +217,40 @@ export default {
             });
         },
         // タブ選択
-        onTabSelected(index) {
+        async onTabSelected(index) {
             this.layer.removeChildren()
-            this.drawImage(index)
+            await this.drawImage(index)
         },
         // 図面イメージ描画
         drawImage(index) {
-            this.targetImage = new Image();
-            this.targetImage.crossOrigin = 'anonymous'
 
-            this.targetImage.onload = () => {
-                var backgroundImage = new Konva.Image({
-                    name: 'image',
-                    x: 0,
-                    y: 0,
-                    //x: this.stage.width() / 2 - 250,
-                    //y: this.stage.height() / 2 - 250,
-                    //width: 500,
-                    //height: 500,
-                    image: this.targetImage,
-                });
-                this.layer.add(backgroundImage);
-            }
+            return new Promise((resolve, reject) => {
+                this.targetImage = new Image();
+                this.targetImage.crossOrigin = 'anonymous'
 
-            // this.targetImage.src = this.image_url;
-            this.targetImage.src = this.images[index]
+                this.targetImage.onload = () => {
+                    var backgroundImage = new Konva.Image({
+                        name: 'image',
+                        x: 0,
+                        y: 0,
+                        //x: this.stage.width() / 2 - 250,
+                        //y: this.stage.height() / 2 - 250,
+                        //width: 500,
+                        //height: 500,
+                        image: this.targetImage,
+                    });
+                    this.layer.add(backgroundImage);
+
+                    resolve()
+                }
+                this.targetImage.onerror = (err) => {
+                    reject(err)
+                }
+
+                // this.targetImage.src = this.image_url;
+                this.targetImage.src = this.images[index]
+            })
+
         },
         // 推論実行
         // execute prediction
