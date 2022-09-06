@@ -63,7 +63,7 @@
 
             </v-data-table>
             <!-- card -->
-            <v-card
+            <div
                 class="mt-2 d-flex flex-wrap"
                 v-if="displayType == 1">
                 <v-card
@@ -111,7 +111,7 @@
                             >
                     </v-pagination>
                 </div>
-            </v-card>
+            </div>
         </v-card>
 
         <!-- SnackView View -->
