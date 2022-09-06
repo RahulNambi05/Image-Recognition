@@ -194,33 +194,9 @@ export class AIModelUtil {
             const score = scores_data[i].toFixed(2)
 
             // Draw the bounding box.
-            //ctx.strokeStyle = "#00FFFF";
-            //ctx.lineWidth = 4;
-            //ctx.strokeRect(x1, y1, width, height);
-            this.drawBoundingBox(x1, y1, width, height, "#00FFFFFF", label, score)
-
-            // Draw the label background.
-            //ctx.fillStyle = "#00FFFF";
-            //const textWidth = ctx.measureText(label + ":" + score).width;
-            //const textHeight = parseInt(font, 10); // base 10
-            //ctx.fillRect(x1, y1, textWidth + 4, textHeight + 4);
-
+            this.drawBoundingBox(i, x1, y1, width, height, "#00FFFFFF", label, score)
+            this.drawLabel(i, x1, y1, "#00FFFFFF", label, score)
         }
-
-        /*
-        for (i = 0; i < valid_detections_data; ++i){
-            let [x1, y1, , ] = boxes_data.slice(i * 4, (i + 1) * 4);
-            x1 = x1 * this.image_width + offset_x
-            y1 = y1 * this.image_height + offset_y
-            const label = names[classes_data[i]];
-            const score = scores_data[i].toFixed(2);
-
-            // Draw the text last to ensure it's on top.
-            ctx.fillStyle = "#000000";
-            ctx.fillText(label + ":" + score, x1, y1);
-
-        }
-        */
     }
     // DBから取得したバウンディングボックスを
     // 描画する
@@ -235,12 +211,41 @@ export class AIModelUtil {
             var label = bboxes[index].label
             var score = bboxes[index].score
             
-            this.drawBoundingBox(x, y, width, height, color, label, score)
+            this.drawBoundingBox(index, x, y, width, height, color, label, score)
+            this.drawLabel(index, x, y, color, label, score)
         }
     }
+    // ラベルを描画する
+    drawLabel(index, x, y, color, label, score) {
+        var lbl = new Konva.Label({
+            x: x,
+            y: y-28,
+            opacity: 0.6,
+            })
+        // id
+        lbl.setAttr('id', 'label-'+index)
 
+        // タグ
+        lbl.add(
+            new Konva.Tag({
+                fill: color,
+            })
+            )
+        // テキスト
+        lbl.add(
+            new Konva.Text({
+                text: label + ":" + score,
+                fontFamily: 'Calibri',
+                fontSize: 18,
+                padding: 5,
+                fill: 'white',
+            })
+        )
+
+        this.layer.add(lbl)
+    }
     // バウンディングボックス描画
-    drawBoundingBox(x, y, width, height, color, label, score) {
+    drawBoundingBox(index, x, y, width, height, color, label, score) {
         console.log(label + " " + score)
 
         var rect = new Konva.Rect({
@@ -256,6 +261,7 @@ export class AIModelUtil {
 
         // 追加の属性付加
         rect.setAttrs({
+            id: 'bbox-'+index,
             label: label,
             score: score
         })
