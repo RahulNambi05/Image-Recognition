@@ -4,6 +4,7 @@ from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
 from .log import LogViewSet
+from django.db.models import Q
 
 # Prediction list
 # 推論一覧
@@ -38,7 +39,21 @@ class PredictionViewSet(viewsets.ModelViewSet):
                 model_id = self.request.query_params.get('model_id')
                 if model_id:
                     queryset = queryset.filter(ai_model__id=model_id, ai_model__contract__id=self.request.user.contract.id)
-
+        else:
+            # スーパーユーザーの場合は、契約情報を無視する
+            # if superuser, ignore contract
+            model_id = self.request.query_params.get('model_id')
+            if model_id:
+                queryset = queryset.filter(ai_model__id=model_id)
+        # 検索用クエリ
+        search_string = self.request.query_params.get('search')
+        if search_string:
+            search_date_string = search_string.replace('/', '-')
+            queryset = queryset.filter(Q(ai_model__name__icontains=search_string)| \
+                                        Q(file_name__icontains=search_string)| \
+                                        Q(created_by__last_name__icontains=search_string)| \
+                                        Q(created_by__first_name__icontains=search_string)| \
+                                        Q(created_at__icontains=search_date_string))
         return queryset
 
     # 新規追加
@@ -71,4 +86,5 @@ class PredictionViewSet(viewsets.ModelViewSet):
         LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=detail)
 
     def createLogDetailString(self, data):
-        return data['ai_model_name'] + ":" + data['created_at'] + " "  + data['file_name']
+        time = data['created_at'].strftime('%Y/%m/%d %H:%M:%S')
+        return data['ai_model_name'] + ":" + time + " "  + data['file_name']

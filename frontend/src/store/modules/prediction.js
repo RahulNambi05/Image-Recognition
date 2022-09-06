@@ -1,4 +1,5 @@
 import axios from "axios"
+import utils from "../../helper/utils"
 
 const state = {
     // 推論結果
@@ -38,19 +39,7 @@ const actions = {
         return new Promise((resolve, reject) => {
 
             var url = `/api/predictions/`
-
-            var query  = ''
-            if ('model_id' in data) {
-                query = `model_id=${data.model_id}`
-            }
-            if ('page' in data) {
-                if (query.length > 0) {
-                    query = query + '&'
-                }
-                query = query + `page=${data.page}`
-            }
-
-            url = `${url}?${query}`
+            url += utils.createQueryParam(data)
 
             axios.get(url)
                 .then(res => {

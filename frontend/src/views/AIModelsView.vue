@@ -100,6 +100,15 @@
                         </div>
                     </div>
                 </v-card>
+                <div class="col-12">
+                    <v-pagination
+                        v-show="models_count > 0"
+                        v-model="model_page"
+                        :length="model_page_count"
+                        :total-visible="10"
+                    >
+                    </v-pagination>
+                </div>
             </v-card>
             <div class="mt-10">
                 {{ $t('common.recent_activities') }}
@@ -211,13 +220,17 @@ export default {
     computed: {
         ...mapState({
             aimodels: state => state.aimodel.aimodels.results,
+            models_count: state => state.aimodel.aimodels.count,
             predictions: state => state.prediction.predictions.results,
             predictions_count: state => state.prediction.predictions.count,
             favorite_aimodels: state => state.aimodel.favorite_aimodels.results
         }),
         page_count: function() {
             return this.$Utils.calcPageCount(this.predictions_count);
-        }
+        },
+        model_page_count: function() {
+            return this.$Utils.calcPageCount(this.models_count);
+        },
     },
     data() {
         return {
@@ -236,6 +249,7 @@ export default {
 
             // activity pager
             activity_page: 1,
+            model_page:1,
 
             search: "",
             headers: [
@@ -277,6 +291,15 @@ export default {
             this.fetchPredictions()
             console.log(this.activity_page)
         },
+        model_page: function() {
+            this.fetchAiModels()
+            console.log(this.model_page)
+        },
+        // 推論履歴検索
+        search: async function() {
+            this.activity_page = 1;
+            this.fetchPredictions();
+        },
     },
     mounted: function () {
         // 初期データ取得
@@ -304,12 +327,22 @@ export default {
                 console.log(err)
             }
         },
+        // AIモデル一覧取得
+        async fetchAiModels() {
+            // get ai models
+            try {
+                const res = await this.$store.dispatch('fetchAiModels', { page: this.model_page })
+                console.log(res);
+            } catch (err) {
+                console.log(err);
+            }
+        },
         // 推論一覧取得
         async fetchPredictions() {
             // get predictions
             this.is_loading_activities = true
             try {
-                const res = await this.$store.dispatch('fetchPredictions', { page: this.activity_page })
+                const res = await this.$store.dispatch('fetchPredictions', { page: this.activity_page, search: this.search })
                 this.is_loading_activities = false
                 console.log(res);
             } catch (err) {

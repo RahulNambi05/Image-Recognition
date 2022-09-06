@@ -5,7 +5,21 @@
                 <v-spacer></v-spacer>
                 <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('common.search')">
                 </v-text-field>
+                <v-btn-toggle
+                    rounded
+                    mandatory
+                    class="align-self-center ml-6"
+                    v-model="displayType"
+                    >
+                    <v-btn>
+                        <v-icon>mdi-list-box-outline</v-icon>
+                    </v-btn>
+                    <v-btn>
+                        <v-icon>mdi-image-outline</v-icon>
+                    </v-btn>
+                </v-btn-toggle>
             </v-card-title>
+            <!-- list -->
             <v-data-table
                 style="cursor: pointer"
                 item-key="predictions"
@@ -16,8 +30,8 @@
                 :headers="headers"
                 :items="predictions"
                 :hide-default-footer="true"
-                :search="search"
-                @click:row="onSelectPrediction">
+                @click:row="onSelectPrediction"
+                v-if="displayType == 0">
                 <!-- サムネイル thumbnail -->
                 <template v-slot:[`item.thumbnail`]="{ item }">
                     <v-avatar class="ma-3" size="80">
@@ -39,7 +53,7 @@
                 <!-- カスタム ページャー-->
                 <template v-slot:footer>
                     <v-pagination
-                        v-show="page_count > 1"
+                        v-show="page_count > 0"
                         v-model="page"
                         :length="page_count"
                         :total-visible="10"
@@ -48,6 +62,56 @@
                 </template>
 
             </v-data-table>
+            <!-- card -->
+            <div
+                class="mt-2 d-flex flex-wrap"
+                v-if="displayType == 1">
+                <v-card
+                    class="ma-2 justify-space-between"
+                    v-for="prediction in predictions"
+                    :key="prediction.id"
+                    @click="onSelectPrediction(prediction)"
+                    >
+                    <v-img
+                        height="200"
+                        width="300"
+                        :src="prediction.thumbnail"
+                    >
+                    </v-img>
+                    <v-card-subtitle class="d-flex flex-column">
+                        <v-row align="center">
+                            <div class="ml-auto">
+                                {{ $t('common.created_at') }} {{ dateTimeString(prediction.created_at) }}
+                            </div>
+                        </v-row>
+                        <v-row  class="ml-auto">
+                            {{ prediction.file_name }}
+                        </v-row>
+                        <v-row  class="ml-auto">
+                            {{ prediction.created_by_name }}
+                        </v-row>
+                    </v-card-subtitle>
+
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn icon @click.stop="onDeletePredictionButton(prediction)">
+                            <v-icon color="error">
+                                mdi-delete-outline
+                            </v-icon>
+                        </v-btn>
+
+                    </v-card-actions>
+                </v-card>
+                <div class="col-12">
+                    <v-pagination
+                                v-show="page_count > 0"
+                                v-model="page"
+                                :length="page_count"
+                                :total-visible="10"
+                            >
+                    </v-pagination>
+                </div>
+            </div>
         </v-card>
 
         <!-- SnackView View -->
@@ -126,10 +190,15 @@ export default {
                 },
             ],
             page: 1,
+            displayType: 0,
         }
     },
     watch: {
         page: function() {
+            this.fetchPredictions()
+        },
+        search: function() {
+            this.page = 1;
             this.fetchPredictions()
         },
     },
@@ -142,7 +211,7 @@ export default {
         // // 過去の推論情報を取得
         async fetchPredictions() {
             try {
-                const res = await this.$store.dispatch('fetchPredictions', {model_id: this.selected_aimodel.id, page: this.page})
+                const res = await this.$store.dispatch('fetchPredictions', {model_id: this.selected_aimodel.id, page: this.page, search: this.search })
                 console.log(res);
 
             } catch (err) {
@@ -160,7 +229,7 @@ export default {
         },
         // 推論削除
         onDeletePredictionButton(prediction) {
-            self.delete_prediction = prediction
+            this.delete_prediction = prediction
             this.showDeletePredictionDialog = true
             console.log(prediction)
         },
@@ -169,7 +238,7 @@ export default {
         async deletePredictionDialog() {
 
             try {
-                const res = await this.$store.dispatch('deletePrediction', self.delete_prediction.id)
+                const res = await this.$store.dispatch('deletePrediction', this.delete_prediction.id)
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
                 this.showDeletePredictionDialog = false
                 console.log(res);
