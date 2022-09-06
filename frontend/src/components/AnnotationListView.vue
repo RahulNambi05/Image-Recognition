@@ -232,7 +232,7 @@ export default {
             console.log(selected_annotation)
             if (selected_annotation >= 0) {
                 // AI拾い画面に遷移
-                console.log("move to predict page")
+                this.$emit('onSelectedAnnotation', annotation)
             }
         },
         // 全ONボタン押下

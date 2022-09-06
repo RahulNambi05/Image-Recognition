@@ -155,7 +155,7 @@ export default {
             console.log(selected_prediction)
             if (selected_prediction >= 0) {
                 // AI拾い画面に遷移
-
+                this.$emit('onSelectedPrediction', prediction)
             }
         },
         // 推論削除

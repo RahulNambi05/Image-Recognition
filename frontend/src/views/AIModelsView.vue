@@ -428,14 +428,33 @@ export default {
             console.log(err)
         },
         // アクティビティ選択
-        onSelectActivity(activity) {
-            const selected_prediction = this.predictions.indexOf(activity);
+        async onSelectActivity(prediction) {
+            const selected_prediction = this.predictions.indexOf(prediction);
             console.log(selected_prediction)
             if (selected_prediction >= 0) {
 
+                var aimodel = this.aimodels.filter(aimodel => aimodel.id == prediction.ai_model)
 
-                // AI拾い画面に遷移
-                this.$router.push({ name: 'aimodel', params: {id: selected_prediction.ai_model} });
+                try {
+                    var res = null
+                    var model_id = prediction.ai_model
+
+                    // 選択されてAIモデル情報をstateに設定
+                    // set selected ai model to state
+                    res = await this.$store.dispatch('setSelectedAiModel', aimodel[0])
+                    // 過去の推論情報を取得
+                    res = await this.$store.dispatch('fetchPredictions', { model_id: model_id, page: 1 })
+                    // アノテーション情報を取得
+                    res = await this.$store.dispatch('fetchAnnotations', { model_id: model_id, page: 1 })
+                    // クラスペア
+                    res = await this.$store.dispatch('fetchAiModelClassPair', model_id)
+
+                    console.log(res)
+                    // AI拾い画面に遷移
+                    this.$router.push({ name: 'aimodel', params: {prediction: prediction} });
+                } catch (err) {
+                    console.log(err)
+                }
             }
 
         },

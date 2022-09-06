@@ -107,6 +107,55 @@ export default {
             // 図面イメージ描画
             this.drawImage(0)
         },
+        // 推論情報を設定する
+        setPrediction(prediction) {
+            
+            this.images = []
+            this.file_names = []
+
+            this.images.push(prediction.image)
+            this.file_names.push(prediction.file_name)
+
+            // 既存の要素を削除
+            this.layer.removeChildren()
+
+            // 図面イメージ描画
+            this.drawImage(0)
+
+            this.predicting = true
+        
+            this.aimodelUtil.drawBoundingBoxes(prediction.prediction)
+
+            // トランスフォーマー追加
+            this.addTransformer()
+
+            this.predicting = false
+        },
+        // アノテーション情報を設定する
+        setAnnotation(annotation) {
+
+            this.images = []
+            this.file_names = []
+
+            this.images.push(annotation.image)
+            this.file_names.push(annotation.file_name)
+            
+            // 既存の要素を削除
+            this.layer.removeChildren()
+
+            // 図面イメージ描画
+            this.drawImage(0)
+
+            this.predicting = true
+        
+            this.aimodelUtil.drawBoundingBoxes(annotation.annotation)
+
+            // トランスフォーマー追加
+            this.addTransformer()
+
+            this.predicting = false
+        },
+        // クリックイベント設定
         initClickEvent() {
             // ステージクリック
             this.stage.on('click tap', (e) => {
@@ -174,12 +223,12 @@ export default {
             });
         },
         // タブ選択
-        onTabSelected(i) {
+        onTabSelected(index) {
             this.layer.removeChildren()
-            this.drawImage(i)
+            this.drawImage(index)
         },
         // 図面イメージ描画
-        drawImage(i) {
+        drawImage(index) {
             this.targetImage = new Image();
             this.targetImage.crossOrigin = 'anonymous'
 
@@ -198,7 +247,7 @@ export default {
             }
 
             // this.targetImage.src = this.image_url;
-            this.targetImage.src = this.images[i]
+            this.targetImage.src = this.images[index]
         },
         // 推論実行
         // execute prediction
@@ -208,8 +257,15 @@ export default {
             await this.aimodelUtil.predict(this.targetImage)
 
             this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
-            this.aimodelUtil.createCropAnnotation(this.tabs, 100, 100, 416, 416, this.file_names[this.tabs])
+            //this.aimodelUtil.createCropAnnotation(this.tabs, 100, 100, 416, 416, this.file_names[this.tabs])
             
+            // トランスフォーマー追加
+            this.addTransformer()
+
+            this.predicting = false
+        },
+        // トランスフォーマー追加
+        addTransformer() {
             // トランスフォーマー生成
             this.tr = new Konva.Transformer({
                 rotateEnabled: false,   // 回転無効
@@ -218,8 +274,6 @@ export default {
             });
 
             this.layer.add(this.tr)
-
-            this.predicting = false
         }
     }
 

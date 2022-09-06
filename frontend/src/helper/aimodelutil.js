@@ -222,6 +222,22 @@ export class AIModelUtil {
         }
         */
     }
+    // DBから取得したバウンディングボックスを
+    // 描画する
+    drawBoundingBoxes(bboxes) {
+        
+        for (var index = 0; index < bboxes.length; index++) {
+            var x = bboxes[index].x
+            var y = bboxes[index].y
+            var width = bboxes[index].width
+            var height = bboxes[index].height
+            var color = "#FF0000FF"
+            var label = bboxes[index].label
+            var score = bboxes[index].score
+            
+            this.drawBoundingBox(x, y, width, height, color, label, score)
+        }
+    }
 
     // バウンディングボックス描画
     drawBoundingBox(x, y, width, height, color, label, score) {
