@@ -277,6 +277,11 @@ export default {
             this.fetchPredictions()
             console.log(this.activity_page)
         },
+        // 推論履歴検索
+        search: async function() {
+            this.activity_page = 1;
+            this.fetchPredictions();
+        },
     },
     mounted: function () {
         // 初期データ取得
@@ -309,7 +314,7 @@ export default {
             // get predictions
             this.is_loading_activities = true
             try {
-                const res = await this.$store.dispatch('fetchPredictions', { page: this.activity_page })
+                const res = await this.$store.dispatch('fetchPredictions', { page: this.activity_page, search: this.search })
                 this.is_loading_activities = false
                 console.log(res);
             } catch (err) {

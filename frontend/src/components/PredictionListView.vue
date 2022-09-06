@@ -16,7 +16,6 @@
                 :headers="headers"
                 :items="predictions"
                 :hide-default-footer="true"
-                :search="search"
                 @click:row="onSelectPrediction">
                 <!-- サムネイル thumbnail -->
                 <template v-slot:[`item.thumbnail`]="{ item }">
@@ -39,7 +38,7 @@
                 <!-- カスタム ページャー-->
                 <template v-slot:footer>
                     <v-pagination
-                        v-show="page_count > 1"
+                        v-show="page_count > 0"
                         v-model="page"
                         :length="page_count"
                         :total-visible="10"
@@ -132,6 +131,10 @@ export default {
         page: function() {
             this.fetchPredictions()
         },
+        search: function() {
+            this.page = 1;
+            this.fetchPredictions()
+        },
     },
     methods: {
         // 日付文字列取得
@@ -142,7 +145,7 @@ export default {
         // // 過去の推論情報を取得
         async fetchPredictions() {
             try {
-                const res = await this.$store.dispatch('fetchPredictions', {model_id: this.selected_aimodel.id, page: this.page})
+                const res = await this.$store.dispatch('fetchPredictions', {model_id: this.selected_aimodel.id, page: this.page, search: this.search })
                 console.log(res);
 
             } catch (err) {

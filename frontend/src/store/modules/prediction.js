@@ -40,16 +40,18 @@ const actions = {
             var url = `/api/predictions/`
 
             var query  = ''
-            if ('model_id' in data) {
-                query = `model_id=${data.model_id}`
-            }
-            if ('page' in data) {
-                if (query.length > 0) {
-                    query = query + '&'
+            var paramCount = 0
+            Object.keys(data).forEach(function(key){
+                if (data[key] != '') {
+                    if (paramCount == 0) {
+                        query = `${key}=${data[key]}`
+                    }
+                    else {
+                        query += `&${key}=${data[key]}`
+                    }
+                    paramCount += 1
                 }
-                query = query + `page=${data.page}`
-            }
-
+            })
             url = `${url}?${query}`
 
             axios.get(url)
