@@ -150,6 +150,25 @@ export default {
 
             this.predicting = false
         },
+        // バウンディングボックスに紐づくラベルを再表示
+        showAllLabel(){
+            const nodes = this.tr.nodes()
+
+            for (var i=0;i<nodes.length;i++) {
+                if (!nodes[i].hasName('bbox')) {
+                    continue
+                }
+                
+                var id = nodes[i].getAttr('id').split('-')[1]
+                var label = this.stage.find("#label-"+id)[0]
+                
+                if (typeof label !== "undefined") {
+                    label.x(nodes[i].x())
+                    label.y(nodes[i].y()-28)
+                    label.show()
+                }
+            }
+        },
         // クリックイベント設定
         initClickEvent() {
             // ステージクリック
@@ -159,20 +178,7 @@ export default {
                 if (e.target === this.stage || e.target.hasName('image')) {
 
                     // ラベル位置を更新
-                    const nodes = this.tr.nodes()
-                    for (var i=0;i<nodes.length;i++) {
-                        if (!nodes[i].hasName('bbox')) {
-                            continue
-                        }
-                        
-                        var id = nodes[i].getAttr('id').split('-')[1]
-                        var label = this.stage.find("#label-"+id)[0]
-                        if (typeof label !== "undefined") {
-                            label.x(nodes[i].x())
-                            label.y(nodes[i].y()-28)
-                            label.show()
-                        }
-                    }
+                    this.showAllLabel()
                     
                     this.tr.nodes([]);
                     return;
@@ -183,31 +189,21 @@ export default {
                     return;
                 }
 
+                this.showAllLabel()
+
                 const isSelected = this.tr.nodes().indexOf(e.target) >= 0;
 
                 // 未選択であれば選択
                 if (!isSelected) {
-                    this.tr.nodes([e.target]);
+                    this.tr.nodes([e.target])
 
                     // 選択されたbboxのラベルを非表示
-                    id = e.target.getAttr('id').split('-')[1]
-                    label = this.stage.find("#label-"+id)[0]
+                    var id = e.target.getAttr('id').split('-')[1]
+                    var label = this.stage.find("#label-"+id)[0]
                     if (typeof label !== "undefined") {
                         label.hide()
                     }
-                    
-
                 } else if (isSelected) {
-
-                    // 選択されたbboxのラベルの位置を補正し再表示する
-                    id = e.target.getAttr('id').split('-')[1]
-                    label = this.stage.find("#label-"+id)[0]
-                    if (typeof label !== "undefined") {
-                        label.x(nodes[i].x())
-                        label.y(nodes[i].y()-28)
-                        label.show()
-                    }
-
                     // コピー生成
                     const nodes = this.tr.nodes().slice();
                     // 選択されたものを削除
