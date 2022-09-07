@@ -522,6 +522,7 @@ export class AIModelUtil {
         this.drawing_bbox = this.drawBoundingBox(bboxes.length+1, pos.x, pos.y, 0, 0, 'red', '', 1.0) 
     }
 
+    // 新規バウンディングボックスの描画中
     drawingNewBbox() {
         if (this.drawing_bbox == null) {
             return
@@ -534,8 +535,21 @@ export class AIModelUtil {
         this.drawing_bbox.setAttr('width', Math.abs(pos.x - this.drawing_x))
         this.drawing_bbox.setAttr('height', Math.abs(pos.y - this.drawing_y))
     }
+
     // 新規バウンディングボックスの作成完了
     createdNewBbox() {
         this.drawing_bbox = null
+    }
+
+    // バウンディングボックスの描画時に既存のバウンディングボックス
+    // のドラッギングを無効にする
+    setBBoxDragable(enable) {
+        var bboxes = this.layer.getChildren(function(node){
+            return node.hasName('bbox');
+        });
+
+        for (var index=0; index<bboxes.length; index++) {
+            bboxes[index].setAttr('draggable', enable)
+        }
     }
 }

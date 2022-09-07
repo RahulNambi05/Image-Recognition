@@ -77,6 +77,7 @@ export default {
         return {
             tabs: 0,
             stage: null,
+            tr: null,
             targetImage: null,
             predicting: false,
             images: [],
@@ -97,6 +98,7 @@ export default {
         // ドラッグモード変更
         drag_mode: function() {
             this.stage.setAttr('draggable', this.drag_mode == 0)
+            this.aimodelUtil.setBBoxDragable(this.drag_mode == 0)
         }
     },
     methods: {
@@ -157,7 +159,7 @@ export default {
             this.aimodelUtil.drawBoundingBoxes(prediction.prediction)
 
             // トランスフォーマー追加
-            this.addTransformer()
+            this.createTransformer()
 
             this.predicting = false
         },
@@ -178,7 +180,7 @@ export default {
             this.aimodelUtil.drawBoundingBoxes(annotation.annotation)
 
             // トランスフォーマー追加
-            this.addTransformer()
+            this.createTransformer()
 
             this.predicting = false
         },
@@ -217,6 +219,7 @@ export default {
             this.stage.on('mouseup', () => {
                 if (this.drag_mode) {
                     this.aimodelUtil.createdNewBbox()
+                    this.createTransformer()
                 }
             })
             // ステージクリック
@@ -350,12 +353,17 @@ export default {
             //this.aimodelUtil.createCropAnnotation(this.tabs, 100, 100, 416, 416, this.file_names[this.tabs])
             
             // トランスフォーマー追加
-            this.addTransformer()
+            this.createTransformer()
 
             this.predicting = false
         },
         // トランスフォーマー追加
-        addTransformer() {
+        createTransformer() {
+
+            if (this.tr) {
+                this.tr.destroy()
+            }
+
             // トランスフォーマー生成
             this.tr = new Konva.Transformer({
                 rotateEnabled: false,   // 回転無効
