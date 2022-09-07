@@ -538,6 +538,15 @@ export class AIModelUtil {
 
     // 新規バウンディングボックスの作成完了
     createdNewBbox() {
+        var x = this.drawing_bbox.getAttr('x')
+        var y = this.drawing_bbox.getAttr('y')
+        var label = this.drawing_bbox.getAttr('label')
+        var score = this.drawing_bbox.getAttr('score')
+        var color = this.drawing_bbox.getAttr('stroke')
+        var index = this.drawing_bbox.getAttr('id').split('-')[1]
+        
+        this.drawLabel(index, x, y, color, label, score)
+
         this.drawing_bbox = null
     }
 

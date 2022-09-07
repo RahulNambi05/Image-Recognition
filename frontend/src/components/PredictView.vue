@@ -185,7 +185,7 @@ export default {
             this.predicting = false
         },
         // バウンディングボックスに紐づくラベルを再表示
-        showAllLabel(){
+        showLabel(){
             const nodes = this.tr.nodes()
 
             for (var i=0;i<nodes.length;i++) {
@@ -235,7 +235,7 @@ export default {
                         return
                     }
                     // ラベル位置を更新
-                    this.showAllLabel()
+                    this.showLabel()
                     
                     this.tr.nodes([]);
                     return;
@@ -245,8 +245,9 @@ export default {
                 if (!e.target.hasName('bbox')) {
                     return;
                 }
-
-                this.showAllLabel()
+                
+                // ラベル位置を更新
+                this.showLabel()
 
                 const isSelected = this.tr.nodes().indexOf(e.target) >= 0;
 
