@@ -1,15 +1,19 @@
 <template>
     <v-container fluid>
         <v-tabs v-model="tabs" show-arrows>
-            <v-tab
-                v-for="(image, i) in images"
-                :key="i"
-                @click="onTabSelected(i)"
-                >
-                {{ $t('common.page')}} {{ i+1 }}
-            </v-tab>
+        <v-tab
+            v-for="(image, i) in images"
+            :key="i"
+            @click="onTabSelected(i)"
+            >
+            {{ $t('common.page')}} {{ i+1 }}
+        </v-tab>
         </v-tabs>
-        
+            <v-slider
+            v-model="thresh_score"
+            :label="$t('common.thresh_score')"
+            thumb-label="always"
+        ></v-slider>
         <div id="container" refs="container"></div>
         <v-btn
             absolute
@@ -62,10 +66,17 @@ export default {
             images: [],
             file_names: [],
             aimodelUtil: null,
+            thresh_score: 30
         }
     },
     mounted() {
         this.init()
+    },
+    watch: {
+        // しきい値変更
+        thresh_score: function() {
+            this.aimodelUtil.filterByThreshScore(this.thresh_score)
+        },
     },
     methods: {
         // キャンバス初期化
@@ -95,7 +106,7 @@ export default {
         },
         // aimodel util生成
         initAIModelUtil() {
-            this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer)
+            this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer, this.thresh_score)
         },
         // イメージ設定
         async setImages(images, file_names){

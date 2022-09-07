@@ -6,7 +6,7 @@ import { loadGraphModel } from '@tensorflow/tfjs-converter';
 export class AIModelUtil {
 
     // コンストラクタ
-    constructor(aimodel, stage, layer) {
+    constructor(aimodel, stage, layer, thresh_score) {
         this.aimodel = aimodel
         this.stage = stage
         this.layer = layer
@@ -22,6 +22,8 @@ export class AIModelUtil {
 
         this.predictions = {}
         this.annotations = {}
+
+        this.thresh_score = thresh_score
     }
 
     // モデルファイル取得
@@ -163,6 +165,9 @@ export class AIModelUtil {
             this.drawResult(res, this.col_pts[x_index], this.row_pts[y_index])
 
         }
+
+        // しきい値で表示をフィルタ
+        this.filterByThreshScore(this.tresh_score)
     }
 
     // 認識結果を描画
@@ -215,6 +220,9 @@ export class AIModelUtil {
             this.drawBoundingBox(index, x, y, width, height, color, label, score)
             this.drawLabel(index, x, y, color, label, score)
         }
+
+        // しきい値で表示をフィルタ
+        this.filterByThreshScore(this.tresh_score)
     }
     // ラベルを描画する
     drawLabel(index, x, y, color, label, score) {
@@ -285,6 +293,33 @@ export class AIModelUtil {
 
         // add the shape to the layer
         this.layer.add(rect)
+    }
+
+    // scoreにより表示・非表示の切り替え
+    filterByThreshScore(thresh_score) {
+        this.thresh_score = thresh_score
+
+        var bboxes = this.layer.getChildren(function(node){
+            return node.hasName('bbox');
+        });
+
+        for (var index=0; index<bboxes.length; index++) {
+
+            var id = bboxes[index].getAttr('id').split('-')[1]
+            var label = this.stage.find("#label-"+id)[0]
+            
+            if (bboxes[index].getAttr('score') < thresh_score / 100.0) {
+                bboxes[index].hide()
+                if (typeof label !== "undefined") {
+                    label.hide()
+                }
+            } else {
+                bboxes[index].show()
+                if (typeof label !== "undefined") {
+                    label.show()
+                }
+            }
+        }
     }
 
     // 推論結果をサーバーに送信する
