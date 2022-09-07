@@ -9,11 +9,27 @@
             {{ $t('common.page')}} {{ i+1 }}
         </v-tab>
         </v-tabs>
+        <v-row>
             <v-slider
-            v-model="thresh_score"
-            :label="$t('common.thresh_score')"
-            thumb-label="always"
-        ></v-slider>
+                v-model="thresh_score"
+                :label="$t('common.thresh_score')"
+                thumb-label="always"
+            ></v-slider>
+            <v-btn-toggle
+                rounded
+                mandatory
+                class="align-self-center ml-6"
+                v-model="drag_mode"
+                >
+                <v-btn>
+                    <v-icon>mdi-cursor-move</v-icon>
+                </v-btn>
+                <v-btn>
+                    <v-icon>mdi-vector-rectangle</v-icon>
+                </v-btn>
+            </v-btn-toggle>
+        </v-row>
+
         <div id="container" refs="container"></div>
         <v-btn
             absolute
@@ -66,7 +82,8 @@ export default {
             images: [],
             file_names: [],
             aimodelUtil: null,
-            thresh_score: 30
+            thresh_score: 30,
+            drag_mode: 0
         }
     },
     mounted() {
@@ -77,6 +94,10 @@ export default {
         thresh_score: function() {
             this.aimodelUtil.filterByThreshScore(this.thresh_score)
         },
+        // ドラッグモード変更
+        drag_mode: function() {
+            this.stage.setAttr('draggable', this.drag_mode == 0)
+        }
     },
     methods: {
         // キャンバス初期化
