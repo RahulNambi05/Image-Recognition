@@ -30,6 +30,20 @@
             </v-btn-toggle>
         </v-row>
 
+        <v-menu
+            v-model="showMenu"
+            :position-x="menu_x"
+            :position-y="menu_y"
+            absolute
+            offset-y
+        >
+        <v-list>
+          <v-list-item>
+            <v-list-item-title>HELLO</v-list-item-title>
+          </v-list-item>
+        </v-list>
+        </v-menu>
+
         <div id="container" refs="container"></div>
         <v-btn
             absolute
@@ -85,6 +99,10 @@ export default {
             aimodelUtil: null,
             thresh_score: 30,
             drag_mode: 0,
+
+            showMenu: false,
+            menu_x: 0,
+            menu_y: 0
         }
     },
     mounted() {
@@ -245,7 +263,7 @@ export default {
                 if (!e.target.hasName('bbox')) {
                     return;
                 }
-                
+
                 // ラベル位置を更新
                 this.showLabel()
 
@@ -261,6 +279,12 @@ export default {
                     if (typeof label !== "undefined") {
                         label.hide()
                     }
+
+                    // メニュー表示
+                    this.showMenu = true
+                    this.menu_x = e.evt.clientX
+                    this.menu_y = e.evt.clientY
+
                 } else if (isSelected) {
                     // コピー生成
                     const nodes = this.tr.nodes().slice();
