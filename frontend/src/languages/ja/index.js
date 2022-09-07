@@ -45,6 +45,7 @@ export default {
         not_selected: "未選択",
         from_to: "〜",
         failed_to_create_img: "画像の生成に失敗しました。再度お試しください。",
+        thresh_score: "しきい値",
     },
     file: {
         invalid_format: "未対応なPDFフォーマットです。",
