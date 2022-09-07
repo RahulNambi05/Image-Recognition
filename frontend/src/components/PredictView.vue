@@ -83,7 +83,7 @@ export default {
             file_names: [],
             aimodelUtil: null,
             thresh_score: 30,
-            drag_mode: 0
+            drag_mode: 0,
         }
     },
     mounted() {
@@ -112,7 +112,7 @@ export default {
                 draggable: true,
                 })
 
-            this.initClickEvent()
+            this.initMouseEvent()
             this.initZoomEvent()
 
             // レイヤ生成
@@ -202,13 +202,35 @@ export default {
             }
         },
         // クリックイベント設定
-        initClickEvent() {
+        initMouseEvent() {
+            // ステージクリック
+            this.stage.on('mousedown', () => {
+                if (this.drag_mode) {
+                    this.aimodelUtil.createNewBbox()
+                }
+            })
+            this.stage.on('mousemove', () => {
+                if (this.drag_mode) {
+                    this.aimodelUtil.drawingNewBbox()
+                }
+            })
+            this.stage.on('mouseup', () => {
+                if (this.drag_mode) {
+                    this.aimodelUtil.createdNewBbox()
+                }
+            })
             // ステージクリック
             this.stage.on('click tap', (e) => {
+                if (this.drag_mode) {
+                    return
+                }
 
                 // ステージのクリックで矩形の選択解除
                 if (e.target === this.stage || e.target.hasName('image')) {
 
+                    if (typeof this.tr === "undefined") {
+                        return
+                    }
                     // ラベル位置を更新
                     this.showAllLabel()
                     

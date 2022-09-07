@@ -24,6 +24,10 @@ export class AIModelUtil {
         this.annotations = {}
 
         this.thresh_score = thresh_score
+
+        this.drawing_bbox = null
+        this.drawing_x = 0
+        this.drawing_y = 0
     }
 
     // モデルファイル取得
@@ -293,6 +297,8 @@ export class AIModelUtil {
 
         // add the shape to the layer
         this.layer.add(rect)
+
+        return rect
     }
 
     // scoreにより表示・非表示の切り替え
@@ -499,5 +505,37 @@ export class AIModelUtil {
         }
 
         return new Blob([buffer.buffer], {type: "image/png"})
+    }
+
+    // 新規にバウンディングボックス追加
+    createNewBbox() {
+        var bboxes = this.layer.getChildren(function(node){
+            return node.hasName('bbox');
+        });
+
+        // ステージ上のマウス座標
+        var pos = this.stage.getRelativePointerPosition()
+        
+        this.drawing_x = pos.x
+        this.drawing_y = pos.y
+        
+        this.drawing_bbox = this.drawBoundingBox(bboxes.length+1, pos.x, pos.y, 0, 0, 'red', '', 1.0) 
+    }
+
+    drawingNewBbox() {
+        if (this.drawing_bbox == null) {
+            return
+        }
+        // ステージ上のマウス座標
+        var pos = this.stage.getRelativePointerPosition()
+
+        this.drawing_bbox.setAttr('x', Math.min(this.drawing_x, pos.x))
+        this.drawing_bbox.setAttr('y', Math.min(this.drawing_y, pos.y))
+        this.drawing_bbox.setAttr('width', Math.abs(pos.x - this.drawing_x))
+        this.drawing_bbox.setAttr('height', Math.abs(pos.y - this.drawing_y))
+    }
+    // 新規バウンディングボックスの作成完了
+    createdNewBbox() {
+        this.drawing_bbox = null
     }
 }
