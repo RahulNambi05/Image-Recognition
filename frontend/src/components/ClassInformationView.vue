@@ -25,7 +25,7 @@
                                 v-model="aimodel_class.name"
                                 >
                                 <template v-slot:label>
-                                    <fieldRequireChipView>{{ $t('class.name') }}</fieldRequireChipView>
+                                    <FieldRequireChipView>{{ $t('class.name') }}</FieldRequireChipView>
                                 </template>
                                 </v-text-field>
                             </v-col>

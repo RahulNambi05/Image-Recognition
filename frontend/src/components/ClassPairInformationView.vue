@@ -62,7 +62,7 @@
                                     v-model="data.thresh_max"
                                     >
                                     <template v-slot:label>
-                                        <fieldRequireChipView>{{ $t('class.max_distance') }}</fieldRequireChipView>
+                                        <FieldRequireChipView>{{ $t('class.max_distance') }}</FieldRequireChipView>
                                     </template>
                                     </v-text-field>
                             </v-col>

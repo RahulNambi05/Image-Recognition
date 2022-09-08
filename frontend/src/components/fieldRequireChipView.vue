@@ -13,7 +13,7 @@
 <script>
 
 export default {
-    name: 'fieldRequireChipView',
+    name: 'FieldRequireChipView',
 
     data () {
         return {
