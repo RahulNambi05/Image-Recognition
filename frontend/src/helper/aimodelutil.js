@@ -6,7 +6,7 @@ import { loadGraphModel } from '@tensorflow/tfjs-converter';
 export class AIModelUtil {
 
     // コンストラクタ
-    constructor(aimodel, stage, layer) {
+    constructor(aimodel, stage, layer, thresh_score) {
         this.aimodel = aimodel
         this.stage = stage
         this.layer = layer
@@ -22,6 +22,12 @@ export class AIModelUtil {
 
         this.predictions = {}
         this.annotations = {}
+
+        this.thresh_score = thresh_score
+
+        this.drawing_bbox = null
+        this.drawing_x = 0
+        this.drawing_y = 0
     }
 
     // モデルファイル取得
@@ -163,6 +169,9 @@ export class AIModelUtil {
             this.drawResult(res, this.col_pts[x_index], this.row_pts[y_index])
 
         }
+
+        // しきい値で表示をフィルタ
+        this.filterByThreshScore(this.tresh_score)
     }
 
     // 認識結果を描画
@@ -215,6 +224,9 @@ export class AIModelUtil {
             this.drawBoundingBox(index, x, y, width, height, color, label, score)
             this.drawLabel(index, x, y, color, label, score)
         }
+
+        // しきい値で表示をフィルタ
+        this.filterByThreshScore(this.tresh_score)
     }
     // ラベルを描画する
     drawLabel(index, x, y, color, label, score) {
@@ -285,6 +297,35 @@ export class AIModelUtil {
 
         // add the shape to the layer
         this.layer.add(rect)
+
+        return rect
+    }
+
+    // scoreにより表示・非表示の切り替え
+    filterByThreshScore(thresh_score) {
+        this.thresh_score = thresh_score
+
+        var bboxes = this.layer.getChildren(function(node){
+            return node.hasName('bbox');
+        });
+
+        for (var index=0; index<bboxes.length; index++) {
+
+            var id = bboxes[index].getAttr('id').split('-')[1]
+            var label = this.stage.find("#label-"+id)[0]
+            
+            if (bboxes[index].getAttr('score') < thresh_score / 100.0) {
+                bboxes[index].hide()
+                if (typeof label !== "undefined") {
+                    label.hide()
+                }
+            } else {
+                bboxes[index].show()
+                if (typeof label !== "undefined") {
+                    label.show()
+                }
+            }
+        }
     }
 
     // 推論結果をサーバーに送信する
@@ -464,5 +505,92 @@ export class AIModelUtil {
         }
 
         return new Blob([buffer.buffer], {type: "image/png"})
+    }
+
+    // 新規にバウンディングボックス追加
+    createNewBbox() {
+        var bboxes = this.layer.getChildren(function(node){
+            return node.hasName('bbox');
+        });
+
+        // ステージ上のマウス座標
+        var pos = this.stage.getRelativePointerPosition()
+        
+        this.drawing_x = pos.x
+        this.drawing_y = pos.y
+        
+        this.drawing_bbox = this.drawBoundingBox(bboxes.length+1, pos.x, pos.y, 0, 0, 'red', '', 1.0) 
+    }
+
+    // 新規バウンディングボックスの描画中
+    drawingNewBbox() {
+        if (this.drawing_bbox == null) {
+            return
+        }
+        // ステージ上のマウス座標
+        var pos = this.stage.getRelativePointerPosition()
+
+        this.drawing_bbox.setAttr('x', Math.min(this.drawing_x, pos.x))
+        this.drawing_bbox.setAttr('y', Math.min(this.drawing_y, pos.y))
+        this.drawing_bbox.setAttr('width', Math.abs(pos.x - this.drawing_x))
+        this.drawing_bbox.setAttr('height', Math.abs(pos.y - this.drawing_y))
+    }
+
+    // 新規バウンディングボックスの作成完了
+    createdNewBbox() {
+        var x = this.drawing_bbox.getAttr('x')
+        var y = this.drawing_bbox.getAttr('y')
+        var label = this.drawing_bbox.getAttr('label')
+        var score = this.drawing_bbox.getAttr('score')
+        var color = this.drawing_bbox.getAttr('stroke')
+        var index = this.drawing_bbox.getAttr('id').split('-')[1]
+        
+        this.drawLabel(index, x, y, color, label, score)
+
+        this.drawing_bbox = null
+    }
+    // バウンディングボックスの削除と関連するタグを削除する
+    deleteBbox(bbox) {
+        var id = bbox.getAttr('id').split('-')[1]
+
+        // 関連するタグの削除
+        var label = this.stage.find("#label-"+id)[0]
+        if (typeof label !== "undefined") {
+            label.destroy()
+        }
+
+        bbox.destroy()
+        this.layer.draw()
+    }
+
+    // バウンディングボックスの描画時に既存のバウンディングボックス
+    // のドラッギングを無効にする
+    setBBoxDragable(enable) {
+        var bboxes = this.layer.getChildren(function(node){
+            return node.hasName('bbox');
+        });
+
+        for (var index=0; index<bboxes.length; index++) {
+            bboxes[index].setAttr('draggable', enable)
+        }
+    }
+
+    // csvエクスポート
+    exportCSV(bboxes) {
+        console.log(bboxes)
+        var csvFile;
+        var downloadLink;
+
+        var csv = ['A,B,C,D', 'A,B,C,D']
+        csv
+    
+        csvFile = new Blob([csv.join("\n")], {type:"text/csv"});
+
+        downloadLink = document.createElement("a");
+        downloadLink.download = 'export.csv';
+        downloadLink.href = window.URL.createObjectURL(csvFile);
+        downloadLink.style.display = "none";
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
     }
 }

@@ -38,6 +38,8 @@ export default {
         all_off: "全OFF",
         upload: "アップロード",
         uploaded: "アップロード済み",
+        download: "ダウンロード",
+        export: "エクスポート",
         color: "色",
         execute_prediction: "推論実行",
         file_preview: "ファイルプレビュー",
@@ -46,6 +48,7 @@ export default {
         not_selected: "未選択",
         from_to: "〜",
         failed_to_create_img: "画像の生成に失敗しました。再度お試しください。",
+        thresh_score: "しきい値",
     },
     file: {
         invalid_format: "未対応なPDFフォーマットです。",
@@ -53,6 +56,8 @@ export default {
         please_select_one_pdf: "複数のPDFファイルを同時に選択できません。",
         please_check_load_page: "読み込むページにチェックを入れてください。",
         scale: "スケール",
+        please_select_area: "エクスポートする範囲を選択してください。"
+
     },
     datetime: {
         justnow: "たった今",

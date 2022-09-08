@@ -1,33 +1,144 @@
 <template>
     <v-container fluid>
-        <v-tabs v-model="tabs" show-arrows>
+        <!-- タブ -->
+        <v-tabs
+            v-model="tabs"
+            show-arrows>
             <v-tab
                 v-for="(image, i) in images"
-                :key="i"
-                @click="onTabSelected(i)"
-                >
+                :key="i" @click="onTabSelected(i)">
                 {{ $t('common.page')}} {{ i+1 }}
             </v-tab>
         </v-tabs>
-        
+
+        <!-- メニュー -->
+        <v-menu
+            :close-on-content-click="false"
+            v-model="showMenu"
+            :position-x="menu_x"
+            :position-y="menu_y"
+            absolute>
+            <v-card
+                scrollable
+                >
+                <v-card-title>
+                    <v-text-field
+                        v-model="search"
+                        append-icon="mdi-magnify"
+                        :label="$t('common.search')"
+                        single-line
+                        hide-details
+                    ></v-text-field>
+
+                </v-card-title>
+
+                <v-divider></v-divider>
+
+                <v-card-text
+                    style="max-height: 300px;"
+                    class="overflow-y-auto"
+                    >
+                    <v-data-table
+                        style="cursor: pointer"
+                        item-key="id"
+                        single-line
+                        hide-details
+                        hide-default-footer
+                        :search="search"
+                        :headers="headers"
+                        :items="aimodel.classes"
+                        @click:row="onSelectClass">
+                        <!-- サムネイル thumbnail -->
+                        <template v-slot:[`item.thumbnail`]="{ item }">
+                            <v-avatar class="ma-3" size="40">
+                                <v-img :src="item.thumbnail"></v-img>
+                            </v-avatar>
+                        </template>
+
+                        <!-- 色 color -->
+                        <template v-slot:[`item.color`]="{ item }">
+                            <v-avatar size="10" :color="item.color">
+                            </v-avatar>
+                        </template>
+
+                    </v-data-table>
+                </v-card-text>
+
+                <v-divider></v-divider>
+
+                <v-card-actions>
+
+                    <v-spacer></v-spacer>
+
+                    <v-btn 
+                        text
+                        @click="showMenu = false">
+                        {{ $t('common.close') }}
+                    </v-btn>
+                </v-card-actions>
+            </v-card>
+        </v-menu>
+
+        <!-- キャンバス -->
         <div id="container" refs="container"></div>
-        <v-btn
-            absolute
-            right
-            top
-            :loading="predicting"
-            color="primary"
-            @click="execute_prediction"
-        >
-            {{ $t('common.execute_prediction') }}
-        </v-btn>
 
         <v-overlay :value="predicting">
-            <v-progress-circular
-            indeterminate
-            size="64"
-            ></v-progress-circular>
+            <v-progress-circular indeterminate size="64"></v-progress-circular>
         </v-overlay>
+
+        <!-- フッター -->
+        <v-footer fixed>
+            <v-row align="center">
+                <v-col cols="3"></v-col>
+                <v-col class="text-center" cols="4">
+                    <v-slider
+                        hide-details
+                        v-model="thresh_score"
+                        :label="$t('common.thresh_score')"
+                        thumb-label="always"
+                        thumb-color="red">
+                    </v-slider>
+                </v-col>
+                <v-col>
+                    <v-btn-toggle
+                        rounded
+                        mandatory
+                        class="align-self-center ml-6"
+                        v-model="drag_mode">
+                        <v-btn>
+                            <v-icon>mdi-cursor-move</v-icon>
+                        </v-btn>
+                        <v-btn>
+                            <v-icon>mdi-vector-rectangle</v-icon>
+                        </v-btn>
+                    </v-btn-toggle>
+                </v-col>
+                <v-col>
+                    <v-btn
+                        :loading="predicting"
+                        color="primary"
+                        @click="execute_prediction">
+                        <v-icon>
+                            mdi-crop-free
+                        </v-icon>
+                        {{ $t('common.execute_prediction') }}
+                    </v-btn>
+                    <v-btn
+                        class="ml-4"
+                        color="blue-grey"
+                        :loading="is_exporting"
+                        @click="execute_export">
+                        <v-icon>
+                            mdi-cloud-download
+                        </v-icon>
+                        {{ $t('common.export') }}
+                    </v-btn>
+                </v-col>
+            </v-row>
+        </v-footer>
+
+        <!-- SnackView View -->
+        <SnackView ref="snackView"></SnackView>
 
     </v-container>
 </template>
@@ -43,10 +154,12 @@
 import Konva from 'konva'
 import { AIModelUtil } from '../helper/aimodelutil'
 import { mapState } from 'vuex'
+import SnackView from './SnackView'
 
 export default {
 
     components: {
+        SnackView
     },
     computed: {
         ...mapState({
@@ -57,15 +170,71 @@ export default {
         return {
             tabs: 0,
             stage: null,
+            container: null,
+            tr: null,
             targetImage: null,
             predicting: false,
             images: [],
             file_names: [],
             aimodelUtil: null,
+            thresh_score: 30,
+            DRAG_TYPE: {
+                NORMAL: 0,          // 通常
+                DRAWING_BBOX: 1,    // バウンディングボックス描画
+            },
+            drag_mode: 0,
+
+            is_exporting: false,
+            selectionRect: null,
+            selection_x1: 0,
+            selection_y1: 0,
+            selection_x2: 0,
+            selection_y2: 0,
+
+
+            selected_bbox: null,
+            showMenu: false,
+            menu_x: 0,
+            menu_y: 0,
+
+            search: '',
+            headers: [
+                {
+                    text: this.$t('common.thumbnail'),
+                    sortable: false,
+                    value: 'thumbnail',
+                },
+                {
+                    text: this.$t('common.color'),
+                    sortable: false,
+                    value: 'color',
+                },
+                {
+                    text: this.$t('class.name'),
+                    sortable: false,
+                    value: 'name',
+                },
+                {
+                    text: this.$t('class.common_name'),
+                    sortable: false,
+                    value: 'common_name',
+                },
+            ],
         }
     },
     mounted() {
         this.init()
+    },
+    watch: {
+        // しきい値変更
+        thresh_score: function () {
+            this.aimodelUtil.filterByThreshScore(this.thresh_score)
+        },
+        // ドラッグモード変更
+        drag_mode: function () {
+            this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
+            this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
+        }
     },
     methods: {
         // キャンバス初期化
@@ -78,9 +247,10 @@ export default {
                 width: width * 0.7,
                 height: height,
                 draggable: true,
-                })
+            })
 
-            this.initClickEvent()
+            this.initKeyEvent()
+            this.initMouseEvent()
             this.initZoomEvent()
 
             // レイヤ生成
@@ -95,10 +265,10 @@ export default {
         },
         // aimodel util生成
         initAIModelUtil() {
-            this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer)
+            this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer, this.thresh_score)
         },
         // イメージ設定
-        async setImages(images, file_names){
+        async setImages(images, file_names) {
             this.images = images
             this.file_names = file_names
 
@@ -110,7 +280,7 @@ export default {
         },
         // 推論情報を設定する
         async setPrediction(prediction) {
-            
+
             this.images = [prediction.image]
             this.file_names = [prediction.file_name]
 
@@ -121,11 +291,11 @@ export default {
             await this.drawImage(0)
 
             this.predicting = true
-        
+
             this.aimodelUtil.drawBoundingBoxes(prediction.prediction)
 
             // トランスフォーマー追加
-            this.addTransformer()
+            this.createTransformer()
 
             this.predicting = false
         },
@@ -134,52 +304,173 @@ export default {
 
             this.images = [annotation.image]
             this.file_names = [annotation.file_name]
-            
+
             // 既存の要素を削除
             this.layer.removeChildren()
 
             // 図面イメージ描画
             await this.drawImage(0)
-            
+
             this.predicting = true
-        
+
             this.aimodelUtil.drawBoundingBoxes(annotation.annotation)
 
             // トランスフォーマー追加
-            this.addTransformer()
+            this.createTransformer()
 
             this.predicting = false
         },
         // バウンディングボックスに紐づくラベルを再表示
-        showAllLabel(){
+        showLabel() {
             const nodes = this.tr.nodes()
 
-            for (var i=0;i<nodes.length;i++) {
+            for (var i = 0; i < nodes.length; i++) {
                 if (!nodes[i].hasName('bbox')) {
                     continue
                 }
-                
+
                 var id = nodes[i].getAttr('id').split('-')[1]
-                var label = this.stage.find("#label-"+id)[0]
+                var label = this.stage.find("#label-" + id)[0]
 
                 if (typeof label !== "undefined") {
                     label.x(nodes[i].x())
-                    label.y(nodes[i].y()-28)
+                    label.y(nodes[i].y() - 28)
                     label.show()
                 }
             }
         },
+        // キーボードイベント設定
+        initKeyEvent() {
+            this.container = this.stage.container()
+            this.container.tabIndex = 1
+            this.container.focus()
+
+            this.container.addEventListener('keydown', (e) => {
+                if (e.keyCode === 46) {
+                    // 選択されているバウンディングボックスを
+                    // 削除する
+                    if (this.selected_bbox) {
+                        /*
+                        if (this.aimodel.image_tiling) {
+                            this.aimodelUtil.createCropAnnotation(
+                                this.tabs,
+                                this.selected_bbox.x(),
+                                this.selected_bbox.y(),
+                                this.aimodel.tile_width,
+                                this.aimodel.tile_height,
+                                this.file_names[this.tabs])
+                        } else {
+                            this.aimodelUtil.createAnnotation(
+                                this.tabs,
+                                this.file_names[this.tabs])
+                        }
+                        */
+                        this.resetTransformer(this.selected_bbox)
+                        this.aimodelUtil.deleteBbox(this.selected_bbox)
+                        this.selected_bbox = null
+
+
+                    }
+
+                }
+                e.preventDefault()
+            })
+        },
         // クリックイベント設定
-        initClickEvent() {
+        initMouseEvent() {
+            // ステージクリック
+            this.stage.on('mousedown', (e) => {
+                if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
+                    this.aimodelUtil.createNewBbox()
+                }
+                // エクスポートの範囲選択
+                else if (this.is_exporting) {
+
+                    // 選択用矩形
+                    if (this.selectionRect == null) {
+                        this.selectionRect = new Konva.Rect({
+                            fill: 'rgba(0,0,255,0.5)',
+                            visible: false,
+                        })
+                        this.layer.add(this.selectionRect)
+                    }
+                    
+                    e.evt.preventDefault();
+                    this.selection_x1 = this.stage.getRelativePointerPosition().x
+                    this.selection_y1 = this.stage.getRelativePointerPosition().y
+                    this.selection_x2 = this.stage.getRelativePointerPosition().x
+                    this.selection_y2 = this.stage.getRelativePointerPosition().y
+
+                    this.selectionRect.visible(true)
+                    this.selectionRect.width(0)
+                    this.selectionRect.height(0)
+                }
+            })
+            this.stage.on('mousemove', (e) => {
+                if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
+                    this.aimodelUtil.drawingNewBbox()
+                }
+                // エクスポートの範囲選択
+                else if (this.is_exporting) {
+                    if (this.selectionRect == null) return
+                    if (!this.selectionRect.visible()) return
+
+                    e.evt.preventDefault();
+                    this.selection_x2  = this.stage.getRelativePointerPosition().x;
+                    this.selection_y2  = this.stage.getRelativePointerPosition().y;
+
+                    this.selectionRect.setAttrs({
+                        x: Math.min(this.selection_x1, this.selection_x2),
+                        y: Math.min(this.selection_y1, this.selection_y2),
+                        width: Math.abs(this.selection_x2 - this.selection_x1),
+                        height: Math.abs(this.selection_y2 - this.selection_y1),
+                    });
+                }
+            })
+            this.stage.on('mouseup', (e) => {
+                if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
+                    this.aimodelUtil.createdNewBbox()
+                    this.createTransformer()
+                }
+                // エクスポートの範囲選択
+                else if (this.is_exporting) {
+                    e.evt.preventDefault();
+                    // update visibility in timeout, so we can check it in click event
+                    setTimeout(() => {
+                        this.selectionRect.visible(false);
+                    })
+
+                    var bboxes = this.stage.find('.bbox');
+                    var rect = this.selectionRect.getClientRect();
+                    var selected_bboxes = bboxes.filter((bbox) =>
+                        Konva.Util.haveIntersection(rect, bbox.getClientRect())
+                    );
+
+                    this.aimodelUtil.exportCSV(selected_bboxes)
+
+                    this.stage.setAttr('draggable', true)
+                    this.aimodelUtil.setBBoxDragable(true)
+                    this.is_exporting = false
+                }
+
+            })
             // ステージクリック
             this.stage.on('click tap', (e) => {
+                if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
+                    return
+                } else if (this.is_exporting) {
+                    return
+                }
 
                 // ステージのクリックで矩形の選択解除
                 if (e.target === this.stage || e.target.hasName('image')) {
 
+                    if (typeof this.tr === "undefined") {
+                        return
+                    }
                     // ラベル位置を更新
-                    this.showAllLabel()
-                    
+                    this.showLabel()
+
                     this.tr.nodes([]);
                     return;
                 }
@@ -189,29 +480,47 @@ export default {
                     return;
                 }
 
-                this.showAllLabel()
+                // ラベル位置を更新
+                this.showLabel()
 
                 const isSelected = this.tr.nodes().indexOf(e.target) >= 0;
 
                 // 未選択であれば選択
                 if (!isSelected) {
+
+                    // 選択されたBboxを保持
+                    this.selected_bbox = e.target
+
                     this.tr.nodes([e.target])
 
                     // 選択されたbboxのラベルを非表示
                     var id = e.target.getAttr('id').split('-')[1]
-                    var label = this.stage.find("#label-"+id)[0]
+                    var label = this.stage.find("#label-" + id)[0]
                     if (typeof label !== "undefined") {
                         label.hide()
                     }
+
+                    // メニュー表示
+                    this.menu_x = e.evt.clientX
+                    this.menu_y = e.evt.clientY
+                    setTimeout(() => {
+                        this.showMenu = true
+                    })
+                    
                 } else if (isSelected) {
-                    // コピー生成
-                    const nodes = this.tr.nodes().slice();
-                    // 選択されたものを削除
-                    nodes.splice(nodes.indexOf(e.target), 1);
-                    this.tr.nodes(nodes);
+                    this.resetTransformer(e.target)
+                    this.selected_bbox = null
                 }
             });
 
+        },
+        // トランスフォーマー初期化
+        resetTransformer(bbox) {
+            // コピー生成
+            const nodes = this.tr.nodes().slice();
+            // 選択されたものを削除
+            nodes.splice(nodes.indexOf(bbox), 1);
+            this.tr.nodes(nodes);
         },
         // ステージzoom設定
         initZoomEvent() {
@@ -293,15 +602,26 @@ export default {
             await this.aimodelUtil.predict(this.targetImage)
 
             this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
-            //this.aimodelUtil.createCropAnnotation(this.tabs, 100, 100, 416, 416, this.file_names[this.tabs])
-            
+
             // トランスフォーマー追加
-            this.addTransformer()
+            this.createTransformer()
 
             this.predicting = false
         },
+        // エクスポートボタン押下
+        execute_export() {
+            this.$refs.snackView.showSuccess(this.$t('file.please_select_area'))
+            this.is_exporting = true
+            this.stage.setAttr('draggable', false)
+            this.aimodelUtil.setBBoxDragable(false)
+        },
         // トランスフォーマー追加
-        addTransformer() {
+        createTransformer() {
+
+            if (this.tr) {
+                this.tr.destroy()
+            }
+
             // トランスフォーマー生成
             this.tr = new Konva.Transformer({
                 rotateEnabled: false,   // 回転無効
@@ -310,6 +630,12 @@ export default {
             });
 
             this.layer.add(this.tr)
+        },
+        // クラス選択
+        onSelectClass(selected_class) {
+            this.showMenu = false
+            this.search = ''
+            console.log(selected_class)
         }
     }
 
@@ -318,9 +644,7 @@ export default {
 </script>
 
 <style scoped lnag="sass">
-
 #container {
     background-color: white;
 }
-
 </style>
