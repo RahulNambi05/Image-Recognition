@@ -37,6 +37,8 @@ export default {
         all_off: "全OFF",
         upload: "アップロード",
         uploaded: "アップロード済み",
+        download: "ダウンロード",
+        export: "エクスポート",
         color: "色",
         execute_prediction: "推論実行",
         file_preview: "ファイルプレビュー",

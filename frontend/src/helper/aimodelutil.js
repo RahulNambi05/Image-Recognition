@@ -552,6 +552,8 @@ export class AIModelUtil {
     // バウンディングボックスの削除と関連するタグを削除する
     deleteBbox(bbox) {
         var id = bbox.getAttr('id').split('-')[1]
+
+        // 関連するタグの削除
         var label = this.stage.find("#label-"+id)[0]
         if (typeof label !== "undefined") {
             label.destroy()

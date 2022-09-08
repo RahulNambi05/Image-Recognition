@@ -9,26 +9,6 @@
             {{ $t('common.page')}} {{ i+1 }}
         </v-tab>
         </v-tabs>
-        <v-row>
-            <v-slider
-                v-model="thresh_score"
-                :label="$t('common.thresh_score')"
-                thumb-label="always"
-            ></v-slider>
-            <v-btn-toggle
-                rounded
-                mandatory
-                class="align-self-center ml-6"
-                v-model="drag_mode"
-                >
-                <v-btn>
-                    <v-icon>mdi-cursor-move</v-icon>
-                </v-btn>
-                <v-btn>
-                    <v-icon>mdi-vector-rectangle</v-icon>
-                </v-btn>
-            </v-btn-toggle>
-        </v-row>
 
         <v-menu
             v-model="showMenu"
@@ -45,16 +25,6 @@
         </v-menu>
 
         <div id="container" refs="container"></div>
-        <v-btn
-            absolute
-            right
-            top
-            :loading="predicting"
-            color="primary"
-            @click="execute_prediction"
-        >
-            {{ $t('common.execute_prediction') }}
-        </v-btn>
 
         <v-overlay :value="predicting">
             <v-progress-circular
@@ -62,6 +32,62 @@
             size="64"
             ></v-progress-circular>
         </v-overlay>
+
+        <v-footer fixed>
+            <v-row align="center">
+                <v-col cols="3"></v-col>
+                <v-col
+                    class="text-center"
+                    cols="4"
+                    >
+                    <v-slider
+                        hide-details
+                        v-model="thresh_score"
+                        :label="$t('common.thresh_score')"
+                        thumb-label="always"
+                        thumb-color="red"
+                    ></v-slider>
+                </v-col>
+                <v-col>
+                <v-btn-toggle
+                    rounded
+                    mandatory
+                    class="align-self-center ml-6"
+                    v-model="drag_mode"
+                    >
+                    <v-btn>
+                        <v-icon>mdi-cursor-move</v-icon>
+                    </v-btn>
+                    <v-btn>
+                        <v-icon>mdi-vector-rectangle</v-icon>
+                    </v-btn>
+                    </v-btn-toggle>               
+                </v-col>               
+                <v-col>
+                    <v-btn
+                        :loading="predicting"
+                        color="primary"
+                        @click="execute_prediction"
+                    >
+                        <v-icon>
+                            mdi-crop-free
+                        </v-icon>
+                        {{ $t('common.execute_prediction') }}
+                    </v-btn>
+                    <v-btn
+                        class="ml-4"
+                        :loading="exporting"
+                        color="default"
+                        @click="execute_export"
+                        >
+                        <v-icon>
+                            mdi-cloud-download
+                        </v-icon>
+                        {{ $t('common.export') }}
+                    </v-btn>
+                </v-col>
+            </v-row>  
+        </v-footer>
 
     </v-container>
 </template>
@@ -95,6 +121,7 @@ export default {
             tr: null,
             targetImage: null,
             predicting: false,
+            exporting: false,
             images: [],
             file_names: [],
             aimodelUtil: null,
@@ -235,9 +262,26 @@ export default {
                     // 選択されているバウンディングボックスを
                     // 削除する
                     if (this.selected_bbox) {
+                        /*
+                        if (this.aimodel.image_tiling) {
+                            this.aimodelUtil.createCropAnnotation(
+                                this.tabs,
+                                this.selected_bbox.x(),
+                                this.selected_bbox.y(),
+                                this.aimodel.tile_width,
+                                this.aimodel.tile_height,
+                                this.file_names[this.tabs])
+                        } else {
+                            this.aimodelUtil.createAnnotation(
+                                this.tabs,
+                                this.file_names[this.tabs])
+                        }
+                        */
                         this.resetTransformer(this.selected_bbox)
                         this.aimodelUtil.deleteBbox(this.selected_bbox)
                         this.selected_bbox = null
+
+                        
                     }
 
                 }
@@ -407,12 +451,15 @@ export default {
             await this.aimodelUtil.predict(this.targetImage)
 
             this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
-            //this.aimodelUtil.createCropAnnotation(this.tabs, 100, 100, 416, 416, this.file_names[this.tabs])
             
             // トランスフォーマー追加
             this.createTransformer()
 
             this.predicting = false
+        },
+        // エクスポートボタン押下
+        async execute_export() {
+            console.log('export csv')
         },
         // トランスフォーマー追加
         createTransformer() {
