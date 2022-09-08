@@ -31,6 +31,7 @@ export default {
         success_create: "登録が完了しました",
         success_update: "更新が完了しました",
         success_delete: "正常に削除されました",
+        success_upload: "アップロードが完了しました",
         file_dd_select: "ファイルをドラッグ&ドロップまたは選択してください。",
         file_select: "ファイル選択",
         all_on: "全ON",

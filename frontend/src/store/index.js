@@ -6,6 +6,7 @@ import prediction from './modules/prediction'
 import annotation from './modules/annotation'
 import log from './modules/log'
 import createPersistedState from 'vuex-persistedstate'
+import roboflow from './modules/roboflow'
 
 Vue.use(Vuex)
 
@@ -24,6 +25,7 @@ export default new Vuex.Store({
         aimodel,
         prediction,
         annotation,
-        log
+        log,
+        roboflow,
     }
 })

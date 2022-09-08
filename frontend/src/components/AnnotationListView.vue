@@ -16,13 +16,13 @@
             </div>
             <!-- アップロード -->
             <div class="align-self-center ml-6">
-                <v-btn color="primary" @click="onUploadAnnotation()">
+                <v-btn color="primary" @click="onUploadAnnotation()" :disabled="uploadBtnDisabled">
                     {{ $t('common.upload') }}
                 </v-btn>
             </div>
             <!-- 一括削除 -->
             <div class="align-self-center ml-6">
-                <v-btn color="error" @click="onDeleteCheckedAnnotationButton()">
+                <v-btn color="error" @click="onDeleteCheckedAnnotationButton()" :disabled="bulkDeleteBtnDisabled">
                     {{ $t('common.bulk_delete') }}
                 </v-btn>
             </div>
@@ -143,6 +143,13 @@
         >
         </DeleteVerifyDialogView>
 
+        <v-overlay :value="uploading">
+            <v-progress-circular
+            indeterminate
+            size="64"
+            ></v-progress-circular>
+        </v-overlay>
+
     </v-container>
 </template>
 
@@ -178,6 +185,9 @@ export default {
             delete_annotation: {},
             checked_annotations: [],
             page: 1,
+            uploadBtnDisabled: true,
+            bulkDeleteBtnDisabled: true,
+            uploading: false,
 
             // 単一削除
             showDeleteAnnotationDialog: false,
@@ -206,7 +216,17 @@ export default {
         },
         page: function() {
             this.fetchAnnotations()
-        }
+        },
+        checked_annotations: function() {
+            if (this.checked_annotations.length == 0) {
+                this.uploadBtnDisabled = true
+                this.bulkDeleteBtnDisabled = true
+            }
+            else {
+                this.uploadBtnDisabled = false
+                this.bulkDeleteBtnDisabled = false
+            }
+        },
     },
     methods: {
         // 日付文字列取得
@@ -246,7 +266,24 @@ export default {
             this.checked_annotations = []
         },
         // アップロードボタン押下
-        onUploadAnnotation() {
+        async onUploadAnnotation() {
+            if(this.checked_annotations.length == 0) {
+                return
+            }
+            this.uploading = true
+            try {
+                const res = await this.$store.dispatch('uploadAnnotation', this.checked_annotations)
+                this.$refs.snackView.showSuccess(this.$t('common.success_upload'))
+                this.fetchAnnotations()
+                this.checked_annotations = []
+                console.log(res)
+            } catch (err) {
+                this.$refs.snackView.showError(err.request.response)
+                this.showDeleteAnnotationDialog = false
+                console.log(err)
+            } finally {
+                this.uploading = false
+            }
 
         },
         // アノテーション削除 確認ダイアログを表示

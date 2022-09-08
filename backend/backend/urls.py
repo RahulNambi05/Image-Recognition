@@ -18,6 +18,7 @@ from django.urls import path, include
 from rest_framework import routers
 from users.views import UserViewSet, GroupViewSet, CustomTokenObtainPairView
 from aimodels.views import *
+from aimodels.views.roboflow import RoboflowAnnotationView
 from django.conf import settings
 from django.conf.urls.static import static
 
@@ -49,6 +50,10 @@ urlpatterns = [
     # https://djoser.readthedocs.io/en/latest/getting_started.html
     path('api/auth/', include('djoser.urls')),
     path('api/auth/', include('djoser.urls.jwt')),
+
+    # Roboflow アノテーションデータアップロード
+    path('api/roboflow/annotation/', RoboflowAnnotationView.as_view()),
+
 ]
 
 if settings.DEBUG:
