@@ -46,7 +46,7 @@
                                         v-model="editContractInfo.company_name"
                                     >
                                         <template v-slot:label>
-                                            <fieldRequireChipView> {{ $t('contract.table_header.company_name') }} </fieldRequireChipView>
+                                            <FieldRequireChipView> {{ $t('contract.table_header.company_name') }} </FieldRequireChipView>
                                         </template>
                                     </v-text-field>
                                     <v-text-field
@@ -55,7 +55,7 @@
                                         v-model="editContractInfo.company_name_kana"
                                     >
                                         <template v-slot:label>
-                                            <fieldRequireChipView> {{ $t('contract.company_name_kana') }} </fieldRequireChipView>
+                                            <FieldRequireChipView> {{ $t('contract.company_name_kana') }} </FieldRequireChipView>
                                         </template>
                                     </v-text-field>
                                 </v-row>
@@ -68,7 +68,7 @@
                                         v-model="editContractInfo.ai_model_max"
                                     >
                                         <template v-slot:label>
-                                            <fieldRequireChipView> {{ $t('contract.table_header.model_num') }} </fieldRequireChipView>
+                                            <FieldRequireChipView> {{ $t('contract.table_header.model_num') }} </FieldRequireChipView>
                                         </template>
                                     </v-text-field>
                                     <v-text-field
@@ -77,7 +77,7 @@
                                         v-model="editContractInfo.user_max"
                                     >
                                         <template v-slot:label>
-                                            <fieldRequireChipView> {{ $t('contract.table_header.user_num') }} </fieldRequireChipView>
+                                            <FieldRequireChipView> {{ $t('contract.table_header.user_num') }} </FieldRequireChipView>
                                         </template>
                                     </v-text-field>
                                 </v-row>

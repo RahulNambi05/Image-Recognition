@@ -41,7 +41,7 @@
                                         v-model="userData.last_name"
                                     >
                                         <template v-slot:label>
-                                            <fieldRequireChipView> {{ $t('user.last_name') }} </fieldRequireChipView>
+                                            <FieldRequireChipView> {{ $t('user.last_name') }} </FieldRequireChipView>
                                         </template>
                                     </v-text-field>
                                     <v-text-field
@@ -50,7 +50,7 @@
                                         v-model="userData.first_name"
                                     >
                                         <template v-slot:label>
-                                            <fieldRequireChipView> {{ $t('user.first_name') }} </fieldRequireChipView>
+                                            <FieldRequireChipView> {{ $t('user.first_name') }} </FieldRequireChipView>
                                         </template>
                                     </v-text-field>
                                 </v-row>
@@ -63,7 +63,7 @@
                                         v-model="userData.email"
                                     >
                                         <template v-slot:label>
-                                            <fieldRequireChipView> {{ $t('user.table_header.email') }} </fieldRequireChipView>
+                                            <FieldRequireChipView> {{ $t('user.table_header.email') }} </FieldRequireChipView>
                                         </template>
                                     </v-text-field>
                                 </v-row>
