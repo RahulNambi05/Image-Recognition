@@ -134,6 +134,7 @@ export default {
                 user_max: 5,
                 ai_model_max: 5,
                 is_active: true,
+                rf_api_key:'',
             };
         },
         async fetchContracts() {
