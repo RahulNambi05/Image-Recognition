@@ -91,6 +91,7 @@ export default {
         return {
             tabs: 0,
             stage: null,
+            container: null,
             tr: null,
             targetImage: null,
             predicting: false,
@@ -100,6 +101,7 @@ export default {
             thresh_score: 30,
             drag_mode: 0,
 
+            selected_bbox: null,
             showMenu: false,
             menu_x: 0,
             menu_y: 0
@@ -132,6 +134,7 @@ export default {
                 draggable: true,
                 })
 
+            this.initKeyEvent()
             this.initMouseEvent()
             this.initZoomEvent()
 
@@ -221,6 +224,26 @@ export default {
                 }
             }
         },
+        // キーボードイベント設定
+        initKeyEvent() {
+            this.container = this.stage.container()
+            this.container.tabIndex = 1
+            this.container.focus()
+
+            this.container.addEventListener('keydown', (e) => {
+                if (e.keyCode === 46) {
+                    // 選択されているバウンディングボックスを
+                    // 削除する
+                    if (this.selected_bbox) {
+                        this.resetTransformer(this.selected_bbox)
+                        this.aimodelUtil.deleteBbox(this.selected_bbox)
+                        this.selected_bbox = null
+                    }
+
+                }
+                e.preventDefault()
+            })
+        },
         // クリックイベント設定
         initMouseEvent() {
             // ステージクリック
@@ -271,6 +294,10 @@ export default {
 
                 // 未選択であれば選択
                 if (!isSelected) {
+                    
+                    // 選択されたBboxを保持
+                    this.selected_bbox = e.target
+
                     this.tr.nodes([e.target])
 
                     // 選択されたbboxのラベルを非表示
@@ -286,14 +313,19 @@ export default {
                     this.menu_y = e.evt.clientY
 
                 } else if (isSelected) {
-                    // コピー生成
-                    const nodes = this.tr.nodes().slice();
-                    // 選択されたものを削除
-                    nodes.splice(nodes.indexOf(e.target), 1);
-                    this.tr.nodes(nodes);
+                    this.resetTransformer(e.target)
+                    this.selected_bbox = null
                 }
             });
 
+        },
+        // トランスフォーマー初期化
+        resetTransformer(bbox) {
+            // コピー生成
+            const nodes = this.tr.nodes().slice();
+            // 選択されたものを削除
+            nodes.splice(nodes.indexOf(bbox), 1);
+            this.tr.nodes(nodes);
         },
         // ステージzoom設定
         initZoomEvent() {

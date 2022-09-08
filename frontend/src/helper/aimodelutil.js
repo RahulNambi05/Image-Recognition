@@ -549,6 +549,17 @@ export class AIModelUtil {
 
         this.drawing_bbox = null
     }
+    // バウンディングボックスの削除と関連するタグを削除する
+    deleteBbox(bbox) {
+        var id = bbox.getAttr('id').split('-')[1]
+        var label = this.stage.find("#label-"+id)[0]
+        if (typeof label !== "undefined") {
+            label.destroy()
+        }
+
+        bbox.destroy()
+        this.layer.draw()
+    }
 
     // バウンディングボックスの描画時に既存のバウンディングボックス
     // のドラッギングを無効にする
