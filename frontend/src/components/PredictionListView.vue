@@ -104,7 +104,7 @@
                 </v-card>
                 <div class="col-12">
                     <v-pagination
-                                v-show="page_count > 0"
+                                v-show="page_count > 1"
                                 v-model="page"
                                 :length="page_count"
                                 :total-visible="10"
