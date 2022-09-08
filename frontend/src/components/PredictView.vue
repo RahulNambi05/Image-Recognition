@@ -82,10 +82,6 @@
         <!-- キャンバス -->
         <div id="container" refs="container"></div>
 
-        <v-overlay :value="predicting">
-            <v-progress-circular indeterminate size="64"></v-progress-circular>
-        </v-overlay>
-
         <!-- フッター -->
         <v-footer fixed>
             <v-row align="center">
@@ -322,6 +318,11 @@ export default {
         },
         // バウンディングボックスに紐づくラベルを再表示
         showLabel() {
+
+            if (this.tr == null) {
+                return
+            }
+
             const nodes = this.tr.nodes()
 
             for (var i = 0; i < nodes.length; i++) {
@@ -368,8 +369,6 @@ export default {
                         this.resetTransformer(this.selected_bbox)
                         this.aimodelUtil.deleteBbox(this.selected_bbox)
                         this.selected_bbox = null
-
-
                     }
 
                 }
@@ -380,6 +379,8 @@ export default {
         initMouseEvent() {
             // ステージクリック
             this.stage.on('mousedown', (e) => {
+                if (this.predicting) return
+
                 if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
                     this.aimodelUtil.createNewBbox()
                 }
@@ -407,6 +408,8 @@ export default {
                 }
             })
             this.stage.on('mousemove', (e) => {
+                if (this.predicting) return
+
                 if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
                     this.aimodelUtil.drawingNewBbox()
                 }
@@ -428,6 +431,8 @@ export default {
                 }
             })
             this.stage.on('mouseup', (e) => {
+                if (this.predicting) return
+
                 if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
                     this.aimodelUtil.createdNewBbox()
                     this.createTransformer()
@@ -456,6 +461,8 @@ export default {
             })
             // ステージクリック
             this.stage.on('click tap', (e) => {
+                if (this.predicting) return
+
                 if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
                     return
                 } else if (this.is_exporting) {
@@ -465,7 +472,7 @@ export default {
                 // ステージのクリックで矩形の選択解除
                 if (e.target === this.stage || e.target.hasName('image')) {
 
-                    if (typeof this.tr === "undefined") {
+                    if (this.tr == null) {
                         return
                     }
                     // ラベル位置を更新
@@ -607,6 +614,7 @@ export default {
             this.createTransformer()
 
             this.predicting = false
+            this.aimodelUtil.setBBoxDragable(true)
         },
         // エクスポートボタン押下
         execute_export() {
