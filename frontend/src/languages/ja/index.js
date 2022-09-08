@@ -55,6 +55,8 @@ export default {
         please_select_one_pdf: "複数のPDFファイルを同時に選択できません。",
         please_check_load_page: "読み込むページにチェックを入れてください。",
         scale: "スケール",
+        please_select_area: "エクスポートする範囲を選択してください。"
+
     },
     datetime: {
         justnow: "たった今",

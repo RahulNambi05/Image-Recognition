@@ -125,8 +125,8 @@
                     </v-btn>
                     <v-btn
                         class="ml-4"
-                        :loading="exporting"
-                        color="default"
+                        color="blue-grey"
+                        :loading="is_exporting"
                         @click="execute_export">
                         <v-icon>
                             mdi-cloud-download
@@ -136,6 +136,9 @@
                 </v-col>
             </v-row>
         </v-footer>
+
+        <!-- SnackView View -->
+        <SnackView ref="snackView"></SnackView>
 
     </v-container>
 </template>
@@ -151,10 +154,12 @@
 import Konva from 'konva'
 import { AIModelUtil } from '../helper/aimodelutil'
 import { mapState } from 'vuex'
+import SnackView from './SnackView'
 
 export default {
 
     components: {
+        SnackView
     },
     computed: {
         ...mapState({
@@ -169,12 +174,23 @@ export default {
             tr: null,
             targetImage: null,
             predicting: false,
-            exporting: false,
             images: [],
             file_names: [],
             aimodelUtil: null,
             thresh_score: 30,
+            DRAG_TYPE: {
+                NORMAL: 0,          // 通常
+                DRAWING_BBOX: 1,    // バウンディングボックス描画
+            },
             drag_mode: 0,
+
+            is_exporting: false,
+            selectionRect: null,
+            selection_x1: 0,
+            selection_y1: 0,
+            selection_x2: 0,
+            selection_y2: 0,
+
 
             selected_bbox: null,
             showMenu: false,
@@ -192,7 +208,6 @@ export default {
                     text: this.$t('common.color'),
                     sortable: false,
                     value: 'color',
-
                 },
                 {
                     text: this.$t('class.name'),
@@ -217,8 +232,8 @@ export default {
         },
         // ドラッグモード変更
         drag_mode: function () {
-            this.stage.setAttr('draggable', this.drag_mode == 0)
-            this.aimodelUtil.setBBoxDragable(this.drag_mode == 0)
+            this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
+            this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
         }
     },
     methods: {
@@ -364,25 +379,86 @@ export default {
         // クリックイベント設定
         initMouseEvent() {
             // ステージクリック
-            this.stage.on('mousedown', () => {
-                if (this.drag_mode) {
+            this.stage.on('mousedown', (e) => {
+                if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
                     this.aimodelUtil.createNewBbox()
                 }
-            })
-            this.stage.on('mousemove', () => {
-                if (this.drag_mode) {
-                    this.aimodelUtil.drawingNewBbox()
+                // エクスポートの範囲選択
+                else if (this.is_exporting) {
+
+                    // 選択用矩形
+                    if (this.selectionRect == null) {
+                        this.selectionRect = new Konva.Rect({
+                            fill: 'rgba(0,0,255,0.5)',
+                            visible: false,
+                        })
+                        this.layer.add(this.selectionRect)
+                    }
+                    
+                    e.evt.preventDefault();
+                    this.selection_x1 = this.stage.getRelativePointerPosition().x
+                    this.selection_y1 = this.stage.getRelativePointerPosition().y
+                    this.selection_x2 = this.stage.getRelativePointerPosition().x
+                    this.selection_y2 = this.stage.getRelativePointerPosition().y
+
+                    this.selectionRect.visible(true)
+                    this.selectionRect.width(0)
+                    this.selectionRect.height(0)
                 }
             })
-            this.stage.on('mouseup', () => {
-                if (this.drag_mode) {
+            this.stage.on('mousemove', (e) => {
+                if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
+                    this.aimodelUtil.drawingNewBbox()
+                }
+                // エクスポートの範囲選択
+                else if (this.is_exporting) {
+                    if (this.selectionRect == null) return
+                    if (!this.selectionRect.visible()) return
+
+                    e.evt.preventDefault();
+                    this.selection_x2  = this.stage.getRelativePointerPosition().x;
+                    this.selection_y2  = this.stage.getRelativePointerPosition().y;
+
+                    this.selectionRect.setAttrs({
+                        x: Math.min(this.selection_x1, this.selection_x2),
+                        y: Math.min(this.selection_y1, this.selection_y2),
+                        width: Math.abs(this.selection_x2 - this.selection_x1),
+                        height: Math.abs(this.selection_y2 - this.selection_y1),
+                    });
+                }
+            })
+            this.stage.on('mouseup', (e) => {
+                if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
                     this.aimodelUtil.createdNewBbox()
                     this.createTransformer()
                 }
+                // エクスポートの範囲選択
+                else if (this.is_exporting) {
+                    e.evt.preventDefault();
+                    // update visibility in timeout, so we can check it in click event
+                    setTimeout(() => {
+                        this.selectionRect.visible(false);
+                    })
+
+                    var bboxes = this.stage.find('.bbox');
+                    var rect = this.selectionRect.getClientRect();
+                    var selected_bboxes = bboxes.filter((bbox) =>
+                        Konva.Util.haveIntersection(rect, bbox.getClientRect())
+                    );
+
+                    this.aimodelUtil.exportCSV(selected_bboxes)
+
+                    this.stage.setAttr('draggable', true)
+                    this.aimodelUtil.setBBoxDragable(true)
+                    this.is_exporting = false
+                }
+
             })
             // ステージクリック
             this.stage.on('click tap', (e) => {
-                if (this.drag_mode) {
+                if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
+                    return
+                } else if (this.is_exporting) {
                     return
                 }
 
@@ -427,8 +503,10 @@ export default {
                     // メニュー表示
                     this.menu_x = e.evt.clientX
                     this.menu_y = e.evt.clientY
-                    this.showMenu = true
-
+                    setTimeout(() => {
+                        this.showMenu = true
+                    })
+                    
                 } else if (isSelected) {
                     this.resetTransformer(e.target)
                     this.selected_bbox = null
@@ -531,8 +609,11 @@ export default {
             this.predicting = false
         },
         // エクスポートボタン押下
-        async execute_export() {
-            console.log('export csv')
+        execute_export() {
+            this.$refs.snackView.showSuccess(this.$t('file.please_select_area'))
+            this.is_exporting = true
+            this.stage.setAttr('draggable', false)
+            this.aimodelUtil.setBBoxDragable(false)
         },
         // トランスフォーマー追加
         createTransformer() {

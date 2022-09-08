@@ -574,4 +574,23 @@ export class AIModelUtil {
             bboxes[index].setAttr('draggable', enable)
         }
     }
+
+    // csvエクスポート
+    exportCSV(bboxes) {
+        console.log(bboxes)
+        var csvFile;
+        var downloadLink;
+
+        var csv = ['A,B,C,D', 'A,B,C,D']
+        csv
+    
+        csvFile = new Blob([csv.join("\n")], {type:"text/csv"});
+
+        downloadLink = document.createElement("a");
+        downloadLink.download = 'export.csv';
+        downloadLink.href = window.URL.createObjectURL(csvFile);
+        downloadLink.style.display = "none";
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+    }
 }
