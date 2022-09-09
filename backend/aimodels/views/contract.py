@@ -5,6 +5,7 @@ from rest_framework.exceptions import NotFound, MethodNotAllowed, PermissionDeni
 from django.utils import timezone
 from django.db.models import Q
 from .log import LogViewSet
+from django.utils.translation import gettext_lazy as _
 
 # Contract list
 # 契約一覧
@@ -19,7 +20,7 @@ class ContractViewSet(viewsets.ModelViewSet):
     queryset = Contract.objects.filter(deleted_at__isnull=True, is_active=True).order_by('-created_at')
     serializer_class = ContractSerializer
     permission_classes = [permissions.IsAuthenticated]
-    log_function_name = '契約'
+    log_function_name = _('contract')
 
     def get_queryset(self):
         queryset = super(ContractViewSet, self).get_queryset()

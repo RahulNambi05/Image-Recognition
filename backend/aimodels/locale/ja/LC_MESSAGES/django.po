@@ -1,0 +1,318 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2022-09-09 15:12+0900\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: .\aimodels\admin.py:71 .\aimodels\admin.py:137 .\aimodels\admin.py:158
+msgid "preview"
+msgstr "プレビュー"
+
+#: .\aimodels\models\aimodel.py:12
+msgid "AI model"
+msgstr "AIモデル"
+
+#: .\aimodels\models\aimodel.py:13
+msgid "AI models"
+msgstr "AIモデル"
+
+#: .\aimodels\models\aimodel.py:20 .\aimodels\models\aimodelclass.py:28
+#: .\aimodels\models\aimodelfile.py:30 .\aimodels\models\annotation.py:30
+#: .\aimodels\models\classpair.py:25 .\aimodels\models\contract.py:19
+#: .\aimodels\models\favoriteaimodel.py:19 .\aimodels\models\prediction.py:30
+msgid "id"
+msgstr "ID"
+
+#: .\aimodels\models\aimodel.py:35 .\aimodels\models\aimodelclass.py:43
+msgid "name"
+msgstr "名前"
+
+#: .\aimodels\models\aimodel.py:41
+msgid "overview"
+msgstr "概要"
+
+#: .\aimodels\models\aimodel.py:49
+msgid "image tiling"
+msgstr "画像分割"
+
+#: .\aimodels\models\aimodel.py:55
+msgid "tile width"
+msgstr "分割幅"
+
+#: .\aimodels\models\aimodel.py:61
+msgid "tile height"
+msgstr "分割高さ"
+
+#: .\aimodels\models\aimodel.py:67
+msgid "rf workspace name"
+msgstr "Roboflowワークスペース名"
+
+#: .\aimodels\models\aimodel.py:76
+msgid "rf project name"
+msgstr "Roboflowプロジェクト名"
+
+#: .\aimodels\models\aimodel.py:85 .\aimodels\models\aimodelclass.py:91
+#: .\aimodels\models\aimodelfile.py:63 .\aimodels\models\annotation.py:73
+#: .\aimodels\models\classpair.py:70 .\aimodels\models\contract.py:75
+#: .\aimodels\models\favoriteaimodel.py:40 .\aimodels\models\prediction.py:67
+msgid "updated at"
+msgstr "更新日時"
+
+#: .\aimodels\models\aimodel.py:92 .\aimodels\models\aimodelclass.py:99
+#: .\aimodels\models\aimodelfile.py:71 .\aimodels\models\annotation.py:81
+#: .\aimodels\models\classpair.py:78 .\aimodels\models\contract.py:82
+#: .\aimodels\models\favoriteaimodel.py:48 .\aimodels\models\prediction.py:75
+msgid "created at"
+msgstr "作成日時"
+
+#: .\aimodels\models\aimodel.py:98 .\aimodels\models\aimodelclass.py:105
+#: .\aimodels\models\aimodelfile.py:77 .\aimodels\models\annotation.py:87
+#: .\aimodels\models\classpair.py:84 .\aimodels\models\contract.py:88
+#: .\aimodels\models\favoriteaimodel.py:54 .\aimodels\models\prediction.py:81
+msgid "deleted at"
+msgstr "削除日時"
+
+#: .\aimodels\models\aimodelclass.py:19
+msgid "Class"
+msgstr "クラス"
+
+#: .\aimodels\models\aimodelclass.py:20
+msgid "Classes"
+msgstr "クラス"
+
+#: .\aimodels\models\aimodelclass.py:49
+msgid "common name"
+msgstr "表示名"
+
+#: .\aimodels\models\aimodelclass.py:58
+msgid "color"
+msgstr "色"
+
+#: .\aimodels\models\aimodelclass.py:64 .\aimodels\models\annotation.py:62
+#: .\aimodels\models\prediction.py:62
+msgid "thumbnail"
+msgstr "サムネイル"
+
+#: .\aimodels\models\aimodelclass.py:73
+msgid "remarks1"
+msgstr "備考1"
+
+#: .\aimodels\models\aimodelclass.py:82
+msgid "remarks2"
+msgstr "備考2"
+
+#: .\aimodels\models\aimodelfile.py:22
+msgid "AI model file"
+msgstr "モデルファイル"
+
+#: .\aimodels\models\aimodelfile.py:23
+msgid "AI model files"
+msgstr "モデルファイル"
+
+#: .\aimodels\models\aimodelfile.py:38
+msgid "is_active"
+msgstr "有効"
+
+#: .\aimodels\models\aimodelfile.py:51 .\aimodels\models\annotation.py:45
+#: .\aimodels\models\prediction.py:45
+msgid "file name"
+msgstr "ファイル名"
+
+#: .\aimodels\models\aimodelfile.py:57
+msgid "weight file"
+msgstr "ウェイトファイル"
+
+#: .\aimodels\models\annotation.py:22
+msgid "Annotation"
+msgstr "アノテーション"
+
+#: .\aimodels\models\annotation.py:23
+msgid "Annotations"
+msgstr "アノテーション"
+
+#: .\aimodels\models\annotation.py:51 .\aimodels\models\prediction.py:51
+#: .\aimodels\views\annotation.py:22
+msgid "annotation"
+msgstr "アノテーション"
+
+#: .\aimodels\models\annotation.py:56 .\aimodels\models\prediction.py:56
+msgid "image"
+msgstr "画像"
+
+#: .\aimodels\models\annotation.py:67
+msgid "rf uploaded"
+msgstr "Roboflowアップロード済み"
+
+#: .\aimodels\models\classpair.py:12
+msgid "Class pair"
+msgstr "クラスペア"
+
+#: .\aimodels\models\classpair.py:13
+msgid "Class pairs"
+msgstr "クラスペア"
+
+#: .\aimodels\models\classpair.py:33
+msgid "main class"
+msgstr "メインクラス"
+
+#: .\aimodels\models\classpair.py:41
+msgid "set class"
+msgstr "セットクラス"
+
+#: .\aimodels\models\classpair.py:49
+msgid "remarks"
+msgstr "備考"
+
+#: .\aimodels\models\classpair.py:58
+msgid "thresh_min"
+msgstr "最小閾値"
+
+#: .\aimodels\models\classpair.py:64
+msgid "thresh_max"
+msgstr "最大閾値"
+
+#: .\aimodels\models\contract.py:11
+msgid "Contract"
+msgstr "契約"
+
+#: .\aimodels\models\contract.py:12
+msgid "Contracts"
+msgstr "契約"
+
+#: .\aimodels\models\contract.py:27 .\aimodels\models\log.py:23
+msgid "company name"
+msgstr "会社名"
+
+#: .\aimodels\models\contract.py:33
+msgid "company name kana"
+msgstr "会社名かな"
+
+#: .\aimodels\models\contract.py:39
+msgid "is active"
+msgstr "有効"
+
+#: .\aimodels\models\contract.py:45
+msgid "ai model max"
+msgstr "モデル数"
+
+#: .\aimodels\models\contract.py:51
+msgid "user max"
+msgstr "ユーザー数"
+
+#: .\aimodels\models\contract.py:57
+msgid "rf api key"
+msgstr "RoboflowAPIキー"
+
+#: .\aimodels\models\contract.py:66
+msgid "subscription id"
+msgstr "サブスクリプションID"
+
+#: .\aimodels\models\favoriteaimodel.py:11
+msgid "Favorite AI model"
+msgstr "お気に入り"
+
+#: .\aimodels\models\favoriteaimodel.py:12
+msgid "Favorite AI modes"
+msgstr "お気に入り"
+
+#: .\aimodels\models\favoriteaimodel.py:34
+msgid "is favorite"
+msgstr "お気に入り"
+
+#: .\aimodels\models\log.py:10
+msgid "Log"
+msgstr "ログ"
+
+#: .\aimodels\models\log.py:11
+msgid "Logs"
+msgstr "ログ"
+
+#: .\aimodels\models\log.py:18
+msgid "date"
+msgstr "日時"
+
+#: .\aimodels\models\log.py:29
+msgid "user name"
+msgstr "利用者名"
+
+#: .\aimodels\models\log.py:35
+msgid "type"
+msgstr "タイプ"
+
+#: .\aimodels\models\log.py:40
+msgid "function"
+msgstr "画面"
+
+#: .\aimodels\models\log.py:46
+msgid "detail"
+msgstr "詳細"
+
+#: .\aimodels\models\prediction.py:22
+msgid "Prediction"
+msgstr "推論"
+
+#: .\aimodels\models\prediction.py:23
+msgid "Predictions"
+msgstr "推論"
+
+#: .\aimodels\views\aimodel.py:18
+msgid "ai model"
+msgstr "AIモデル"
+
+#: .\aimodels\views\aimodelclass.py:22
+msgid "model class"
+msgstr "モデルクラス"
+
+#: .\aimodels\views\aimodelfile.py:22
+msgid "model file"
+msgstr "モデルファイル"
+
+#: .\aimodels\views\contract.py:23
+msgid "contract"
+msgstr "契約"
+
+#: .\aimodels\views\log.py:52
+msgid "failed to delete log data"
+msgstr "ログデータを削除できませんでした"
+
+#: .\aimodels\views\log.py:61
+msgid "systems nakashima"
+msgstr "システムズナカシマ"
+
+#: .\aimodels\views\prediction.py:23
+msgid "prediction"
+msgstr "推論"
+
+#: .\aimodels\views\roboflow.py:27
+msgid "data does not exist"
+msgstr "データが存在しません"
+
+#: .\aimodels\views\roboflow.py:30
+msgid "failed to get Roboflow access information"
+msgstr "Roboflowのアクセス情報を取得できませんでした"
+
+#: .\aimodels\views\roboflow.py:55
+msgid "failed to upload images"
+msgstr "画像をアップロード出来ませんでした"
+
+#: .\aimodels\views\roboflow.py:75
+msgid "failed to upload annotations"
+msgstr "アノテーションデータをアップロード出来ませんでした"
+
+#: .\aimodels\views\roboflow.py:147
+msgid "incorrect query requested"
+msgstr "不正なクエリです"

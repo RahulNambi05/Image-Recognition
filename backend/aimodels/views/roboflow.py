@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
 from ..models.annotation  import Annotation
+from django.utils.translation import gettext_lazy as _
 
 class RoboflowAPI():
 
@@ -23,10 +24,10 @@ class RoboflowAPI():
         # retrieve annotation data to upload
         annotations = Annotation.objects.filter(id__in=ids)
         if annotations.count() == 0:
-            return Response(data='データが存在しません', status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response(data=_('data does not exist'), status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         # set Roboflow information
         if not self.setUploadParam(annotations[0]):
-            return Response(data='Roboflowのアクセス情報を取得できませんでした', status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response(data=_('failed to get Roboflow access information'), status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
         # upload
         for annotation in annotations:
@@ -42,6 +43,7 @@ class RoboflowAPI():
                 self.image_upload_url,
                 "?api_key=", self.api_key,
             ])
+            res = ""
             # send request to API
             res = requests.post(upload_url, data=post_data, headers={'Content-Type': post_data.content_type})
             res = res.json()
@@ -50,7 +52,7 @@ class RoboflowAPI():
             if not "success" in res:
                 if "duplicate" in res:
                     continue
-                return Response(data='画像をアップロード出来ませんでした', status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                return Response(data=_('failed to upload images'), status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
             # retrieve the uploaded image id
             uploaded_image_id = res["id"]
@@ -66,13 +68,11 @@ class RoboflowAPI():
             ])
 
             # send request to API
-            res = requests.post(upload_url, data=annotation_xml, headers={
-                "Content-Type": "text/plain"
-            })
+            res = requests.post(upload_url, data=annotation_xml, headers={"Content-Type": "text/plain"})
             res = res.json()
             print(res)
             if not "success" in res:
-                return Response(data='アノテーションデータをアップロード出来ませんでした', status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                return Response(data=_('failed to upload annotations'), status=status.HTTP_500_INTERNAL_SERVER_ERROR)
             # change upload state
             annotation.rf_uploaded = True
             annotation.save()
@@ -144,7 +144,7 @@ class RoboflowAnnotationView(APIView):
     # upload annotation
     def post(self, request):
         if request.query_params["id"] == "":
-            return Response(data='不正なクエリです', status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response(data=_('incorrect query requested'), status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
         annotation_ids = request.query_params["id"].split(",")
         rfAPI = RoboflowAPI()

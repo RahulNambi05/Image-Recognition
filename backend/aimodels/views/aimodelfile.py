@@ -4,6 +4,7 @@ from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
 from .log import LogViewSet
+from django.utils.translation import gettext_lazy as _
 
 # AI model file list
 # AIモデルファイル一覧
@@ -18,7 +19,7 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
     queryset = AiModelFile.objects.filter(deleted_at__isnull=True).order_by('-created_at')
     serializer_class = AiModelFileSerializer
     permission_classes = [permissions.IsAuthenticated]
-    log_function_name = 'モデルファイル'
+    log_function_name = _('model file')
 
     def get_queryset(self):
         queryset = super(AiModelFileViewSet, self).get_queryset()

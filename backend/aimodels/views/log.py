@@ -6,6 +6,7 @@ from django.db.models import Q
 from django.utils import timezone
 from rest_framework.response import Response
 from rest_framework import status as http_status
+from django.utils.translation import gettext_lazy as _
 
 # Log  list
 # ログ一覧
@@ -48,7 +49,7 @@ class LogViewSet(viewsets.ModelViewSet):
             instance = Log.objects.filter(id__in=ids)
             instance.delete()
         except:
-            return Response(data='ログデータを正しく削除できませんでした', status=http_status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response(data=_('failed to get delete data'), status=http_status.HTTP_500_INTERNAL_SERVER_ERROR)
         else:
             return Response(status=http_status.HTTP_200_OK)
 
@@ -57,7 +58,7 @@ class LogViewSet(viewsets.ModelViewSet):
         if(request.user.contract):
             company_name = request.user.contract.company_name
         else:
-            company_name = "システムズナカシマ"
+            company_name = _('systems nakashima')
         name = request.user.last_name + ' ' + request.user.first_name
         log = Log(date=timezone.now(), user_name=name, company_name=company_name, type=type, function=function, detail=detail)
         log.save()

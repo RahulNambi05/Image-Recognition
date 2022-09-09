@@ -4,6 +4,7 @@ from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
 from .log import LogViewSet
+from django.utils.translation import gettext_lazy as _
 
 # Annotation list
 # アノテーション一覧
@@ -18,7 +19,7 @@ class AnnotationViewSet(viewsets.ModelViewSet):
     queryset = Annotation.objects.filter(deleted_at__isnull=True).order_by('-created_at')
     serializer_class = AnnotationSerializer
     permission_classes = [permissions.IsAuthenticated]
-    log_function_name = "アノテーション"
+    log_function_name = _('annotation')
 
     def get_queryset(self):
         queryset = super(AnnotationViewSet, self).get_queryset()
