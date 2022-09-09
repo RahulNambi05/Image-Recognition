@@ -5,6 +5,7 @@ from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
 from .log import LogViewSet
 from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
 
 # Prediction list
 # 推論一覧
@@ -19,7 +20,7 @@ class PredictionViewSet(viewsets.ModelViewSet):
     queryset = Prediction.objects.filter(deleted_at__isnull=True).order_by('-created_at')
     serializer_class = PredictionSerializer
     permission_classes = [permissions.IsAuthenticated]
-    log_function_name = '推論'
+    log_function_name = _('prediction')
 
     def get_queryset(self):
         queryset = super(PredictionViewSet, self).get_queryset()
