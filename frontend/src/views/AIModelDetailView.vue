@@ -129,6 +129,7 @@ export default {
     },
     data() {
         return {
+            drawer: null,
             active_status: 0,
             status: {
                 FILE_DRAG_AND_DROP: 0,
