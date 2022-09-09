@@ -2,22 +2,20 @@
     <div>
         <!-- ヘッダー header -->
         <HeaderView></HeaderView>
-        <v-navigation-drawer app v-model="drawer" clipped>
+        <v-navigation-drawer app clipped  :mini-variant="navigationMin" :expand-on-hover="navigationMin" permanent>
             <v-list>
-                <v-subheader>
-                    <v-row class="pl-4" align="center">
-                        <div style="font-weight: bold;">
-                            {{ aimodel.name }}
-                        </div> 
-                        <v-spacer></v-spacer>
-                        <v-btn
-                            icon
-                            @click="onClickAiModelSettingButton">
-                            <v-icon>
-                                mdi-cog
-                            </v-icon>
-                        </v-btn>
-                    </v-row>
+                <v-subheader class="pl-4" align="center" >
+                    <div style="font-weight: bold;">
+                        {{ aimodel.name }}
+                    </div>
+                    <v-spacer></v-spacer>
+                    <v-btn
+                        icon
+                        @click="onClickAiModelSettingButton">
+                        <v-icon>
+                            mdi-cog
+                        </v-icon>
+                    </v-btn>
                 </v-subheader>
                 <v-divider></v-divider>
                 <v-list-item-group
@@ -64,7 +62,6 @@
                         <PredictionListView v-show="active_status==status.HISTORY_LIST"
                             ref="predictionListView"
                             @onSelectedPrediction="onSelectedPrediction"
-                            
                         />
 
                         <!-- アノテーション annotatin list-->
@@ -125,7 +122,17 @@ export default {
         ...mapState({
             aimodels: state => state.aimodel.aimodels.results,
             aimodel: state => state.aimodel.selected_aimodel,
-        })
+        }),
+        navigationMin () {
+            switch (this.$vuetify.breakpoint.name) {
+                case 'xs': return true
+                case 'sm': return true
+                case 'md': return true
+                case 'lg': return false
+                case 'xl': return false
+            }
+            return false
+        },
     },
     data() {
         return {
@@ -145,7 +152,13 @@ export default {
                 { text: this.$t('aimodel.class'), icon: 'mdi-tag-outline' },
             ],
             images: [],
-            file_names: []
+            file_names: [],
+            navigationMinStyle: {
+                'max-width': '30px',
+                'overflow': 'hidden',
+                'text-overflow': 'ellipsis',
+                'white-space': 'nowrap'
+            },
         }
     },
     mounted: function () {
