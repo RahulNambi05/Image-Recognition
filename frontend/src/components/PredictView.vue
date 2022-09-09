@@ -82,6 +82,10 @@
         <!-- キャンバス -->
         <div id="container" refs="container"></div>
 
+        <v-overlay :value="is_predicting && aimodel.image_tiling == false">
+            <v-progress-circular indeterminate size="64"></v-progress-circular>
+        </v-overlay>
+
         <!-- フッター -->
         <v-footer fixed>
             <v-row align="center">
@@ -111,7 +115,7 @@
                 </v-col>
                 <v-col>
                     <v-btn
-                        :loading="predicting"
+                        :loading="is_predicting"
                         color="primary"
                         @click="execute_prediction">
                         <v-icon>
@@ -169,7 +173,8 @@ export default {
             container: null,
             tr: null,
             targetImage: null,
-            predicting: false,
+            is_predicting: false,
+            is_finish_selection: false,
             images: [],
             file_names: [],
             aimodelUtil: null,
@@ -220,6 +225,10 @@ export default {
     },
     mounted() {
         this.init()
+        window.addEventListener('resize', this.handleResize)
+    },
+    beforeDestroy: function () {
+        window.removeEventListener('resize', this.handleResize)
     },
     watch: {
         // しきい値変更
@@ -240,7 +249,7 @@ export default {
             var height = window.innerHeight;
             this.stage = new Konva.Stage({
                 container: 'container',   // id of container <div>
-                width: width * 0.7,
+                width: width * 0.75,
                 height: height,
                 draggable: true,
             })
@@ -263,13 +272,31 @@ export default {
         initAIModelUtil() {
             this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer, this.thresh_score)
         },
+        handleResize() {
+            // 画面リサイズでStageのサイズを調整する
+            if (this.stage) {
+                this.stage.setAttrs({
+                    width: window.innerWidth * 0.75,
+                    height: window.innerHeight
+                })
+            }
+        },
+        // レイヤをリセット
+        resetLayer() {
+            // 既存の要素を削除
+            if (this.selectionRect) {
+                this.selectionRect.destroy()
+                this.selectionRect = null
+            }
+            this.layer.removeChildren()
+        },
         // イメージ設定
         async setImages(images, file_names) {
             this.images = images
             this.file_names = file_names
 
             // 既存の要素を削除
-            this.layer.removeChildren()
+            this.resetLayer()
 
             // 図面イメージ描画
             await this.drawImage(0)
@@ -281,19 +308,19 @@ export default {
             this.file_names = [prediction.file_name]
 
             // 既存の要素を削除
-            this.layer.removeChildren()
+            this.resetLayer()
 
             // 図面イメージ描画
             await this.drawImage(0)
 
-            this.predicting = true
+            this.is_predicting = true
 
             this.aimodelUtil.drawBoundingBoxes(prediction.prediction)
 
             // トランスフォーマー追加
             this.createTransformer()
 
-            this.predicting = false
+            this.is_predicting = false
         },
         // アノテーション情報を設定する
         async setAnnotation(annotation) {
@@ -302,19 +329,19 @@ export default {
             this.file_names = [annotation.file_name]
 
             // 既存の要素を削除
-            this.layer.removeChildren()
+            this.resetLayer()
 
             // 図面イメージ描画
             await this.drawImage(0)
 
-            this.predicting = true
+            this.is_predicting = true
 
             this.aimodelUtil.drawBoundingBoxes(annotation.annotation)
 
             // トランスフォーマー追加
             this.createTransformer()
 
-            this.predicting = false
+            this.is_predicting = false
         },
         // バウンディングボックスに紐づくラベルを再表示
         showLabel() {
@@ -370,7 +397,6 @@ export default {
                         this.aimodelUtil.deleteBbox(this.selected_bbox)
                         this.selected_bbox = null
                     }
-
                 }
                 e.preventDefault()
             })
@@ -379,13 +405,13 @@ export default {
         initMouseEvent() {
             // ステージクリック
             this.stage.on('mousedown', (e) => {
-                if (this.predicting) return
+                if (this.is_finish_selection) return
 
                 if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
                     this.aimodelUtil.createNewBbox()
                 }
-                // エクスポートの範囲選択
-                else if (this.is_exporting) {
+                // 推論・エクスポートの範囲選択
+                else if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
 
                     // 選択用矩形
                     if (this.selectionRect == null) {
@@ -408,13 +434,13 @@ export default {
                 }
             })
             this.stage.on('mousemove', (e) => {
-                if (this.predicting) return
+                if (this.is_finish_selection) return
 
                 if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
                     this.aimodelUtil.drawingNewBbox()
                 }
-                // エクスポートの範囲選択
-                else if (this.is_exporting) {
+                // 推論・エクスポートの範囲選択
+                else if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
                     if (this.selectionRect == null) return
                     if (!this.selectionRect.visible()) return
 
@@ -430,8 +456,8 @@ export default {
                     });
                 }
             })
-            this.stage.on('mouseup', (e) => {
-                if (this.predicting) return
+            this.stage.on('mouseup', async (e) => {
+                if (this.is_finish_selection) return
 
                 if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
                     this.aimodelUtil.createdNewBbox()
@@ -439,6 +465,8 @@ export default {
                 }
                 // エクスポートの範囲選択
                 else if (this.is_exporting) {
+                    this.is_finish_selection = true
+
                     e.evt.preventDefault();
                     // update visibility in timeout, so we can check it in click event
                     setTimeout(() => {
@@ -456,12 +484,38 @@ export default {
                     this.stage.setAttr('draggable', true)
                     this.aimodelUtil.setBBoxDragable(true)
                     this.is_exporting = false
+
+                    this.is_finish_selection = false
+                }
+                // 推論実行
+                else if (this.is_predicting && this.aimodel.image_tiling) {
+                    this.is_finish_selection = true
+                    // 推論状況が確認できるようにステージのドラッグを許可
+                    this.stage.setAttr('draggable', true)
+
+                    e.evt.preventDefault();
+                    // update visibility in timeout, so we can check it in click event
+                    setTimeout(() => {
+                        this.selectionRect.visible(false);
+                    })
+
+                    await this.aimodelUtil.predict(this.selectionRect, this.targetImage)
+
+                    this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
+
+                    // トランスフォーマー追加
+                    this.createTransformer()
+
+                    this.aimodelUtil.setBBoxDragable(true)
+                    this.is_predicting = false
+
+                    this.is_finish_selection = false
                 }
 
             })
             // ステージクリック
             this.stage.on('click tap', (e) => {
-                if (this.predicting) return
+                if (this.is_predicting) return
 
                 if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
                     return
@@ -567,7 +621,8 @@ export default {
         },
         // タブ選択
         async onTabSelected(index) {
-            this.layer.removeChildren()
+            // 既存の要素を削除
+            this.resetLayer()
             await this.drawImage(index)
         },
         // 図面イメージ描画
@@ -604,21 +659,34 @@ export default {
         // 推論実行
         // execute prediction
         async execute_prediction() {
-            this.predicting = true
+            // 画像分割 有り
+            // 範囲選択オペレーションに移行
+            if (this.aimodel.image_tiling) {
+                this.is_predicting = true
+                this.$refs.snackView.showSuccess(this.$t('file.please_select_predict_area'))
+                this.stage.setAttr('draggable', false)
+                this.aimodelUtil.setBBoxDragable(false)
+            }
+            // 画像分割 無し
+            else {
+                this.is_predicting = true
 
-            await this.aimodelUtil.predict(this.targetImage)
+                await this.aimodelUtil.predict(null, this.targetImage)
 
-            this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
+                // サーバーに推論結果を送信
+                this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
 
-            // トランスフォーマー追加
-            this.createTransformer()
+                // トランスフォーマー追加
+                this.createTransformer()
 
-            this.predicting = false
-            this.aimodelUtil.setBBoxDragable(true)
+                this.stage.setAttr('draggable', true)
+                this.aimodelUtil.setBBoxDragable(true)
+                this.is_predicting = false
+            }
         },
         // エクスポートボタン押下
         execute_export() {
-            this.$refs.snackView.showSuccess(this.$t('file.please_select_area'))
+            this.$refs.snackView.showSuccess(this.$t('file.please_select_export_area'))
             this.is_exporting = true
             this.stage.setAttr('draggable', false)
             this.aimodelUtil.setBBoxDragable(false)

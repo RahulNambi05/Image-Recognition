@@ -31,6 +31,7 @@ export class AIModelUtil {
         this.drawing_y = 0
 
         this.predictingRect = null
+        this.selectionRect = null
     }
 
     // モデルファイル取得
@@ -137,7 +138,9 @@ export class AIModelUtil {
 
     // 推論実行
     // image: HTMLimageElement
-    async predict(image) {
+    async predict(selectionRect, image) {
+
+        this.selectionRect = selectionRect
 
         // 既存のバウンディングボックスを全削除
         this.deleteAllBboxes()
@@ -168,11 +171,12 @@ export class AIModelUtil {
             })
 
             // 処理中の領域を描画する
-            if (this.predictingRect == null) {
+            if (this.predictingRect == null && this.aimodel.image_tiling) {
                 this.predictingRect = new Konva.Rect({
                     fill: 'rgba(0,0,255,0.5)',
                     width: this.image_width,
-                    height: this.image_height
+                    height: this.image_height,
+                    visible: false,
                 })
                 this.layer.add(this.predictingRect)
             }
@@ -186,9 +190,36 @@ export class AIModelUtil {
                 x: this.col_pts[x_index],
                 y: this.row_pts[y_index],
             }
-            this.predictingRect.setAttrs(pos)
-            await new Promise(resolve => setTimeout(resolve, 250));
-            
+
+            // 画像分割でタイル
+            if (this.predictingRect && this.aimodel.image_tiling) {
+                var selected_rect = {
+                    x: this.selectionRect.getAttr('x'),
+                    y: this.selectionRect.getAttr('y'),
+                    width: this.selectionRect.getAttr('width'),
+                    height: this.selectionRect.getAttr('height')
+                }
+
+                var rect = {
+                    x: this.col_pts[x_index],
+                    y: this.row_pts[y_index],
+                    width: this.image_width,
+                    height: this.image_height
+                }
+
+                // 範囲選択外の場合は次の矩形へ
+                if (!Konva.Util.haveIntersection(selected_rect, rect)) {
+                    setTimeout(() => {
+                        this.predictingRect.visible(false);
+                    })
+                    continue
+                }
+
+                this.predictingRect.visible(true);
+                this.predictingRect.setAttrs(pos)
+                await new Promise(resolve => setTimeout(resolve, 250));
+            }
+
             // 推論実行
             var res = await this.model.executeAsync(input)
 
@@ -200,8 +231,10 @@ export class AIModelUtil {
         this.filterByThreshScore(this.tresh_score)
 
         // 処理中の領域表示削除
-        this.predictingRect.destroy()
-        this.predictingRect = null
+        if (this.predictingRect && this.aimodel.image_tiling) {
+            this.predictingRect.destroy()
+            this.predictingRect = null
+        }
     }
 
     // 認識結果を描画
