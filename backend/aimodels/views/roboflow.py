@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
 from ..models.annotation  import Annotation
+from .log import LogViewSet
 from django.utils.translation import gettext_lazy as _
 
 class RoboflowAPI():
@@ -19,6 +20,10 @@ class RoboflowAPI():
     workspace = ""
     project = ""
     api_key = ""
+    log_function_name = _('roboflow')
+
+    def __init__(self, request):
+        self.request = request
 
     def uploadAnnotation(self, ids):
         # retrieve annotation data to upload
@@ -43,7 +48,6 @@ class RoboflowAPI():
                 self.image_upload_url,
                 "?api_key=", self.api_key,
             ])
-            res = ""
             # send request to API
             res = requests.post(upload_url, data=post_data, headers={'Content-Type': post_data.content_type})
             res = res.json()
@@ -52,6 +56,8 @@ class RoboflowAPI():
             if not "success" in res:
                 if "duplicate" in res:
                     continue
+                detail = self.createLogDetailString({"ai_model_name":annotation.ai_model.name, "file_name":annotation.file_name, "status":"failure"})
+                LogViewSet.add_log(self.request, type=4, function=self.log_function_name, detail=detail)
                 return Response(data=_('failed to upload images'), status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
             # retrieve the uploaded image id
@@ -72,10 +78,15 @@ class RoboflowAPI():
             res = res.json()
             print(res)
             if not "success" in res:
+                detail = self.createLogDetailString({"ai_model_name":annotation.ai_model.name, "file_name":annotation.file_name, "status":"failure"})
+                LogViewSet.add_log(self.request, type=4, function=self.log_function_name, detail=detail)
                 return Response(data=_('failed to upload annotations'), status=status.HTTP_500_INTERNAL_SERVER_ERROR)
             # change upload state
             annotation.rf_uploaded = True
             annotation.save()
+
+            detail = self.createLogDetailString({"ai_model_name":annotation.ai_model.name, "file_name":annotation.file_name, "status":"success"})
+            LogViewSet.add_log(self.request, type=4, function=self.log_function_name, detail=detail)
 
         return Response(status=status.HTTP_200_OK)
 
@@ -136,6 +147,9 @@ class RoboflowAPI():
         xml_text = str(ET.tostring(root, encoding="utf8"))
         return xml_text
 
+    def createLogDetailString(self, data):
+        return data['ai_model_name'] + ":"  + data['file_name'] + " " + data["status"]
+
 # Roboflow view
 class RoboflowAnnotationView(APIView):
 
@@ -147,5 +161,5 @@ class RoboflowAnnotationView(APIView):
             return Response(data=_('incorrect query requested'), status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
         annotation_ids = request.query_params["id"].split(",")
-        rfAPI = RoboflowAPI()
+        rfAPI = RoboflowAPI(request)
         return rfAPI.uploadAnnotation(annotation_ids)
