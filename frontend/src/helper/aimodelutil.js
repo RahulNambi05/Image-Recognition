@@ -24,10 +24,13 @@ export class AIModelUtil {
         this.annotations = {}
 
         this.thresh_score = thresh_score
+        this.predicted_count = 0
 
         this.drawing_bbox = null
         this.drawing_x = 0
         this.drawing_y = 0
+
+        this.predictingRect = null
     }
 
     // モデルファイル取得
@@ -136,6 +139,9 @@ export class AIModelUtil {
     // image: HTMLimageElement
     async predict(image) {
 
+        // 既存のバウンディングボックスを全削除
+        this.deleteAllBboxes()
+
         // モデル読み込み
         if (this.model == null) {
             this.model = await loadGraphModel(this.getModelFile(), {
@@ -161,17 +167,41 @@ export class AIModelUtil {
                 .div(255.0).expandDims(0);
             })
 
+            // 処理中の領域を描画する
+            if (this.predictingRect == null) {
+                this.predictingRect = new Konva.Rect({
+                    fill: 'rgba(0,0,255,0.5)',
+                    width: this.image_width,
+                    height: this.image_height
+                })
+                this.layer.add(this.predictingRect)
+            }
+
+            // 処理中のインデックス
+            var x_index = index % this.col_pts.length
+            var y_index = Math.floor(index/this.col_pts.length)
+
+            // 処理領域を表示する
+            var pos = {
+                x: this.col_pts[x_index],
+                y: this.row_pts[y_index],
+            }
+            this.predictingRect.setAttrs(pos)
+            await new Promise(resolve => setTimeout(resolve, 250));
+            
             // 推論実行
             var res = await this.model.executeAsync(input)
 
-            var x_index = index % this.col_pts.length
-            var y_index = Math.floor(index/this.col_pts.length)
+            // バウンディングボックスの描画
             this.drawResult(res, this.col_pts[x_index], this.row_pts[y_index])
-
         }
 
         // しきい値で表示をフィルタ
         this.filterByThreshScore(this.tresh_score)
+
+        // 処理中の領域表示削除
+        this.predictingRect.destroy()
+        this.predictingRect = null
     }
 
     // 認識結果を描画
@@ -204,9 +234,11 @@ export class AIModelUtil {
             const score = scores_data[i].toFixed(2)
 
             // Draw the bounding box.
-            this.drawBoundingBox(i, x1, y1, width, height, "#00FFFFFF", label, score)
-            this.drawLabel(i, x1, y1, "#00FFFFFF", label, score)
+            this.drawBoundingBox(this.predicted_count+i, x1, y1, width, height, "#FF0000FF", label, score, false)
+            this.drawLabel(this.predicted_count+i, x1, y1, "#FF0000FF", label, score)
         }
+
+        this.predicted_count = this.predicted_count + valid_detections_data
     }
     // DBから取得したバウンディングボックスを
     // 描画する
@@ -258,7 +290,7 @@ export class AIModelUtil {
         this.layer.add(lbl)
     }
     // バウンディングボックス描画
-    drawBoundingBox(index, x, y, width, height, color, label, score) {
+    drawBoundingBox(index, x, y, width, height, color, label, score, draggable=true) {
         console.log(label + " " + score)
 
         var rect = new Konva.Rect({
@@ -269,7 +301,7 @@ export class AIModelUtil {
             height: height,
             stroke: color,
             strokeWidth: 1,
-            draggable: true
+            draggable: draggable
         })
 
         // 追加の属性付加
@@ -549,6 +581,14 @@ export class AIModelUtil {
 
         this.drawing_bbox = null
     }
+    // バウンディングボックスを全て削除
+    deleteAllBboxes() {
+        var bboxes = this.layer.getChildren(function(node){
+            return node.hasName('bbox');
+        });
+        bboxes.forEach((bbox) => { this.deleteBbox(bbox) })
+    }
+
     // バウンディングボックスの削除と関連するタグを削除する
     deleteBbox(bbox) {
         var id = bbox.getAttr('id').split('-')[1]
