@@ -144,6 +144,7 @@ export class AIModelUtil {
 
         // 既存のバウンディングボックスを全削除
         this.deleteAllBboxes()
+        this.predicted_count = 0
 
         // モデル読み込み
         if (this.model == null) {
@@ -158,9 +159,16 @@ export class AIModelUtil {
 
         await this.tilingImage(image)
 
+        var selected_rect = {
+            x: this.selectionRect.getAttr('x'),
+            y: this.selectionRect.getAttr('y'),
+            width: this.selectionRect.getAttr('width'),
+            height: this.selectionRect.getAttr('height')
+        }
+
         // イメージ数分、推論を実行
         // タイリング処理が有効の場合、その分繰り返し推論を実行
-        for (let index=0; index<this.images.length; index++) {
+        for (let index=0; index<this.images.length; ) {
 
             var tmp_image = this.images[index]
 
@@ -185,39 +193,45 @@ export class AIModelUtil {
             var x_index = index % this.col_pts.length
             var y_index = Math.floor(index/this.col_pts.length)
 
-            // 処理領域を表示する
-            var pos = {
+            var rect = {
                 x: this.col_pts[x_index],
                 y: this.row_pts[y_index],
+                width: this.image_width,
+                height: this.image_height
             }
 
-            // 画像分割でタイル
+            // 選択した範囲とタイル画像の重なりチェック
             if (this.predictingRect && this.aimodel.image_tiling) {
-                var selected_rect = {
-                    x: this.selectionRect.getAttr('x'),
-                    y: this.selectionRect.getAttr('y'),
-                    width: this.selectionRect.getAttr('width'),
-                    height: this.selectionRect.getAttr('height')
-                }
 
-                var rect = {
-                    x: this.col_pts[x_index],
-                    y: this.row_pts[y_index],
-                    width: this.image_width,
-                    height: this.image_height
-                }
+                var ret = this.isIntersectionSelectionArea(rect)
 
-                // 範囲選択外の場合は次の矩形へ
-                if (!Konva.Util.haveIntersection(selected_rect, rect)) {
-                    setTimeout(() => {
-                        this.predictingRect.visible(false);
-                    })
+                if (ret) {
+                    // 処理領域を表示する
+                    var pos = {
+                        x: this.col_pts[x_index],
+                        y: this.row_pts[y_index],
+                    }
+
+                    this.predictingRect.visible(true);
+                    this.predictingRect.setAttrs(pos)
+                    await new Promise(resolve => setTimeout(resolve, 250));
+                    
+                } else {
+                    this.predictingRect.visible(false);
+                    await new Promise(resolve => setTimeout(resolve, 250));
+                    
+                    // 選択された領域よりも右側に推論領域がいった場合、下の行に移動
+                    if (rect.x > selected_rect.x + selected_rect.width) {
+                        index = this.col_pts.length * (y_index + 1)
+                        continue
+                    }
+                    // 範囲選択された領域よりも下側にいった場合推論処理を中断する
+                    if (rect.y > selected_rect.y + selected_rect.height) {
+                        break
+                    }
+                    index++
                     continue
                 }
-
-                this.predictingRect.visible(true);
-                this.predictingRect.setAttrs(pos)
-                await new Promise(resolve => setTimeout(resolve, 250));
             }
 
             // 推論実行
@@ -225,6 +239,8 @@ export class AIModelUtil {
 
             // バウンディングボックスの描画
             this.drawResult(res, this.col_pts[x_index], this.row_pts[y_index])
+
+            index++
         }
 
         // しきい値で表示をフィルタ
@@ -235,6 +251,26 @@ export class AIModelUtil {
             this.predictingRect.destroy()
             this.predictingRect = null
         }
+    }
+
+    // 選択した領域と重なっているか
+    isIntersectionSelectionArea(rect) {
+        // 選択領域が無効の場合は常にtrue
+        if (this.selectionRect == null) return true
+
+        var selected_rect = {
+            x: this.selectionRect.getAttr('x'),
+            y: this.selectionRect.getAttr('y'),
+            width: this.selectionRect.getAttr('width'),
+            height: this.selectionRect.getAttr('height')
+        }
+
+        // 範囲選択外の場合は次の矩形へ
+        if (!Konva.Util.haveIntersection(selected_rect, rect)) {
+            return false
+        }
+
+        return true
     }
 
     // 認識結果を描画
@@ -266,6 +302,10 @@ export class AIModelUtil {
             const label = classes_data[i] /*this.model.classes[classes_data[i]]*/
             const score = scores_data[i].toFixed(2)
 
+            if (!this.isIntersectionSelectionArea({x:x1, y:y1, width:width, height:height})) {
+                continue
+            }
+
             // Draw the bounding box.
             this.drawBoundingBox(this.predicted_count+i, x1, y1, width, height, "#FF0000FF", label, score, false)
             this.drawLabel(this.predicted_count+i, x1, y1, "#FF0000FF", label, score)
@@ -289,6 +329,8 @@ export class AIModelUtil {
             this.drawBoundingBox(index, x, y, width, height, color, label, score)
             this.drawLabel(index, x, y, color, label, score)
         }
+
+        this.predicted_count = bboxes.length
 
         // しきい値で表示をフィルタ
         this.filterByThreshScore(this.tresh_score)

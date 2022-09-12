@@ -405,13 +405,12 @@ export default {
         initMouseEvent() {
             // ステージクリック
             this.stage.on('mousedown', (e) => {
+                if (this.targetImage == null) return
+                // 範囲選択終了時
                 if (this.is_finish_selection) return
 
-                if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
-                    this.aimodelUtil.createNewBbox()
-                }
                 // 推論・エクスポートの範囲選択
-                else if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
+                if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
 
                     // 選択用矩形
                     if (this.selectionRect == null) {
@@ -432,15 +431,16 @@ export default {
                     this.selectionRect.width(0)
                     this.selectionRect.height(0)
                 }
+                // バウンディングボックス描画
+                else if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
+                    this.aimodelUtil.createNewBbox()
+                }
             })
             this.stage.on('mousemove', (e) => {
                 if (this.is_finish_selection) return
 
-                if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
-                    this.aimodelUtil.drawingNewBbox()
-                }
                 // 推論・エクスポートの範囲選択
-                else if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
+                if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
                     if (this.selectionRect == null) return
                     if (!this.selectionRect.visible()) return
 
@@ -454,6 +454,10 @@ export default {
                         width: Math.abs(this.selection_x2 - this.selection_x1),
                         height: Math.abs(this.selection_y2 - this.selection_y1),
                     });
+                }
+                // バウンディングボックス描画
+                else if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
+                    this.aimodelUtil.drawingNewBbox()
                 }
             })
             this.stage.on('mouseup', async (e) => {
@@ -659,6 +663,11 @@ export default {
         // 推論実行
         // execute prediction
         async execute_prediction() {
+
+            if (this.targetImage == null) {
+                return
+            }
+
             // 画像分割 有り
             // 範囲選択オペレーションに移行
             if (this.aimodel.image_tiling) {
@@ -686,6 +695,10 @@ export default {
         },
         // エクスポートボタン押下
         execute_export() {
+            if (this.targetImage == null) {
+                return
+            }
+
             this.$refs.snackView.showSuccess(this.$t('file.please_select_export_area'))
             this.is_exporting = true
             this.stage.setAttr('draggable', false)
