@@ -86,6 +86,12 @@ class	AiModelClass(models.Model):
 		default=None,
 	)
 
+	# OCR実行
+	run_ocr = models.BooleanField(
+		verbose_name=_('run ocr'),
+		default=False,
+	)
+
 	# 更新日時
 	updated_at = models.DateTimeField(
 		verbose_name=_('updated at'),
