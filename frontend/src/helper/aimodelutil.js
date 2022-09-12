@@ -140,7 +140,17 @@ export class AIModelUtil {
     // image: HTMLimageElement
     async predict(selectionRect, image) {
 
+        // 範囲選択情報
         this.selectionRect = selectionRect
+        var selected_rect = null
+        if (this.selectionRect) {
+            selected_rect = {
+                x: this.selectionRect.getAttr('x'),
+                y: this.selectionRect.getAttr('y'),
+                width: this.selectionRect.getAttr('width'),
+                height: this.selectionRect.getAttr('height')
+            }
+        }
 
         // 既存のバウンディングボックスを全削除
         this.deleteAllBboxes()
@@ -159,17 +169,22 @@ export class AIModelUtil {
 
         await this.tilingImage(image)
 
-        var selected_rect = {
-            x: this.selectionRect.getAttr('x'),
-            y: this.selectionRect.getAttr('y'),
-            width: this.selectionRect.getAttr('width'),
-            height: this.selectionRect.getAttr('height')
-        }
-
         // イメージ数分、推論を実行
         // タイリング処理が有効の場合、その分繰り返し推論を実行
         for (let index=0; index<this.images.length; ) {
 
+            // 処理中のインデックス
+            var x_index = index % this.col_pts.length
+            var y_index = Math.floor(index/this.col_pts.length)
+
+            var rect = {
+                x: this.col_pts[x_index],
+                y: this.row_pts[y_index],
+                width: this.image_width,
+                height: this.image_height
+            }
+
+            
             var tmp_image = this.images[index]
 
             // tensoflowの形式に変換
@@ -189,16 +204,6 @@ export class AIModelUtil {
                 this.layer.add(this.predictingRect)
             }
 
-            // 処理中のインデックス
-            var x_index = index % this.col_pts.length
-            var y_index = Math.floor(index/this.col_pts.length)
-
-            var rect = {
-                x: this.col_pts[x_index],
-                y: this.row_pts[y_index],
-                width: this.image_width,
-                height: this.image_height
-            }
 
             // 選択した範囲とタイル画像の重なりチェック
             if (this.predictingRect && this.aimodel.image_tiling) {
@@ -220,15 +225,18 @@ export class AIModelUtil {
                     this.predictingRect.visible(false);
                     await new Promise(resolve => setTimeout(resolve, 250));
                     
-                    // 選択された領域よりも右側に推論領域がいった場合、下の行に移動
-                    if (rect.x > selected_rect.x + selected_rect.width) {
-                        index = this.col_pts.length * (y_index + 1)
-                        continue
+                    if (selected_rect) {
+                        // 選択された領域よりも右側に推論領域がいった場合、下の行に移動
+                        if (rect.x > selected_rect.x + selected_rect.width) {
+                            index = this.col_pts.length * (y_index + 1)
+                            continue
+                        }
+                        // 範囲選択された領域よりも下側にいった場合推論処理を中断する
+                        if (rect.y > selected_rect.y + selected_rect.height) {
+                            break
+                        }
                     }
-                    // 範囲選択された領域よりも下側にいった場合推論処理を中断する
-                    if (rect.y > selected_rect.y + selected_rect.height) {
-                        break
-                    }
+
                     index++
                     continue
                 }
