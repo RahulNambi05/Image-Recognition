@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-09-09 15:12+0900\n"
+"POT-Creation-Date: 2022-09-09 17:41+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -297,22 +297,26 @@ msgstr "システムズナカシマ"
 msgid "prediction"
 msgstr "推論"
 
-#: .\aimodels\views\roboflow.py:27
+#: .\aimodels\views\roboflow.py:23
+msgid "roboflow"
+msgstr "Roboflow"
+
+#: .\aimodels\views\roboflow.py:32
 msgid "data does not exist"
 msgstr "データが存在しません"
 
-#: .\aimodels\views\roboflow.py:30
+#: .\aimodels\views\roboflow.py:35
 msgid "failed to get Roboflow access information"
 msgstr "Roboflowのアクセス情報を取得できませんでした"
 
-#: .\aimodels\views\roboflow.py:55
+#: .\aimodels\views\roboflow.py:62
 msgid "failed to upload images"
 msgstr "画像をアップロード出来ませんでした"
 
-#: .\aimodels\views\roboflow.py:75
+#: .\aimodels\views\roboflow.py:84
 msgid "failed to upload annotations"
 msgstr "アノテーションデータをアップロード出来ませんでした"
 
-#: .\aimodels\views\roboflow.py:147
+#: .\aimodels\views\roboflow.py:162
 msgid "incorrect query requested"
 msgstr "不正なクエリです"

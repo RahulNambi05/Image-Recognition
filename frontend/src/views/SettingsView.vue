@@ -2,12 +2,10 @@
     <div>
         <!-- Header -->
         <HeaderView></HeaderView>
-        <v-navigation-drawer app clipped :mini-variant="navigationDraw" :expand-on-hover="navigationDraw" permanent>
-            <v-list dense>
+        <v-navigation-drawer app clipped :mini-variant="navigationMin" :expand-on-hover="navigationMin" permanent>
+            <v-list>
                 <v-subheader>
-                    <v-btn icon >
-                        <v-icon>mdi-cog</v-icon>
-                    </v-btn>
+                    <v-icon>mdi-cog</v-icon>
                     <v-list-item-title>
                         {{ $t('appbar.menus.system_settings') }}
                     </v-list-item-title>
@@ -56,7 +54,7 @@ export default {
     },
     name: 'Settings',
     computed: {
-        navigationDraw () {
+        navigationMin () {
             switch (this.$vuetify.breakpoint.name) {
                 case 'xs': return true
                 case 'sm': return true
@@ -65,7 +63,7 @@ export default {
                 case 'xl': return false
             }
             return false
-        }
+        },
     },
     data()  {
         return {

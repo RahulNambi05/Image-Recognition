@@ -49,7 +49,7 @@ class LogViewSet(viewsets.ModelViewSet):
             instance = Log.objects.filter(id__in=ids)
             instance.delete()
         except:
-            return Response(data=_('failed to get delete data'), status=http_status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response(data=_('failed to delete log data'), status=http_status.HTTP_500_INTERNAL_SERVER_ERROR)
         else:
             return Response(status=http_status.HTTP_200_OK)
 
