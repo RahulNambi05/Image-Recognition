@@ -300,6 +300,16 @@ export default {
             this.activity_page = 1;
             this.fetchPredictions();
         },
+        page_count: function() {
+            if(0 < this.page_count && this.page_count < this.activity_page) {
+                this.activity_page = this.page_count;
+            }
+        },
+        model_page_count: function() {
+            if(0 < this.model_page_count && this.model_page_count < this.model_page) {
+                this.model_page = this.model_page_count;
+            }
+        },
     },
     mounted: function () {
         // 初期データ取得

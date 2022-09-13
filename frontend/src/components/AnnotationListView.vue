@@ -227,6 +227,11 @@ export default {
                 this.bulkDeleteBtnDisabled = false
             }
         },
+        page_count: function() {
+            if(0 < this.page_count && this.page_count < this.page) {
+                this.page = this.page_count;
+            }
+        },
     },
     methods: {
         // 日付文字列取得

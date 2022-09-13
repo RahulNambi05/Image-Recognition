@@ -201,6 +201,11 @@ export default {
             this.page = 1;
             this.fetchPredictions()
         },
+        page_count: function() {
+            if(0 < this.page_count && this.page_count < this.page) {
+                this.page = this.page_count;
+            }
+        },
     },
     methods: {
         // 日付文字列取得
