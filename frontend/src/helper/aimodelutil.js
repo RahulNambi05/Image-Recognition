@@ -22,6 +22,7 @@ export class AIModelUtil {
 
         this.predictions = {}
         this.annotations = {}
+        this.preds_to_merge = {}
 
         this.thresh_score = thresh_score
         this.predicted_count = 0
@@ -140,10 +141,22 @@ export class AIModelUtil {
     // image: HTMLimageElement
     async predict(selectionRect, image) {
 
+        // 範囲選択情報
         this.selectionRect = selectionRect
+        var selected_rect = null
+        if (this.selectionRect) {
+            selected_rect = {
+                x: this.selectionRect.getAttr('x'),
+                y: this.selectionRect.getAttr('y'),
+                width: this.selectionRect.getAttr('width'),
+                height: this.selectionRect.getAttr('height')
+            }
+        }
 
         // 既存のバウンディングボックスを全削除
         this.deleteAllBboxes()
+        this.predicted_count = 0
+        this.preds_to_merge = {}
 
         // モデル読み込み
         if (this.model == null) {
@@ -158,9 +171,34 @@ export class AIModelUtil {
 
         await this.tilingImage(image)
 
+        var offsetIndex = 0
+        if (this.selectionRect) {
+            for (var i=0; i<this.col_pts.length; i++) {
+                if (this.col_pts[i] + this.aimodel.tile_width > selected_rect.x) {
+                    break
+                }
+                offsetIndex = offsetIndex + 1
+            }
+        }
+
         // イメージ数分、推論を実行
         // タイリング処理が有効の場合、その分繰り返し推論を実行
-        for (let index=0; index<this.images.length; index++) {
+        for (let index=0; index<this.images.length; ) {
+
+            // 処理中のインデックス
+            var x_index = index % this.col_pts.length
+            var y_index = Math.floor(index/this.col_pts.length)
+
+            if (x_index == 0) {
+                index = index + offsetIndex
+            }
+
+            var rect = {
+                x: this.col_pts[x_index],
+                y: this.row_pts[y_index],
+                width: this.image_width,
+                height: this.image_height
+            }
 
             var tmp_image = this.images[index]
 
@@ -181,54 +219,59 @@ export class AIModelUtil {
                 this.layer.add(this.predictingRect)
             }
 
-            // 処理中のインデックス
-            var x_index = index % this.col_pts.length
-            var y_index = Math.floor(index/this.col_pts.length)
-
-            // 処理領域を表示する
-            var pos = {
-                x: this.col_pts[x_index],
-                y: this.row_pts[y_index],
-            }
-
-            // 画像分割でタイル
+            // 選択した範囲とタイル画像の重なりチェック
             if (this.predictingRect && this.aimodel.image_tiling) {
-                var selected_rect = {
-                    x: this.selectionRect.getAttr('x'),
-                    y: this.selectionRect.getAttr('y'),
-                    width: this.selectionRect.getAttr('width'),
-                    height: this.selectionRect.getAttr('height')
-                }
 
-                var rect = {
-                    x: this.col_pts[x_index],
-                    y: this.row_pts[y_index],
-                    width: this.image_width,
-                    height: this.image_height
-                }
+                var ret = this.isIntersectionSelectionArea(rect)
 
-                // 範囲選択外の場合は次の矩形へ
-                if (!Konva.Util.haveIntersection(selected_rect, rect)) {
-                    setTimeout(() => {
-                        this.predictingRect.visible(false);
-                    })
+                if (ret) {
+                    // 処理領域を表示する
+                    var pos = {
+                        x: this.col_pts[x_index],
+                        y: this.row_pts[y_index],
+                    }
+
+                    this.predictingRect.visible(true)
+                    this.predictingRect.setAttrs(pos)
+                    await new Promise(resolve => setTimeout(resolve, 250));
+                    
+                } else {
+                    this.predictingRect.visible(false);
+                    await new Promise(resolve => setTimeout(resolve, 250));
+                    
+                    if (selected_rect) {
+                        // 選択された領域よりも右側に推論領域がいった場合、下の行に移動
+                        if (rect.x > selected_rect.x + selected_rect.width) {
+                            index = this.col_pts.length * (y_index + 1)
+                            continue
+                        }
+                        // 範囲選択された領域よりも下側にいった場合推論処理を中断する
+                        if (rect.y > selected_rect.y + selected_rect.height) {
+                            break
+                        }
+                    }
+
+                    index++
                     continue
                 }
-
-                this.predictingRect.visible(true);
-                this.predictingRect.setAttrs(pos)
-                await new Promise(resolve => setTimeout(resolve, 250));
             }
 
             // 推論実行
             var res = await this.model.executeAsync(input)
 
             // バウンディングボックスの描画
-            this.drawResult(res, this.col_pts[x_index], this.row_pts[y_index])
+            this.drawResult(res, index, this.col_pts[x_index], this.row_pts[y_index])
+
+            index++
         }
 
         // しきい値で表示をフィルタ
         this.filterByThreshScore(this.tresh_score)
+
+        if (this.aimodel.image_tiling) {
+            // バウンディングボックスをマージする
+            this.mergeBoundingBox()
+        }
 
         // 処理中の領域表示削除
         if (this.predictingRect && this.aimodel.image_tiling) {
@@ -237,8 +280,28 @@ export class AIModelUtil {
         }
     }
 
+    // 選択した領域と重なっているか
+    isIntersectionSelectionArea(rect) {
+        // 選択領域が無効の場合は常にtrue
+        if (this.selectionRect == null) return true
+
+        var selected_rect = {
+            x: this.selectionRect.getAttr('x'),
+            y: this.selectionRect.getAttr('y'),
+            width: this.selectionRect.getAttr('width'),
+            height: this.selectionRect.getAttr('height')
+        }
+
+        // 範囲選択外の場合は次の矩形へ
+        if (!Konva.Util.haveIntersection(selected_rect, rect)) {
+            return false
+        }
+
+        return true
+    }
+
     // 認識結果を描画
-    drawResult(res, offset_x, offset_y) {
+    drawResult(res, index, offset_x, offset_y) {
         console.log(res, offset_x, offset_y)
 
         // Font options.
@@ -254,7 +317,9 @@ export class AIModelUtil {
 
         tf.dispose(res)
 
+        var preds = []
         var i
+
         for (i = 0; i < valid_detections_data; ++i) {
             let [x1, y1, x2, y2] = boxes_data.slice(i * 4, (i + 1) * 4)
             x1 = x1 * this.image_width + offset_x
@@ -266,11 +331,22 @@ export class AIModelUtil {
             const label = classes_data[i] /*this.model.classes[classes_data[i]]*/
             const score = scores_data[i].toFixed(2)
 
+            if (!this.isIntersectionSelectionArea({x:x1, y:y1, width:width, height:height})) {
+                continue
+            }
+
             // Draw the bounding box.
-            this.drawBoundingBox(this.predicted_count+i, x1, y1, width, height, "#FF0000FF", label, score, false)
+            var bbox = this.drawBoundingBox(this.predicted_count+i, x1, y1, width, height, "#FF0000FF", label, score, false)
             this.drawLabel(this.predicted_count+i, x1, y1, "#FF0000FF", label, score)
+
+            // 認識結果を保持
+            preds.push(bbox)
         }
 
+        // 認識結果をマージ用に保持
+        this.preds_to_merge[index] = preds
+
+        // 認識数をカウントアップ
         this.predicted_count = this.predicted_count + valid_detections_data
     }
     // DBから取得したバウンディングボックスを
@@ -290,9 +366,12 @@ export class AIModelUtil {
             this.drawLabel(index, x, y, color, label, score)
         }
 
+        this.predicted_count = bboxes.length
+
         // しきい値で表示をフィルタ
         this.filterByThreshScore(this.tresh_score)
     }
+
     // ラベルを描画する
     drawLabel(index, x, y, color, label, score) {
         var lbl = new Konva.Label({
@@ -312,7 +391,7 @@ export class AIModelUtil {
         // テキスト
         lbl.add(
             new Konva.Text({
-                text: label + ":" + score,
+                text: "[" + index + "]" + label + ":" + score,
                 fontFamily: 'Calibri',
                 fontSize: 18,
                 padding: 5,
@@ -324,7 +403,6 @@ export class AIModelUtil {
     }
     // バウンディングボックス描画
     drawBoundingBox(index, x, y, width, height, color, label, score, draggable=true) {
-        console.log(label + " " + score)
 
         var rect = new Konva.Rect({
             name: 'bbox',
@@ -388,6 +466,106 @@ export class AIModelUtil {
                 bboxes[index].show()
                 if (typeof label !== "undefined") {
                     label.show()
+                }
+            }
+        }
+    }
+
+    // バウンディングボックスをマージする
+    // 分割領域にて右方向、下方向とチェック
+    mergeBoundingBox() {
+
+        for (var index in this.preds_to_merge) {
+
+            var bbox1 = []
+            var bbox2 = []
+
+            var targetIndex = 0
+            index = parseInt(index)
+
+            // 処理中のインデックス
+            var x_index = index % this.col_pts.length
+            var y_index = Math.floor(index/this.col_pts.length)
+
+            // 右分割領域とマージ（右端でない場合に処理）
+            targetIndex = parseInt(index) + 1            
+            if (targetIndex.toString() in this.preds_to_merge && x_index < this.col_pts.length-1) {
+                bbox1 = this.preds_to_merge[index.toString()]
+                bbox2 = this.preds_to_merge[targetIndex]
+
+                this.mergeBoundingBoxes(bbox1, bbox2)
+            }
+
+            // 下分割領域とマージ
+            targetIndex = parseInt(index) + this.col_pts.length
+            if (targetIndex.toString() in this.preds_to_merge && y_index < this.col_pts.length-1) {
+                bbox1 = this.preds_to_merge[index.toString()]
+                bbox2 = this.preds_to_merge[targetIndex]
+
+                this.mergeBoundingBoxes(bbox1, bbox2)
+            }
+        }
+    }
+
+    // 2つのバウンディングボックスをマージする
+    mergeBoundingBoxes(bbox1, bbox2) {
+
+        var bboxIndex1 = 0
+        var bboxIndex2 = 0
+
+        var lt1 = {} // 左上座標1
+        var rb1 = {} // 右下座標1
+        var lt2 = {} // 左上座標2
+        var rb2 = {} // 右下座標2
+
+        for (bboxIndex1=bbox1.length-1; bboxIndex1>=0; bboxIndex1--) {
+            lt1 = {
+                x: bbox1[bboxIndex1].getAttr('x'),
+                y: bbox1[bboxIndex1].getAttr('y'),
+            }
+            rb1 = {
+                x: bbox1[bboxIndex1].getAttr('x') + bbox1[bboxIndex1].getAttr('width'),
+                y: bbox1[bboxIndex1].getAttr('y') + bbox1[bboxIndex1].getAttr('height'),
+            }
+
+            for (bboxIndex2=0; bboxIndex2<bbox2.length; bboxIndex2++) {
+                lt2 = {
+                    x: bbox2[bboxIndex2].getAttr('x'),
+                    y: bbox2[bboxIndex2].getAttr('y'),
+                }
+                rb2 = {
+                    x: bbox2[bboxIndex2].getAttr('x') + bbox2[bboxIndex2].getAttr('width'),
+                    y: bbox2[bboxIndex2].getAttr('y') + bbox2[bboxIndex2].getAttr('height'),
+                }
+
+                // 重なっていない
+                if (rb1.x < lt2.x || rb1.y < lt2.y) {
+                    continue
+                }
+                // 重なっている場合は、indexの大きい方にマージし
+                // indexの小さい方からは削除
+                else {
+                    // ラベルが同じ場合マージ
+                    if (bbox1[bboxIndex1].getAttr('label') == bbox2[bboxIndex2].getAttr('label')) {
+
+                        bbox2[bboxIndex2].setAttr('x', Math.min(lt1.x, lt2.x))
+                        bbox2[bboxIndex2].setAttr('y', Math.min(lt1.y, lt2.y))
+                        bbox2[bboxIndex2].setAttr('width', Math.max(rb1.x, rb2.x) - Math.min(lt1.x, lt2.x))
+                        bbox2[bboxIndex2].setAttr('height', Math.max(rb1.y, rb2.y) - Math.min(lt1.y, lt2.y))
+
+                        // マージによりバウンディングボックスのサイズが変更されるため
+                        // タグの位置を再調整
+                        var bbox_id = bbox2[bboxIndex2].getAttr('id').split('-')[1]
+                        var label = this.stage.find("#label-"+bbox_id)[0]
+                        if (typeof label !== "undefined") {
+                            label.setAttr('x', lt1.x)
+                            label.setAttr('y', lt1.y - 28)
+                        }
+
+                        this.deleteBbox(bbox1[bboxIndex1])
+                        bbox1.splice(bboxIndex1, 1)
+                        break
+                    }
                 }
             }
         }

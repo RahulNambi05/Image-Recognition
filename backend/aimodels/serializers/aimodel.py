@@ -16,7 +16,7 @@ class AiModelSerializer(serializers.ModelSerializer):
         model = AiModel
         fields = ['id', 'contract', 'name', \
                 'overview', 'image_tiling',	'tile_width', 'tile_height', \
-                'rf_workspace_name', 'rf_project_name', \
+                'rf_workspace_name', 'rf_project_name', 'ocr_language', \
                 'updated_at', 'created_at', \
                 'updated_by', 'created_by']
 

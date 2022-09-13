@@ -90,7 +90,7 @@
         <v-footer fixed>
             <v-row align="center">
                 <v-col cols="3"></v-col>
-                <v-col class="text-center" cols="4">
+                <v-col class="text-center" cols="3">
                     <v-slider
                         hide-details
                         v-model="thresh_score"
@@ -99,7 +99,7 @@
                         thumb-color="red">
                     </v-slider>
                 </v-col>
-                <v-col>
+                <v-col cols="2">
                     <v-btn-toggle
                         rounded
                         mandatory
@@ -113,7 +113,7 @@
                         </v-btn>
                     </v-btn-toggle>
                 </v-col>
-                <v-col>
+                <v-col cols="4">
                     <v-btn
                         :loading="is_predicting"
                         color="primary"
@@ -129,9 +129,19 @@
                         :loading="is_exporting"
                         @click="execute_export">
                         <v-icon>
-                            mdi-cloud-download
+                            mdi-file-excel
                         </v-icon>
                         {{ $t('common.export') }}
+                    </v-btn>
+                    <v-btn
+                        class="ml-4"
+                        color="blue-grey"
+                        :loading="is_image_saving"
+                        @click="save_image">
+                        <v-icon>
+                            mdi-file-image
+                        </v-icon>
+                        {{ $t('common.save_image') }}
                     </v-btn>
                 </v-col>
             </v-row>
@@ -175,6 +185,7 @@ export default {
             targetImage: null,
             is_predicting: false,
             is_finish_selection: false,
+            is_image_saving: false,
             images: [],
             file_names: [],
             aimodelUtil: null,
@@ -405,13 +416,12 @@ export default {
         initMouseEvent() {
             // ステージクリック
             this.stage.on('mousedown', (e) => {
+                if (this.targetImage == null) return
+                // 範囲選択終了時
                 if (this.is_finish_selection) return
 
-                if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
-                    this.aimodelUtil.createNewBbox()
-                }
                 // 推論・エクスポートの範囲選択
-                else if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
+                if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
 
                     // 選択用矩形
                     if (this.selectionRect == null) {
@@ -432,15 +442,16 @@ export default {
                     this.selectionRect.width(0)
                     this.selectionRect.height(0)
                 }
+                // バウンディングボックス描画
+                else if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
+                    this.aimodelUtil.createNewBbox()
+                }
             })
             this.stage.on('mousemove', (e) => {
                 if (this.is_finish_selection) return
 
-                if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
-                    this.aimodelUtil.drawingNewBbox()
-                }
                 // 推論・エクスポートの範囲選択
-                else if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
+                if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
                     if (this.selectionRect == null) return
                     if (!this.selectionRect.visible()) return
 
@@ -454,6 +465,10 @@ export default {
                         width: Math.abs(this.selection_x2 - this.selection_x1),
                         height: Math.abs(this.selection_y2 - this.selection_y1),
                     });
+                }
+                // バウンディングボックス描画
+                else if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
+                    this.aimodelUtil.drawingNewBbox()
                 }
             })
             this.stage.on('mouseup', async (e) => {
@@ -659,6 +674,11 @@ export default {
         // 推論実行
         // execute prediction
         async execute_prediction() {
+
+            if (this.targetImage == null) {
+                return
+            }
+
             // 画像分割 有り
             // 範囲選択オペレーションに移行
             if (this.aimodel.image_tiling) {
@@ -686,10 +706,37 @@ export default {
         },
         // エクスポートボタン押下
         execute_export() {
+            if (this.targetImage == null) {
+                return
+            }
+
             this.$refs.snackView.showSuccess(this.$t('file.please_select_export_area'))
             this.is_exporting = true
             this.stage.setAttr('draggable', false)
             this.aimodelUtil.setBBoxDragable(false)
+        },
+        // 拾い結果を画像に保存する
+        async save_image() {
+            if (this.targetImage == null) {
+                return
+            }
+
+            this.is_image_saving = true
+
+            await new Promise((resolve) =>{
+                var dataURL = this.stage.toDataURL({ pixelRatio: 3 });
+                var link = document.createElement('a');
+                link.download = 'hiroi_result.png'
+                link.href = dataURL
+                document.body.appendChild(link)
+
+                link.click();
+                document.body.removeChild(link)
+                //delete link
+                resolve()
+            })
+
+            this.is_image_saving = false
         },
         // トランスフォーマー追加
         createTransformer() {

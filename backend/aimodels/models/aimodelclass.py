@@ -86,6 +86,18 @@ class	AiModelClass(models.Model):
 		default=None,
 	)
 
+	# OCR実行
+	ocr_run = models.BooleanField(
+		verbose_name=_('ocr run'),
+		default=False,
+	)
+
+	# OCR実行前画像回転
+	ocr_pre_rotate = models.SmallIntegerField(
+		verbose_name=_('ocr pre rotate'),
+		default=0,
+	)
+
 	# 更新日時
 	updated_at = models.DateTimeField(
 		verbose_name=_('updated at'),

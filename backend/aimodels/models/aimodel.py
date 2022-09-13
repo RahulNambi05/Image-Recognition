@@ -80,6 +80,15 @@ class	AiModel(models.Model):
 		default=None,
 	)
 
+	# OCR言語
+	ocr_language = models.CharField(
+		verbose_name=_('ocr language'),
+		max_length=32,
+		null=True,
+		blank=True,
+		default=None,
+	)
+
 	# 更新日時
 	updated_at = models.DateTimeField(
 		verbose_name=_('updated at'),

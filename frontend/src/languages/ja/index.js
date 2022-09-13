@@ -43,6 +43,7 @@ export default {
         download: "ダウンロード",
         import: "インポート",
         export: "エクスポート",
+        save_image: "画像保存",
         color: "色",
         execute_prediction: "推論実行",
         file_preview: "ファイルプレビュー",
