@@ -8,6 +8,25 @@
                     {{ $t('common.create') }}
                 </v-btn>
             </div>
+
+            <!-- インポート -->
+            <div class="align-self-center ml-2">
+                <v-btn color="primary" @click="onImportClass()">
+                    {{ $t('common.import') }}
+                </v-btn>
+                <input
+                    style="display: none"
+                    type="file"
+                    accept=".csv,.CSV"
+                    ref="fileInput"
+                    @change.prevent="selectedFiles" />
+            </div>
+            <!-- エクスポート -->
+            <div class="align-self-center ml-2">
+                <v-btn color="primary" @click="onExportClass()">
+                    {{ $t('common.export') }}
+                </v-btn>
+            </div>
         </div>
 
         <v-card>
@@ -70,6 +89,8 @@
             @onFailedCreateAiModelClass="onFailedCreateAiModelClass"
             >
         </ClassInformationDialogView>
+        <!-- importing overlay -->
+        <OverlayView :isDisplay="isLoading"></OverlayView>
     </v-container>
 </template>
 
@@ -138,6 +159,9 @@ export default {
                     align: 'right'
                 },
             ],
+            importFile: null,
+            imporrtData: [],
+            isLoading: false,
         }
     },
     methods: {
@@ -206,6 +230,62 @@ export default {
         onFailedCreateAiModelClass(err) {
             console.log(err)
         },
+        // import class from csv file
+        onImportClass() {
+            this.$refs.fileInput.click();
+        },
+        // export class to csv file
+        onExportClass() {
+
+        },
+        async selectedFiles() {
+            try {
+                this.isLoading = true
+                this.importFile = this.$refs.fileInput.files[0]
+                if (['csv', 'CSV'].indexOf(this.$Utils.getFileExtension(this.importFile.name)) == -1) {
+                    throw new Error("import error")
+                }
+                // read file
+                await this.readFile()
+                // create data
+                await this.$store.dispatch('createAiModelClassBulk', this.importData)
+                await this.$store.dispatch('reloadSelectedAiModel', this.selected_aimodel.id)
+                this.$refs.snackView.showSuccess(this.$t('common.success_import'));
+            } catch(err) {
+                this.$refs.snackView.showError(this.$t('common.failed_import'));
+            } finally {
+                this.isLoading = false
+            }
+        },
+        readFile() {
+            return new Promise((resolve, reject) => {
+                let reader = new FileReader()
+                reader.readAsText(this.importFile)
+                let csvData = []
+                reader.onload = () => {
+                    let lines = reader.result.split("\n")
+                    let header = []
+                    let dataArr = []
+                    for (let i = 0; i < lines.length; i++) {
+                        lines[i] = lines[i].trim()
+                        dataArr = lines[i].split(",")
+                        if (i === 0) {
+                            header = dataArr
+                            continue
+                        }
+                        let data = {}
+                        for (let j = 0; j < dataArr.length; j++) {
+                            data[header[j]] = dataArr[j]
+                        }
+                        data["ai_model"] = this.selected_aimodel.id
+                        csvData[i-1] = data
+                    }
+                    resolve(reader.result)
+                }
+                reader.onerror = reject
+                this.importData = csvData
+            })
+        }
     }
 
 }
