@@ -96,8 +96,15 @@
                 <v-col class="text-center" cols="3">
                     <v-slider
                         hide-details
-                        v-model="thresh_score"
-                        :label="$t('common.thresh_score')"
+                        v-model="thresh_score_min"
+                        :label="$t('common.thresh_score_min')"
+                        thumb-label="always"
+                        thumb-color="red">
+                    </v-slider>
+                    <v-slider
+                        hide-details
+                        v-model="thresh_score_max"
+                        :label="$t('common.thresh_score_max')"
                         thumb-label="always"
                         thumb-color="red">
                     </v-slider>
@@ -192,7 +199,8 @@ export default {
             images: [],
             file_names: [],
             aimodelUtil: null,
-            thresh_score: 30,
+            thresh_score_min: 30,
+            thresh_score_max: 90,
             DRAG_TYPE: {
                 NORMAL: 0,          // 通常
                 DRAWING_BBOX: 1,    // バウンディングボックス描画
@@ -241,8 +249,11 @@ export default {
     },
     watch: {
         // しきい値変更
-        thresh_score: function () {
-            this.aimodelUtil.filterByThreshScore(this.thresh_score)
+        thresh_score_min: function () {
+            this.aimodelUtil.filterByThreshScore(this.thresh_score_min, this.thresh_score_max)
+        },
+        thresh_score_max: function () {
+            this.aimodelUtil.filterByThreshScore(this.thresh_score_min, this.thresh_score_max)
         },
         // ドラッグモード変更
         drag_mode: function () {
@@ -297,7 +308,7 @@ export default {
         },
         // aimodel util生成
         initAIModelUtil() {
-            this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer, this.thresh_score)
+            this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer, this.thresh_score_min, this.thresh_score_max)
         },
         handleResize() {
             // 画面リサイズでStageのサイズを調整する

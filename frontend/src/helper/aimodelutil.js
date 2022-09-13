@@ -6,7 +6,7 @@ import { loadGraphModel } from '@tensorflow/tfjs-converter';
 export class AIModelUtil {
 
     // コンストラクタ
-    constructor(aimodel, stage, layer, thresh_score) {
+    constructor(aimodel, stage, layer, thresh_score_min, thresh_score_max) {
         this.aimodel = aimodel
         this.stage = stage
         this.layer = layer
@@ -24,7 +24,8 @@ export class AIModelUtil {
         this.annotations = {}
         this.preds_to_merge = {}
 
-        this.thresh_score = thresh_score
+        this.thresh_score_min = thresh_score_min
+        this.thresh_score_max = thresh_score_max
         this.predicted_count = 0
 
         this.is_new_bbox_drawing = false
@@ -267,7 +268,7 @@ export class AIModelUtil {
         }
 
         // しきい値で表示をフィルタ
-        this.filterByThreshScore(this.tresh_score)
+        this.filterByThreshScore(this.thresh_score_min, this.thresh_score_max)
 
         if (this.aimodel.image_tiling) {
             // バウンディングボックスをマージする
@@ -370,7 +371,7 @@ export class AIModelUtil {
         this.predicted_count = bboxes.length
 
         // しきい値で表示をフィルタ
-        this.filterByThreshScore(this.tresh_score)
+        this.filterByThreshScore(this.thresh_score_min, this.thresh_score_max)
     }
 
     // ラベルを描画する
@@ -451,8 +452,9 @@ export class AIModelUtil {
     }
 
     // scoreにより表示・非表示の切り替え
-    filterByThreshScore(thresh_score) {
-        this.thresh_score = thresh_score
+    filterByThreshScore(thresh_score_min, thresh_score_max) {
+        this.thresh_score_min = thresh_score_min
+        this.thresh_score_max = thresh_score_max
 
         var bboxes = this.layer.getChildren(function(node){
             return node.hasName('bbox');
@@ -463,15 +465,17 @@ export class AIModelUtil {
             var id = bboxes[index].getAttr('id').split('-')[1]
             var label = this.stage.find("#label-"+id)[0]
             
-            if (bboxes[index].getAttr('score') < thresh_score / 100.0) {
-                bboxes[index].hide()
-                if (typeof label !== "undefined") {
-                    label.hide()
-                }
-            } else {
+            var score = parseFloat(bboxes[index].getAttr('score'))
+            if (score > thresh_score_min / 100.0 && 
+                score < thresh_score_max / 100.0) {
                 bboxes[index].show()
                 if (typeof label !== "undefined") {
                     label.show()
+                }
+            } else {
+                bboxes[index].hide()
+                if (typeof label !== "undefined") {
+                    label.hide()
                 }
             }
         }
