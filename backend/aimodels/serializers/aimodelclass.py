@@ -12,7 +12,7 @@ class AiModelClassListSerializer(serializers.ListSerializer):
 
 # AiModelClass serializer
 # AIモデルクラス用シリアライザー
-class AiModelClasselSerializer(serializers.ModelSerializer):
+class AiModelClassSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AiModelClass

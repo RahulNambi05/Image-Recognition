@@ -3,7 +3,7 @@ import json
 from rest_framework import serializers
 from ..models.aimodel import AiModel
 from ..models.prediction import Prediction
-from . aimodelclass import AiModelClasselSerializer
+from . aimodelclass import AiModelClassSerializer
 from . aimodelfile import AiModelFileSerializer
 from django.conf import settings
 from users.models import CustomUser
@@ -24,7 +24,7 @@ class AiModelSerializer(serializers.ModelSerializer):
         ret = super().to_representation(instance)
         # クラスの一覧を表示に追加
         # add classes
-        ret['classes'] = AiModelClasselSerializer(instance=instance.classes.filter(deleted_at__isnull=True), many=True).data
+        ret['classes'] = AiModelClassSerializer(instance=instance.classes.filter(deleted_at__isnull=True), many=True).data
         for index ,value in enumerate(ret['classes']):
             if value['thumbnail'] != '':
                 ret['classes'][index]['thumbnail'] = settings.SITE_URL + str(ret['classes'][index]['thumbnail'])

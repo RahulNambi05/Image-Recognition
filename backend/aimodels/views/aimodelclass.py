@@ -1,5 +1,5 @@
 from ..models.aimodelclass  import AiModelClass
-from ..serializers.aimodelclass import AiModelClasselSerializer
+from ..serializers.aimodelclass import AiModelClassSerializer
 from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
@@ -18,7 +18,7 @@ class AiModelClassViewSet(viewsets.ModelViewSet):
     # 削除されていないもの
     # not deleted records
     queryset = AiModelClass.objects.filter(deleted_at__isnull=True).order_by('name')
-    serializer_class = AiModelClasselSerializer
+    serializer_class = AiModelClassSerializer
     permission_classes = [permissions.IsAuthenticated]
     log_function_name = _("model class")
 
@@ -86,7 +86,7 @@ class AiModelClassViewSet(viewsets.ModelViewSet):
 # AI model class view for bulk request
 # AIモデルクラスバルクリクエスト用ビュー
 class AiModelClassListViewSet(generics.CreateAPIView):
-    serializer_class = AiModelClasselSerializer
+    serializer_class = AiModelClassSerializer
     log_function_name = _("model class")
     def get_serializer(self, *args, **kwargs):
         if isinstance(kwargs.get("data", {}), list):
