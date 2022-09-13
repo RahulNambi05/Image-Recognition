@@ -74,6 +74,7 @@
                             <template v-slot:footer>
                                 <v-pagination
                                     v-model="page"
+                                    v-show="page_count > 0"
                                     :length="page_count"
                                     :total-visible="10"
                                 >
@@ -195,6 +196,7 @@ export default {
         },
         onSuccessCreateUser(res) {
             this.$refs.snackView.showSuccess(this.$t('common.success_create'));
+            this.page = 1;
             console.log(res)
         },
         onFailedCreateUser(err) {
@@ -209,6 +211,7 @@ export default {
                 const res = await this.$store.dispatch('deleteUser', this.editUserInfo.id);
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
                 this.deleteDialog = false;
+                this.fetchUsers();
                 console.log(res);
             } catch (err) {
                 this.$refs.snackView.showError(err.request.response);
@@ -230,6 +233,11 @@ export default {
         search: function() {
             this.page = 1;
             this.fetchUsers();
+        },
+        page_count: function() {
+            if(0 < this.page_count && this.page_count < this.page) {
+                this.page = this.page_count;
+            }
         },
     },
     created: function() {

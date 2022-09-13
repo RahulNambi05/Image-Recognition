@@ -46,6 +46,7 @@ const mutations = {
         // add first
         copied.unshift(created_aimodel)
         state.aimodels.results = copied
+        state.aimodels.count += 1
     },
     // AIモデル情報をstateから削除する
     // remove ai model from state
@@ -57,6 +58,7 @@ const mutations = {
             // delete object
             copied.splice(index, 1)
             state.aimodels.results = copied
+            state.aimodels.count -= 1
         }
     },
     // AIモデル情報を更新する
@@ -99,6 +101,19 @@ const mutations = {
             state.aimodels.results = copied
         }
     },
+
+    // AIモデルクラス情報をstateに追加する
+    // add ai model class to state
+    addAiModelClassBulk: function(state, aimodel_classes) {
+        let copied = _.cloneDeep(state.aimodels.results)
+
+        const index = copied.findIndex(aimodel => aimodel.id == aimodel_classes[0].ai_model)
+        if (index >= 0) {
+            copied[index].classes = copied[index].classes.concat(aimodel_classes)
+            state.aimodels.results = copied
+        }
+    },
+
     // AIモデルファイル情報のstateを更新する
     // update ai model class
     updateAiModelClass: function(state, aimodel_class) {
@@ -355,6 +370,23 @@ const actions = {
             axios.post(url, data, config)
                 .then(res => {
                     commit('addAiModelClass', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
+    // AIモデルクラスの生成
+    // create ai model class
+    createAiModelClassBulk: ({commit}, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/aimodelclasses/bulk`
+            axios.post(url, data)
+                .then(res => {
+                    commit('addAiModelClassBulk', res.data)
                     resolve(res)
                 })
                 .catch(err => {

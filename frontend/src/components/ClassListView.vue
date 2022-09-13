@@ -8,6 +8,32 @@
                     {{ $t('common.create') }}
                 </v-btn>
             </div>
+
+            <!-- インポート -->
+            <div class="align-self-center ml-2">
+                <v-btn color="primary" @click="onImportClass()">
+                    <v-icon>
+                        mdi-file-import-outline
+                    </v-icon>
+                    {{ $t('common.import') }}
+                </v-btn>
+                <input
+                    style="display: none"
+                    type="file"
+                    accept=".csv,.CSV"
+                    ref="fileInput"
+                    @change="selectedFiles"
+                    @click="(e) => { e.target.value = '' }" />
+            </div>
+            <!-- エクスポート -->
+            <div class="align-self-center ml-2">
+                <v-btn color="primary" @click="onExportClass()">
+                    <v-icon>
+                        mdi-file-export-outline
+                    </v-icon>
+                    {{ $t('common.export') }}
+                </v-btn>
+            </div>
         </div>
 
         <v-card>
@@ -21,6 +47,7 @@
                 single-line
                 hide-details
                 hide-default-footer
+                :items-per-page="-1"
                 :headers="headers"
                 :items="selected_aimodel.classes"
                 @click:row="onSelectClass">
@@ -70,6 +97,8 @@
             @onFailedCreateAiModelClass="onFailedCreateAiModelClass"
             >
         </ClassInformationDialogView>
+        <!-- importing overlay -->
+        <OverlayView :isDisplay="isOverlayView"></OverlayView>
     </v-container>
 </template>
 
@@ -138,6 +167,9 @@ export default {
                     align: 'right'
                 },
             ],
+            importFile: null,
+            imporrtData: [],
+            isOverlayView: false,
         }
     },
     methods: {
@@ -206,6 +238,97 @@ export default {
         onFailedCreateAiModelClass(err) {
             console.log(err)
         },
+        // import class from csv file
+        onImportClass() {
+            this.$refs.fileInput.click();
+        },
+        // export class to csv file
+        onExportClass() {
+            this.isOverlayView = true
+            let classes = this.selected_aimodel.classes
+            let csvData = []
+            let header = ["name", "common_name", "remarks1", "remarks2", "color"]
+            let row =""
+            // add header
+            header.forEach(function(data, index) {
+                row += data
+                if(index!=header.length-1) {
+                    row += ","
+                }
+            })
+            csvData.push(row)
+            // add class data
+            for(let i=0;i<classes.length;i++) {
+                row = ""
+                for(let j=0;j<header.length;j++) {
+                    row += classes[i][header[j]]
+                    if(j!=header.length-1) {
+                        row += ","
+                    }
+                }
+                csvData.push(row)
+            }
+            console.log(csvData)
+            let csvFile;
+            let downloadLink;
+            csvFile = new Blob([csvData.join("\n")], {type:"text/csv"});
+
+            downloadLink = document.createElement("a");
+            downloadLink.download = 'modelClasses.csv';
+            downloadLink.href = window.URL.createObjectURL(csvFile);
+            downloadLink.style.display = "none";
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            this.isOverlayView = false
+        },
+        async selectedFiles() {
+            try {
+                this.isOverlayView = true
+                this.importFile = this.$refs.fileInput.files[0]
+                if (['csv', 'CSV'].indexOf(this.$Utils.getFileExtension(this.importFile.name)) == -1) {
+                    throw new Error("import error")
+                }
+                // read file
+                await this.readFile()
+                // create data
+                await this.$store.dispatch('createAiModelClassBulk', this.importData)
+                await this.$store.dispatch('reloadSelectedAiModel', this.selected_aimodel.id)
+                this.$refs.snackView.showSuccess(this.$t('common.success_import'));
+            } catch(err) {
+                this.$refs.snackView.showError(this.$t('common.failed_import'));
+            } finally {
+                this.isOverlayView = false
+            }
+        },
+        readFile() {
+            return new Promise((resolve, reject) => {
+                let reader = new FileReader()
+                reader.readAsText(this.importFile)
+                let csvData = []
+                reader.onload = () => {
+                    let lines = reader.result.split("\n")
+                    let header = []
+                    let dataArr = []
+                    for (let i = 0; i < lines.length; i++) {
+                        lines[i] = lines[i].trim()
+                        dataArr = lines[i].split(",")
+                        if (i === 0) {
+                            header = dataArr
+                            continue
+                        }
+                        let data = {}
+                        for (let j = 0; j < dataArr.length; j++) {
+                            data[header[j]] = dataArr[j]
+                        }
+                        data["ai_model"] = this.selected_aimodel.id
+                        csvData[i-1] = data
+                    }
+                    resolve(reader.result)
+                }
+                reader.onerror = reject
+                this.importData = csvData
+            })
+        }
     }
 
 }

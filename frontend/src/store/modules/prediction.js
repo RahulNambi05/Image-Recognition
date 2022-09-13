@@ -23,6 +23,7 @@ const mutations = {
             // delete object
             copied.splice(index, 1)
             state.predictions.results = copied
+            state.predictions.count -= 1
         }
     },
 }

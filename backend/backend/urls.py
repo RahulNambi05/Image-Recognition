@@ -19,6 +19,7 @@ from rest_framework import routers
 from users.views import UserViewSet, GroupViewSet, CustomTokenObtainPairView
 from aimodels.views import *
 from aimodels.views.roboflow import RoboflowAnnotationView
+from aimodels.views.aimodelclass import AiModelClassListViewSet
 from django.conf import settings
 from django.conf.urls.static import static
 
@@ -53,6 +54,8 @@ urlpatterns = [
 
     # Roboflow アノテーションデータアップロード
     path('api/roboflow/annotation/', RoboflowAnnotationView.as_view()),
+    # AIモデルクラスインポート
+    path('api/aimodelclasses/bulk', AiModelClassListViewSet.as_view()),
 
 ]
 

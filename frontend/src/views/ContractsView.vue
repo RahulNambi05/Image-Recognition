@@ -55,6 +55,7 @@
                     <template v-slot:footer>
                         <v-pagination
                             v-model="page"
+                            v-show="page_count > 0"
                             :length="page_count"
                             :total-visible="10"
                         >
@@ -173,6 +174,7 @@ export default {
         },
         onSuccessCreateContract(res) {
             this.$refs.snackView.showSuccess(this.$t('common.success_create'));
+            this.page = 1;
             console.log(res)
         },
         onFailedCreateContract(err) {
@@ -185,6 +187,7 @@ export default {
                 // delete process
                 const res = await this.$store.dispatch('deleteContract', this.editContractInfo.id);
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                this.fetchContracts();
                 this.closeDeleteDialog();
                 console.log(res);
             } catch (err) {
@@ -211,6 +214,11 @@ export default {
         search: function() {
            this.page = 1;
            this.fetchContracts();
+        },
+        page_count: function() {
+            if(0 < this.page_count && this.page_count < this.page) {
+                this.page = this.page_count;
+            }
         },
     },
     created: function() {

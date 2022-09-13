@@ -3,9 +3,16 @@ from ..models.aimodel import AiModel
 from ..models.aimodelclass import AiModelClass
 from users.models import CustomUser
 
+# AiModelClassList serializer for importing csv files
+# CSVインポート用
+class AiModelClassListSerializer(serializers.ListSerializer):
+    def create(self, validated_data):
+        result = [AiModelClass(**attrs) for attrs in validated_data]
+        return AiModelClass.objects.bulk_create(result)
+
 # AiModelClass serializer
 # AIモデルクラス用シリアライザー
-class AiModelClasselSerializer(serializers.ModelSerializer):
+class AiModelClassSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AiModelClass
@@ -14,6 +21,7 @@ class AiModelClasselSerializer(serializers.ModelSerializer):
         'color', 'remarks1', 'remarks2', 'ocr_run', 'ocr_pre_rotate',\
         'updated_at', 'created_at', \
         'updated_by', 'created_by']
+        list_serializer_class = AiModelClassListSerializer
 
     def to_representation(self, instance):
         ret = super().to_representation(instance)

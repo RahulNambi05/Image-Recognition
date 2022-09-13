@@ -1,10 +1,11 @@
 from ..models.aimodelclass  import AiModelClass
-from ..serializers.aimodelclass import AiModelClasselSerializer
+from ..serializers.aimodelclass import AiModelClassSerializer
 from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
 from .log import LogViewSet
 from django.utils.translation import gettext_lazy as _
+from rest_framework import generics
 
 # AI model class list
 # AIモデルクラス一覧
@@ -17,7 +18,7 @@ class AiModelClassViewSet(viewsets.ModelViewSet):
     # 削除されていないもの
     # not deleted records
     queryset = AiModelClass.objects.filter(deleted_at__isnull=True).order_by('name')
-    serializer_class = AiModelClasselSerializer
+    serializer_class = AiModelClassSerializer
     permission_classes = [permissions.IsAuthenticated]
     log_function_name = _("model class")
 
@@ -81,3 +82,19 @@ class AiModelClassViewSet(viewsets.ModelViewSet):
 
     def createLogDetailString(self, data):
         return data['ai_model_name'] + ":"  + data['name']
+
+# AI model class view for bulk request
+# AIモデルクラスバルクリクエスト用ビュー
+class AiModelClassListViewSet(generics.CreateAPIView):
+    serializer_class = AiModelClassSerializer
+    log_function_name = _("model class")
+    def get_serializer(self, *args, **kwargs):
+        if isinstance(kwargs.get("data", {}), list):
+            kwargs["many"] = True
+        return super(AiModelClassListViewSet, self).get_serializer(*args, **kwargs)
+
+    # 新規追加
+    # Create New data
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user, created_at=timezone.now())
+        LogViewSet.add_log(self.request, type=1, function=self.log_function_name, detail="CSVインポート")

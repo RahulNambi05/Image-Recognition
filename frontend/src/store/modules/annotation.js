@@ -27,6 +27,7 @@ const mutations = {
             // delete object
             copied.splice(index, 1)
             state.annotations.results = copied
+            state.annotations.count -= 1
         }
     },
 }

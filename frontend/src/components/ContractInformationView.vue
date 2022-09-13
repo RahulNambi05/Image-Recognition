@@ -144,6 +144,7 @@
                                 <template v-slot:footer>
                                     <v-pagination
                                         v-model="page"
+                                        v-show="page_count > 0"
                                         :length="page_count"
                                         :total-visible="10"
                                     >
@@ -167,7 +168,7 @@
                     v-model="editContractInfo.is_active"
                 ></v-switch>
                 <v-spacer></v-spacer>
-                <v-btn color="primary" @click="saveInfo"> {{ $t('common.save') }} </v-btn>
+                <v-btn color="primary" :loading="isLoading"  @click="saveInfo"> {{ $t('common.save') }} </v-btn>
                 <v-btn outlined text @click="showDialog(false)"> {{ $t('common.close') }} </v-btn>
             </v-card-actions>
             <!-- user information dialog -->
@@ -241,6 +242,7 @@ export default {
             ],
             editUserInfo: {},
             page: 1,
+            isLoading: false,
         }
     },
     methods: {
@@ -263,6 +265,7 @@ export default {
 
         // information dialog event
         async addUser() {
+
             if (this.editContractInfo.id === '') {
                 try {
                     const res = await this.$store.dispatch('createContract', this.editContractInfo);
@@ -309,6 +312,7 @@ export default {
         },
         onSuccessCreateUser(res) {
             this.$refs.snackView.showSuccess(this.$t('common.success_create'));
+            this.page = 1;
             console.log(res)
         },
         onFailedCreateUser(err) {
@@ -343,6 +347,7 @@ export default {
         },
         async saveInfo () {
             let res;
+            this.isLoading = true
             if (this.editContractInfo.id === '') {
                 // create
                 try {
@@ -363,7 +368,7 @@ export default {
                     this.$emit('onFailedUpdateContract', err);
                 }
             }
-
+            this.isLoading = false
         },
 
         async getUserFromContract() {
@@ -383,6 +388,11 @@ export default {
     watch: {
         page: function() {
             this.getUserFromContract();
+        },
+        page_count: function() {
+            if(0 < this.page_count && this.page_count < this.page) {
+                this.page = this.page_count;
+            }
         },
     },
 }
