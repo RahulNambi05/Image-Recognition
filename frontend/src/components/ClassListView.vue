@@ -12,6 +12,9 @@
             <!-- インポート -->
             <div class="align-self-center ml-2">
                 <v-btn color="primary" @click="onImportClass()">
+                    <v-icon>
+                        mdi-file-import-outline
+                    </v-icon>
                     {{ $t('common.import') }}
                 </v-btn>
                 <input
@@ -25,6 +28,9 @@
             <!-- エクスポート -->
             <div class="align-self-center ml-2">
                 <v-btn color="primary" @click="onExportClass()">
+                    <v-icon>
+                        mdi-file-export-outline
+                    </v-icon>
                     {{ $t('common.export') }}
                 </v-btn>
             </div>
