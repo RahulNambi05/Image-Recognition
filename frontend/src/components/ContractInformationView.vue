@@ -167,7 +167,7 @@
                     v-model="editContractInfo.is_active"
                 ></v-switch>
                 <v-spacer></v-spacer>
-                <v-btn color="primary" @click="saveInfo"> {{ $t('common.save') }} </v-btn>
+                <v-btn color="primary" :loading="isLoading"  @click="saveInfo"> {{ $t('common.save') }} </v-btn>
                 <v-btn outlined text @click="showDialog(false)"> {{ $t('common.close') }} </v-btn>
             </v-card-actions>
             <!-- user information dialog -->
@@ -241,6 +241,7 @@ export default {
             ],
             editUserInfo: {},
             page: 1,
+            isLoading: false,
         }
     },
     methods: {
@@ -263,6 +264,7 @@ export default {
 
         // information dialog event
         async addUser() {
+
             if (this.editContractInfo.id === '') {
                 try {
                     const res = await this.$store.dispatch('createContract', this.editContractInfo);
@@ -343,6 +345,7 @@ export default {
         },
         async saveInfo () {
             let res;
+            this.isLoading = true
             if (this.editContractInfo.id === '') {
                 // create
                 try {
@@ -363,7 +366,7 @@ export default {
                     this.$emit('onFailedUpdateContract', err);
                 }
             }
-
+            this.isLoading = false
         },
 
         async getUserFromContract() {

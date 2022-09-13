@@ -120,7 +120,7 @@
             <v-divider></v-divider>
                 <v-card-actions class="pa-4">
                 <v-spacer></v-spacer>
-                <v-btn color="primary" @click="saveInfo"> {{ $t('common.save') }} </v-btn>
+                <v-btn color="primary" :loading="isLoading" @click="saveInfo"> {{ $t('common.save') }} </v-btn>
                 <v-btn outlined text @click="showDialog(false)"> {{ $t('common.close') }} </v-btn>
             </v-card-actions>
         </v-card>
@@ -144,6 +144,7 @@ export default {
             password_show: false,
             password_confirm_show: false,
             isProfileView: false,
+            isLoading: false,
         }
     },
 
@@ -154,6 +155,7 @@ export default {
         },
         async saveInfo() {
             // send save event to parent
+            this.isLoading = true
             let res;
             if (this.userData.id === '') {
                 try {
@@ -175,6 +177,7 @@ export default {
                     this.$emit('onFailedUpdateUser', err);
                 }
             }
+            this.isLoading = false;
         },
         showDialog(show) {
             this.tab = 0;
