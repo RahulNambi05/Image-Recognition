@@ -171,6 +171,16 @@ export class AIModelUtil {
 
         await this.tilingImage(image)
 
+        var offsetIndex = 0
+        if (this.selectionRect) {
+            for (var i=0; i<this.col_pts.length; i++) {
+                if (this.col_pts[i] + this.aimodel.tile_width > selected_rect.x) {
+                    break
+                }
+                offsetIndex = offsetIndex + 1
+            }
+        }
+
         // イメージ数分、推論を実行
         // タイリング処理が有効の場合、その分繰り返し推論を実行
         for (let index=0; index<this.images.length; ) {
@@ -178,6 +188,10 @@ export class AIModelUtil {
             // 処理中のインデックス
             var x_index = index % this.col_pts.length
             var y_index = Math.floor(index/this.col_pts.length)
+
+            if (x_index == 0) {
+                index = index + offsetIndex
+            }
 
             var rect = {
                 x: this.col_pts[x_index],
@@ -217,7 +231,7 @@ export class AIModelUtil {
                         y: this.row_pts[y_index],
                     }
 
-                    this.predictingRect.visible(true);
+                    this.predictingRect.visible(true)
                     this.predictingRect.setAttrs(pos)
                     await new Promise(resolve => setTimeout(resolve, 250));
                     
@@ -533,9 +547,6 @@ export class AIModelUtil {
                 else {
                     // ラベルが同じ場合マージ
                     if (bbox1[bboxIndex1].getAttr('label') == bbox2[bboxIndex2].getAttr('label')) {
-
-                        console.log("bbox1: " + bbox1[bboxIndex1].getAttr('id'))
-                        console.log("bbox2: " + bbox2[bboxIndex2].getAttr('id'))
 
                         bbox2[bboxIndex2].setAttr('x', Math.min(lt1.x, lt2.x))
                         bbox2[bboxIndex2].setAttr('y', Math.min(lt1.y, lt2.y))
