@@ -19,7 +19,8 @@
                     type="file"
                     accept=".csv,.CSV"
                     ref="fileInput"
-                    @change.prevent="selectedFiles" />
+                    @change="selectedFiles"
+                    @click="(e) => { e.target.value = '' }" />
             </div>
             <!-- エクスポート -->
             <div class="align-self-center ml-2">
@@ -40,6 +41,7 @@
                 single-line
                 hide-details
                 hide-default-footer
+                :items-per-page="-1"
                 :headers="headers"
                 :items="selected_aimodel.classes"
                 @click:row="onSelectClass">
@@ -90,7 +92,7 @@
             >
         </ClassInformationDialogView>
         <!-- importing overlay -->
-        <OverlayView :isDisplay="isLoading"></OverlayView>
+        <OverlayView :isDisplay="isOverlayView"></OverlayView>
     </v-container>
 </template>
 
@@ -161,7 +163,7 @@ export default {
             ],
             importFile: null,
             imporrtData: [],
-            isLoading: false,
+            isOverlayView: false,
         }
     },
     methods: {
@@ -236,6 +238,7 @@ export default {
         },
         // export class to csv file
         onExportClass() {
+            this.isOverlayView = true
             let classes = this.selected_aimodel.classes
             let csvData = []
             let header = ["name", "common_name", "remarks1", "remarks2", "color"]
@@ -270,10 +273,11 @@ export default {
             downloadLink.style.display = "none";
             document.body.appendChild(downloadLink);
             downloadLink.click();
+            this.isOverlayView = false
         },
         async selectedFiles() {
             try {
-                this.isLoading = true
+                this.isOverlayView = true
                 this.importFile = this.$refs.fileInput.files[0]
                 if (['csv', 'CSV'].indexOf(this.$Utils.getFileExtension(this.importFile.name)) == -1) {
                     throw new Error("import error")
@@ -287,7 +291,7 @@ export default {
             } catch(err) {
                 this.$refs.snackView.showError(this.$t('common.failed_import'));
             } finally {
-                this.isLoading = false
+                this.isOverlayView = false
             }
         },
         readFile() {
