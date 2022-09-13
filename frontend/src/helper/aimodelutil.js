@@ -27,6 +27,7 @@ export class AIModelUtil {
         this.thresh_score = thresh_score
         this.predicted_count = 0
 
+        this.is_new_bbox_drawing = false
         this.drawing_bbox = null
         this.drawing_x = 0
         this.drawing_y = 0
@@ -379,8 +380,13 @@ export class AIModelUtil {
             y: y-28,
             opacity: 0.6,
             })
+
         // id
-        lbl.setAttr('id', 'label-'+index)
+        lbl.setAttrs({
+            id: 'label-'+index,
+            label: label,
+            score: score
+        })
 
         // タグ
         lbl.add(
@@ -763,11 +769,13 @@ export class AIModelUtil {
         this.drawing_y = pos.y
         
         this.drawing_bbox = this.drawBoundingBox(bboxes.length+1, pos.x, pos.y, 0, 0, 'red', '', 1.0) 
+
+        this.is_new_bbox_drawing = true
     }
 
     // 新規バウンディングボックスの描画中
     drawingNewBbox() {
-        if (this.drawing_bbox == null) {
+        if (this.is_new_bbox_drawing == false) {
             return
         }
         // ステージ上のマウス座標
@@ -783,15 +791,58 @@ export class AIModelUtil {
     createdNewBbox() {
         var x = this.drawing_bbox.getAttr('x')
         var y = this.drawing_bbox.getAttr('y')
-        var label = this.drawing_bbox.getAttr('label')
-        var score = this.drawing_bbox.getAttr('score')
-        var color = this.drawing_bbox.getAttr('stroke')
         var index = this.drawing_bbox.getAttr('id').split('-')[1]
         
-        this.drawLabel(index, x, y, color, label, score)
+        this.drawLabel(index, x, y, "#FFFFFF00", '', 1.0)
 
-        this.drawing_bbox = null
+        this.is_new_bbox_drawing = false
+
+        return this.drawing_bbox
     }
+
+    // ラベルを更新する
+    updateBbox(bbox, label, color) {
+
+        return new Promise(resolve => {
+            bbox.setAttr('label', label)
+            bbox.setAttr('stroke', color)
+    
+            var id = bbox.getAttr('id').split('-')[1]
+    
+            // 関連するタグの削除
+            var lbl = this.stage.find("#label-"+id)[0]
+            if (typeof lbl !== "undefined") {
+    
+                lbl.removeChildren()
+    
+                lbl.setAttrs({
+                    label: label,
+                })
+    
+                // タグ
+                lbl.add(
+                    new Konva.Tag({
+                        fill: color,
+                    })
+                    )
+                // テキスト
+                lbl.add(
+                    new Konva.Text({
+                        text: "[" + id + "]" + label + ":" + bbox.getAttr('score'),
+                        fontFamily: 'Calibri',
+                        fontSize: 18,
+                        padding: 5,
+                        fill: 'white',
+                    })
+                )
+    
+                this.layer.add(lbl)
+            }
+
+            resolve()
+        })
+    }
+
     // バウンディングボックスを全て削除
     deleteAllBboxes() {
         var bboxes = this.layer.getChildren(function(node){
