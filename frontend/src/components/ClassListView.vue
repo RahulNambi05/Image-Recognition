@@ -236,7 +236,40 @@ export default {
         },
         // export class to csv file
         onExportClass() {
+            let classes = this.selected_aimodel.classes
+            let csvData = []
+            let header = ["name", "common_name", "remarks1", "remarks2", "color"]
+            let row =""
+            // add header
+            header.forEach(function(data, index) {
+                row += data
+                if(index!=header.length-1) {
+                    row += ","
+                }
+            })
+            csvData.push(row)
+            // add class data
+            for(let i=0;i<classes.length;i++) {
+                row = ""
+                for(let j=0;j<header.length;j++) {
+                    row += classes[i][header[j]]
+                    if(j!=header.length-1) {
+                        row += ","
+                    }
+                }
+                csvData.push(row)
+            }
+            console.log(csvData)
+            let csvFile;
+            let downloadLink;
+            csvFile = new Blob([csvData.join("\n")], {type:"text/csv"});
 
+            downloadLink = document.createElement("a");
+            downloadLink.download = 'modelClasses.csv';
+            downloadLink.href = window.URL.createObjectURL(csvFile);
+            downloadLink.style.display = "none";
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
         },
         async selectedFiles() {
             try {
