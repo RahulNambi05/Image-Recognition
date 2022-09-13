@@ -135,7 +135,7 @@
                     </v-btn>
                     <v-btn
                         class="ml-4"
-                        color="blue-grey"
+                        color="primary"
                         :loading="is_exporting"
                         @click="execute_export">
                         <v-icon>
@@ -145,7 +145,7 @@
                     </v-btn>
                     <v-btn
                         class="ml-4"
-                        color="blue-grey"
+                        color="primary"
                         :loading="is_image_saving"
                         @click="save_image">
                         <v-icon>
