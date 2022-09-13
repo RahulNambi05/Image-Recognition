@@ -55,10 +55,13 @@
                             </v-avatar>
                         </template>
 
-                        <!-- 色 color -->
-                        <template v-slot:[`item.color`]="{ item }">
-                            <v-avatar size="10" :color="item.color">
-                            </v-avatar>
+                        <!-- クラス name -->
+                        <template v-slot:[`item.name`]="{ item }">
+                            <v-chip
+                                :color="getClassColor(item.name)"
+                            >
+                            {{ item.name }}
+                            </v-chip>
                         </template>
 
                     </v-data-table>
@@ -217,11 +220,6 @@ export default {
                     value: 'thumbnail',
                 },
                 {
-                    text: this.$t('common.color'),
-                    sortable: false,
-                    value: 'color',
-                },
-                {
                     text: this.$t('class.name'),
                     sortable: false,
                     value: 'name',
@@ -250,6 +248,15 @@ export default {
         drag_mode: function () {
             this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
             this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
+        },
+        showMenu: function() {
+            if (this.showMenu == false) {
+                if (this.selected_bbox && this.selected_bbox.getAttr('label') == '') {
+                    this.resetTransformer(this.selected_bbox)
+                    this.aimodelUtil.deleteBbox(this.selected_bbox)
+                    this.selected_bbox = null
+                }
+            }
         }
     },
     methods: {
@@ -278,6 +285,15 @@ export default {
             // aimodel util生成
             this.initAIModelUtil()
 
+        },
+        // クラス色
+        getClassColor(name) {
+            var cls = this.aimodel.classes.find(cls => cls.name ==  name)
+            if (typeof cls !== "undefined") {
+                return cls.color
+            } else {
+                return 'gray'
+            }
         },
         // aimodel util生成
         initAIModelUtil() {
@@ -475,7 +491,15 @@ export default {
                 if (this.is_finish_selection) return
 
                 if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
-                    this.aimodelUtil.createdNewBbox()
+
+                    // メニュー表示
+                    this.menu_x = e.evt.clientX
+                    this.menu_y = e.evt.clientY
+                    setTimeout(() => {
+                        this.showMenu = true
+                    })
+
+                    this.selected_bbox = this.aimodelUtil.createdNewBbox()
                     this.createTransformer()
                 }
                 // エクスポートの範囲選択
@@ -754,11 +778,15 @@ export default {
 
             this.layer.add(this.tr)
         },
+
         // クラス選択
-        onSelectClass(selected_class) {
+        async onSelectClass(selected_class) {
+            if (this.selected_bbox == null) return
+            await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color)
+
+            this.selected_bbox = null
             this.showMenu = false
             this.search = ''
-            console.log(selected_class)
         }
     }
 
