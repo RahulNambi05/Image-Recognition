@@ -46,6 +46,7 @@ const mutations = {
         // add first
         copied.unshift(created_aimodel)
         state.aimodels.results = copied
+        state.aimodels.count += 1
     },
     // AIモデル情報をstateから削除する
     // remove ai model from state
@@ -57,6 +58,7 @@ const mutations = {
             // delete object
             copied.splice(index, 1)
             state.aimodels.results = copied
+            state.aimodels.count -= 1
         }
     },
     // AIモデル情報を更新する
