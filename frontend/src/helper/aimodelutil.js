@@ -82,14 +82,15 @@ export class AIModelUtil {
         if (this.aimodel.image_tiling) {
             const tile_width = this.aimodel.tile_width
             const tile_height = this.aimodel.tile_height
+            const tile_overlap_ratio = this.aimodel.tile_overlap_ratio
 
             // 画像の縦・横
             this.image_width = tile_width
             this.image_height = tile_height
 
             // 画像をオーバーラップさせて座標を取得
-            this.col_pts = this.start_overlap_points(image.width, tile_width, 0.15)
-            this.row_pts = this.start_overlap_points(image.height, tile_height, 0.15)
+            this.col_pts = this.start_overlap_points(image.width, tile_width, tile_overlap_ratio)
+            this.row_pts = this.start_overlap_points(image.height, tile_height, tile_overlap_ratio)
             
             const canvas = document.createElement('canvas')
             canvas.width = tile_width
@@ -462,9 +463,8 @@ export class AIModelUtil {
 
         for (var index=0; index<bboxes.length; index++) {
 
-            var id = bboxes[index].getAttr('id').split('-')[1]
-            var label = this.stage.find("#label-"+id)[0]
-            
+            var label = this.findLabel(bboxes[index])
+                        
             var score = parseFloat(bboxes[index].getAttr('score'))
             if (score > thresh_score_min / 100.0 && 
                 score < thresh_score_max / 100.0) {
@@ -565,9 +565,8 @@ export class AIModelUtil {
 
                         // マージによりバウンディングボックスのサイズが変更されるため
                         // タグの位置を再調整
-                        var bbox_id = bbox2[bboxIndex2].getAttr('id').split('-')[1]
-                        var label = this.stage.find("#label-"+bbox_id)[0]
-                        if (typeof label !== "undefined") {
+                        var label = this.findLabel(bbox2[bboxIndex2])
+                        if (label != null) {
                             label.setAttr('x', lt1.x)
                             label.setAttr('y', lt1.y - 28)
                         }
@@ -812,10 +811,10 @@ export class AIModelUtil {
             bbox.setAttr('stroke', color)
     
             var id = bbox.getAttr('id').split('-')[1]
-    
-            // 関連するタグの削除
-            var lbl = this.stage.find("#label-"+id)[0]
-            if (typeof lbl !== "undefined") {
+
+            // 更新するラベル
+            var lbl = this.findLabel(bbox)
+            if (lbl != null) {
     
                 lbl.removeChildren()
     
@@ -857,11 +856,9 @@ export class AIModelUtil {
 
     // バウンディングボックスの削除と関連するタグを削除する
     deleteBbox(bbox) {
-        var id = bbox.getAttr('id').split('-')[1]
-
         // 関連するタグの削除
-        var label = this.stage.find("#label-"+id)[0]
-        if (typeof label !== "undefined") {
+        var label = this.findLabel(bbox)
+        if (label != null) {
             label.destroy()
         }
 
@@ -898,5 +895,16 @@ export class AIModelUtil {
         downloadLink.style.display = "none";
         document.body.appendChild(downloadLink);
         downloadLink.click();
+    }
+
+    // bboxに関連するラベルを検索する
+    findLabel(bbox) {
+        var id = bbox.getAttr('id').split('-')[1]
+        var label = this.stage.find("#label-"+id)[0]
+        if (typeof label !== "undefined") {
+            return label
+        } else {
+            return null
+        }
     }
 }
