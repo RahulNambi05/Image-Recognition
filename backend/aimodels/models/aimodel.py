@@ -62,6 +62,12 @@ class	AiModel(models.Model):
 		default=0,
 	)
 
+	# 分割時にラップさせる割合
+	tile_overlap_ratio = models.FloatField(
+		verbose_name=_('tile overlap ratio'),
+		default=0.15,
+	) 
+
 	# Roboflow ワークスペース名
 	rf_workspace_name = models.CharField(
 		verbose_name=_('rf workspace name'),
