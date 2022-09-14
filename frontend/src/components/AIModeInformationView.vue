@@ -90,6 +90,7 @@
                                 :label="$t('aimodel.tiling_width')"
                                 :placeholder="$t('aimodel.tiling_width')"
                                 outlined
+                                type="number"
                                 v-model="aimodel.tile_width"
                                 >
                                 </v-text-field>
@@ -98,7 +99,20 @@
                                 :label="$t('aimodel.tiling_height')"
                                 :placeholder="$t('aimodel.tiling_height')"
                                 outlined
+                                type="number"
                                 v-model="aimodel.tile_height"
+                                >
+                                </v-text-field>
+                        </div>
+                        <div class="d-flex">
+                            <v-text-field v-if="aimodel.image_tiling"
+                                class="cols-6"
+                                :label="$t('aimodel.tiling_overlap_ration')"
+                                :placeholder="$t('aimodel.tiling_overlap_ration')"
+                                outlined
+                                type="number"
+                                hide-spin-buttons
+                                v-model="aimodel.tile_overlap_ratio"
                                 >
                                 </v-text-field>
                         </div>
@@ -177,6 +191,7 @@ export default {
                 image_tiling: false,
                 tile_width: 416,
                 tile_height: 416,
+                tile_overlap_ratio: 0.15,
                 rf_workspace_name: "",
                 rf_project_name: "",
             },
@@ -234,6 +249,7 @@ export default {
                 image_tiling: false,
                 tile_width: 416,
                 tile_height: 416,
+                tile_overlap_ratio: 0.15,
                 rf_workspace_name: "",
                 rf_project_name: "",
             }

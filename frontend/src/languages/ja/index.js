@@ -79,6 +79,7 @@ export default {
         tiling: "画像分割",
         tiling_width: "幅",
         tiling_height: "高さ",
+        tiling_overlap_ration: "オーバーラップ率",
         delete_dialog: {
             title: "AIモデル削除",
             message: "選択されたAIモデルを削除してもよろしいですか？"
