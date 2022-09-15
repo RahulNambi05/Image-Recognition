@@ -9,6 +9,7 @@
             <v-tabs v-model="tabs">
                 <v-tab key="0">{{ $t('class.tab_baseinfo') }}</v-tab>
                 <v-tab key="1">{{ $t('class.tab_classpair') }}</v-tab>
+                <v-tab key="2">{{ $t('class.tab_ocr') }}</v-tab>
             </v-tabs>
 
             <v-tabs-items v-model="tabs">
@@ -124,6 +125,30 @@
                     </v-container>
                 </v-tab-item>
 
+                <!-- OCR OCR info-->
+                <v-tab-item key="2" transition="false">
+                    <v-container class="pa-5">
+                        <v-row>
+                            <v-col>
+                            <!-- OCR実行 -->
+                                <v-switch
+                                inset
+                                :label="$t('class.ocr_run')"
+                                v-model="aimodel_class.ocr_run"
+                                ></v-switch>
+                            <v-spacer></v-spacer>
+                            <!-- OCR実行前 回転 -->
+                            <v-text-field v-show="aimodel_class.ocr_run"
+                                :label="$t('class.ocr_pre_rotate')"
+                                :placeholder="$t('class.ocr_pre_rotate')"
+                                outlined
+                                v-model="aimodel_class.ocr_pre_rotate"
+                                ></v-text-field>
+                            </v-col>
+                        </v-row>
+
+                    </v-container>
+                </v-tab-item>
 
             </v-tabs-items>
 
@@ -198,7 +223,9 @@ export default {
                 color: "",
                 remarks1: "",
                 remarks2: "",
-                ai_model_name: ""
+                ai_model_name: "",
+                ocr_run: false,
+                ocr_pre_rotate: 0
             },
             tabs: 0,
 
@@ -262,7 +289,9 @@ export default {
                 color: "",
                 remarks1: "",
                 remarks2: "",
-                ai_model_name: ""
+                ai_model_name: "",
+                ocr_run: false,
+                ocr_pre_rotate: 0
             }
         },
         showDialog(show) {

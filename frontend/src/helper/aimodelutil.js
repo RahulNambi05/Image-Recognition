@@ -2,6 +2,7 @@ import store from '../store'
 import Konva from 'konva'
 import * as tf from '@tensorflow/tfjs';
 import { loadGraphModel } from '@tensorflow/tfjs-converter';
+import { createWorker } from 'tesseract.js';
 
 export class AIModelUtil {
 
@@ -276,6 +277,11 @@ export class AIModelUtil {
             this.mergeBoundingBox()
         }
 
+        // OCR実行
+        if (this.aimodel.ocr_run) {
+            this.runOCR()
+        }
+        
         // 処理中の領域表示削除
         if (this.predictingRect && this.aimodel.image_tiling) {
             this.predictingRect.destroy()
@@ -339,7 +345,7 @@ export class AIModelUtil {
             }
 
             // Draw the bounding box.
-            var bbox = this.drawBoundingBox(this.predicted_count+i, x1, y1, width, height, "#FF0000FF", label, score, false)
+            var bbox = this.drawBoundingBox(this.predicted_count+i, x1, y1, width, height, "#FF0000FF", label, score, false/* ocr */, 0/* 角度 */)
             this.drawLabel(this.predicted_count+i, x1, y1, "#FF0000FF", label, score)
 
             // 認識結果を保持
@@ -410,7 +416,7 @@ export class AIModelUtil {
         this.layer.add(lbl)
     }
     // バウンディングボックス描画
-    drawBoundingBox(index, x, y, width, height, color, label, score, draggable=true) {
+    drawBoundingBox(index, x, y, width, height, color, label, score, draggable=true, ocr_run=true, ocr_pre_rotate=0) {
 
         var rect = new Konva.Rect({
             name: 'bbox',
@@ -427,7 +433,9 @@ export class AIModelUtil {
         rect.setAttrs({
             id: 'bbox-'+index,
             label: label,
-            score: score
+            score: score,
+            ocr_run: ocr_run,
+            ocr_pre_rotate: ocr_pre_rotate
         })
 
         rect.on('dragstart', () => {
@@ -895,6 +903,73 @@ export class AIModelUtil {
         downloadLink.style.display = "none";
         document.body.appendChild(downloadLink);
         downloadLink.click();
+    }
+
+    // OCR実行
+    async runOCR() {
+
+        var bboxes = this.layer.getChildren(function(node){
+            return node.hasName('bbox') && node.getAttr('ocr_run');
+        });
+
+        const worker = createWorker();
+
+        // Tesseract init
+        await worker.load();
+        await worker.loadLanguage(this.aimodel.ocr_language);
+        await worker.initialize(this.aimodel.ocr_language);
+
+        for (var i=0; i<bboxes.length; i++) {
+
+            var x = bboxes[i].getAttr('x')
+            var y = bboxes[i].getAttr('y')
+            var width = bboxes[i].getAttr('width')
+            var height = bboxes[i].getAttr('height')
+            var ocr_pre_rotate = parseInt(bboxes[i].getAttr('ocr_pre_rotate'))
+    
+            const canvas = document.createElement('canvas')
+            canvas.width = width
+            canvas.height = height
+            const ctx = canvas.getContext('2d')
+            
+            ctx.clearRect(0, 0, width, height)
+
+            // OCR前に回転する
+            if (ocr_pre_rotate != 0) {
+                ctx.save()
+                ctx.translate(width/2, height/2)
+                ctx.rotate(ocr_pre_rotate * Math.PI/180)
+                ctx.drawImage(this.image, x, y, width, height, -width/2, -height/2, width, height)
+                ctx.restore()
+            } else {
+                ctx.drawImage(this.image, x, y, width, height, 0, 0, width, height)
+            }
+    
+            try {
+                await new Promise((resolve, reject) => {
+                    var img = new Image();
+                    img.crossOrigin = 'anonymous'
+    
+                    img.onload = async () => {
+                        const { data: { text } } = await worker.recognize(img)
+                        bboxes[i].setAttr('ocr_result', text)
+                        console.log(text);
+                        resolve()
+                    }
+                    img.onerror = (err) => {
+                        reject(err)
+                    }
+    
+                    img.src = canvas.toDataURL("image/png")
+                })
+            }
+            catch(err) {
+                console.log(err)
+                await worker.terminate();
+            }    
+        }
+
+        await worker.terminate();
     }
 
     // bboxに関連するラベルを検索する

@@ -86,6 +86,12 @@ class	AiModel(models.Model):
 		default=None,
 	)
 
+	# OCR実行
+	ocr_run = models.BooleanField(
+		verbose_name=_('ocr run'),
+		default=False,
+	)
+
 	# OCR言語
 	ocr_language = models.CharField(
 		verbose_name=_('ocr language'),

@@ -117,20 +117,40 @@
                                 </v-text-field>
                         </div>
                         <v-divider class="mb-3" v-if="aimodel.image_tiling"></v-divider>
-                        <v-text-field
-                            :label="$t('roboflow.workspace_name')"
-                            :placeholder="$t('roboflow.workspace_name')"
-                            outlined
-                            v-model="aimodel.rf_workspace_name"
-                            >
-                            </v-text-field>
-                        <v-text-field
-                            :label="$t('roboflow.project_name')"
-                            :placeholder="$t('roboflow.project_name')"
-                            outlined
-                            v-model="aimodel.rf_project_name"
-                            >
-                            </v-text-field>
+                        <div class="d-flex">
+                            <v-text-field
+                                :label="$t('roboflow.workspace_name')"
+                                :placeholder="$t('roboflow.workspace_name')"
+                                outlined
+                                v-model="aimodel.rf_workspace_name"
+                                >
+                                </v-text-field>
+                            <v-spacer></v-spacer>
+                            <v-text-field
+                                :label="$t('roboflow.project_name')"
+                                :placeholder="$t('roboflow.project_name')"
+                                outlined
+                                v-model="aimodel.rf_project_name"
+                                >
+                                </v-text-field>
+                        </div>
+                        <div class="d-flex">
+                            <!-- OCR実行 -->
+                            <v-switch
+                                inset
+                                :label="$t('class.ocr_run')"
+                                v-model="aimodel.ocr_run"
+                                ></v-switch>
+                            <v-spacer></v-spacer>
+                            <v-select v-if="aimodel.ocr_run"
+                                :items="ocr_languages"
+                                item-value="id"
+                                item-text="text"
+                                :label="$t('common.ocr_language')"
+                                outlined
+                                v-model="aimodel.ocr_language"
+                            ></v-select>
+                        </div>
                     </v-container>
                 </v-tab-item>
             </v-tabs-items>
@@ -221,6 +241,12 @@ export default {
                     align: 'end',
                     value: 'action'
                 },
+            ],
+
+            ocr_languages: [
+                { id: 'jpn', text: '日本語' },
+                { id: 'eng', text: '英語' },
+                { id: 'jpn+eng', text: '日本語+英語' },
             ],
 
             // 単一削除
