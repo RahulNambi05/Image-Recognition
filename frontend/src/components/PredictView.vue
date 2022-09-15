@@ -199,8 +199,8 @@ export default {
             images: [],
             file_names: [],
             aimodelUtil: null,
-            thresh_score_min: 30,
-            thresh_score_max: 90,
+            thresh_score_min: 40,
+            thresh_score_max: 100,
             DRAG_TYPE: {
                 NORMAL: 0,          // 通常
                 DRAWING_BBOX: 1,    // バウンディングボックス描画
