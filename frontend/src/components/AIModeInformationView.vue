@@ -53,6 +53,8 @@
                             hide-default-footer
                             :items="model_files"
                             v-model="selected_model_files"
+                            class="overflow-y-auto"
+                            style="max-height: 320px;"
                             >
 
                             <!-- 作成日 created_at -->
