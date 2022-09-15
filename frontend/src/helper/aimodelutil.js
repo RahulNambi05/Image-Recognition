@@ -1,3 +1,4 @@
+import Vue from 'vue'
 import store from '../store'
 import Konva from 'konva'
 import * as tf from '@tensorflow/tfjs';
@@ -891,9 +892,23 @@ export class AIModelUtil {
         console.log(bboxes)
         var csvFile;
         var downloadLink;
+        var items = {}
 
-        var csv = ['A,B,C,D', 'A,B,C,D']
-        csv
+        for (var i=0; i<bboxes.length; i++) {
+            var label = bboxes[i].getAttr('label')
+            if (label in items) {
+                items[label] = items[label] + 1
+            } else {
+                items[label] = 1
+            }
+        }
+
+        var csv = []
+        
+        csv.push(Vue.i18n.t('common.export_columns'))
+        for (var key in items) {
+            csv.push(`${key}, ${items[key]}`)
+        }
     
         csvFile = new Blob([csv.join("\n")], {type:"text/csv"});
 
@@ -909,7 +924,7 @@ export class AIModelUtil {
     async runOCR() {
 
         var bboxes = this.layer.getChildren(function(node){
-            return node.hasName('bbox') && node.getAttr('ocr_run');
+            return node.hasName('bbox')
         });
 
         const worker = createWorker();
