@@ -138,7 +138,7 @@
                             <!-- OCR実行 -->
                             <v-switch
                                 inset
-                                :label="$t('class.ocr_run')"
+                                :label="$t('ocr.run')"
                                 v-model="aimodel.ocr_run"
                                 ></v-switch>
                             <v-spacer></v-spacer>
@@ -146,7 +146,7 @@
                                 :items="ocr_languages"
                                 item-value="id"
                                 item-text="text"
-                                :label="$t('common.ocr_language')"
+                                :label="$t('ocr.language')"
                                 outlined
                                 v-model="aimodel.ocr_language"
                             ></v-select>
@@ -214,6 +214,8 @@ export default {
                 tile_overlap_ratio: 0.15,
                 rf_workspace_name: "",
                 rf_project_name: "",
+                ocr_run: false,
+                ocr_language: "jpn+eng"
             },
             tabs: null,
             new_model_files: [],
@@ -244,9 +246,9 @@ export default {
             ],
 
             ocr_languages: [
-                { id: 'jpn', text: '日本語' },
-                { id: 'eng', text: '英語' },
-                { id: 'jpn+eng', text: '日本語+英語' },
+                { id: 'jpn', text: this.$t('ocr.jpn') },
+                { id: 'eng', text: this.$t('ocr.eng') },
+                { id: 'jpn+eng', text: this.$t('ocr.jpn_eng') },
             ],
 
             // 単一削除
@@ -278,6 +280,8 @@ export default {
                 tile_overlap_ratio: 0.15,
                 rf_workspace_name: "",
                 rf_project_name: "",
+                ocr_run: false,
+                ocr_language: "jpn+eng"
             }
             this.model_files = []
         },

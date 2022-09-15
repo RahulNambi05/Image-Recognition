@@ -133,14 +133,14 @@
                             <!-- OCR実行 -->
                                 <v-switch
                                 inset
-                                :label="$t('class.ocr_run')"
+                                :label="$t('ocr.run')"
                                 v-model="aimodel_class.ocr_run"
                                 ></v-switch>
                             <v-spacer></v-spacer>
                             <!-- OCR実行前 回転 -->
                             <v-text-field v-show="aimodel_class.ocr_run"
-                                :label="$t('class.ocr_pre_rotate')"
-                                :placeholder="$t('class.ocr_pre_rotate')"
+                                :label="$t('ocr.pre_rotate')"
+                                :placeholder="$t('ocr.pre_rotate')"
                                 outlined
                                 v-model="aimodel_class.ocr_pre_rotate"
                                 ></v-text-field>

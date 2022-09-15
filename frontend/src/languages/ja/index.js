@@ -54,7 +54,6 @@ export default {
         failed_to_create_img: "画像の生成に失敗しました。再度お試しください。",
         thresh_score_min: "しきい値（最小値）",
         thresh_score_max: "しきい値（最大値）",
-        ocr_language: "OCR言語設定",
     },
     file: {
         invalid_format: "未対応なPDFフォーマットです。",
@@ -90,6 +89,14 @@ export default {
         annotation: "アノテーション",
         class: "クラス",
     },
+    ocr: {
+        jpn: "日本語",
+        eng: "英語",
+        jpn_eng: "日本語と英語",
+        run: "OCR実行",
+        pre_rotate: "OCR実行前回転角度",
+        language: "OCR言語設定",
+    },
     class: {
         settings: "クラス設定",
         pair_settings: "クラスペア設定",
@@ -105,8 +112,6 @@ export default {
         distance: "距離",
         min_distance: "最小距離",
         max_distance: "最大距離",
-        ocr_run: "OCR実行",
-        ocr_pre_rotate: "OCR実行前回転角度",
         delete_dialog: {
             title: "クラス削除",
             message: "選択されたクラスを削除してもよろしいですか？"
