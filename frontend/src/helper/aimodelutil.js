@@ -903,12 +903,19 @@ export class AIModelUtil {
             }
         }
 
+        // csvデータ生成
         var csv = []
-        
-        csv.push(Vue.i18n.t('common.export_columns'))
         for (var key in items) {
             csv.push(`${key}, ${items[key]}`)
         }
+        // ラベル名でソートする
+        csv.sort((first, second) => {
+            if (first < second) return -1
+            if (first > second) return 1
+            return 0
+        })
+
+        csv.unshift(Vue.i18n.t('common.export_columns'))
     
         csvFile = new Blob([csv.join("\n")], {type:"text/csv"});
 
