@@ -92,6 +92,7 @@
                                 :label="$t('aimodel.tiling_width')"
                                 :placeholder="$t('aimodel.tiling_width')"
                                 outlined
+                                type="number"
                                 v-model="aimodel.tile_width"
                                 >
                                 </v-text-field>
@@ -100,25 +101,58 @@
                                 :label="$t('aimodel.tiling_height')"
                                 :placeholder="$t('aimodel.tiling_height')"
                                 outlined
+                                type="number"
                                 v-model="aimodel.tile_height"
                                 >
                                 </v-text-field>
                         </div>
+                        <div class="d-flex">
+                            <v-text-field v-if="aimodel.image_tiling"
+                                class="cols-6"
+                                :label="$t('aimodel.tiling_overlap_ration')"
+                                :placeholder="$t('aimodel.tiling_overlap_ration')"
+                                outlined
+                                type="number"
+                                hide-spin-buttons
+                                v-model="aimodel.tile_overlap_ratio"
+                                >
+                                </v-text-field>
+                        </div>
                         <v-divider class="mb-3" v-if="aimodel.image_tiling"></v-divider>
-                        <v-text-field
-                            :label="$t('roboflow.workspace_name')"
-                            :placeholder="$t('roboflow.workspace_name')"
-                            outlined
-                            v-model="aimodel.rf_workspace_name"
-                            >
-                            </v-text-field>
-                        <v-text-field
-                            :label="$t('roboflow.project_name')"
-                            :placeholder="$t('roboflow.project_name')"
-                            outlined
-                            v-model="aimodel.rf_project_name"
-                            >
-                            </v-text-field>
+                        <div class="d-flex">
+                            <v-text-field
+                                :label="$t('roboflow.workspace_name')"
+                                :placeholder="$t('roboflow.workspace_name')"
+                                outlined
+                                v-model="aimodel.rf_workspace_name"
+                                >
+                                </v-text-field>
+                            <v-spacer></v-spacer>
+                            <v-text-field
+                                :label="$t('roboflow.project_name')"
+                                :placeholder="$t('roboflow.project_name')"
+                                outlined
+                                v-model="aimodel.rf_project_name"
+                                >
+                                </v-text-field>
+                        </div>
+                        <div class="d-flex">
+                            <!-- OCR実行 -->
+                            <v-switch
+                                inset
+                                :label="$t('ocr.run')"
+                                v-model="aimodel.ocr_run"
+                                ></v-switch>
+                            <v-spacer></v-spacer>
+                            <v-select v-if="aimodel.ocr_run"
+                                :items="ocr_languages"
+                                item-value="id"
+                                item-text="text"
+                                :label="$t('ocr.language')"
+                                outlined
+                                v-model="aimodel.ocr_language"
+                            ></v-select>
+                        </div>
                     </v-container>
                 </v-tab-item>
             </v-tabs-items>
@@ -179,8 +213,11 @@ export default {
                 image_tiling: false,
                 tile_width: 416,
                 tile_height: 416,
+                tile_overlap_ratio: 0.15,
                 rf_workspace_name: "",
                 rf_project_name: "",
+                ocr_run: false,
+                ocr_language: "jpn+eng"
             },
             tabs: null,
             new_model_files: [],
@@ -210,6 +247,12 @@ export default {
                 },
             ],
 
+            ocr_languages: [
+                { id: 'jpn', text: this.$t('ocr.jpn') },
+                { id: 'eng', text: this.$t('ocr.eng') },
+                { id: 'jpn+eng', text: this.$t('ocr.jpn_eng') },
+            ],
+
             // 単一削除
             showDeleteModelFileDialog: false,
             deleteModelFileMessage: {title: this.$t('model_file.delete_dialog.title'), message: this.$t('model_file.delete_dialog.message'),},
@@ -236,8 +279,11 @@ export default {
                 image_tiling: false,
                 tile_width: 416,
                 tile_height: 416,
+                tile_overlap_ratio: 0.15,
                 rf_workspace_name: "",
                 rf_project_name: "",
+                ocr_run: false,
+                ocr_language: "jpn+eng"
             }
             this.model_files = []
         },

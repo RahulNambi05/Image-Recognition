@@ -1,7 +1,9 @@
+import Vue from 'vue'
 import store from '../store'
 import Konva from 'konva'
 import * as tf from '@tensorflow/tfjs';
 import { loadGraphModel } from '@tensorflow/tfjs-converter';
+import { createWorker } from 'tesseract.js';
 
 export class AIModelUtil {
 
@@ -82,14 +84,15 @@ export class AIModelUtil {
         if (this.aimodel.image_tiling) {
             const tile_width = this.aimodel.tile_width
             const tile_height = this.aimodel.tile_height
+            const tile_overlap_ratio = this.aimodel.tile_overlap_ratio
 
             // 画像の縦・横
             this.image_width = tile_width
             this.image_height = tile_height
 
             // 画像をオーバーラップさせて座標を取得
-            this.col_pts = this.start_overlap_points(image.width, tile_width, 0.15)
-            this.row_pts = this.start_overlap_points(image.height, tile_height, 0.15)
+            this.col_pts = this.start_overlap_points(image.width, tile_width, tile_overlap_ratio)
+            this.row_pts = this.start_overlap_points(image.height, tile_height, tile_overlap_ratio)
             
             const canvas = document.createElement('canvas')
             canvas.width = tile_width
@@ -275,6 +278,11 @@ export class AIModelUtil {
             this.mergeBoundingBox()
         }
 
+        // OCR実行
+        if (this.aimodel.ocr_run) {
+            this.runOCR()
+        }
+        
         // 処理中の領域表示削除
         if (this.predictingRect && this.aimodel.image_tiling) {
             this.predictingRect.destroy()
@@ -338,7 +346,7 @@ export class AIModelUtil {
             }
 
             // Draw the bounding box.
-            var bbox = this.drawBoundingBox(this.predicted_count+i, x1, y1, width, height, "#FF0000FF", label, score, false)
+            var bbox = this.drawBoundingBox(this.predicted_count+i, x1, y1, width, height, "#FF0000FF", label, score, false/* ocr */, 0/* 角度 */)
             this.drawLabel(this.predicted_count+i, x1, y1, "#FF0000FF", label, score)
 
             // 認識結果を保持
@@ -409,7 +417,7 @@ export class AIModelUtil {
         this.layer.add(lbl)
     }
     // バウンディングボックス描画
-    drawBoundingBox(index, x, y, width, height, color, label, score, draggable=true) {
+    drawBoundingBox(index, x, y, width, height, color, label, score, draggable=true, ocr_run=true, ocr_pre_rotate=0) {
 
         var rect = new Konva.Rect({
             name: 'bbox',
@@ -426,7 +434,9 @@ export class AIModelUtil {
         rect.setAttrs({
             id: 'bbox-'+index,
             label: label,
-            score: score
+            score: score,
+            ocr_run: ocr_run,
+            ocr_pre_rotate: ocr_pre_rotate
         })
 
         rect.on('dragstart', () => {
@@ -462,9 +472,8 @@ export class AIModelUtil {
 
         for (var index=0; index<bboxes.length; index++) {
 
-            var id = bboxes[index].getAttr('id').split('-')[1]
-            var label = this.stage.find("#label-"+id)[0]
-            
+            var label = this.findLabel(bboxes[index])
+                        
             var score = parseFloat(bboxes[index].getAttr('score'))
             if (score > thresh_score_min / 100.0 && 
                 score < thresh_score_max / 100.0) {
@@ -565,9 +574,8 @@ export class AIModelUtil {
 
                         // マージによりバウンディングボックスのサイズが変更されるため
                         // タグの位置を再調整
-                        var bbox_id = bbox2[bboxIndex2].getAttr('id').split('-')[1]
-                        var label = this.stage.find("#label-"+bbox_id)[0]
-                        if (typeof label !== "undefined") {
+                        var label = this.findLabel(bbox2[bboxIndex2])
+                        if (label != null) {
                             label.setAttr('x', lt1.x)
                             label.setAttr('y', lt1.y - 28)
                         }
@@ -812,10 +820,10 @@ export class AIModelUtil {
             bbox.setAttr('stroke', color)
     
             var id = bbox.getAttr('id').split('-')[1]
-    
-            // 関連するタグの削除
-            var lbl = this.stage.find("#label-"+id)[0]
-            if (typeof lbl !== "undefined") {
+
+            // 更新するラベル
+            var lbl = this.findLabel(bbox)
+            if (lbl != null) {
     
                 lbl.removeChildren()
     
@@ -857,11 +865,9 @@ export class AIModelUtil {
 
     // バウンディングボックスの削除と関連するタグを削除する
     deleteBbox(bbox) {
-        var id = bbox.getAttr('id').split('-')[1]
-
         // 関連するタグの削除
-        var label = this.stage.find("#label-"+id)[0]
-        if (typeof label !== "undefined") {
+        var label = this.findLabel(bbox)
+        if (label != null) {
             label.destroy()
         }
 
@@ -886,9 +892,30 @@ export class AIModelUtil {
         console.log(bboxes)
         var csvFile;
         var downloadLink;
+        var items = {}
 
-        var csv = ['A,B,C,D', 'A,B,C,D']
-        csv
+        for (var i=0; i<bboxes.length; i++) {
+            var label = bboxes[i].getAttr('label')
+            if (label in items) {
+                items[label] = items[label] + 1
+            } else {
+                items[label] = 1
+            }
+        }
+
+        // csvデータ生成
+        var csv = []
+        for (var key in items) {
+            csv.push(`${key}, ${items[key]}`)
+        }
+        // ラベル名でソートする
+        csv.sort((first, second) => {
+            if (first < second) return -1
+            if (first > second) return 1
+            return 0
+        })
+
+        csv.unshift(Vue.i18n.t('common.export_columns'))
     
         csvFile = new Blob([csv.join("\n")], {type:"text/csv"});
 
@@ -898,5 +925,83 @@ export class AIModelUtil {
         downloadLink.style.display = "none";
         document.body.appendChild(downloadLink);
         downloadLink.click();
+    }
+
+    // OCR実行
+    async runOCR() {
+
+        var bboxes = this.layer.getChildren(function(node){
+            return node.hasName('bbox')
+        });
+
+        const worker = createWorker();
+
+        // Tesseract init
+        await worker.load();
+        await worker.loadLanguage(this.aimodel.ocr_language);
+        await worker.initialize(this.aimodel.ocr_language);
+
+        for (var i=0; i<bboxes.length; i++) {
+
+            var x = bboxes[i].getAttr('x')
+            var y = bboxes[i].getAttr('y')
+            var width = bboxes[i].getAttr('width')
+            var height = bboxes[i].getAttr('height')
+            var ocr_pre_rotate = parseInt(bboxes[i].getAttr('ocr_pre_rotate'))
+    
+            const canvas = document.createElement('canvas')
+            canvas.width = width
+            canvas.height = height
+            const ctx = canvas.getContext('2d')
+            
+            ctx.clearRect(0, 0, width, height)
+
+            // OCR前に回転する
+            if (ocr_pre_rotate != 0) {
+                ctx.save()
+                ctx.translate(width/2, height/2)
+                ctx.rotate(ocr_pre_rotate * Math.PI/180)
+                ctx.drawImage(this.image, x, y, width, height, -width/2, -height/2, width, height)
+                ctx.restore()
+            } else {
+                ctx.drawImage(this.image, x, y, width, height, 0, 0, width, height)
+            }
+    
+            try {
+                await new Promise((resolve, reject) => {
+                    var img = new Image();
+                    img.crossOrigin = 'anonymous'
+    
+                    img.onload = async () => {
+                        const { data: { text } } = await worker.recognize(img)
+                        bboxes[i].setAttr('ocr_result', text)
+                        console.log(text);
+                        resolve()
+                    }
+                    img.onerror = (err) => {
+                        reject(err)
+                    }
+    
+                    img.src = canvas.toDataURL("image/png")
+                })
+            }
+            catch(err) {
+                console.log(err)
+                await worker.terminate();
+            }    
+        }
+
+        await worker.terminate();
+    }
+
+    // bboxに関連するラベルを検索する
+    findLabel(bbox) {
+        var id = bbox.getAttr('id').split('-')[1]
+        var label = this.stage.find("#label-"+id)[0]
+        if (typeof label !== "undefined") {
+            return label
+        } else {
+            return null
+        }
     }
 }
