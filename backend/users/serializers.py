@@ -38,6 +38,7 @@ class UserSerializer(serializers.ModelSerializer):
             if contract:
                 ret['contract'] = contract.id
                 ret['contract_users'] = contract.user_max
+                ret['contract_models'] = contract.ai_model_max
                 ret['company_name'] = contract.company_name
         return ret
 
