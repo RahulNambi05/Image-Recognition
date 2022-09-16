@@ -124,6 +124,7 @@
                                 style="cursor: pointer"
                                 @click:row="editUser"
                                 :hide-default-footer="true"
+                                :items-per-page="this.$dataTableItemPerPage"
                             >
                                 <!-- user name -->
                                 <template v-slot:[`item.last_name`]="{ item }">

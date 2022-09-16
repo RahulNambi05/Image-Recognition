@@ -94,6 +94,7 @@
                         <!-- 新規作成ボタン -->
                         <v-btn
                             color="primary"
+                            class="mb-2"
                             @click="onClickCreateClassPair"
                             >
                             {{ $t('common.create') }}
@@ -108,6 +109,9 @@
                             hide-default-footer
                             :items="classpairs"
                             @click:row="onSelectClassPair"
+                            class="overflow-y-auto"
+                            style="max-height: 320px;"
+                            :items-per-page="-1"
                             >
 
                             <!-- アクション action -->

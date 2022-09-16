@@ -467,6 +467,8 @@ export default {
         // AIモデル編集ダイアログ 作成成功
         onSuccessCreateAiModel(res) {
             this.$refs.snackView.showSuccess(this.$t('common.success_create'))
+            this.model_page = 1
+            this.fetchAiModels()
             console.log(res)
         },
         // AIモデル編集ダイアログ 作成失敗

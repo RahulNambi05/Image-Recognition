@@ -13,6 +13,9 @@ import Utils from './helper/utils'
 Vue.config.productionTip = false
 Vue.config.devtools = true;
 
+// global variables
+Vue.prototype.$dataTableItemsPerPage = 10
+
 // setup axios
 axiosSetup();
 
