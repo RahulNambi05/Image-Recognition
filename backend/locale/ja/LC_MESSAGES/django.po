@@ -2,13 +2,13 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-# 
+#
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-09-09 17:41+0900\n"
+"POT-Creation-Date: 2022-09-16 15:35+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,9 +38,9 @@ msgstr "メールアドレス"
 msgid "contract"
 msgstr "契約"
 
-#: .\users\models.py:79
+#: .\users\models.py:79 .\users\views.py:25
 msgid "user"
-msgstr "ユーザー"
+msgstr "利用者"
 
 #: .\users\models.py:80
 msgid "users"

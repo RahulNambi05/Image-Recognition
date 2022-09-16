@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-09-09 17:41+0900\n"
+"POT-Creation-Date: 2022-09-16 15:35+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -58,28 +58,40 @@ msgid "tile height"
 msgstr "分割高さ"
 
 #: .\aimodels\models\aimodel.py:67
+msgid "tile overlap ratio"
+msgstr "画像分割時オーバーラップ"
+
+#: .\aimodels\models\aimodel.py:73
 msgid "rf workspace name"
 msgstr "Roboflowワークスペース名"
 
-#: .\aimodels\models\aimodel.py:76
+#: .\aimodels\models\aimodel.py:82
 msgid "rf project name"
 msgstr "Roboflowプロジェクト名"
 
-#: .\aimodels\models\aimodel.py:85 .\aimodels\models\aimodelclass.py:91
+#: .\aimodels\models\aimodel.py:91 .\aimodels\models\aimodelclass.py:91
+msgid "ocr run"
+msgstr "OCR実行"
+
+#: .\aimodels\models\aimodel.py:97
+msgid "ocr language"
+msgstr "OCR実行言語"
+
+#: .\aimodels\models\aimodel.py:106 .\aimodels\models\aimodelclass.py:103
 #: .\aimodels\models\aimodelfile.py:63 .\aimodels\models\annotation.py:73
 #: .\aimodels\models\classpair.py:70 .\aimodels\models\contract.py:75
 #: .\aimodels\models\favoriteaimodel.py:40 .\aimodels\models\prediction.py:67
 msgid "updated at"
 msgstr "更新日時"
 
-#: .\aimodels\models\aimodel.py:92 .\aimodels\models\aimodelclass.py:99
+#: .\aimodels\models\aimodel.py:113 .\aimodels\models\aimodelclass.py:111
 #: .\aimodels\models\aimodelfile.py:71 .\aimodels\models\annotation.py:81
 #: .\aimodels\models\classpair.py:78 .\aimodels\models\contract.py:82
 #: .\aimodels\models\favoriteaimodel.py:48 .\aimodels\models\prediction.py:75
 msgid "created at"
 msgstr "作成日時"
 
-#: .\aimodels\models\aimodel.py:98 .\aimodels\models\aimodelclass.py:105
+#: .\aimodels\models\aimodel.py:119 .\aimodels\models\aimodelclass.py:117
 #: .\aimodels\models\aimodelfile.py:77 .\aimodels\models\annotation.py:87
 #: .\aimodels\models\classpair.py:84 .\aimodels\models\contract.py:88
 #: .\aimodels\models\favoriteaimodel.py:54 .\aimodels\models\prediction.py:81
@@ -114,6 +126,10 @@ msgstr "備考1"
 #: .\aimodels\models\aimodelclass.py:82
 msgid "remarks2"
 msgstr "備考2"
+
+#: .\aimodels\models\aimodelclass.py:97
+msgid "ocr pre rotate"
+msgstr "OCR回転方向"
 
 #: .\aimodels\models\aimodelfile.py:22
 msgid "AI model file"
@@ -273,7 +289,7 @@ msgstr "推論"
 msgid "ai model"
 msgstr "AIモデル"
 
-#: .\aimodels\views\aimodelclass.py:22
+#: .\aimodels\views\aimodelclass.py:23 .\aimodels\views\aimodelclass.py:90
 msgid "model class"
 msgstr "モデルクラス"
 
@@ -309,14 +325,14 @@ msgstr "データが存在しません"
 msgid "failed to get Roboflow access information"
 msgstr "Roboflowのアクセス情報を取得できませんでした"
 
-#: .\aimodels\views\roboflow.py:62
+#: .\aimodels\views\roboflow.py:61
 msgid "failed to upload images"
 msgstr "画像をアップロード出来ませんでした"
 
-#: .\aimodels\views\roboflow.py:84
+#: .\aimodels\views\roboflow.py:83
 msgid "failed to upload annotations"
 msgstr "アノテーションデータをアップロード出来ませんでした"
 
-#: .\aimodels\views\roboflow.py:162
+#: .\aimodels\views\roboflow.py:161
 msgid "incorrect query requested"
 msgstr "不正なクエリです"

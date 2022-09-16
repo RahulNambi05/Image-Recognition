@@ -10,6 +10,7 @@ from django.db.models import Q
 import sys
 sys.path.append('../')
 from aimodels.views.log import LogViewSet
+from django.utils.translation import gettext_lazy as _
 
 # User list
 # ユーザー一覧
@@ -21,7 +22,7 @@ class UserViewSet(viewsets.ModelViewSet):
     queryset = CustomUser.objects.filter(is_active=True).order_by('-date_joined')
     serializer_class = UserSerializer
     permission_classes = [permissions.IsAuthenticated]
-    log_function_name = '利用者'
+    log_function_name = _('user')
 
     def get_queryset(self):
         queryset = super(UserViewSet, self).get_queryset()
