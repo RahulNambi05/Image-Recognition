@@ -555,13 +555,7 @@ export default {
                         this.selectionRect.visible(false);
                     })
 
-                    var bboxes = this.stage.find('.bbox');
-                    var rect = this.selectionRect.getClientRect();
-                    var selected_bboxes = bboxes.filter((bbox) =>
-                        Konva.Util.haveIntersection(rect, bbox.getClientRect())
-                    );
-
-                    this.aimodelUtil.exportCSV(selected_bboxes)
+                    this.aimodelUtil.exportCSV(this.selectionRect)
 
                     this.stage.setAttr('draggable', true)
                     this.aimodelUtil.setBBoxDragable(true)
@@ -757,6 +751,7 @@ export default {
             var scale = 1.0
             this.stage.scale({ x:scale, y:scale })
             this.stage.position({ x:0, y:0 })
+
             // 横長画像
             if (img_width > img_height) {
                 if (img_width > this.stage.width()) {

@@ -1031,14 +1031,20 @@ export class AIModelUtil {
     }
 
     // csvエクスポート
-    exportCSV(bboxes) {
-        console.log(bboxes)
+    exportCSV(selectionRect) {
         var csvFile;
         var downloadLink;
         var items = {}
 
-        for (var i=0; i<bboxes.length; i++) {
-            var label = bboxes[i].getAttr('label')
+        var bboxes = this.stage.find('.bbox')
+        var rect = selectionRect.getClientRect()
+
+        var selected_bboxes = bboxes.filter((bbox) =>
+            Konva.Util.haveIntersection(rect, bbox.getClientRect()) && bbox.isVisible()
+        );
+
+        for (var i=0; i<selected_bboxes.length; i++) {
+            var label = selected_bboxes[i].getAttr('label')
             if (label in items) {
                 items[label] = items[label] + 1
             } else {
