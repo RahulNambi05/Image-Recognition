@@ -193,6 +193,7 @@ export default {
     computed: {
         ...mapState({
             aimodel: state => state.aimodel.selected_aimodel,
+            classpairs: state => state.aimodel.classpairs,
         }),
     },
     data() {
@@ -337,7 +338,7 @@ export default {
         },
         // aimodel util生成
         initAIModelUtil() {
-            this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer)
+            this.aimodelUtil = new AIModelUtil(this.aimodel, this.classpairs, this.stage, this.layer)
             
             this.aimodelUtil.thresh_score_min = this.thresh_score_min
             this.aimodelUtil.thresh_score_max = this.thresh_score_max

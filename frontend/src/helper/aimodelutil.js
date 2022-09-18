@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import store from '../store'
 import Konva from 'konva'
+import _ from "lodash"
 import * as tf from '@tensorflow/tfjs';
 import { loadGraphModel } from '@tensorflow/tfjs-converter';
 import { createWorker } from 'tesseract.js';
@@ -8,8 +9,9 @@ import { createWorker } from 'tesseract.js';
 export class AIModelUtil {
 
     // コンストラクタ
-    constructor(aimodel, stage, layer) {
+    constructor(aimodel, classpairs, stage, layer) {
         this.aimodel = aimodel
+        this.classpairs = classpairs
         this.stage = stage
         this.layer = layer
         this.model = null
@@ -1035,7 +1037,36 @@ export class AIModelUtil {
         var csvFile;
         var downloadLink;
         var items = {}
+        var main_classes = {}
+        var set_classes = {}
 
+        // 集計用にメイン・サブクラスを整備する
+        // メインクラス名をキーにするDictionaryを生成し、ペアクラス
+        // を管理する
+        this.classpairs.forEach(classPair => {
+            if (classPair.main_class_name in main_classes) {
+                main_classes[classPair.main_class_name].push({
+                    set_class_name: classPair.set_class_name,
+                    remarks: classPair.remarks,
+                    thresh_min: classPair.thresh_min,
+                    thresh_max: classPair.thresh_max
+                })
+            } else {
+                main_classes[classPair.main_class_name] = [{
+                    set_class_name: classPair.set_class_name,
+                    remarks: classPair.remarks,
+                    thresh_min: classPair.thresh_min,
+                    thresh_max: classPair.thresh_max
+                }]
+            }
+
+            // ペアクラスに設定されてるか
+            if (!(classPair.set_class_name in set_classes)) {
+                set_classes[classPair.set_class_name] = 1
+            }
+        })
+
+        // 選択範囲にあるバウンディングボックスを収集する
         var bboxes = this.stage.find('.bbox')
         var rect = selectionRect.getClientRect()
 
@@ -1043,19 +1074,78 @@ export class AIModelUtil {
             Konva.Util.haveIntersection(rect, bbox.getClientRect()) && bbox.isVisible()
         );
 
+        var is_paired_id = []
         for (var i=0; i<selected_bboxes.length; i++) {
+
+            // 既にペアクラスで処理されている
+            if (is_paired_id.find(index => index == i) !== "undefined") {
+                continue
+            }
+
             var label = selected_bboxes[i].getAttr('label')
+            var classInfo = this.getClassInfo(label)
+            var remarks_pair = ""
+
+            if (classInfo == null) {
+                continue
+            }
+
+            // クラスペアの設定がある
+            if (main_classes.length) {
+
+                var x1 = selected_bboxes[i].x + selected_bboxes[i].width / 2
+                var y1 = selected_bboxes[i].y + selected_bboxes[i].height / 2
+
+                if (label in main_classes) {
+
+                    var len2p = Number.MAX_SAFE_INTEGER
+                    var pair_id = -1
+
+                    for (var j=i+1; j<selected_bboxes.length-1; j++) {
+                        var pair_label = selected_bboxes[j].getAttr('label')
+
+                        var x2 = selected_bboxes[j].x
+                        var y2 = selected_bboxes[j].y
+
+                        var len = this.length2p(x1, y1, x2, y2)
+                      
+                        var pair_classes = main_classes[label].filter(pair_class => {
+                            return pair_class.set_class_name == pair_label && pair_class.thresh_min < len && len < pair_class.thresh_max
+                        })
+
+                        if (pair_classes.length == 1 && len < len2p) {
+                            len2p = len
+                            pair_id = j
+                            remarks_pair = pair_classes[0].remarks
+                        }
+                    }
+                }
+            }
+
+            if (pair_id >= 0) {
+                label = label + "_" + selected_bboxes[pair_id].getAttr('label')
+                is_paired_id.push(pair_id)
+            }
+
             if (label in items) {
-                items[label] = items[label] + 1
+                var copied = _.cloneDeep(items[label])
+                copied.count = copied.count + 1 // 数量カウントアップ
+                items[label] = copied
             } else {
-                items[label] = 1
+                items[label] = {
+                    count: 1,
+                    name: classInfo.common_name,
+                    remarks1: classInfo.remarks1,
+                    remarks2: classInfo.remarks2,
+                    remarks_pair: remarks_pair
+                }
             }
         }
 
         // csvデータ生成
         var csv = []
         for (var key in items) {
-            csv.push(`${key}, ${items[key]}`)
+            csv.push(`${key},${items[key].name},${items[key].remarks1},${items[key].remarks2},${items[key].remarks_pair},${items[key].count}`)
         }
         // ラベル名でソートする
         csv.sort((first, second) => {
@@ -1074,6 +1164,27 @@ export class AIModelUtil {
         downloadLink.style.display = "none";
         document.body.appendChild(downloadLink);
         downloadLink.click();
+    }
+
+    // 2点間の距離
+    length2p(x1, y1, x2, y2) {
+        return parseInt(Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2)))
+    }
+
+    // クラス情報取得
+    getClassInfo(label) {
+        var classObj = this.aimodel.classes.filter(c => c.name == label)
+
+        if (classObj.length == 1) {
+            return {
+                common_name: classObj[0].common_name,
+                remarks1: classObj[0].remarks1,
+                remarks2: classObj[0].remarks2
+            }
+        } else {
+            return null
+        }
+
     }
 
     // OCR実行

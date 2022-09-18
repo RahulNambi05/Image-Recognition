@@ -17,6 +17,13 @@ class ClassPairSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         ret = super().to_representation(instance)
 
+        # メインクラス名
+        ret["main_class_name"] = ""
+        if instance.main_class:
+            main_class = AiModelClass.objects.get(id=instance.main_class.id)
+            if main_class:
+                ret["main_class_name"] = main_class.name
+
         # ペアクラス名
         ret["set_class_name"] = ""
         if instance.set_class:

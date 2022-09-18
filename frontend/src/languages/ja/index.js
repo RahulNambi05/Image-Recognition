@@ -54,7 +54,7 @@ export default {
         failed_to_create_img: "画像の生成に失敗しました。再度お試しください。",
         thresh_score_min: "しきい値（最小値）",
         thresh_score_max: "しきい値（最大値）",
-        export_columns: "クラス,タイトル,数量",
+        export_columns: "クラス,タイトル,備考1，備考2,備考（ペア）,数量",
     },
     file: {
         invalid_format: "未対応なPDFフォーマットです。",
