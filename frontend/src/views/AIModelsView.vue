@@ -8,7 +8,7 @@
             <div class="d-flex" flat>
                 <!-- 新規作成ボタン -->
                 <div class="align-self-center">
-                    <v-btn color="primary" @click="onCreateAiModelButton()">
+                    <v-btn color="primary" @click="onCreateAiModelButton()" :disabled="addModelBtnDisabled">
                         {{ $t('common.create') }}
                     </v-btn>
                 </div>
@@ -223,13 +223,17 @@ export default {
             models_count: state => state.aimodel.aimodels.count,
             predictions: state => state.prediction.predictions.results,
             predictions_count: state => state.prediction.predictions.count,
-            favorite_aimodels: state => state.aimodel.favorite_aimodels.results
+            favorite_aimodels: state => state.aimodel.favorite_aimodels.results,
+            currentUser: state => state.account.loggedInUser,
         }),
         page_count: function() {
             return this.$Utils.calcPageCount(this.predictions_count);
         },
         model_page_count: function() {
             return this.$Utils.calcPageCount(this.models_count);
+        },
+        addModelBtnDisabled: function() {
+            return this.currentUser.is_superuser || this.currentUser.contract_models <= this.models_count;
         },
     },
     data() {
@@ -356,7 +360,7 @@ export default {
                 this.is_loading_activities = false
                 console.log(res);
             } catch (err) {
-                  this.is_loading_activities = false
+                this.is_loading_activities = false
                 console.log(err);
             }
         },
@@ -463,6 +467,8 @@ export default {
         // AIモデル編集ダイアログ 作成成功
         onSuccessCreateAiModel(res) {
             this.$refs.snackView.showSuccess(this.$t('common.success_create'))
+            this.model_page = 1
+            this.fetchAiModels()
             console.log(res)
         },
         // AIモデル編集ダイアログ 作成失敗

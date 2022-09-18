@@ -39,6 +39,7 @@
                     style="cursor: pointer"
                     @click:row="editContract"
                     :hide-default-footer="true"
+                    :items-per-page="this.$dataTableItemsPerPage"
                 >
                     <!-- contract date -->
                     <template v-slot:[`item.created_at`]="{ item }">

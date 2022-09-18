@@ -31,6 +31,7 @@
                     show-select
                     class="elevation-1"
                     :hide-default-footer="true"
+                    :items-per-page="this.$dataTableItemsPerPage"
                 >
                     <!-- log date -->
                     <template v-slot:[`item.date`]="{ item }">

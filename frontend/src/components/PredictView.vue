@@ -47,7 +47,8 @@
                         :search="search"
                         :headers="headers"
                         :items="aimodel.classes"
-                        @click:row="onSelectClass">
+                        @click:row="onSelectClass"
+                        :items-per-page="-1">
                         <!-- サムネイル thumbnail -->
                         <template v-slot:[`item.thumbnail`]="{ item }">
                             <v-avatar class="ma-3" size="40">
@@ -73,7 +74,7 @@
 
                     <v-spacer></v-spacer>
 
-                    <v-btn 
+                    <v-btn
                         text
                         @click="showMenu = false">
                         {{ $t('common.close') }}
@@ -488,7 +489,7 @@ export default {
                         })
                         this.layer.add(this.selectionRect)
                     }
-                    
+
                     e.evt.preventDefault();
                     this.selection_x1 = this.stage.getRelativePointerPosition().x
                     this.selection_y1 = this.stage.getRelativePointerPosition().y
@@ -656,7 +657,7 @@ export default {
                     setTimeout(() => {
                         this.showMenu = true
                     })
-                    
+
                 } else if (isSelected) {
                     this.resetTransformer(e.target)
                     this.selected_bbox = null
