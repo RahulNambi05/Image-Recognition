@@ -8,7 +8,7 @@ import { createWorker } from 'tesseract.js';
 export class AIModelUtil {
 
     // コンストラクタ
-    constructor(aimodel, stage, layer, thresh_score_min, thresh_score_max) {
+    constructor(aimodel, stage, layer) {
         this.aimodel = aimodel
         this.stage = stage
         this.layer = layer
@@ -26,8 +26,8 @@ export class AIModelUtil {
         this.annotations = {}
         this.preds_to_merge = {}
 
-        this.thresh_score_min = thresh_score_min
-        this.thresh_score_max = thresh_score_max
+        this.thresh_score_min = 0
+        this.thresh_score_max = 0
         this.predicted_count = 0
 
         this.is_new_bbox_drawing = false
@@ -37,6 +37,9 @@ export class AIModelUtil {
 
         this.predictingRect = null
         this.selectionRect = null
+
+        this.showProgressFunc = null
+        this.is_show_ocr_label = false
     }
 
     // モデルファイル取得
@@ -174,8 +177,10 @@ export class AIModelUtil {
           
         let [modelWidth, modelHeight] = this.model.inputs[0].shape.slice(1, 3)
 
+        // 画像をタイル状に分割する
         await this.tilingImage(image)
 
+        // 選択された範囲までX軸方向をオフセットする距離を計算
         var offsetIndex = 0
         if (this.selectionRect) {
             for (var i=0; i<this.col_pts.length; i++) {
@@ -238,11 +243,11 @@ export class AIModelUtil {
 
                     this.predictingRect.visible(true)
                     this.predictingRect.setAttrs(pos)
-                    await new Promise(resolve => setTimeout(resolve, 250));
+                    await new Promise(resolve => setTimeout(resolve, 100));
                     
                 } else {
                     this.predictingRect.visible(false);
-                    await new Promise(resolve => setTimeout(resolve, 250));
+                    await new Promise(resolve => setTimeout(resolve, 100));
                     
                     if (selected_rect) {
                         // 選択された領域よりも右側に推論領域がいった場合、下の行に移動
@@ -264,6 +269,12 @@ export class AIModelUtil {
             // 推論実行
             var res = await this.model.executeAsync(input)
 
+            // 画像分割時は、処理矩形表示のためプログレスを非表示にする
+            // プログレス非表示
+            if (this.aimodel.image_tiling) {
+                this.showProgressFunc(false)
+            }
+
             // バウンディングボックスの描画
             this.drawResult(res, index, this.col_pts[x_index], this.row_pts[y_index])
 
@@ -271,7 +282,7 @@ export class AIModelUtil {
         }
 
         // しきい値で表示をフィルタ
-        this.filterByThreshScore(this.thresh_score_min, this.thresh_score_max)
+        this.filterByThreshScore()
 
         if (this.aimodel.image_tiling) {
             // バウンディングボックスをマージする
@@ -280,7 +291,11 @@ export class AIModelUtil {
 
         // OCR実行
         if (this.aimodel.ocr_run) {
-            this.runOCR()
+            try {
+                await this.runOCR()
+            } catch(err) {
+                console.log(err)
+            }
         }
         
         // 処理中の領域表示削除
@@ -379,12 +394,13 @@ export class AIModelUtil {
         this.predicted_count = bboxes.length
 
         // しきい値で表示をフィルタ
-        this.filterByThreshScore(this.thresh_score_min, this.thresh_score_max)
+        this.filterByThreshScore()
     }
 
     // ラベルを描画する
     drawLabel(index, x, y, color, label, score) {
         var lbl = new Konva.Label({
+            name: 'label',
             x: x,
             y: y-28,
             opacity: 0.6,
@@ -401,6 +417,12 @@ export class AIModelUtil {
         lbl.add(
             new Konva.Tag({
                 fill: color,
+                lineJoin: 'round',
+                shadowColor: 'black',
+                shadowBlur: 5,
+                shadowOffsetX: 5,
+                shadowOffsetY: 5,
+                shadowOpacity: 0.5,
             })
             )
         // テキスト
@@ -415,7 +437,89 @@ export class AIModelUtil {
         )
 
         this.layer.add(lbl)
+
+        if (!this.isScoreBetweenMinMax(score)) {
+            lbl.hide()
+        }
+
     }
+
+    // OCRラベルの表示・非表示
+    showOCRLabel(show) {
+        this.is_show_ocr_label = show
+
+        var ocr_labels = this.stage.find('.ocr')
+        for (var i=0; i<ocr_labels.length; i++) {
+            const score = parseFloat(ocr_labels[i].getAttr('score'))
+            if (show && this.isScoreBetweenMinMax(score)) {
+                ocr_labels[i].show()
+            }
+            else {
+                ocr_labels[i].hide()
+            }
+        }
+    }
+
+    // OCR結果を表示する
+    drawOCRLabel(bbox, text) {
+        var index = bbox.getAttr('id').split('-')[1]
+
+        var x = bbox.getAttr('x')
+        var y = bbox.getAttr('y')
+        var score = bbox.getAttr('score')
+
+        var lbl = new Konva.Label({
+            name: 'ocr',
+            x: x,
+            y: y,
+            opacity: 0.6,
+            })
+
+        // id
+        lbl.setAttrs({
+            id: 'ocr-'+index,
+            score: score
+        })
+
+        // タグ
+        lbl.add(
+            new Konva.Tag({
+                fill: 'blue',
+                pointerDirection: 'right',
+                pointerWidth: 10,
+                pointerHeight: 10,
+                lineJoin: 'round',
+                shadowColor: 'black',
+                shadowBlur: 5,
+                shadowOffsetX: 5,
+                shadowOffsetY: 5,
+                shadowOpacity: 0.5,
+            })
+            )
+        // テキスト
+        lbl.add(
+            new Konva.Text({
+                text: text,
+                fontFamily: 'Calibri',
+                fontSize: 18,
+                padding: 5,
+                fill: 'white',
+            })
+        )
+
+        this.layer.add(lbl)
+
+        // バウンディングボックスのスコアが表示範囲外で
+        // あればOCRラベルを非表示
+        if (this.is_show_ocr_label &&
+            this.isScoreBetweenMinMax(parseFloat(score))) {
+            lbl.show()
+        } else {
+            lbl.hide()
+        }
+
+    }
+
     // バウンディングボックス描画
     drawBoundingBox(index, x, y, width, height, color, label, score, draggable=true, ocr_run=true, ocr_pre_rotate=0) {
 
@@ -440,54 +544,65 @@ export class AIModelUtil {
         })
 
         rect.on('dragstart', () => {
-            var label = this.stage.find("#label-"+index)[0]
-            if (typeof label !== "undefined") {
+            var label = this.findLabel(rect)
+            if (label) {
+                label.hide()
+            }
+            label = this.findOCRLabel(rect)
+            if (label) {
                 label.hide()
             }
         })
 
         rect.on('dragend', () => {
-            var label = this.stage.find("#label-"+index)[0]
-            if (typeof label !== "undefined") {
-                label.x(rect.x())
-                label.y(rect.y()-28)
-                label.show()
-            }
+            this.updateLabelPos(rect)
         })
 
         // add the shape to the layer
         this.layer.add(rect)
 
+        if (!this.isScoreBetweenMinMax(score)) {
+            rect.hide()
+        }
+
         return rect
     }
 
     // scoreにより表示・非表示の切り替え
-    filterByThreshScore(thresh_score_min, thresh_score_max) {
-        this.thresh_score_min = thresh_score_min
-        this.thresh_score_max = thresh_score_max
-
+    filterByThreshScore() {
         var bboxes = this.layer.getChildren(function(node){
             return node.hasName('bbox');
         });
 
         for (var index=0; index<bboxes.length; index++) {
 
+            // ラベル
             var label = this.findLabel(bboxes[index])
-                        
+            var labelOCR = this.findOCRLabel(bboxes[index])
+
             var score = parseFloat(bboxes[index].getAttr('score'))
-            if (score > thresh_score_min / 100.0 && 
-                score < thresh_score_max / 100.0) {
+
+            if (this.isScoreBetweenMinMax(score)) {
                 bboxes[index].show()
                 if (typeof label !== "undefined") {
                     label.show()
+                    if (labelOCR && this.is_show_ocr_label) {
+                        labelOCR.show()
+                    } 
                 }
             } else {
                 bboxes[index].hide()
                 if (typeof label !== "undefined") {
                     label.hide()
+                    if (labelOCR) labelOCR.hide()
                 }
             }
         }
+    }
+
+    // スコアが最大・最小の範囲かチェック
+    isScoreBetweenMinMax(score) {
+        return score > this.thresh_score_min / 100.0 && score < this.thresh_score_max / 100.0
     }
 
     // バウンディングボックスをマージする
@@ -855,6 +970,29 @@ export class AIModelUtil {
         })
     }
 
+    // ラベル位置の更新
+    updateLabelPos(bbox) {
+
+        // ラベル位置更新
+        var label = this.findLabel(bbox)
+        if (label) {
+            label.x(bbox.x())
+            label.y(bbox.y() - 28)
+            label.show()
+        }
+
+        // OCRラベル位置更新
+        label = this.findOCRLabel(bbox)
+        if (label) {
+            label.x(bbox.x())
+            label.y(bbox.y())
+
+            if (this.is_show_ocr_label) {
+                label.show()
+            }
+        }    
+    }
+
     // バウンディングボックスを全て削除
     deleteAllBboxes() {
         var bboxes = this.layer.getChildren(function(node){
@@ -869,6 +1007,11 @@ export class AIModelUtil {
         var label = this.findLabel(bbox)
         if (label != null) {
             label.destroy()
+        }
+
+        var labelOCR = this.findOCRLabel(bbox)
+        if (labelOCR != null) {
+            labelOCR.destroy()
         }
 
         bbox.destroy()
@@ -973,9 +1116,13 @@ export class AIModelUtil {
                     img.crossOrigin = 'anonymous'
     
                     img.onload = async () => {
-                        const { data: { text } } = await worker.recognize(img)
+                        var { data: { text } } = await worker.recognize(img)
+
+                        // 最終位置の改行削除
+                        text = text.replace(/\n$/, '')
+
                         bboxes[i].setAttr('ocr_result', text)
-                        console.log(text);
+                        this.drawOCRLabel(bboxes[i], text)
                         resolve()
                     }
                     img.onerror = (err) => {
@@ -998,6 +1145,17 @@ export class AIModelUtil {
     findLabel(bbox) {
         var id = bbox.getAttr('id').split('-')[1]
         var label = this.stage.find("#label-"+id)[0]
+        if (typeof label !== "undefined") {
+            return label
+        } else {
+            return null
+        }
+    }
+
+    // bboxに関連するOCRラベルを検索する
+    findOCRLabel(bbox) {
+        var id = bbox.getAttr('id').split('-')[1]
+        var label = this.stage.find("#ocr-"+id)[0]
         if (typeof label !== "undefined") {
             return label
         } else {

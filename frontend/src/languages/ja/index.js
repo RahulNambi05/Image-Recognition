@@ -91,6 +91,7 @@ export default {
         class: "クラス",
     },
     ocr: {
+        show: 'OCR結果',
         jpn: "日本語",
         eng: "英語",
         jpn_eng: "日本語と英語",

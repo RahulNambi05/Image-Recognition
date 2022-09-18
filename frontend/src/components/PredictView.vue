@@ -85,14 +85,14 @@
         <!-- キャンバス -->
         <div id="container" refs="container"></div>
 
-        <v-overlay :value="is_predicting && aimodel.image_tiling == false">
+        <v-overlay :value="show_progress">
             <v-progress-circular indeterminate size="64"></v-progress-circular>
         </v-overlay>
 
         <!-- フッター -->
         <v-footer fixed>
             <v-row align="center">
-                <v-col cols="3"></v-col>
+                <v-col cols="2"></v-col>
                 <v-col class="text-center" cols="3">
                     <v-slider
                         hide-details
@@ -109,7 +109,7 @@
                         thumb-color="red">
                     </v-slider>
                 </v-col>
-                <v-col cols="2">
+                <v-col cols="1">
                     <v-btn-toggle
                         rounded
                         mandatory
@@ -122,6 +122,14 @@
                             <v-icon>mdi-vector-rectangle</v-icon>
                         </v-btn>
                     </v-btn-toggle>
+                </v-col>
+                <v-col cols="2">
+                    <v-switch
+                        v-if="aimodel.ocr_run"
+                        inset
+                        :label="$t('ocr.show')"
+                        v-model="is_show_ocr_label"
+                    ></v-switch>
                 </v-col>
                 <v-col cols="4">
                     <v-btn
@@ -199,13 +207,15 @@ export default {
             images: [],
             file_names: [],
             aimodelUtil: null,
-            thresh_score_min: 40,
-            thresh_score_max: 100,
+            thresh_score_min: 0,
+            thresh_score_max: 0,
             DRAG_TYPE: {
                 NORMAL: 0,          // 通常
                 DRAWING_BBOX: 1,    // バウンディングボックス描画
             },
             drag_mode: 0,
+
+            show_progress: false,
 
             is_exporting: false,
             selectionRect: null,
@@ -213,7 +223,8 @@ export default {
             selection_y1: 0,
             selection_x2: 0,
             selection_y2: 0,
-
+            
+            is_show_ocr_label: false,
 
             selected_bbox: null,
             showMenu: false,
@@ -243,6 +254,14 @@ export default {
     mounted() {
         this.init()
         window.addEventListener('resize', this.handleResize)
+
+        // フィルタの初期値設定
+        this.thresh_score_min = localStorage.getItem('score_thresh_min') != null ? localStorage.getItem('score_thresh_min') : 30
+        this.thresh_score_max = localStorage.getItem('score_thresh_max') != null ? localStorage.getItem('score_thresh_max') : 100
+
+        // OCR結果のON/OFF
+        var value = localStorage.getItem('show_ocr_result')
+        this.is_show_ocr_label = (value != null && value == 'true') ? true : false
     },
     beforeDestroy: function () {
         window.removeEventListener('resize', this.handleResize)
@@ -250,10 +269,15 @@ export default {
     watch: {
         // しきい値変更
         thresh_score_min: function () {
-            this.aimodelUtil.filterByThreshScore(this.thresh_score_min, this.thresh_score_max)
+            this.aimodelUtil.thresh_score_min = this.thresh_score_min
+            this.aimodelUtil.filterByThreshScore()
+            localStorage.setItem("score_thresh_min", this.thresh_score_min)
+            
         },
         thresh_score_max: function () {
-            this.aimodelUtil.filterByThreshScore(this.thresh_score_min, this.thresh_score_max)
+            this.aimodelUtil.thresh_score_max = this.thresh_score_max
+            this.aimodelUtil.filterByThreshScore()
+            localStorage.setItem("score_thresh_max", this.thresh_score_max)
         },
         // ドラッグモード変更
         drag_mode: function () {
@@ -268,6 +292,10 @@ export default {
                     this.selected_bbox = null
                 }
             }
+        },
+        is_show_ocr_label: function() {
+            this.aimodelUtil.showOCRLabel(this.is_show_ocr_label)
+            localStorage.setItem("show_ocr_result", this.is_show_ocr_label);
         }
     },
     methods: {
@@ -308,7 +336,14 @@ export default {
         },
         // aimodel util生成
         initAIModelUtil() {
-            this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer, this.thresh_score_min, this.thresh_score_max)
+            this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer)
+            
+            this.aimodelUtil.thresh_score_min = this.thresh_score_min
+            this.aimodelUtil.thresh_score_max = this.thresh_score_max
+            this.aimodelUtil.is_show_ocr_label = this.is_show_ocr_label
+
+            // プログレス表示非表示ファンクション
+            this.aimodelUtil.showProgressFunc = this.showProgress
         },
         handleResize() {
             // 画面リサイズでStageのサイズを調整する
@@ -340,6 +375,7 @@ export default {
             await this.drawImage(0)
         },
         // 推論情報を設定する
+        // 推論一覧選択時
         async setPrediction(prediction) {
 
             this.images = [prediction.image]
@@ -361,6 +397,7 @@ export default {
             this.is_predicting = false
         },
         // アノテーション情報を設定する
+        // アノテーション一覧選択時
         async setAnnotation(annotation) {
 
             this.images = [annotation.image]
@@ -395,14 +432,7 @@ export default {
                     continue
                 }
 
-                var id = nodes[i].getAttr('id').split('-')[1]
-                var label = this.stage.find("#label-" + id)[0]
-
-                if (typeof label !== "undefined") {
-                    label.x(nodes[i].x())
-                    label.y(nodes[i].y() - 28)
-                    label.show()
-                }
+                this.aimodelUtil.updateLabelPos(nodes[i])
             }
         },
         // キーボードイベント設定
@@ -515,6 +545,7 @@ export default {
                 }
                 // エクスポートの範囲選択
                 else if (this.is_exporting) {
+                    this.showProgress(true)
                     this.is_finish_selection = true
 
                     e.evt.preventDefault();
@@ -535,10 +566,14 @@ export default {
                     this.aimodelUtil.setBBoxDragable(true)
                     this.is_exporting = false
 
+                    this.showProgress(false)
                     this.is_finish_selection = false
                 }
                 // 推論実行
                 else if (this.is_predicting && this.aimodel.image_tiling) {
+                    // プログレスの非表示は、aimodelUtil内でモデルロード完了後
+                    // に実施する
+                    this.showProgress(true)
                     this.is_finish_selection = true
                     // 推論状況が確認できるようにステージのドラッグを許可
                     this.stage.setAttr('draggable', true)
@@ -551,6 +586,7 @@ export default {
 
                     await this.aimodelUtil.predict(this.selectionRect, this.targetImage)
 
+                    // 推論結果をDBに保存する
                     this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
 
                     // トランスフォーマー追加
@@ -605,14 +641,17 @@ export default {
                     this.tr.nodes([e.target])
 
                     // 選択されたbboxのラベルを非表示
-                    var id = e.target.getAttr('id').split('-')[1]
-                    var label = this.stage.find("#label-" + id)[0]
-                    if (typeof label !== "undefined") {
+                    var label = this.aimodelUtil.findLabel(e.target)
+                    if (label) {
+                        label.hide()
+                    }
+                    label = this.aimodelUtil.findOCRLabel(e.target)
+                    if (label) {
                         label.hide()
                     }
 
                     // メニュー表示
-                    this.menu_x = e.evt.clientX
+                    this.menu_x = e.evt.clientX + parseInt(e.target.getAttr('width'))
                     this.menu_y = e.evt.clientY
                     setTimeout(() => {
                         this.showMenu = true
@@ -721,9 +760,12 @@ export default {
                 this.$refs.snackView.showSuccess(this.$t('file.please_select_predict_area'))
                 this.stage.setAttr('draggable', false)
                 this.aimodelUtil.setBBoxDragable(false)
+
+                // 範囲選択オペレーションへ移行
             }
             // 画像分割 無し
             else {
+                this.showProgress(true)
                 this.is_predicting = true
 
                 await this.aimodelUtil.predict(null, this.targetImage)
@@ -737,6 +779,7 @@ export default {
                 this.stage.setAttr('draggable', true)
                 this.aimodelUtil.setBBoxDragable(true)
                 this.is_predicting = false
+                this.showProgress(false)
             }
         },
         // エクスポートボタン押下
@@ -749,6 +792,8 @@ export default {
             this.is_exporting = true
             this.stage.setAttr('draggable', false)
             this.aimodelUtil.setBBoxDragable(false)
+
+            // 範囲選択オペレーションへ移行
         },
         // 拾い結果を画像に保存する
         async save_image() {
@@ -798,6 +843,11 @@ export default {
             this.selected_bbox = null
             this.showMenu = false
             this.search = ''
+        },
+
+        // プログレス表示
+        showProgress(show) {
+            this.show_progress = show
         }
     }
 
