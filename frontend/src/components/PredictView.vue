@@ -735,6 +735,9 @@ export default {
                     });
                     this.layer.add(backgroundImage);
 
+                    // 画像サイズにでStageのスケールを調整
+                    this.setStageScale()
+
                     resolve()
                 }
                 this.targetImage.onerror = (err) => {
@@ -745,6 +748,29 @@ export default {
                 this.targetImage.src = this.images[index]
             })
 
+        },
+        // ステージのスケール調整
+        setStageScale() {
+            const img_width = parseFloat(this.targetImage.width)
+            const img_height = parseFloat(this.targetImage.height)
+            
+            var scale = 1.0
+            this.stage.scale({ x:scale, y:scale })
+            this.stage.position({ x:0, y:0 })
+            // 横長画像
+            if (img_width > img_height) {
+                if (img_width > this.stage.width()) {
+                    scale = parseFloat(this.stage.width()) / img_width
+                }
+                this.stage.scale({ x:scale, y:scale })
+            }
+            // 縦長画像
+            else {
+                if (img_height > this.stage.height()) {
+                    scale = parseFloat(this.stage.height()) / img_height
+                }
+                this.stage.scale({ x:scale, y:scale })
+            }
         },
         // 推論実行
         // execute prediction
