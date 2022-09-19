@@ -388,7 +388,7 @@ export default {
 
             this.is_predicting = true
 
-            this.aimodelUtil.drawBoundingBoxes(prediction.prediction)
+            this.aimodelUtil.drawPrediction(prediction)
 
             // トランスフォーマー追加
             this.createTransformer()
@@ -410,7 +410,7 @@ export default {
 
             this.is_predicting = true
 
-            this.aimodelUtil.drawBoundingBoxes(annotation.annotation)
+            this.aimodelUtil.drawAnnotation(annotation)
 
             // トランスフォーマー追加
             this.createTransformer()
@@ -470,8 +470,11 @@ export default {
         },
         // クリックイベント設定
         initMouseEvent() {
+
             // ステージクリック
             this.stage.on('mousedown', (e) => {
+
+
                 if (this.targetImage == null) return
                 // 範囲選択終了時
                 if (this.is_finish_selection) return

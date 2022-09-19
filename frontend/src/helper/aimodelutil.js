@@ -412,8 +412,34 @@ export class AIModelUtil {
     }
 
     /**
+     * APIで取得した推論を描画する
+     * @param {Object} prediction 
+     */
+    drawPrediction(prediction) {
+        this.predictions = {}
+        this.predictions[0] = {
+            id: prediction.id
+        }
+
+        this.drawBoundingBoxes(prediction.prediction)
+    }
+
+    /**
+     * APIで取得したアノテーションを描画する
+     * @param {Object} annotation 
+     */
+    drawAnnotation(annotation) {
+        this.annotations = {}
+        this.annotations[0] = {
+            id: annotation.id
+        }
+
+        this.drawBoundingBoxes(annotation.annotation)
+    }
+    /**
      * DBから取得したバウンディングボックスを描画する
-     * @param {*} bboxes REST APIで取得したBBOX情報
+     * @param {String} id 推論I、アノテーションレコードID
+     * @param {Array} bboxes REST APIで取得したBBOX情報
      */
     drawBoundingBoxes(bboxes) {
         
