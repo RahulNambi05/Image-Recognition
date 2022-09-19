@@ -30,8 +30,8 @@ export class AIModelUtil {
         this.col_pts = []               // 分割時 X軸方向座標
         this.row_pts = []               // 分割時 Y軸方向座標
 
-        this.predictions = {}
-        this.annotations = {}
+        this.predictions = {}           // 推論結果
+        this.annotations = {}           // アノテーション情報
         this.preds_to_merge = {}        // 認識結果をマージ用に分割画像毎に保持
 
         this.thresh_score_min = 0       // 推論表示しきい値（最小）
@@ -812,8 +812,6 @@ export class AIModelUtil {
             })
         }
 
-        this.predictions[page] = preds
-
         var data = {
             file_name: file_name,
             prediction: JSON.stringify(preds),
@@ -822,7 +820,27 @@ export class AIModelUtil {
         }
 
         try {
-            var res = await store.dispatch('createPrediction', data)
+            var res = null
+            // 更新
+            if (page in this.predictions) {
+                res = await store.dispatch('updatePrediction', {
+                    id: this.predictions[page].id,
+                    data: data
+                })
+                this.predictions[page] = {
+                    id: this.predictions[page].id,
+                    data: data                    
+                }
+            }
+            // 新規
+            else {
+                res = await store.dispatch('createPrediction', data)
+                this.predictions[page] = {
+                    id: res.data.id,
+                    data: data                    
+                }
+            }
+            
             console.log(res)
         } catch(err) {
             console.log(err)
@@ -852,8 +870,6 @@ export class AIModelUtil {
                 score: bboxes[index].getAttr('score'),
             })
         }
-
-        this.annotations[page] = annos
         
         var data = {
             file_name: file_name,
@@ -863,7 +879,27 @@ export class AIModelUtil {
         }
 
         try {
-            var res = await store.dispatch('createAnnotation', data)
+            var res = null
+            // 更新
+            if (page in this.annotations) {
+                res = await store.dispatch('updateAnnotation', {
+                                    id: this.annotations[page].id,
+                                    data: data
+                                })
+                this.annotations[page] = {
+                    id: this.annotations[page].id,
+                    annos: annos
+                }
+            }
+            // 新規
+            else {
+                res = await store.dispatch('createAnnotation', data)
+                this.annotations[page] = {
+                    id: res.data.id,
+                    annos: annos
+                }
+            }
+            
             console.log(res)
         } catch(err) {
             console.log(err)

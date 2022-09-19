@@ -193,7 +193,7 @@ export default {
     computed: {
         ...mapState({
             aimodel: state => state.aimodel.selected_aimodel,
-            classpairs: state => state.aimodel.classpairs,
+            classpairs: state => state.aimodel.classpairs.results,
         }),
     },
     data() {
@@ -372,6 +372,9 @@ export default {
 
             // 既存の要素を削除
             this.resetLayer()
+
+            this.aimodelUtil.predictions = {}
+            this.aimodelUtil.annotations = {}
 
             // 図面イメージ描画
             await this.drawImage(0)

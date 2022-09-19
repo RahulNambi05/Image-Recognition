@@ -114,9 +114,9 @@ const actions = {
 
     // 推論の更新
     // update prediction
-    updatePrediction: (context, prediction_id, data) => {
+    updatePrediction: (context, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/predictions/${prediction_id}/`
+            const url = `/api/predictions/${data.id}/`
 
             let config = {
                 headers: {
@@ -126,10 +126,10 @@ const actions = {
 
             // formデータ生成
             const formData = new FormData()
-            formData.append('file_name', data.file_name)
-            formData.append('prediction', data.prediction)
-            formData.append('ai_model', data.ai_model)
-            formData.append('image', data.image, 'prediction.png')
+            formData.append('file_name', data.data.file_name)
+            formData.append('prediction', data.data.prediction)
+            formData.append('ai_model', data.data.ai_model)
+            formData.append('image', data.data.image, 'prediction.png')
 
             axios.put(url, formData, config)
                 .then(res => {

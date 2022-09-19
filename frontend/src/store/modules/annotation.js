@@ -135,9 +135,9 @@ const actions = {
 
     // アノテーションの更新
     // update annotation
-    updateAnnotation: (context, annotation_id, data) => {
+    updateAnnotation: (context, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/annotations/${annotation_id}/`
+            const url = `/api/annotations/${data.id}/`
 
             let config = {
                 headers: {
@@ -147,10 +147,10 @@ const actions = {
 
             // formデータ生成
             const formData = new FormData()
-            formData.append('file_name', data.file_name)
-            formData.append('annotation', data.annotation)
-            formData.append('ai_model', data.ai_model)
-            formData.append('image', data.image, 'annotation.png')
+            formData.append('file_name', data.data.file_name)
+            formData.append('annotation', data.data.annotation)
+            formData.append('ai_model', data.data.ai_model)
+            formData.append('image', data.data.image, 'annotation.png')
 
             axios.put(url, formData, config)
                 .then(res => {
