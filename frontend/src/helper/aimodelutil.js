@@ -8,43 +8,52 @@ import { createWorker } from 'tesseract.js';
 
 export class AIModelUtil {
 
-    // コンストラクタ
+    /**
+     * 
+     * @param {Object} aimodel AIモデル
+     * @param {Array} classpairs クラスペア情報
+     * @param {Stage} stage Konva Stageオブジェクト
+     * @param {Layer} layer Konva Layerオブジェクト
+     */
     constructor(aimodel, classpairs, stage, layer) {
-        this.aimodel = aimodel
-        this.classpairs = classpairs
-        this.stage = stage
-        this.layer = layer
-        this.model = null
+        this.aimodel = aimodel          // AIモデルDBオブジェクト
+        this.classpairs = classpairs    // クラスペア情報
+        this.stage = stage              // Konvaステージ
+        this.layer = layer              // Konvaレイヤー
+        this.tf_model = null            // TensorFlow.jsモデルオブジェクト
 
-        this.image_width = 0
-        this.image_height = 0
+        this.image_width = 0            // 入力画像 横幅
+        this.image_height = 0           // 入力画像 高さ
 
-        this.image = null
-        this.images = []    // 分割したイメージ
-        this.col_pts = []
-        this.row_pts = []
+        this.image = null               // 処理対象画像
+        this.images = []                // 分割したイメージ
+        this.col_pts = []               // 分割時 X軸方向座標
+        this.row_pts = []               // 分割時 Y軸方向座標
 
         this.predictions = {}
         this.annotations = {}
-        this.preds_to_merge = {}
+        this.preds_to_merge = {}        // 認識結果をマージ用に分割画像毎に保持
 
-        this.thresh_score_min = 0
-        this.thresh_score_max = 0
+        this.thresh_score_min = 0       // 推論表示しきい値（最小）
+        this.thresh_score_max = 0       // 推論表示しきい値（最大）
         this.predicted_count = 0
 
-        this.is_new_bbox_drawing = false
-        this.drawing_bbox = null
-        this.drawing_x = 0
-        this.drawing_y = 0
+        this.is_new_bbox_drawing = false// 描画中バウンディングボックスかどうかのフラグ
+        this.drawing_bbox = null        // 描画中バウンディングボックス
+        this.drawing_x = 0              // 描画中バウンディングボックス X座標
+        this.drawing_y = 0              // 描画中バウンディングボックス Y座標
 
-        this.predictingRect = null
-        this.selectionRect = null
+        this.predictingRect = null      // 推論実行中矩形
+        this.selectionRect = null       // 選択範囲矩形
 
-        this.showProgressFunc = null
-        this.is_show_ocr_label = false
+        this.showProgressFunc = null    // プログレス表示関数（componentに実態）
+        this.is_show_ocr_label = false  // OCRラベルの表示・非表示フラグ
     }
 
-    // モデルファイル取得
+    /**
+     * モデルファイル取得
+     * @returns ウェイトファイルのパス
+     */
     getModelFile() {
         var model_files  = this.aimodel.model_files.filter(model_file => model_file.is_active == true)
         if (model_files.length == 1) {
@@ -54,10 +63,13 @@ export class AIModelUtil {
         return null
     }
 
-    // overlapの割合でラップさせた場合の座標の基準位置を取得
-    // size: 画像の縦or横
-    // split_size: 分割長さ
-    // overlap: オーバーラップさせる割合
+    /**
+     * overlapの割合でラップさせた場合の座標の基準位置を取得
+     * @param {Int} size 画像幅or高さ
+     * @param {Int} split_size 分割長さ
+     * @param {Float} overlap  オーバーラップ割合
+     * @returns 分割基準となる座標配列
+     */
     start_overlap_points(size, split_size=416, overlap=0.15) {
         var points = [0]
         const stride = parseInt(split_size * (1 - overlap))
@@ -80,7 +92,10 @@ export class AIModelUtil {
         return points
     }
 
-    // モデルの設定により画像をタイル状に分割する
+    /**
+     * モデルの設定により画像をタイル状に分割する
+     * @param {HTMLImageElement} image HTML画像要素
+     */
     async tilingImage(image) {
         this.image = image
         this.images = []
@@ -147,8 +162,11 @@ export class AIModelUtil {
         }
     }
 
-    // 推論実行
-    // image: HTMLimageElement
+    /**
+     * 推論実行
+     * @param {node} selectionRect 選択領域矩形
+     * @param {HTMLImageElement} image HTML画像要素
+     */
     async predict(selectionRect, image) {
 
         // 範囲選択情報
@@ -169,15 +187,15 @@ export class AIModelUtil {
         this.preds_to_merge = {}
 
         // モデル読み込み
-        if (this.model == null) {
-            this.model = await loadGraphModel(this.getModelFile(), {
+        if (this.tf_model == null) {
+            this.tf_model = await loadGraphModel(this.getModelFile(), {
                                     onProgress: (fractions) => {
                                         console.log(fractions)
                                     },
                                 })
         }
           
-        let [modelWidth, modelHeight] = this.model.inputs[0].shape.slice(1, 3)
+        let [modelWidth, modelHeight] = this.tf_model.inputs[0].shape.slice(1, 3)
 
         // 画像をタイル状に分割する
         await this.tilingImage(image)
@@ -269,7 +287,7 @@ export class AIModelUtil {
             }
 
             // 推論実行
-            var res = await this.model.executeAsync(input)
+            var res = await this.tf_model.executeAsync(input)
 
             // 画像分割時は、処理矩形表示のためプログレスを非表示にする
             // プログレス非表示
@@ -307,7 +325,11 @@ export class AIModelUtil {
         }
     }
 
-    // 選択した領域と重なっているか
+    /**
+     * 選択した領域と重なっているかを判定する
+     * @param {node} rect 重なりをチェックする対象矩形
+     * @returns true:重なっている、false：重なっていない
+     */
     isIntersectionSelectionArea(rect) {
         // 選択領域が無効の場合は常にtrue
         if (this.selectionRect == null) return true
@@ -327,7 +349,13 @@ export class AIModelUtil {
         return true
     }
 
-    // 認識結果を描画
+    /**
+     * 認識結果を描画する
+     * @param {Object} res TensorFlow.js推論結果
+     * @param {Int} index 分割画像インデックス
+     * @param {Int} offset_x 分割画像位置によるオフセットX座標
+     * @param {Int} offset_y 分割画像位置によるオフセットY座標
+     */
     drawResult(res, index, offset_x, offset_y) {
         console.log(res, offset_x, offset_y)
 
@@ -353,9 +381,15 @@ export class AIModelUtil {
             x2 = x2 * this.image_width + offset_x
             y1 = y1 * this.image_height + offset_y
             y2 = y2 * this.image_height + offset_y
+
+            const classInfo = this.getClassInfoByIndex(classes_data[i])
+
             const width = x2 - x1
             const height = y2 - y1
-            const label = classes_data[i] /*this.model.classes[classes_data[i]]*/
+            const label = classInfo != null ? classInfo.label : classes_data[i]
+            const color = classInfo != null ? classInfo.color : "#FF0000FF"
+            const ocr_run = classInfo != null ? classInfo.ocr_run : false
+            const ocr_pre_rotate = classInfo != null ? classInfo.ocr_pre_rotate : 0
             const score = scores_data[i].toFixed(2)
 
             if (!this.isIntersectionSelectionArea({x:x1, y:y1, width:width, height:height})) {
@@ -363,8 +397,8 @@ export class AIModelUtil {
             }
 
             // Draw the bounding box.
-            var bbox = this.drawBoundingBox(this.predicted_count+i, x1, y1, width, height, "#FF0000FF", label, score, false/* ocr */, 0/* 角度 */)
-            this.drawLabel(this.predicted_count+i, x1, y1, "#FF0000FF", label, score)
+            var bbox = this.drawBoundingBox(this.predicted_count+i, x1, y1, width, height, color, label, score, true, ocr_run, ocr_pre_rotate)
+            this.drawLabel(this.predicted_count+i, x1, y1, color, label, score)
 
             // 認識結果を保持
             preds.push(bbox)
@@ -376,20 +410,30 @@ export class AIModelUtil {
         // 認識数をカウントアップ
         this.predicted_count = this.predicted_count + valid_detections_data
     }
-    // DBから取得したバウンディングボックスを
-    // 描画する
+
+    /**
+     * DBから取得したバウンディングボックスを描画する
+     * @param {*} bboxes REST APIで取得したBBOX情報
+     */
     drawBoundingBoxes(bboxes) {
         
         for (var index = 0; index < bboxes.length; index++) {
-            var x = bboxes[index].x
-            var y = bboxes[index].y
-            var width = bboxes[index].width
-            var height = bboxes[index].height
-            var color = "#FF0000FF"
-            var label = bboxes[index].label
-            var score = bboxes[index].score
+
+            const label = bboxes[index].label
+            const classInfo = this.getClassInfoByLabel(label)
+
+            const x = bboxes[index].x
+            const y = bboxes[index].y
+            const width = bboxes[index].width
+            const height = bboxes[index].height
             
-            this.drawBoundingBox(index, x, y, width, height, color, label, score)
+            const color = classInfo != null ? classInfo.color : "#FF0000FF"
+            const ocr_run = classInfo != null ? classInfo.ocr_run : false
+            const ocr_pre_rotate = classInfo != null ? classInfo.ocr_pre_rotate : 0
+
+            const score = bboxes[index].score
+            
+            this.drawBoundingBox(index, x, y, width, height, color, label, score, true, ocr_run, ocr_pre_rotate)
             this.drawLabel(index, x, y, color, label, score)
         }
 
@@ -399,7 +443,15 @@ export class AIModelUtil {
         this.filterByThreshScore()
     }
 
-    // ラベルを描画する
+    /**
+     * ラベルを描画する
+     * @param {Int} index バウンディングボックスのインデックス
+     * @param {Int} x バウンディングボックスの左上X座標
+     * @param {Int} y バウンディングボックスの左上Y座標
+     * @param {String} color 色
+     * @param {String} label ラベル名
+     * @param {String} score 推論確度
+     */
     drawLabel(index, x, y, color, label, score) {
         var lbl = new Konva.Label({
             name: 'label',
@@ -446,7 +498,10 @@ export class AIModelUtil {
 
     }
 
-    // OCRラベルの表示・非表示
+    /**
+     * OCRラベルの表示・非表示
+     * @param {Boolean} show true:表示、false:非表示
+     */
     showOCRLabel(show) {
         this.is_show_ocr_label = show
 
@@ -462,7 +517,11 @@ export class AIModelUtil {
         }
     }
 
-    // OCR結果を表示する
+    /**
+     * OCR結果ラベルを表示する
+     * @param {node} bbox OCR対象のバウンディングボックス
+     * @param {String} text OCR結果テキスト
+     */
     drawOCRLabel(bbox, text) {
         var index = bbox.getAttr('id').split('-')[1]
 
@@ -522,8 +581,22 @@ export class AIModelUtil {
 
     }
 
-    // バウンディングボックス描画
-    drawBoundingBox(index, x, y, width, height, color, label, score, draggable=true, ocr_run=true, ocr_pre_rotate=0) {
+    /**
+     * バウンディングボックスを生成する
+     * @param {Int} index 矩形ごとのインデックス
+     * @param {Int} x 矩形左上X座標
+     * @param {Int} y 矩形左上Y座標
+     * @param {Int} width 矩形幅
+     * @param {Int} height 矩形高さ
+     * @param {String} color 矩形色
+     * @param {String} label ラベル
+     * @param {String} score 推論確度
+     * @param {Boolean} draggable ドラッグ可否
+     * @param {Boolean} ocr_run OCR実行
+     * @param {Int} ocr_pre_rotate OCR前画像回転確度
+     * @returns 生成したバウンディングボックス矩形
+     */
+    drawBoundingBox(index, x, y, width, height, color, label, score, draggable=true, ocr_run, ocr_pre_rotate) {
 
         var rect = new Konva.Rect({
             name: 'bbox',
@@ -533,7 +606,8 @@ export class AIModelUtil {
             height: height,
             stroke: color,
             strokeWidth: 1,
-            draggable: draggable
+            draggable: draggable,
+            visible: this.isScoreBetweenMinMax(score)
         })
 
         // 追加の属性付加
@@ -563,14 +637,12 @@ export class AIModelUtil {
         // add the shape to the layer
         this.layer.add(rect)
 
-        if (!this.isScoreBetweenMinMax(score)) {
-            rect.hide()
-        }
-
         return rect
     }
 
-    // scoreにより表示・非表示の切り替え
+    /**
+     * scoreにより表示・非表示を設定する
+     */
     filterByThreshScore() {
         var bboxes = this.layer.getChildren(function(node){
             return node.hasName('bbox');
@@ -602,13 +674,19 @@ export class AIModelUtil {
         }
     }
 
-    // スコアが最大・最小の範囲かチェック
+    /**
+     * スコアが最大・最小の範囲かチェック
+     * @param {Float} score 推論確度
+     * @returns true：しきい値範囲内、false：しきい範囲外
+     */
     isScoreBetweenMinMax(score) {
-        return score > this.thresh_score_min / 100.0 && score < this.thresh_score_max / 100.0
+        return score >= this.thresh_score_min / 100.0 && score <= this.thresh_score_max / 100.0
     }
 
-    // バウンディングボックスをマージする
-    // 分割領域にて右方向、下方向とチェック
+    /**
+     * 2つのバウンディングボックスをマージする
+     * 分割領域にて右方向、下方向とチェック
+     */
     mergeBoundingBox() {
 
         for (var index in this.preds_to_merge) {
@@ -643,7 +721,11 @@ export class AIModelUtil {
         }
     }
 
-    // 2つのバウンディングボックスをマージする
+    /**
+     * 2つのバウンディングボックスをマージする
+     * @param {node} bbox1 マージするバウンディングボックス1
+     * @param {node} bbox2 マージするバウンディングボックス2
+     */
     mergeBoundingBoxes(bbox1, bbox2) {
 
         var bboxIndex1 = 0
@@ -706,7 +788,11 @@ export class AIModelUtil {
         }
     }
 
-    // 推論結果をサーバーに送信する
+    /**
+     * 推論結果をサーバーに送信する
+     * @param {Int} page タブ・ページNo
+     * @param {String} file_name ファイル名
+     */
     async createPrediction(page, file_name) {
 
         // バウンディングボックスを取得
@@ -743,7 +829,11 @@ export class AIModelUtil {
         }
     }
 
-    // アノテーションデータをサーバーに送信する
+    /**
+     * アノテーションデータをサーバーに送信する
+     * @param {Int} page タブ・ページNo
+     * @param {String} file_name ファイル名
+     */
     async createAnnotation(page, file_name) {
 
         // バウンディングボックスを取得
@@ -780,7 +870,15 @@ export class AIModelUtil {
         }
     }
 
-    // 特定領域アノテーションデータをサーバーに送信する
+    /**
+     * 特定領域アノテーションデータをサーバーに送信する
+     * @param {Int} page タブ・ページNo
+     * @param {Int} x クロップ左上X座標
+     * @param {Int} y クロップ左上Y座標
+     * @param {Int} width クロップ幅
+     * @param {Int} height クロップ高さ
+     * @param {String} file_name ファイル名
+     */
     async createCropAnnotation(page, x, y, width, height, file_name) {
 
         // バウンディングボックスを取得
@@ -841,7 +939,12 @@ export class AIModelUtil {
         }
     }
 
-    // HtmlImageElementをBlobに変換
+    /**
+     * HtmlImageElementをBlobに変換
+     * @param {HtmlImageElement} img 対象のHTML画像要素
+     * @param {String} mime_type mimeタイプ 例）image/jpg
+     * @returns 
+     */
     imageToBlob(img, mime_type) {
         // キャンバス作成
         var canvas = document.createElement('canvas');
@@ -860,10 +963,19 @@ export class AIModelUtil {
             buffer[i] = bin.charCodeAt(i);
         }
 
-        return new Blob([buffer.buffer], {type: "image/png"})
+        return new Blob([buffer.buffer], {type: mime_type})
     }
 
-    // HtmlImageElementの一部分をBlobに変換
+    /**
+     * HtmlImageElementの一部分をBlobに変換
+     * @param {HtmlImageElement} img クロップする対象画像HTML要素
+     * @param {Int} x クロップ左上X座標
+     * @param {Int} y クロップ左上Y座標
+     * @param {Int} width クロップ幅
+     * @param {Int} height クロップ高さ
+     * @param {String} mime_type mimeタイプ 例）image/png
+     * @returns クロップしたBlob画像データ
+     */
     cropImageToBlob(img, x, y, width, height, mime_type) {
         // キャンバス作成
         var canvas = document.createElement('canvas');
@@ -885,7 +997,9 @@ export class AIModelUtil {
         return new Blob([buffer.buffer], {type: "image/png"})
     }
 
-    // 新規にバウンディングボックス追加
+    /**
+     * 新規にバウンディングボックス追加（ドラッギング開始時）
+     */
     createNewBbox() {
         var bboxes = this.layer.getChildren(function(node){
             return node.hasName('bbox');
@@ -897,12 +1011,15 @@ export class AIModelUtil {
         this.drawing_x = pos.x
         this.drawing_y = pos.y
         
-        this.drawing_bbox = this.drawBoundingBox(bboxes.length+1, pos.x, pos.y, 0, 0, 'red', '', 1.0) 
+        this.drawing_bbox = this.drawBoundingBox(bboxes.length+1, pos.x, pos.y, 0, 0, "#FF0000FF", '---', 1.0, true, false, 0) 
 
         this.is_new_bbox_drawing = true
     }
 
-    // 新規バウンディングボックスの描画中
+    /**
+     * 新規バウンディングボックスの描画中
+     * @returns 新規バウンディングボックス描画中でなければ処理終了
+     */
     drawingNewBbox() {
         if (this.is_new_bbox_drawing == false) {
             return
@@ -916,7 +1033,10 @@ export class AIModelUtil {
         this.drawing_bbox.setAttr('height', Math.abs(pos.y - this.drawing_y))
     }
 
-    // 新規バウンディングボックスの作成完了
+    /**
+     * 新規バウンディングボックスの作成完了
+     * @returns 新規に生成されてBBOXオブジェクト
+     */
     createdNewBbox() {
         var x = this.drawing_bbox.getAttr('x')
         var y = this.drawing_bbox.getAttr('y')
@@ -929,7 +1049,13 @@ export class AIModelUtil {
         return this.drawing_bbox
     }
 
-    // ラベルを更新する
+    /**
+     * ラベルを更新する
+     * @param {node} bbox 処理基準のバウンディングボックス
+     * @param {String} label クラス名
+     * @param {String} color クラス色
+     * @returns 
+     */
     updateBbox(bbox, label, color) {
 
         return new Promise(resolve => {
@@ -972,7 +1098,11 @@ export class AIModelUtil {
         })
     }
 
-    // ラベル位置の更新
+    /**
+     * 関連するバウンディングボックスを基準に、ラベル、OCRラベル
+     * の位置を更新する
+     * @param {node} bbox Konva矩形オブジェクト
+     */
     updateLabelPos(bbox) {
 
         // ラベル位置更新
@@ -995,7 +1125,9 @@ export class AIModelUtil {
         }    
     }
 
-    // バウンディングボックスを全て削除
+    /**
+     * Stage上の全てのバウンディングボックスを削除する
+     */
     deleteAllBboxes() {
         var bboxes = this.layer.getChildren(function(node){
             return node.hasName('bbox');
@@ -1003,7 +1135,10 @@ export class AIModelUtil {
         bboxes.forEach((bbox) => { this.deleteBbox(bbox) })
     }
 
-    // バウンディングボックスの削除と関連するタグを削除する
+    /**
+     * バウンディングボックスの削除と関連するタグを削除する
+     * @param {node} bbox 削除するKonva矩形node
+     */
     deleteBbox(bbox) {
         // 関連するタグの削除
         var label = this.findLabel(bbox)
@@ -1020,8 +1155,11 @@ export class AIModelUtil {
         this.layer.draw()
     }
 
-    // バウンディングボックスの描画時に既存のバウンディングボックス
-    // のドラッギングを無効にする
+    /**
+     * バウンディングボックスの描画時に既存のバウンディングボックス
+     * のドラッギングを無効にする
+     * @param {Boolean} enable true:ドラッグ可能、false：ドラッグ不可
+     */
     setBBoxDragable(enable) {
         var bboxes = this.layer.getChildren(function(node){
             return node.hasName('bbox');
@@ -1032,7 +1170,10 @@ export class AIModelUtil {
         }
     }
 
-    // csvエクスポート
+    /**
+     * csvエクスポート
+     * @param {node} selectionRect 選択領域矩形オブジェクト
+     */
     exportCSV(selectionRect) {
         var csvFile;
         var downloadLink;
@@ -1083,7 +1224,7 @@ export class AIModelUtil {
             }
 
             var label = selected_bboxes[i].getAttr('label')
-            var classInfo = this.getClassInfo(label)
+            var classInfo = this.getClassInfoByLabel(label)
             var remarks_pair = ""
 
             if (classInfo == null) {
@@ -1166,28 +1307,62 @@ export class AIModelUtil {
         downloadLink.click();
     }
 
-    // 2点間の距離
+    /**
+     * 2点間の距離を計測する
+     * @param {Int} x1 座標1のX座標
+     * @param {Int} y1 座標1のY座標
+     * @param {Int} x2 座標2のX座標
+     * @param {Int} y2 座標2のY座標
+     * @returns 距離
+     */
     length2p(x1, y1, x2, y2) {
         return parseInt(Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2)))
     }
 
-    // クラス情報取得
-    getClassInfo(label) {
+    /**
+     * クラス一覧のインデックスからクラス情報を参照する
+     * @param {Int} index クラス一覧のインデックス
+     * @returns 
+     */
+    getClassInfoByIndex(index) {
+        if (this.aimodel.classes.length-1 < index) {
+            return null
+        }
+        return {
+            common_name: this.aimodel.classes[index].common_name,
+            remarks1: this.aimodel.classes[index].remarks1,
+            remarks2: this.aimodel.classes[index].remarks2,
+            color: this.aimodel.classes[index].color,
+            ocr_run: this.aimodel.classes[index].ocr_run,
+            ocr_pre_rotate: this.aimodel.classes[index].ocr_pre_rotate,
+        }
+    }
+
+    /**
+     * クラス名からクラス情報を参照する
+     * @param {String} label クラスのラベル名
+     * @returns ラベル情報Dict、なければnull {タイト, 備考1, 備考2}
+     */
+    getClassInfoByLabel(label) {
         var classObj = this.aimodel.classes.filter(c => c.name == label)
 
         if (classObj.length == 1) {
             return {
                 common_name: classObj[0].common_name,
                 remarks1: classObj[0].remarks1,
-                remarks2: classObj[0].remarks2
+                remarks2: classObj[0].remarks2,
+                color: classObj[0].color,
+                ocr_run: classObj[0].ocr_run,
+                ocr_pre_rotate: classObj[0].ocr_pre_rotate,
             }
         } else {
             return null
         }
-
     }
 
-    // OCR実行
+    /**
+     * OCR実行
+     */
     async runOCR() {
 
         var bboxes = this.layer.getChildren(function(node){
@@ -1258,7 +1433,11 @@ export class AIModelUtil {
         await worker.terminate();
     }
 
-    // bboxに関連するラベルを検索する
+    /**
+     * bboxに関連するラベルを検索する
+     * @param {node} bbox Konva矩形オブジェクト
+     * @returns ラベルnode
+     */
     findLabel(bbox) {
         var id = bbox.getAttr('id').split('-')[1]
         var label = this.stage.find("#label-"+id)[0]
@@ -1269,7 +1448,11 @@ export class AIModelUtil {
         }
     }
 
-    // bboxに関連するOCRラベルを検索する
+    /**
+     * bboxに関連するOCRラベルを検索する
+     * @param {node} bbox Konva矩形オブジェクト
+     * @returns OCRラベルnode
+     */
     findOCRLabel(bbox) {
         var id = bbox.getAttr('id').split('-')[1]
         var label = this.stage.find("#ocr-"+id)[0]
