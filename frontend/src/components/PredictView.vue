@@ -174,12 +174,6 @@
 
 <script>
 
-// 矩形描画のサンプル
-// https://stackoverflow.com/questions/49758261/draw-rectangle-with-mouse-and-fill-with-color-on-mouseup
-// https://qiita.com/coa00/items/e1b0154116c362921bdf
-// https://konvajs.org/docs/select_and_transform/Rotation_Snaps.html
-// https://konvajs.org/docs/sandbox/
-
 import Konva from 'konva'
 import { AIModelUtil } from '../helper/aimodelutil'
 import { mapState } from 'vuex'
@@ -856,6 +850,7 @@ export default {
                 rotateEnabled: false,   // 回転無効
                 nodes: [],              // node初期化
                 keepRatio: false,       // 縦横比固定無効
+                ignoreStroke: true,     // ストロークサイズ調整無効
             });
 
             this.layer.add(this.tr)

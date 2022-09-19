@@ -532,7 +532,7 @@ export class AIModelUtil {
         var lbl = new Konva.Label({
             name: 'ocr',
             x: x,
-            y: y,
+            y: y + bbox.height(),
             opacity: 0.6,
             })
 
@@ -546,7 +546,7 @@ export class AIModelUtil {
         lbl.add(
             new Konva.Tag({
                 fill: 'blue',
-                pointerDirection: 'right',
+                pointerDirection: 'up',
                 pointerWidth: 10,
                 pointerHeight: 10,
                 lineJoin: 'round',
@@ -633,6 +633,21 @@ export class AIModelUtil {
         rect.on('dragend', () => {
             this.updateLabelPos(rect)
         })
+
+        rect.on('dragend', () => {
+            this.updateLabelPos(rect)
+        })
+        
+        // トランスフォーマーでのサイズ変更時
+        // width、heightを更新する
+        rect.on('transform', () => {
+            rect.setAttrs({
+              width: Math.max(rect.width() * rect.scaleX(), 5),
+              height: Math.max(rect.height() * rect.scaleY(), 5),
+              scaleX: 1,
+              scaleY: 1,
+            })
+          })
 
         // add the shape to the layer
         this.layer.add(rect)
@@ -1153,7 +1168,7 @@ export class AIModelUtil {
         label = this.findOCRLabel(bbox)
         if (label) {
             label.x(bbox.x())
-            label.y(bbox.y())
+            label.y(bbox.y() + bbox.height())
 
             if (this.is_show_ocr_label) {
                 label.show()
