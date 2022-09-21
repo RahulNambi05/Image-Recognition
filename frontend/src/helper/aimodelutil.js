@@ -797,6 +797,7 @@ export class AIModelUtil {
                     y: bbox2[bboxIndex2].getAttr('y') + bbox2[bboxIndex2].getAttr('height'),
                 }
 
+                // 重なっている領域の座標を計算
                 var merged_lt = {
                     x: Math.max(lt1.x, lt2.x),
                     y: Math.max(lt1.y, lt2.y)
