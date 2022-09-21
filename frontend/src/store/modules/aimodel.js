@@ -263,6 +263,29 @@ const actions = {
         })
     },
 
+    /**
+     * モデルIDからAIモデルを取得
+     * get ai model from model id
+     * @param {*} commit
+     * @param {uuid} model_id モデルUUID
+     * @returns
+     */
+    fetchAiModel: ({commit}, model_id) => {
+        return new Promise((resolve, reject) => {
+            let url = `/api/aimodels/${model_id}/`
+
+            axios.get(url)
+                .then(res => {
+                    commit('setSelectedAiModel', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+
     // AIモデルの生成
     // create ai model
     /*

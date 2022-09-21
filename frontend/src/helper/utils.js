@@ -1,9 +1,18 @@
 export default {
+    /**
+     * number of items in the data table
+     *     Django の settings.pyのREST_FRAMEWORK / PAGE_SIZEと同じ値にする
+     *     should equal to django settings.py REST_FRAMEWORK / PAGE_SIZE
+     * @type {Number}
+     */
     DATA_TABLE_ITEMS : 10,
-    calcPageCount : function (dataCount) {
-        // Django の settings.pyのREST_FRAMEWORK / PAGE_SIZEと同じ値にする
-        // should equal to django settings.py REST_FRAMEWORK / PAGE_SIZE
 
+    /**
+     * calculate page count from number of data and items per page
+     * @param {Number} dataCount number of selected data count
+     * @returns {Number} page count
+     */
+    calcPageCount : function (dataCount) {
         const data_per_page = this.DATA_TABLE_ITEMS;
         var page = Math.ceil(dataCount / data_per_page);
         return page;
