@@ -797,13 +797,19 @@ export class AIModelUtil {
                     y: bbox2[bboxIndex2].getAttr('y') + bbox2[bboxIndex2].getAttr('height'),
                 }
 
-                // 重なっていない
-                if (rb1.x < lt2.x || rb1.y < lt2.y) {
-                    continue
+                var merged_lt = {
+                    x: Math.max(lt1.x, lt2.x),
+                    y: Math.max(lt1.y, lt2.y)
                 }
+
+                var merged_rb = {
+                    x: Math.min(rb1.x, rb2.x),
+                    y: Math.min(rb1.y, rb2.y)
+                }
+
                 // 重なっている場合は、indexの大きい方にマージし
                 // indexの小さい方からは削除
-                else {
+                if (merged_lt.x < merged_rb.x && merged_lt.y < merged_rb.y) {
                     // ラベルが同じ場合マージ
                     if (bbox1[bboxIndex1].getAttr('label') == bbox2[bboxIndex2].getAttr('label')) {
 
