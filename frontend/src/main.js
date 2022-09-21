@@ -14,7 +14,7 @@ Vue.config.productionTip = false
 Vue.config.devtools = true;
 
 // global variables
-Vue.prototype.$dataTableItemsPerPage = 10
+Vue.prototype.$dataTableItemsPerPage = Utils.DATA_TABLE_ITEMS
 
 // setup axios
 axiosSetup();

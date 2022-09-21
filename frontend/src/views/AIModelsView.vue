@@ -482,15 +482,13 @@ export default {
             console.log(selected_prediction)
             if (selected_prediction >= 0) {
 
-                var aimodel = this.aimodels.filter(aimodel => aimodel.id == prediction.ai_model)
-
                 try {
                     var res = null
                     var model_id = prediction.ai_model
 
-                    // 選択されてAIモデル情報をstateに設定
-                    // set selected ai model to state
-                    res = await this.$store.dispatch('setSelectedAiModel', aimodel[0])
+                    // 推論履歴のモデルIDからAIモデルを取得
+                    // get ai model object from model id in prediction history and set state it as selected ai model
+                    res = await this.$store.dispatch('fetchAiModel', model_id)
                     // 過去の推論情報を取得
                     res = await this.$store.dispatch('fetchPredictions', { model_id: model_id, page: 1 })
                     // アノテーション情報を取得
