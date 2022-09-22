@@ -1,5 +1,6 @@
 import axios from "axios"
 import utils from "../../helper/utils"
+import _ from "lodash"
 
 const state = {
     // 推論結果
@@ -25,6 +26,15 @@ const mutations = {
             state.predictions.results = copied
             state.predictions.count -= 1
         }
+    },
+
+
+    // 推論履歴をstateに追加する
+    addPrediction: function(state, created_prediction) {
+        var copied = _.cloneDeep(state.predictions.results)
+        copied.push(created_prediction)
+        state.predictions.results = copied
+        state.predictions.count += 1
     },
 }
 
@@ -84,7 +94,7 @@ const actions = {
 
     */
 
-    createPrediction: (context, data) => {
+    createPrediction: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/predictions/`
 
@@ -103,6 +113,7 @@ const actions = {
 
             axios.post(url, formData, config)
                 .then(res => {
+                    commit('addPrediction', res.data)
                     resolve(res)
                 })
                 .catch(err => {

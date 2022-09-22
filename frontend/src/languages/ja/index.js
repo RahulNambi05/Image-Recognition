@@ -88,6 +88,7 @@ export default {
         predict: '推論',
         history: "履歴",
         annotation: "アノテーション",
+        create_annotation: "アノテーションデータ生成",
         class: "クラス",
     },
     ocr: {
