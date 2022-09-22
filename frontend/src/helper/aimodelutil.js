@@ -204,10 +204,10 @@ export class AIModelUtil {
         var offsetIndex = 0
         if (this.selectionRect) {
             for (var i=0; i<this.col_pts.length; i++) {
-                if (this.col_pts[i] + this.aimodel.tile_width > selected_rect.x) {
+                if (this.col_pts[i] < selected_rect.x && selected_rect.x < this.col_pts[i] + this.aimodel.tile_width) {
+                    offsetIndex = i
                     break
                 }
-                offsetIndex = offsetIndex + 1
             }
         }
 
@@ -219,8 +219,12 @@ export class AIModelUtil {
             var x_index = index % this.col_pts.length
             var y_index = Math.floor(index/this.col_pts.length)
 
+            // 先頭列をスキップする
             if (x_index == 0) {
                 index = index + offsetIndex
+
+                x_index = index % this.col_pts.length
+                y_index = Math.floor(index/this.col_pts.length)
             }
 
             var rect = {
@@ -253,6 +257,11 @@ export class AIModelUtil {
             if (this.predictingRect && this.aimodel.image_tiling) {
 
                 var ret = this.isIntersectionSelectionArea(rect)
+                
+                // 選択範囲が分割領域に含まれるかチェック
+                if (!ret) {
+                    ret = this.isSelectionAreaIncluded(rect)
+                }
 
                 if (ret) {
                     // 処理領域を表示する
@@ -347,6 +356,27 @@ export class AIModelUtil {
         }
 
         return true
+    }
+
+    /**
+     * 選択した領域が分割矩形に含まれるかどうか
+     * @param {node} rect 矩形包含チェックを行う対象矩形
+     * @returns true:含まれる、false：含まれない
+     */
+    isSelectionAreaIncluded(rect) {
+
+        const lt = {
+            x: this.selectionRect.getAttr('x'),
+            y: this.selectionRect.getAttr('y')
+        }
+
+        const br = {
+            x: lt.x + this.selectionRect.getAttr('width'),
+            y: lt.y + this.selectionRect.getAttr('height') 
+        }
+
+        return (rect.x <= lt.x && rect.y <= lt.y && br.x <= rect.x + rect.width && br.y <= rect.y + rect.height)
+                
     }
 
     /**
