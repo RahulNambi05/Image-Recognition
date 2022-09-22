@@ -48,6 +48,8 @@ export class AIModelUtil {
 
         this.showProgressFunc = null    // プログレス表示関数（componentに実態）
         this.is_show_ocr_label = false  // OCRラベルの表示・非表示フラグ
+
+        this.deleted_bbox_pos = []      // 削除されたバウンディングボックスの座標
     }
 
     /**
@@ -92,12 +94,21 @@ export class AIModelUtil {
         return points
     }
 
+    setImage(image) {
+        this.image = image
+
+        this.deleted_bbox_pos = []      // 削除されたバウンディングボックスの座標
+        this.predictions = {}           // 推論結果
+        this.annotations = {}           // アノテーション情報
+        this.predicted_count = 0
+    }
+
     /**
      * モデルの設定により画像をタイル状に分割する
      * @param {HTMLImageElement} image HTML画像要素
      */
     async tilingImage(image) {
-        this.image = image
+        
         this.images = []
 
         // モデルの画像タイル処理が有効
@@ -926,6 +937,43 @@ export class AIModelUtil {
     }
 
     /**
+     * アノテーションデータを生成しサーバーに送信する
+     */
+    async createAnnotations(page, file_name) {
+        // 画像分割処理有り
+        if (this.aimodel.image_tiling) {
+            const tile_width = this.aimodel.tile_width
+            const tile_height = this.aimodel.tile_height
+
+            // 追加、修正されたバウンディングボックスの座標を取得する
+
+            // 手動で追加されたバウンディングボックス（score=1.0）
+            var bboxes = this.layer.getChildren(function(node){
+                return node.hasName('bbox') && parseFloat(node.getAttr('score')) == 1.0
+            });
+
+            for (var i=0; i<bboxes.length; i++) {
+                const x = parseInt(bboxes[i].x())
+                const y = parseInt(bboxes[i].y())
+
+                await this.createCropAnnotation(x, y, tile_width, tile_height, file_name)
+            }
+
+            // 削除されたバウンディングボックスの位置でアノテーションデータを
+            // 生成する
+            for (i=0; i<this.deleted_bbox_pos.length; i++) {
+                const x = this.deleted_bbox_pos[i].x
+                const y = this.deleted_bbox_pos[i].y
+                
+                await this.createCropAnnotation(x, y, tile_width, tile_height, file_name)
+            }
+        }
+        // 画像分割無し
+        else {
+            await this.createAnnotation(page, file_name)
+        }
+    }
+    /**
      * アノテーションデータをサーバーに送信する
      * @param {Int} page タブ・ページNo
      * @param {String} file_name ファイル名
@@ -986,14 +1034,13 @@ export class AIModelUtil {
 
     /**
      * 特定領域アノテーションデータをサーバーに送信する
-     * @param {Int} page タブ・ページNo
      * @param {Int} x クロップ左上X座標
      * @param {Int} y クロップ左上Y座標
      * @param {Int} width クロップ幅
      * @param {Int} height クロップ高さ
      * @param {String} file_name ファイル名
      */
-    async createCropAnnotation(page, x, y, width, height, file_name) {
+    async createCropAnnotation(x, y, width, height, file_name) {
 
         // バウンディングボックスを取得
         var bboxes = this.layer.getChildren(function(node){
@@ -1036,8 +1083,6 @@ export class AIModelUtil {
             })
         }
 
-        this.annotations[page] = annos
-        
         var data = {
             file_name: file_name,
             annotation: JSON.stringify(annos),
@@ -1250,10 +1295,20 @@ export class AIModelUtil {
     }
 
     /**
+     * アノテーションデータ生成用に削除されたバウンディングボックスを保持
+     * @param {node} bbox 削除されたバウンディングボックス
+     */
+    addDeletedBboxForAnnotation(bbox) {
+        // 削除されたバウンディングボックスの座標のアノテーション
+        // 生成用に保持する
+        this.deleted_bbox_pos.push({x: bbox.x(), y: bbox.y() })
+    }
+    /**
      * バウンディングボックスの削除と関連するタグを削除する
      * @param {node} bbox 削除するKonva矩形node
      */
     deleteBbox(bbox) {
+
         // 関連するタグの削除
         var label = this.findLabel(bbox)
         if (label != null) {

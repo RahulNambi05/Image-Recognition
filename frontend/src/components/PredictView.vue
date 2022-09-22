@@ -152,16 +152,44 @@
                         </v-icon>
                         {{ $t('common.export') }}
                     </v-btn>
-                    <v-btn
-                        class="ml-4"
-                        color="primary"
-                        :loading="is_image_saving"
-                        @click="save_image">
-                        <v-icon>
-                            mdi-file-image
-                        </v-icon>
-                        {{ $t('common.save_image') }}
-                    </v-btn>
+
+                    <v-menu
+                        top
+                        offset-y
+                    >
+                        <template v-slot:activator="{ on, attrs }">
+                        <v-btn
+                            icon
+                            class="ml-4"
+                            :loading="is_image_saving"
+                            v-bind="attrs"
+                            v-on="on"
+                            >
+                            <v-icon>
+                                mdi-menu
+                            </v-icon>
+                        </v-btn>
+                        </template>
+                
+                        <v-list>
+                        <v-list-item
+                            v-for="(item, index) in menu_items"
+                            :key="index"
+                            link
+                            @click="selectMenu(index)"
+                            >
+                            <v-list-item-icon>
+                                <v-icon>{{ item.icon }}</v-icon>
+                            </v-list-item-icon>
+                            <v-list-item-content>
+                                <v-list-item-title>
+                                    {{ item.title }}
+                                </v-list-item-title>
+                            </v-list-item-content>
+                        </v-list-item>
+                        </v-list>
+                    </v-menu>
+
                 </v-col>
             </v-row>
         </v-footer>
@@ -244,6 +272,11 @@ export default {
                     sortable: false,
                     value: 'common_name',
                 },
+            ],
+
+            menu_items: [
+                { title: this.$t('aimodel.create_annotation'), icon: 'mdi-vector-square' },
+                { title: this.$t('common.save_image'), icon: 'mdi-file-image' },
             ],
         }
     },
@@ -350,6 +383,21 @@ export default {
                 })
             }
         },
+        /**
+         * メニュー選択
+         * @param {Int} index メニューインデックス
+         */
+        selectMenu(index) {
+            // アノテーション生成
+            if (index == 0) {
+                this.createAnnotations()
+            }
+            // 画像保存
+            else if (index == 1) {
+                this.save_image()
+            }
+
+        },
         // レイヤをリセット
         resetLayer() {
             // 既存の要素を削除
@@ -445,24 +493,15 @@ export default {
                     // 選択されているバウンディングボックスを
                     // 削除する
                     if (this.selected_bbox) {
-                        /*
-                        if (this.aimodel.image_tiling) {
-                            this.aimodelUtil.createCropAnnotation(
-                                this.tabs,
-                                this.selected_bbox.x(),
-                                this.selected_bbox.y(),
-                                this.aimodel.tile_width,
-                                this.aimodel.tile_height,
-                                this.file_names[this.tabs])
-                        } else {
-                            this.aimodelUtil.createAnnotation(
-                                this.tabs,
-                                this.file_names[this.tabs])
-                        }
-                        */
+                        this.aimodelUtil.addDeletedBboxForAnnotation(this.selected_bbox)
                         this.resetTransformer(this.selected_bbox)
                         this.aimodelUtil.deleteBbox(this.selected_bbox)
                         this.selected_bbox = null
+                        
+                        // メニュー非表示
+                        setTimeout(() => {
+                            this.showMenu = false
+                        })
                     }
                 }
                 e.preventDefault()
@@ -532,7 +571,6 @@ export default {
             })
             this.stage.on('mouseup', async (e) => {
                 if (this.is_finish_selection) return
-
 
                 // エクスポートの範囲選択
                 if (this.is_exporting) {
@@ -734,6 +772,8 @@ export default {
                     });
                     this.layer.add(backgroundImage);
 
+                    this.aimodelUtil.setImage(this.targetImage)
+
                     // 画像サイズにでStageのスケールを調整
                     this.setStageScale()
 
@@ -844,6 +884,15 @@ export default {
             })
 
             this.is_image_saving = false
+        },
+        // アノテーションデータ生成
+        async createAnnotations() {
+                this.showProgress(true)
+   
+                // サーバーに推論結果を送信
+                await this.aimodelUtil.createAnnotations(this.tabs, this.file_names[this.tabs])
+
+                this.showProgress(false)
         },
         // トランスフォーマー追加
         createTransformer() {
