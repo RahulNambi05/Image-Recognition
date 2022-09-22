@@ -533,20 +533,9 @@ export default {
             this.stage.on('mouseup', async (e) => {
                 if (this.is_finish_selection) return
 
-                if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
 
-                    // メニュー表示
-                    this.menu_x = e.evt.clientX
-                    this.menu_y = e.evt.clientY
-                    setTimeout(() => {
-                        this.showMenu = true
-                    })
-
-                    this.selected_bbox = this.aimodelUtil.createdNewBbox()
-                    this.createTransformer()
-                }
                 // エクスポートの範囲選択
-                else if (this.is_exporting) {
+                if (this.is_exporting) {
                     this.showProgress(true)
                     this.is_finish_selection = true
 
@@ -591,7 +580,22 @@ export default {
                     this.aimodelUtil.setBBoxDragable(true)
                     this.is_predicting = false
 
+                    this.showProgress(false)
+
                     this.is_finish_selection = false
+                }
+                // BBOX作図
+                else if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
+
+                    // メニュー表示
+                    this.menu_x = e.evt.clientX
+                    this.menu_y = e.evt.clientY
+                    setTimeout(() => {
+                        this.showMenu = true
+                    })
+
+                    this.selected_bbox = this.aimodelUtil.createdNewBbox()
+                    this.createTransformer()
                 }
 
             })
