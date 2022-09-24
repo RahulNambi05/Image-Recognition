@@ -693,7 +693,7 @@ export class AIModelUtil {
             ocr_run: ocr_run,
             ocr_pre_rotate: ocr_pre_rotate
         })
-
+/*
         rect.on('dragstart', () => {
             var label = this.findLabel(rect)
             if (label) {
@@ -704,12 +704,8 @@ export class AIModelUtil {
                 label.hide()
             }
         })
-
-        rect.on('dragend', () => {
-            this.updateLabelPos(rect)
-        })
-
-        rect.on('dragend', () => {
+*/
+        rect.on('dragmove', () => {
             this.updateLabelPos(rect)
         })
         
@@ -722,6 +718,7 @@ export class AIModelUtil {
               scaleX: 1,
               scaleY: 1,
             })
+            this.updateLabelPos(rect)
           })
 
         // add the shape to the layer

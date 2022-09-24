@@ -11,7 +11,7 @@
             </v-tab>
         </v-tabs>
 
-        <!-- メニュー -->
+        <!-- クラス選択メニュー -->
         <v-menu
             :close-on-content-click="false"
             v-model="showMenu"
@@ -39,11 +39,14 @@
                     class="overflow-y-auto"
                     >
                     <v-data-table
+                        v-model="selected_class"
                         style="cursor: pointer"
                         item-key="id"
                         single-line
                         hide-details
                         hide-default-footer
+                        single-select
+                        show-select
                         :search="search"
                         :headers="headers"
                         :items="aimodel.classes"
@@ -73,9 +76,7 @@
                 <v-card-actions>
 
                     <v-spacer></v-spacer>
-
                     <v-btn
-                        text
                         @click="showMenu = false">
                         {{ $t('common.close') }}
                     </v-btn>
@@ -263,6 +264,7 @@ export default {
             is_show_ocr_label: false,
 
             selected_bbox: null,
+            selected_class: [],
             showMenu: false,
             menu_x: 0,
             menu_y: 0,
@@ -334,12 +336,19 @@ export default {
             this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
             this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
         },
+        // メニューの表示・非表示切り替え
         showMenu: function() {
             if (this.showMenu == false) {
-                if (this.selected_bbox && this.selected_bbox.getAttr('label') == '') {
+                if (this.selected_bbox) {
                     this.resetTransformer(this.selected_bbox)
-                    this.aimodelUtil.deleteBbox(this.selected_bbox)
+
+                    // クラス未選択の場合は削除
+                    if (this.selected_bbox.getAttr('label') == '---') {
+                        this.aimodelUtil.deleteBbox(this.selected_bbox)
+                    }
+
                     this.selected_bbox = null
+                    this.selected_class = []
                 }
             }
         },
@@ -375,9 +384,21 @@ export default {
             this.initAIModelUtil()
 
         },
+        /**
+         * クラスオブジェクト取得
+         * @param {Sring} label クラス名
+         */
+        getClass(label) {
+            var cls =  this.aimodel.classes.find(cls => cls.name ==  label) 
+            if (typeof cls !== "undefined") {
+                return cls
+            } else {
+                return null
+            }
+        },
         // クラス色
-        getClassColor(name) {
-            var cls = this.aimodel.classes.find(cls => cls.name ==  name)
+        getClassColor(label) {
+            var cls = this.getClass(label)
             if (typeof cls !== "undefined") {
                 return cls.color
             } else {
@@ -509,23 +530,6 @@ export default {
 
             this.is_predicting = false
         },
-        // バウンディングボックスに紐づくラベルを再表示
-        showLabel() {
-
-            if (this.tr == null) {
-                return
-            }
-
-            const nodes = this.tr.nodes()
-
-            for (var i = 0; i < nodes.length; i++) {
-                if (!nodes[i].hasName('bbox')) {
-                    continue
-                }
-
-                this.aimodelUtil.updateLabelPos(nodes[i])
-            }
-        },
         // キーボードイベント設定
         initKeyEvent() {
             this.container = this.stage.container()
@@ -557,10 +561,9 @@ export default {
             // ステージクリック
             this.stage.on('mousedown', (e) => {
 
-
                 if (this.targetImage == null) return
-                // 範囲選択終了時
                 if (this.is_finish_selection) return
+                if (this.selected_bbox) return
 
                 // 推論・エクスポートの範囲選択
                 if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
@@ -590,6 +593,7 @@ export default {
                 }
             })
             this.stage.on('mousemove', (e) => {
+                if (this.targetImage == null) return
                 if (this.is_finish_selection) return
 
                 // 推論・エクスポートの範囲選択
@@ -614,7 +618,9 @@ export default {
                 }
             })
             this.stage.on('mouseup', async (e) => {
+                if (this.targetImage == null) return
                 if (this.is_finish_selection) return
+                if (this.selected_bbox) return
 
                 // エクスポートの範囲選択
                 if (this.is_exporting) {
@@ -697,8 +703,6 @@ export default {
                     if (this.tr == null) {
                         return
                     }
-                    // ラベル位置を更新
-                    this.showLabel()
 
                     this.tr.nodes([]);
                     return;
@@ -709,9 +713,6 @@ export default {
                     return;
                 }
 
-                // ラベル位置を更新
-                this.showLabel()
-
                 const isSelected = this.tr.nodes().indexOf(e.target) >= 0;
 
                 // 未選択であれば選択
@@ -719,18 +720,10 @@ export default {
 
                     // 選択されたBboxを保持
                     this.selected_bbox = e.target
+                    this.selected_class = [this.getClass(e.target.getAttr('label'))]
+                    this.$nextTick(() => this.$vuetify.goTo('.selectedRow'))
 
                     this.tr.nodes([e.target])
-
-                    // 選択されたbboxのラベルを非表示
-                    var label = this.aimodelUtil.findLabel(e.target)
-                    if (label) {
-                        label.hide()
-                    }
-                    label = this.aimodelUtil.findOCRLabel(e.target)
-                    if (label) {
-                        label.hide()
-                    }
 
                     // メニュー表示
                     this.menu_x = e.evt.clientX + parseInt(e.target.getAttr('width'))
@@ -739,9 +732,12 @@ export default {
                         this.showMenu = true
                     })
 
-                } else if (isSelected) {
+                }
+                // 選択があれば選択解除
+                else if (isSelected) {
                     this.resetTransformer(e.target)
                     this.selected_bbox = null
+                    this.selected_class = []
                 }
             });
 
