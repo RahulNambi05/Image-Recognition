@@ -6,3 +6,11 @@ $font-size-root: 18px;
 .v-application {
     background-color: var(--v-background-base) !important;
 }
+
+.theme--dark.v-data-table tbody tr.v-data-table__selected {
+    background: #006180 !important;
+}
+
+.theme--light.v-data-table tbody tr.v-data-table__selected {
+    background: #acd4e1 !important;
+}

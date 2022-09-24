@@ -46,7 +46,6 @@
                         hide-details
                         hide-default-footer
                         single-select
-                        show-select
                         :search="search"
                         :headers="headers"
                         :items="aimodel.classes"
@@ -721,7 +720,7 @@ export default {
                     // 選択されたBboxを保持
                     this.selected_bbox = e.target
                     this.selected_class = [this.getClass(e.target.getAttr('label'))]
-                    this.$nextTick(() => this.$vuetify.goTo('.selectedRow'))
+                    
 
                     this.tr.nodes([e.target])
 
@@ -992,7 +991,6 @@ export default {
             this.showAllInferenceResultsDeleteDialog = false
         }
     }
-
 }
 
 </script>
@@ -1001,4 +999,5 @@ export default {
 #container {
     background-color: white;
 }
+
 </style>
