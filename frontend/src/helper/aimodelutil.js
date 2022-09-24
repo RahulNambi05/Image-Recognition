@@ -1052,6 +1052,10 @@ export class AIModelUtil {
             return node.hasName('bbox');
         });
 
+        // 対象位置がクロップする画像中央にくるように計算する
+        x = Math.max(0, x - width/2)
+        y = Math.max(0, y - height/2)
+
         var annos = []
         // 特定領域にて重なっているバウンディングボックスを
         // 抽出する
@@ -1328,7 +1332,6 @@ export class AIModelUtil {
         } else {
             this.deleted_bbox_pos[page] = [{x: bbox.x(), y: bbox.y() }]
         }
-        
     }
     /**
      * バウンディングボックスの削除と関連するタグを削除する
