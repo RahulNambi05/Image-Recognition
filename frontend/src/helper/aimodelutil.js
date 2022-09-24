@@ -970,9 +970,20 @@ export class AIModelUtil {
                 return node.hasName('bbox') && parseFloat(node.getAttr('score')) == 1.0
             });
 
+            var x = 0
+            var y = 0
+            var width = 0
+            var height = 0
+            
             for (var i=0; i<bboxes.length; i++) {
-                const x = parseInt(bboxes[i].x())
-                const y = parseInt(bboxes[i].y())
+                x = bboxes[i].x()
+                y = bboxes[i].y()
+                width = bboxes[i].width()
+                height = bboxes[i].height()
+
+                // 対象位置がクロップする画像中央にくるように計算する
+                x = parseInt(Math.max(0, x+width/2 - tile_width/2))
+                y = parseInt(Math.max(0, y+height/2 - tile_height/2))
 
                 await this.createCropAnnotation(x, y, tile_width, tile_height, file_name)
             }
@@ -981,9 +992,15 @@ export class AIModelUtil {
             // 生成する
             if (page in this.deleted_bbox_pos) {
                 for (i=0; i<this.deleted_bbox_pos[page].length; i++) {
-                    const x = this.deleted_bbox_pos[page][i].x
-                    const y = this.deleted_bbox_pos[page][i].y
-                    
+                    x = this.deleted_bbox_pos[page][i].x
+                    y = this.deleted_bbox_pos[page][i].y
+                    width = this.deleted_bbox_pos[page][i].width
+                    height = this.deleted_bbox_pos[page][i].height
+
+                    // 対象位置がクロップする画像中央にくるように計算する
+                    x = parseInt(Math.max(0, x+width/2 - tile_width/2))
+                    y = parseInt(Math.max(0, y+height/2 - tile_height/2))
+
                     await this.createCropAnnotation(x, y, tile_width, tile_height, file_name)
                 }
             }
@@ -1051,10 +1068,6 @@ export class AIModelUtil {
         var bboxes = this.layer.getChildren(function(node){
             return node.hasName('bbox');
         });
-
-        // 対象位置がクロップする画像中央にくるように計算する
-        x = Math.max(0, x - width/2)
-        y = Math.max(0, y - height/2)
 
         var annos = []
         // 特定領域にて重なっているバウンディングボックスを
@@ -1328,9 +1341,9 @@ export class AIModelUtil {
         // 削除されたバウンディングボックスの座標のアノテーション
         // 生成用に保持する
         if (page in this.deleted_bbox_pos) {
-            this.deleted_bbox_pos[page].push({x: bbox.x(), y: bbox.y() })
+            this.deleted_bbox_pos[page].push({x: bbox.x(), y: bbox.y(), width: bbox.width(), height: bbox.height() })
         } else {
-            this.deleted_bbox_pos[page] = [{x: bbox.x(), y: bbox.y() }]
+            this.deleted_bbox_pos[page] = [{x: bbox.x(), y: bbox.y(), width: bbox.width(), height: bbox.height() }]
         }
     }
     /**
