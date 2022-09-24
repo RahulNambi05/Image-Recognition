@@ -173,13 +173,13 @@
                 
                         <v-list>
                         <v-list-item
-                            v-for="(item, index) in menu_items"
-                            :key="index"
+                            v-for="(item, index) in footer_menu_items"
+                            :key="item.id"
                             link
-                            @click="selectMenu(index)"
+                            @click="selectFooterMenu(index)"
                             >
                             <v-list-item-icon>
-                                <v-icon>{{ item.icon }}</v-icon>
+                                <v-icon :color="item.color" >{{ item.icon }}</v-icon>
                             </v-list-item-icon>
                             <v-list-item-content>
                                 <v-list-item-title>
@@ -197,6 +197,16 @@
         <!-- SnackView View -->
         <SnackView ref="snackView"></SnackView>
 
+        <!-- delete checked annotations -->
+        <DeleteVerifyDialogView
+            :title="deleteAllInferResultsMessage.title"
+            :message="deleteAllInferResultsMessage.message"
+            :isOpen="showAllInferenceResultsDeleteDialog"
+            @deleteItem="deleteAllInferenceResultsDialog"
+            @closeDelete="closeAllInferenceResultsDialog"
+        >
+        </DeleteVerifyDialogView>
+
     </v-container>
 </template>
 
@@ -206,11 +216,13 @@ import Konva from 'konva'
 import { AIModelUtil } from '../helper/aimodelutil'
 import { mapState } from 'vuex'
 import SnackView from './SnackView'
+import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 
 export default {
 
     components: {
-        SnackView
+        SnackView,
+        DeleteVerifyDialogView
     },
     computed: {
         ...mapState({
@@ -274,10 +286,19 @@ export default {
                 },
             ],
 
-            menu_items: [
-                { title: this.$t('aimodel.create_annotation'), icon: 'mdi-vector-square' },
-                { title: this.$t('common.save_image'), icon: 'mdi-file-image' },
+            footer_menu_items: [
+                { id: 0, title: this.$t('inference.bulk_delete'), icon: 'mdi-delete', color:"error" },
+                { id: 1, title: this.$t('aimodel.create_annotation'), icon: 'mdi-vector-square', color:"normal" },
+                { id: 2, title: this.$t('common.save_image'), icon: 'mdi-file-image', color:"normal" },
             ],
+
+            // 選択一括削除
+            showAllInferenceResultsDeleteDialog: false,
+            deleteAllInferResultsMessage: {
+                title: this.$t('inference.bulk_delete'),
+                message: this.$t('inference.delete_dialog.message'),
+            },
+
         }
     },
     mounted() {
@@ -384,19 +405,36 @@ export default {
             }
         },
         /**
-         * メニュー選択
+         * フッターメニュー選択
          * @param {Int} index メニューインデックス
          */
-        selectMenu(index) {
-            // アノテーション生成
-            if (index == 0) {
-                this.createAnnotations()
-            }
-            // 画像保存
-            else if (index == 1) {
-                this.save_image()
-            }
+        selectFooterMenu(index) {
+            
+            switch (index) {
+            case 0:
+                // 推論結果の一括削除
+                this.showAllInferenceResultsDeleteDialog = true
+                break
+            case 1:
+                // アノテーション生成
 
+                // アノテーションデータの生成が必要かチェック
+                // 手動で追加されたバウンディングボックス（score=1.0）
+                var bboxes = this.layer.getChildren(function(node){
+                    return node.hasName('bbox') && parseFloat(node.getAttr('score')) == 1.0
+                });
+                if (bboxes.length == 0 && !(this.tabs in this.aimodelUtil.deleted_bbox_pos)) {
+                    this.$refs.snackView.showError(this.$t('aimodel.no_annotation_data'))
+                    return
+                }
+
+                this.createAnnotations()
+                break
+            case 2:
+                // 画像保存
+                this.save_image()
+                break
+            }
         },
         // レイヤをリセット
         resetLayer() {
@@ -412,11 +450,11 @@ export default {
             this.images = images
             this.file_names = file_names
 
-            // 既存の要素を削除
-            this.resetLayer()
-
             this.aimodelUtil.predictions = {}
             this.aimodelUtil.annotations = {}
+
+            // 既存の要素を削除
+            this.resetLayer()
 
             // 図面イメージ描画
             await this.drawImage(0)
@@ -428,6 +466,9 @@ export default {
             this.images = [prediction.image]
             this.file_names = [prediction.file_name]
 
+            this.aimodelUtil.predictions = {}
+            this.aimodelUtil.annotations = {}
+
             // 既存の要素を削除
             this.resetLayer()
 
@@ -436,7 +477,7 @@ export default {
 
             this.is_predicting = true
 
-            this.aimodelUtil.drawPrediction(prediction)
+            this.aimodelUtil.drawPrediction(0, prediction)
 
             // トランスフォーマー追加
             this.createTransformer()
@@ -450,6 +491,9 @@ export default {
             this.images = [annotation.image]
             this.file_names = [annotation.file_name]
 
+            this.aimodelUtil.predictions = {}
+            this.aimodelUtil.annotations = {}
+
             // 既存の要素を削除
             this.resetLayer()
 
@@ -458,7 +502,7 @@ export default {
 
             this.is_predicting = true
 
-            this.aimodelUtil.drawAnnotation(annotation)
+            this.aimodelUtil.drawAnnotation(0, annotation)
 
             // トランスフォーマー追加
             this.createTransformer()
@@ -493,7 +537,7 @@ export default {
                     // 選択されているバウンディングボックスを
                     // 削除する
                     if (this.selected_bbox) {
-                        this.aimodelUtil.addDeletedBboxForAnnotation(this.selected_bbox)
+                        this.aimodelUtil.addDeletedBboxForAnnotation(this.tabs, this.selected_bbox)
                         this.resetTransformer(this.selected_bbox)
                         this.aimodelUtil.deleteBbox(this.selected_bbox)
                         this.selected_bbox = null
@@ -751,6 +795,8 @@ export default {
             // 既存の要素を削除
             this.resetLayer()
             await this.drawImage(index)
+
+            this.aimodelUtil.drawPrediction(index)
         },
         // 図面イメージ描画
         drawImage(index) {
@@ -764,15 +810,11 @@ export default {
                         name: 'image',
                         x: 0,
                         y: 0,
-                        //x: this.stage.width() / 2 - 250,
-                        //y: this.stage.height() / 2 - 250,
-                        //width: 500,
-                        //height: 500,
                         image: this.targetImage,
                     });
                     this.layer.add(backgroundImage);
 
-                    this.aimodelUtil.setImage(this.targetImage)
+                    this.aimodelUtil.image = this.targetImage
 
                     // 画像サイズにでStageのスケールを調整
                     this.setStageScale()
@@ -893,6 +935,8 @@ export default {
                 await this.aimodelUtil.createAnnotations(this.tabs, this.file_names[this.tabs])
 
                 this.showProgress(false)
+
+                this.$refs.snackView.showSuccess(this.$t('aimodel.finish_create_annotation'))
         },
         // トランスフォーマー追加
         createTransformer() {
@@ -925,6 +969,31 @@ export default {
         // プログレス表示
         showProgress(show) {
             this.show_progress = show
+        },
+
+        /**
+         * 推論結果の一括削除確認ダイアログ
+         * 削除実行
+         */
+        deleteAllInferenceResultsDialog() {
+            this.showAllInferenceResultsDeleteDialog = false
+            // 既存の要素を削除
+            if (this.selectionRect) {
+                this.selectionRect.destroy()
+                this.selectionRect = null
+            }
+            this.aimodelUtil.deleteBboxes()
+
+            this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
+            this.aimodelUtil.annotations = {}
+        },
+
+        /**
+         * 推論結果の一括削除確認ダイアログ
+         * 閉じる（キャンセル）
+         */
+        closeAllInferenceResultsDialog() {
+            this.showAllInferenceResultsDeleteDialog = false
         }
     }
 

@@ -36,7 +36,7 @@ export class AIModelUtil {
 
         this.thresh_score_min = 0       // 推論表示しきい値（最小）
         this.thresh_score_max = 0       // 推論表示しきい値（最大）
-        this.predicted_count = 0
+        this.predicted_count = 0        // バウンディングボックスの数
 
         this.is_new_bbox_drawing = false// 描画中バウンディングボックスかどうかのフラグ
         this.drawing_bbox = null        // 描画中バウンディングボックス
@@ -49,7 +49,7 @@ export class AIModelUtil {
         this.showProgressFunc = null    // プログレス表示関数（componentに実態）
         this.is_show_ocr_label = false  // OCRラベルの表示・非表示フラグ
 
-        this.deleted_bbox_pos = []      // 削除されたバウンディングボックスの座標
+        this.deleted_bbox_pos = {}      // 削除されたバウンディングボックスの座標
     }
 
     /**
@@ -92,15 +92,6 @@ export class AIModelUtil {
         }
 
         return points
-    }
-
-    setImage(image) {
-        this.image = image
-
-        this.deleted_bbox_pos = []      // 削除されたバウンディングボックスの座標
-        this.predictions = {}           // 推論結果
-        this.annotations = {}           // アノテーション情報
-        this.predicted_count = 0
     }
 
     /**
@@ -193,9 +184,7 @@ export class AIModelUtil {
         }
 
         // 既存のバウンディングボックスを全削除
-        this.deleteAllBboxes()
-        this.predicted_count = 0
-        this.preds_to_merge = {}
+        this.deleteBboxes(selected_rect)
 
         // モデル読み込み
         if (this.tf_model == null) {
@@ -433,7 +422,8 @@ export class AIModelUtil {
             const ocr_pre_rotate = classInfo != null ? classInfo.ocr_pre_rotate : 0
             const score = scores_data[i].toFixed(2)
 
-            if (!this.isIntersectionSelectionArea({x:x1, y:y1, width:width, height:height})) {
+            const bbox_rect = {x:x1, y:y1, width:width, height:height}
+            if (!this.isIntersectionSelectionArea(bbox_rect) && !this.isSelectionAreaIncluded(bbox_rect)) {
                 continue
             }
 
@@ -456,26 +446,36 @@ export class AIModelUtil {
      * APIで取得した推論を描画する
      * @param {Object} prediction 
      */
-    drawPrediction(prediction) {
-        this.predictions = {}
-        this.predictions[0] = {
-            id: prediction.id
+    drawPrediction(page, prediction=null) {
+        
+        if (page in this.predictions) {
+            this.drawBoundingBoxes(this.predictions[page].data)
+        } else if (prediction) {
+            this.predictions[page] = {
+                id: prediction.id,
+                data: prediction.prediction
+            }
+    
+            this.drawBoundingBoxes(prediction.prediction)
         }
-
-        this.drawBoundingBoxes(prediction.prediction)
     }
 
     /**
      * APIで取得したアノテーションを描画する
      * @param {Object} annotation 
      */
-    drawAnnotation(annotation) {
-        this.annotations = {}
-        this.annotations[0] = {
-            id: annotation.id
+    drawAnnotation(page, annotation=null) {
+        
+        if (page in this.annotations) {
+            this.drawBoundingBoxes(this.annotations[page].data)
+        } else if (annotation) {
+            this.annotations[page] = {
+                id: annotation.id,
+                data: annotation.annotation
+            }
+    
+            this.drawBoundingBoxes(annotation.annotation)
         }
-
-        this.drawBoundingBoxes(annotation.annotation)
     }
     /**
      * DBから取得したバウンディングボックスを描画する
@@ -500,8 +500,15 @@ export class AIModelUtil {
 
             const score = bboxes[index].score
             
-            this.drawBoundingBox(index, x, y, width, height, color, label, score, true, ocr_run, ocr_pre_rotate)
+            const bbox = this.drawBoundingBox(index, x, y, width, height, color, label, score, true, ocr_run, ocr_pre_rotate)
             this.drawLabel(index, x, y, color, label, score)
+
+            // OCRラベルを生成する
+            if ('ocr_result' in bboxes[index]) {
+                if (typeof bboxes[index].ocr_result !== "undefined") {
+                    this.drawOCRLabel(bbox, bboxes[index].ocr_result)
+                }
+            }
         }
 
         this.predicted_count = bboxes.length
@@ -639,7 +646,8 @@ export class AIModelUtil {
 
         // バウンディングボックスのスコアが表示範囲外で
         // あればOCRラベルを非表示
-        if (this.is_show_ocr_label &&
+        if (this.aimodel.ocr_run &&
+            this.is_show_ocr_label &&
             this.isScoreBetweenMinMax(parseFloat(score))) {
             lbl.show()
         } else {
@@ -878,28 +886,40 @@ export class AIModelUtil {
     }
 
     /**
+     * bboxを収集する
+     * @returns バウンディングボックスの配列
+     */
+    collectBBoxes() {
+        // バウンディングボックスを取得
+        var bbox_nodes = this.layer.getChildren(function(node){
+            return node.hasName('bbox');
+        });
+
+        var bboxes = []
+        for (var index=0; index<bbox_nodes.length; index++) {
+            bboxes.push({
+                x: bbox_nodes[index].getAttr('x'),
+                y: bbox_nodes[index].getAttr('y'),
+                width: bbox_nodes[index].getAttr('width'),
+                height: bbox_nodes[index].getAttr('height'),
+                label: bbox_nodes[index].getAttr('label'),
+                score: bbox_nodes[index].getAttr('score'),
+                ocr_result: bbox_nodes[index].getAttr('ocr_result'),
+            })
+        }
+
+        return bboxes
+    }
+
+    /**
      * 推論結果をサーバーに送信する
      * @param {Int} page タブ・ページNo
      * @param {String} file_name ファイル名
      */
     async createPrediction(page, file_name) {
 
-        // バウンディングボックスを取得
-        var bboxes = this.layer.getChildren(function(node){
-            return node.hasName('bbox');
-        });
-
-        var preds = []
-        for (var index=0; index<bboxes.length; index++) {
-            preds.push({
-                x: bboxes[index].getAttr('x'),
-                y: bboxes[index].getAttr('y'),
-                width: bboxes[index].getAttr('width'),
-                height: bboxes[index].getAttr('height'),
-                label: bboxes[index].getAttr('label'),
-                score: bboxes[index].getAttr('score'),
-            })
-        }
+        var preds = this.collectBBoxes()
+        this.predicted_count = preds.length
 
         var data = {
             file_name: file_name,
@@ -918,7 +938,7 @@ export class AIModelUtil {
                 })
                 this.predictions[page] = {
                     id: this.predictions[page].id,
-                    data: data                    
+                    data: preds                    
                 }
             }
             // 新規
@@ -926,7 +946,7 @@ export class AIModelUtil {
                 res = await store.dispatch('createPrediction', data)
                 this.predictions[page] = {
                     id: res.data.id,
-                    data: data                    
+                    data: preds                    
                 }
             }
             
@@ -945,8 +965,6 @@ export class AIModelUtil {
             const tile_width = this.aimodel.tile_width
             const tile_height = this.aimodel.tile_height
 
-            // 追加、修正されたバウンディングボックスの座標を取得する
-
             // 手動で追加されたバウンディングボックス（score=1.0）
             var bboxes = this.layer.getChildren(function(node){
                 return node.hasName('bbox') && parseFloat(node.getAttr('score')) == 1.0
@@ -961,11 +979,13 @@ export class AIModelUtil {
 
             // 削除されたバウンディングボックスの位置でアノテーションデータを
             // 生成する
-            for (i=0; i<this.deleted_bbox_pos.length; i++) {
-                const x = this.deleted_bbox_pos[i].x
-                const y = this.deleted_bbox_pos[i].y
-                
-                await this.createCropAnnotation(x, y, tile_width, tile_height, file_name)
+            if (page in this.deleted_bbox_pos) {
+                for (i=0; i<this.deleted_bbox_pos[page].length; i++) {
+                    const x = this.deleted_bbox_pos[page][i].x
+                    const y = this.deleted_bbox_pos[page][i].y
+                    
+                    await this.createCropAnnotation(x, y, tile_width, tile_height, file_name)
+                }
             }
         }
         // 画像分割無し
@@ -980,23 +1000,8 @@ export class AIModelUtil {
      */
     async createAnnotation(page, file_name) {
 
-        // バウンディングボックスを取得
-        var bboxes = this.layer.getChildren(function(node){
-            return node.hasName('bbox');
-        });
+        var annos = this.collectBBoxes()
 
-        var annos = []
-        for (var index=0; index<bboxes.length; index++) {
-            annos.push({
-                x: bboxes[index].getAttr('x'),
-                y: bboxes[index].getAttr('y'),
-                width: bboxes[index].getAttr('width'),
-                height: bboxes[index].getAttr('height'),
-                label: bboxes[index].getAttr('label'),
-                score: bboxes[index].getAttr('score'),
-            })
-        }
-        
         var data = {
             file_name: file_name,
             annotation: JSON.stringify(annos),
@@ -1014,7 +1019,7 @@ export class AIModelUtil {
                                 })
                 this.annotations[page] = {
                     id: this.annotations[page].id,
-                    annos: annos
+                    data: annos
                 }
             }
             // 新規
@@ -1022,7 +1027,7 @@ export class AIModelUtil {
                 res = await store.dispatch('createAnnotation', data)
                 this.annotations[page] = {
                     id: res.data.id,
-                    annos: annos
+                    data: annos
                 }
             }
             
@@ -1287,21 +1292,43 @@ export class AIModelUtil {
     /**
      * Stage上の全てのバウンディングボックスを削除する
      */
-    deleteAllBboxes() {
+    deleteBboxes(rectArea=null) {
         var bboxes = this.layer.getChildren(function(node){
             return node.hasName('bbox');
         });
-        bboxes.forEach((bbox) => { this.deleteBbox(bbox) })
+
+        // 選択された領域に重なるもののみ削除
+        if (rectArea) {
+            bboxes.forEach((bbox) => {
+                const bbox_rect = {x:bbox.x(), y:bbox.y(), width:bbox.width(), height:bbox.height()}
+                if (this.isIntersectionSelectionArea(bbox_rect) || this.isSelectionAreaIncluded(bbox_rect)) {
+                    this.deleteBbox(bbox)
+                }
+            })
+
+        }
+        // 全削除
+        else {
+            bboxes.forEach((bbox) => { this.deleteBbox(bbox) })
+
+            this.predicted_count = 0
+            this.preds_to_merge = {}
+        }
     }
 
     /**
      * アノテーションデータ生成用に削除されたバウンディングボックスを保持
      * @param {node} bbox 削除されたバウンディングボックス
      */
-    addDeletedBboxForAnnotation(bbox) {
+    addDeletedBboxForAnnotation(page, bbox) {
         // 削除されたバウンディングボックスの座標のアノテーション
         // 生成用に保持する
-        this.deleted_bbox_pos.push({x: bbox.x(), y: bbox.y() })
+        if (page in this.deleted_bbox_pos) {
+            this.deleted_bbox_pos[page].push({x: bbox.x(), y: bbox.y() })
+        } else {
+            this.deleted_bbox_pos[page] = [{x: bbox.x(), y: bbox.y() }]
+        }
+        
     }
     /**
      * バウンディングボックスの削除と関連するタグを削除する

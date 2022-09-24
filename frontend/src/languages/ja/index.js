@@ -55,6 +55,13 @@ export default {
         thresh_score_min: "しきい値（最小値）",
         thresh_score_max: "しきい値（最大値）",
         export_columns: "クラス,タイトル,備考1，備考2,備考（ペア）,数量",
+
+    },
+    inference: {
+        bulk_delete: "推論結果の一括削除",
+        delete_dialog: {
+            message: "現在の推論結果を一括削除してもよろしいですか？"
+        },
     },
     file: {
         invalid_format: "未対応なPDFフォーマットです。",
@@ -89,6 +96,8 @@ export default {
         history: "履歴",
         annotation: "アノテーション",
         create_annotation: "アノテーションデータ生成",
+        finish_create_annotation: "アノテーションデータを生成しました。",
+        no_annotation_data: "アノテーションデータの対象となるデータがありません。",
         class: "クラス",
     },
     ocr: {
