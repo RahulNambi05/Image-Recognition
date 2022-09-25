@@ -40,6 +40,7 @@
                     >
                     <v-data-table
                         v-model="selected_class"
+                        dense
                         style="cursor: pointer"
                         item-key="id"
                         single-line
@@ -51,9 +52,10 @@
                         :items="aimodel.classes"
                         @click:row="onSelectClass"
                         :items-per-page="-1">
+
                         <!-- サムネイル thumbnail -->
                         <template v-slot:[`item.thumbnail`]="{ item }">
-                            <v-avatar class="ma-3" size="40">
+                            <v-avatar class="ma-3" size="30">
                                 <v-img :src="item.thumbnail"></v-img>
                             </v-avatar>
                         </template>
@@ -61,6 +63,7 @@
                         <!-- クラス name -->
                         <template v-slot:[`item.name`]="{ item }">
                             <v-chip
+                                label
                                 :color="getClassColor(item.name)"
                             >
                             {{ item.name }}
@@ -539,12 +542,12 @@ export default {
             document.addEventListener('keydown', (e)=>{
               var keyCode = e.key
 
-                // Mキー:77
+                // Dキー
                 // ドラッグモード
-                if (keyCode == 'm') {
+                if (keyCode == 'd') {
                     this.drag_mode = 0
                 }
-                // Bキー:66
+                // Bキー:
                 // バウンディングボックス生成モード
                 if (keyCode == 'b') {
                     this.drag_mode = 1
@@ -738,7 +741,6 @@ export default {
                     this.selected_bbox = e.target
                     this.selected_class = [this.getClass(e.target.getAttr('label'))]
                     
-
                     this.tr.nodes([e.target])
 
                     // メニュー表示
