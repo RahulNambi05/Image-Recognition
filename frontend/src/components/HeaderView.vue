@@ -1,13 +1,17 @@
 <template>
     <div>
         <v-app-bar app clipped-left>
-            <v-img
-                class="mr-2"
-                contain
-                max-height="50"
-                max-width="150"
-                :src="require('../assets/logo.svg')">
-            </v-img>
+            
+            <router-link
+                to="/aimodels">
+                <v-img
+                    class="mr-2"
+                    contain
+                    max-height="50"
+                    max-width="150"
+                    :src="require('../assets/logo.svg')">
+                </v-img>
+            </router-link>
 
             <v-btn
                 to="/aimodels"
