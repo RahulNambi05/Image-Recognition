@@ -87,7 +87,7 @@
         </v-menu>
 
         <!-- キャンバス -->
-        <div id="container" refs="container"></div>
+        <div id="container" ref="container"></div>
 
         <v-overlay :value="show_progress">
             <v-progress-circular indeterminate size="64"></v-progress-circular>
@@ -867,6 +867,11 @@ export default {
                 }
                 this.stage.scale({ x:scale, y:scale })
             }
+
+            // センタリング
+            var containerRect = this.$refs.container.getBoundingClientRect()
+            var offset_x = (containerRect.width - Math.min(img_width, this.stage.width())) / 2
+            this.stage.position({ x:offset_x, y:50 })
         },
         // 推論実行
         // execute prediction
@@ -1018,7 +1023,7 @@ export default {
 
 <style scoped lnag="sass">
 #container {
-    background-color: white;
+    background-color: gray;
 }
 
 </style>
