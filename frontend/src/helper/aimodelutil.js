@@ -422,13 +422,14 @@ export class AIModelUtil {
             const ocr_pre_rotate = classInfo != null ? classInfo.ocr_pre_rotate : 0
             const score = scores_data[i].toFixed(2)
 
+            // 選択した範囲に含まれない場合は描画しない
             const bbox_rect = {x:x1, y:y1, width:width, height:height}
             if (!this.isIntersectionSelectionArea(bbox_rect) && !this.isSelectionAreaIncluded(bbox_rect)) {
                 continue
             }
 
             // Draw the bounding box.
-            var bbox = this.drawBoundingBox(this.predicted_count+i, x1, y1, width, height, color, label, score, true, ocr_run, ocr_pre_rotate)
+            var bbox = this.drawBoundingBox(this.predicted_count+i, x1, y1, width, height, color, label, score, false/* ドラッグ不可 */, ocr_run, ocr_pre_rotate)
             this.drawLabel(this.predicted_count+i, x1, y1, color, label, score)
 
             // 認識結果を保持
@@ -597,7 +598,7 @@ export class AIModelUtil {
      * @param {String} text OCR結果テキスト
      */
     drawOCRLabel(bbox, text) {
-        var index = bbox.getAttr('id').split('-')[1]
+        var index = this.getBBoxIndex(bbox)
 
         var x = bbox.getAttr('x')
         var y = bbox.getAttr('y')
@@ -1176,20 +1177,67 @@ export class AIModelUtil {
     }
 
     /**
-     * 新規にバウンディングボックス追加（ドラッギング開始時）
+     * バウンディングボックスのインデックスを取得する
+     * @param {node} bbox バウンディングボックス
      */
-    createNewBbox() {
+    getBBoxIndex(bbox) {
+
+        // バウンディングボックスでない
+        if (!bbox.hasName('bbox')) {
+            console.log('error find max bbox index')
+            return -1
+        }
+
+        var ids = bbox.getAttr('id').split('-')
+
+        // 例）bbox-12
+        if (ids.length == 2) {
+            return parseInt(ids[1])
+        } else {
+            console.log('error find max bbox index')
+            return -1
+        }
+    }
+
+    /**
+     * バウンディングボックスの最大インデックス番号を取得する
+     */
+    getBBoxMaxIndex() {
+
+        // 生成済みのバウンディングボックスを収集する
         var bboxes = this.layer.getChildren(function(node){
             return node.hasName('bbox');
         });
+
+        // 数値部分の最大値を取得する
+        var maxIndex = 0
+        bboxes.forEach(bbox => {
+            var index = this.getBBoxIndex(bbox)
+            if (maxIndex < index) {
+                maxIndex = index
+            }
+        })
+
+        return maxIndex
+    }
+
+    /**
+     * 新規にバウンディングボックス追加（ドラッギング開始時）
+     */
+    createNewBbox() {
 
         // ステージ上のマウス座標
         var pos = this.stage.getRelativePointerPosition()
         
         this.drawing_x = pos.x
         this.drawing_y = pos.y
+
+        var maxIndex = this.getBBoxMaxIndex()
+        if (maxIndex < 0) {
+            return
+        }
         
-        this.drawing_bbox = this.drawBoundingBox(bboxes.length+1, pos.x, pos.y, 0, 0, "#FF0000FF", '---', 1.0, true, false, 0) 
+        this.drawing_bbox = this.drawBoundingBox(maxIndex+1, pos.x, pos.y, 0, 0, "#FF0000FF", '---', 1.0, true, false, 0) 
 
         this.is_new_bbox_drawing = true
     }
@@ -1218,7 +1266,7 @@ export class AIModelUtil {
     createdNewBbox() {
         var x = this.drawing_bbox.getAttr('x')
         var y = this.drawing_bbox.getAttr('y')
-        var index = this.drawing_bbox.getAttr('id').split('-')[1]
+        var index = this.getBBoxIndex(this.drawing_bbox)
         
         this.drawLabel(index, x, y, "#FFFFFF00", '', 1.0)
 
@@ -1240,7 +1288,7 @@ export class AIModelUtil {
             bbox.setAttr('label', label)
             bbox.setAttr('stroke', color)
     
-            var id = bbox.getAttr('id').split('-')[1]
+            var id = this.getBBoxIndex(bbox)
 
             // 更新するラベル
             var lbl = this.findLabel(bbox)
@@ -1648,7 +1696,7 @@ export class AIModelUtil {
      * @returns ラベルnode
      */
     findLabel(bbox) {
-        var id = bbox.getAttr('id').split('-')[1]
+        var id = this.getBBoxIndex(bbox)
         var label = this.stage.find("#label-"+id)[0]
         if (typeof label !== "undefined") {
             return label
@@ -1663,7 +1711,7 @@ export class AIModelUtil {
      * @returns OCRラベルnode
      */
     findOCRLabel(bbox) {
-        var id = bbox.getAttr('id').split('-')[1]
+        var id = this.getBBoxIndex(bbox)
         var label = this.stage.find("#ocr-"+id)[0]
         if (typeof label !== "undefined") {
             return label

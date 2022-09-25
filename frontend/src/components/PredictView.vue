@@ -634,8 +634,8 @@ export default {
 
                     this.aimodelUtil.exportCSV(this.selectionRect)
 
-                    this.stage.setAttr('draggable', true)
-                    this.aimodelUtil.setBBoxDragable(true)
+                    this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
+                    this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
                     this.is_exporting = false
 
                     this.showProgress(false)
@@ -664,7 +664,8 @@ export default {
                     // トランスフォーマー追加
                     this.createTransformer()
 
-                    this.aimodelUtil.setBBoxDragable(true)
+                    this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
+                    this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
                     this.is_predicting = false
 
                     this.showProgress(false)
