@@ -332,6 +332,7 @@ export default {
         },
         // ドラッグモード変更
         drag_mode: function () {
+            this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
             this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
             this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
         },
@@ -340,6 +341,7 @@ export default {
             if (this.showMenu == false) {
                 if (this.selected_bbox) {
                     this.resetTransformer(this.selected_bbox)
+                    
 
                     // クラス未選択の場合は削除
                     if (this.selected_bbox.getAttr('label') == '---') {
@@ -368,6 +370,9 @@ export default {
                 height: height,
                 draggable: true,
             })
+
+            // カーソル設定
+            this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
 
             this.initKeyEvent()
             this.initMouseEvent()
@@ -531,12 +536,21 @@ export default {
         },
         // キーボードイベント設定
         initKeyEvent() {
-            this.container = this.stage.container()
-            this.container.tabIndex = 1
-            this.container.focus()
+            document.addEventListener('keydown', (e)=>{
+              var keyCode = e.key
 
-            this.container.addEventListener('keydown', (e) => {
-                if (e.keyCode === 46) {
+                // Mキー:77
+                // ドラッグモード
+                if (keyCode == 'm') {
+                    this.drag_mode = 0
+                }
+                // Bキー:66
+                // バウンディングボックス生成モード
+                if (keyCode == 'b') {
+                    this.drag_mode = 1
+                }
+                // 削除ボタン
+                if (keyCode === 'Delete') {
                     // 選択されているバウンディングボックスを
                     // 削除する
                     if (this.selected_bbox) {
@@ -634,6 +648,7 @@ export default {
 
                     this.aimodelUtil.exportCSV(this.selectionRect)
 
+                    this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
                     this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
                     this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
                     this.is_exporting = false
@@ -664,6 +679,7 @@ export default {
                     // トランスフォーマー追加
                     this.createTransformer()
 
+                    this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
                     this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
                     this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
                     this.is_predicting = false
@@ -862,6 +878,7 @@ export default {
             // 範囲選択オペレーションに移行
             if (this.aimodel.image_tiling) {
                 this.is_predicting = true
+                this.stage.container().style.cursor = 'default'
                 this.$refs.snackView.showSuccess(this.$t('file.please_select_predict_area'))
                 this.stage.setAttr('draggable', false)
                 this.aimodelUtil.setBBoxDragable(false)
@@ -895,6 +912,7 @@ export default {
 
             this.$refs.snackView.showSuccess(this.$t('file.please_select_export_area'))
             this.is_exporting = true
+            this.stage.container().style.cursor = 'default'
             this.stage.setAttr('draggable', false)
             this.aimodelUtil.setBBoxDragable(false)
 
