@@ -6,8 +6,8 @@
             outlined
         >
             <v-col>
-                <v-card-title class="text-h5 mb-4 font-weight-bold grey--text">{{ title }}</v-card-title>
-                <v-card-text class="grey--text">{{ message }}</v-card-text>
+                <v-card-title class="text-h7 mb-4 font-weight-bold">{{ title }}</v-card-title>
+                <v-card-text>{{ message }}</v-card-text>
             </v-col>
             <!-- right justified -->
             <v-card-actions class="pa-4">
