@@ -15,7 +15,7 @@
             <v-card-actions class="pa-4">
             <v-spacer></v-spacer>
             <v-btn color="error" @click="deleteItem"> {{ $t('common.delete') }} </v-btn>
-            <v-btn outlined text @click="closeDelete"> {{ $t('common.close') }} </v-btn>
+            <v-btn @click="closeDelete"> {{ $t('common.close') }} </v-btn>
             </v-card-actions>
         </v-card>
     </v-dialog>
