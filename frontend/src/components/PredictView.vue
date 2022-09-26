@@ -35,6 +35,7 @@
                 <v-divider></v-divider>
 
                 <v-card-text
+                    ref="menu_card"
                     style="max-height: 300px;"
                     class="overflow-y-auto"
                     >
@@ -55,7 +56,7 @@
 
                         <!-- サムネイル thumbnail -->
                         <template v-slot:[`item.thumbnail`]="{ item }">
-                            <v-avatar class="ma-3" size="30">
+                            <v-avatar class="ma-3" :size="thumbnail_size">
                                 <v-img :src="item.thumbnail"></v-img>
                             </v-avatar>
                         </template>
@@ -270,6 +271,7 @@ export default {
             showMenu: false,
             menu_x: 0,
             menu_y: 0,
+            thumbnail_size: 30,
 
             search: '',
             headers: [
@@ -345,14 +347,34 @@ export default {
                 if (this.selected_bbox) {
                     this.resetTransformer(this.selected_bbox)
                     
-
                     // クラス未選択の場合は削除
-                    if (this.selected_bbox.getAttr('label') == '---') {
+                    var label = this.selected_bbox.getAttr('label')
+                    if ( label == this.aimodelUtil.NO_CLASS_LABEL) {
                         this.aimodelUtil.deleteBbox(this.selected_bbox)
                     }
 
                     this.selected_bbox = null
                     this.selected_class = []
+                }
+            } else {
+                // 既存のバウンディングボックスの選択時に選択されたクラスの位置に
+                // スクロールする
+                if (this.selected_bbox) {                    
+                    // クラス未選択の場合は削除
+                    label = this.selected_bbox.getAttr('label')
+
+                    // クラス選択有り
+                    if (label != this.aimodelUtil.NO_CLASS_LABEL) {   
+                        //var top = this.getClassIndex(label) * this.thumbnail_size
+                        this.$vuetify.goTo(30, { container: this.$refs.menu_card })
+                    }
+                    // クラス未選択は、一番上にスクロール
+                    else {
+                        var menu_card = this.$refs.menu_card
+                        if (typeof menu_card !== "undefined") {
+                            this.$vuetify.goTo(0, { container: this.$refs.menu_card })
+                        }
+                    }
                 }
             }
         },
@@ -390,6 +412,16 @@ export default {
             // aimodel util生成
             this.initAIModelUtil()
 
+        },
+        /**
+         * クラスのインデックス取得
+         * @param {String} label クラス名
+         */
+        getClassIndex(label) {
+            for (var i=0; i<this.aimodel.classes.length; i++) {
+                if (this.aimodel.classes[i].name == label) return i
+            }
+            return -1
         },
         /**
          * クラスオブジェクト取得

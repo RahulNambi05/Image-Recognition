@@ -16,6 +16,7 @@ export class AIModelUtil {
      * @param {Layer} layer Konva Layerオブジェクト
      */
     constructor(aimodel, classpairs, stage, layer) {
+
         this.aimodel = aimodel          // AIモデルDBオブジェクト
         this.classpairs = classpairs    // クラスペア情報
         this.stage = stage              // Konvaステージ
@@ -50,6 +51,8 @@ export class AIModelUtil {
         this.is_show_ocr_label = false  // OCRラベルの表示・非表示フラグ
 
         this.deleted_bbox_pos = {}      // 削除されたバウンディングボックスの座標
+
+        this.NO_CLASS_LABEL = '---'
     }
 
     /**
@@ -1237,7 +1240,7 @@ export class AIModelUtil {
             return
         }
         
-        this.drawing_bbox = this.drawBoundingBox(maxIndex+1, pos.x, pos.y, 0, 0, "#FF0000FF", '---', 1.0, true, false, 0) 
+        this.drawing_bbox = this.drawBoundingBox(maxIndex+1, pos.x, pos.y, 0, 0, "#FF0000FF", this.NO_CLASS_LABEL, 1.0, true, false, 0) 
 
         this.is_new_bbox_drawing = true
     }
