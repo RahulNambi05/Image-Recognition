@@ -1018,6 +1018,9 @@ export default {
             if (this.selected_bbox == null) return
             await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color)
 
+            // DB更新
+            this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
+
             this.selected_bbox = null
             this.showMenu = false
             this.search = ''
