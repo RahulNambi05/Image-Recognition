@@ -536,6 +536,7 @@ export class AIModelUtil {
             x: x,
             y: y-28,
             opacity: 0.6,
+            visible: this.isScoreBetweenMinMax(score)
             })
 
         // id
@@ -569,11 +570,6 @@ export class AIModelUtil {
         )
 
         this.layer.add(lbl)
-
-        if (!this.isScoreBetweenMinMax(score)) {
-            lbl.hide()
-        }
-
     }
 
     /**
@@ -612,6 +608,7 @@ export class AIModelUtil {
             x: x,
             y: y + bbox.height(),
             opacity: 0.6,
+            visible: false
             })
 
         // id
