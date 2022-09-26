@@ -365,8 +365,12 @@ export default {
 
                     // クラス選択有り
                     if (label != this.aimodelUtil.NO_CLASS_LABEL) {   
-                        //var top = this.getClassIndex(label) * this.thumbnail_size
-                        this.$vuetify.goTo(30, { container: this.$refs.menu_card })
+                        // メニューを表示させるため待つ
+                        setTimeout(() => {
+                            var selected = document.querySelector('.v-data-table__selected').offsetTop
+                            this.$vuetify.goTo(selected, { container: this.$refs.menu_card })
+                        }, 100)
+
                     }
                     // クラス未選択は、一番上にスクロール
                     else {
