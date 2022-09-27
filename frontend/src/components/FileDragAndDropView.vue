@@ -809,7 +809,6 @@ export default {
 
 .drop_area {
     display: flex;
-    width: 100%;
     min-height: 80vh;
     justify-content: center;
     align-items: center;
