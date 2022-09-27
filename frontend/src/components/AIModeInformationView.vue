@@ -55,6 +55,7 @@
                             v-model="selected_model_files"
                             class="overflow-y-auto"
                             style="max-height: 320px;"
+                            :items-per-page=-1
                             >
 
                             <!-- 作成日 created_at -->

@@ -120,8 +120,8 @@
                             <v-data-table
                                 :headers="headers"
                                 :items="users"
-                                class="elevation-1"
-                                style="cursor: pointer"
+                                class="elevation-1 overflow-y-auto"
+                                style="cursor: pointer;max-height: 230px;"
                                 @click:row="editUser"
                                 :hide-default-footer="true"
                                 :items-per-page="this.$dataTableItemPerPage"
