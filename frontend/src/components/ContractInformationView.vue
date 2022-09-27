@@ -170,7 +170,7 @@
                 ></v-switch>
                 <v-spacer></v-spacer>
                 <v-btn color="primary" :loading="isLoading"  @click="saveInfo"> {{ $t('common.save') }} </v-btn>
-                <v-btn outlined text @click="showDialog(false)"> {{ $t('common.close') }} </v-btn>
+                <v-btn @click="showDialog(false)"> {{ $t('common.close') }} </v-btn>
             </v-card-actions>
             <!-- user information dialog -->
             <UserInformationView

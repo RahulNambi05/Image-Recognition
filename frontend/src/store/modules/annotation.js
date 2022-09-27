@@ -1,4 +1,5 @@
 import axios from "axios"
+import _ from "lodash"
 
 const state = {
     // アノテーション
@@ -29,6 +30,13 @@ const mutations = {
             state.annotations.results = copied
             state.annotations.count -= 1
         }
+    },
+    // アノテーションをstateに追加する
+    addAnnotation: function(state, created_annotation) {
+        var copied = _.cloneDeep(state.annotations.results)
+        copied.push(created_annotation)
+        state.annotations.results = copied
+        state.annotations.count += 1
     },
 }
 
@@ -105,7 +113,7 @@ const actions = {
 
     */
 
-    createAnnotation: (context, data) => {
+    createAnnotation: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/annotations/`
 
@@ -124,6 +132,7 @@ const actions = {
 
             axios.post(url, formData, config)
                 .then(res => {
+                    commit('addAnnotation', res.data)
                     resolve(res)
                 })
                 .catch(err => {

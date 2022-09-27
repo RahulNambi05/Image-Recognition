@@ -11,7 +11,7 @@
             </v-tab>
         </v-tabs>
 
-        <!-- メニュー -->
+        <!-- クラス選択メニュー -->
         <v-menu
             :close-on-content-click="false"
             v-model="showMenu"
@@ -35,23 +35,28 @@
                 <v-divider></v-divider>
 
                 <v-card-text
+                    ref="menu_card"
                     style="max-height: 300px;"
                     class="overflow-y-auto"
                     >
                     <v-data-table
+                        v-model="selected_class"
+                        dense
                         style="cursor: pointer"
                         item-key="id"
                         single-line
                         hide-details
                         hide-default-footer
+                        single-select
                         :search="search"
                         :headers="headers"
                         :items="aimodel.classes"
                         @click:row="onSelectClass"
                         :items-per-page="-1">
+
                         <!-- サムネイル thumbnail -->
                         <template v-slot:[`item.thumbnail`]="{ item }">
-                            <v-avatar class="ma-3" size="40">
+                            <v-avatar class="ma-3" :size="thumbnail_size">
                                 <v-img :src="item.thumbnail"></v-img>
                             </v-avatar>
                         </template>
@@ -59,6 +64,7 @@
                         <!-- クラス name -->
                         <template v-slot:[`item.name`]="{ item }">
                             <v-chip
+                                label
                                 :color="getClassColor(item.name)"
                             >
                             {{ item.name }}
@@ -73,9 +79,7 @@
                 <v-card-actions>
 
                     <v-spacer></v-spacer>
-
                     <v-btn
-                        text
                         @click="showMenu = false">
                         {{ $t('common.close') }}
                     </v-btn>
@@ -84,7 +88,7 @@
         </v-menu>
 
         <!-- キャンバス -->
-        <div id="container" refs="container"></div>
+        <div id="container" ref="container"></div>
 
         <v-overlay :value="show_progress">
             <v-progress-circular indeterminate size="64"></v-progress-circular>
@@ -152,22 +156,60 @@
                         </v-icon>
                         {{ $t('common.export') }}
                     </v-btn>
-                    <v-btn
-                        class="ml-4"
-                        color="primary"
-                        :loading="is_image_saving"
-                        @click="save_image">
-                        <v-icon>
-                            mdi-file-image
-                        </v-icon>
-                        {{ $t('common.save_image') }}
-                    </v-btn>
+
+                    <v-menu
+                        top
+                        offset-y
+                    >
+                        <template v-slot:activator="{ on, attrs }">
+                        <v-btn
+                            icon
+                            class="ml-4"
+                            :loading="is_image_saving"
+                            v-bind="attrs"
+                            v-on="on"
+                            >
+                            <v-icon>
+                                mdi-menu
+                            </v-icon>
+                        </v-btn>
+                        </template>
+                
+                        <v-list>
+                        <v-list-item
+                            v-for="(item, index) in footer_menu_items"
+                            :key="item.id"
+                            link
+                            @click="selectFooterMenu(index)"
+                            >
+                            <v-list-item-icon>
+                                <v-icon :color="item.color" >{{ item.icon }}</v-icon>
+                            </v-list-item-icon>
+                            <v-list-item-content>
+                                <v-list-item-title>
+                                    {{ item.title }}
+                                </v-list-item-title>
+                            </v-list-item-content>
+                        </v-list-item>
+                        </v-list>
+                    </v-menu>
+
                 </v-col>
             </v-row>
         </v-footer>
 
         <!-- SnackView View -->
         <SnackView ref="snackView"></SnackView>
+
+        <!-- delete checked annotations -->
+        <DeleteVerifyDialogView
+            :title="deleteAllInferResultsMessage.title"
+            :message="deleteAllInferResultsMessage.message"
+            :isOpen="showAllInferenceResultsDeleteDialog"
+            @deleteItem="deleteAllInferenceResultsDialog"
+            @closeDelete="closeAllInferenceResultsDialog"
+        >
+        </DeleteVerifyDialogView>
 
     </v-container>
 </template>
@@ -178,11 +220,13 @@ import Konva from 'konva'
 import { AIModelUtil } from '../helper/aimodelutil'
 import { mapState } from 'vuex'
 import SnackView from './SnackView'
+import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 
 export default {
 
     components: {
-        SnackView
+        SnackView,
+        DeleteVerifyDialogView
     },
     computed: {
         ...mapState({
@@ -223,9 +267,11 @@ export default {
             is_show_ocr_label: false,
 
             selected_bbox: null,
+            selected_class: [],
             showMenu: false,
             menu_x: 0,
             menu_y: 0,
+            thumbnail_size: 30,
 
             search: '',
             headers: [
@@ -245,6 +291,20 @@ export default {
                     value: 'common_name',
                 },
             ],
+
+            footer_menu_items: [
+                { id: 0, title: this.$t('inference.bulk_delete'), icon: 'mdi-delete', color:"error" },
+                { id: 1, title: this.$t('aimodel.create_annotation'), icon: 'mdi-vector-square', color:"normal" },
+                { id: 2, title: this.$t('common.save_image'), icon: 'mdi-file-image', color:"normal" },
+            ],
+
+            // 選択一括削除
+            showAllInferenceResultsDeleteDialog: false,
+            deleteAllInferResultsMessage: {
+                title: this.$t('inference.bulk_delete'),
+                message: this.$t('inference.delete_dialog.message'),
+            },
+
         }
     },
     mounted() {
@@ -277,15 +337,48 @@ export default {
         },
         // ドラッグモード変更
         drag_mode: function () {
+            this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
             this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
             this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
         },
+        // メニューの表示・非表示切り替え
         showMenu: function() {
             if (this.showMenu == false) {
-                if (this.selected_bbox && this.selected_bbox.getAttr('label') == '') {
+                if (this.selected_bbox) {
                     this.resetTransformer(this.selected_bbox)
-                    this.aimodelUtil.deleteBbox(this.selected_bbox)
+                    
+                    // クラス未選択の場合は削除
+                    var label = this.selected_bbox.getAttr('label')
+                    if ( label == this.aimodelUtil.NO_CLASS_LABEL) {
+                        this.aimodelUtil.deleteBbox(this.selected_bbox)
+                    }
+
                     this.selected_bbox = null
+                    this.selected_class = []
+                }
+            } else {
+                // 既存のバウンディングボックスの選択時に選択されたクラスの位置に
+                // スクロールする
+                if (this.selected_bbox) {                    
+                    // クラス未選択の場合は削除
+                    label = this.selected_bbox.getAttr('label')
+
+                    // クラス選択有り
+                    if (label != this.aimodelUtil.NO_CLASS_LABEL) {   
+                        // メニューを表示させるため待つ
+                        setTimeout(() => {
+                            var selected = document.querySelector('.v-data-table__selected').offsetTop
+                            this.$vuetify.goTo(selected, { container: this.$refs.menu_card })
+                        }, 100)
+
+                    }
+                    // クラス未選択は、一番上にスクロール
+                    else {
+                        var menu_card = this.$refs.menu_card
+                        if (typeof menu_card !== "undefined") {
+                            this.$vuetify.goTo(0, { container: this.$refs.menu_card })
+                        }
+                    }
                 }
             }
         },
@@ -307,6 +400,9 @@ export default {
                 draggable: true,
             })
 
+            // カーソル設定
+            this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
+
             this.initKeyEvent()
             this.initMouseEvent()
             this.initZoomEvent()
@@ -321,9 +417,31 @@ export default {
             this.initAIModelUtil()
 
         },
+        /**
+         * クラスのインデックス取得
+         * @param {String} label クラス名
+         */
+        getClassIndex(label) {
+            for (var i=0; i<this.aimodel.classes.length; i++) {
+                if (this.aimodel.classes[i].name == label) return i
+            }
+            return -1
+        },
+        /**
+         * クラスオブジェクト取得
+         * @param {Sring} label クラス名
+         */
+        getClass(label) {
+            var cls =  this.aimodel.classes.find(cls => cls.name ==  label) 
+            if (typeof cls !== "undefined") {
+                return cls
+            } else {
+                return null
+            }
+        },
         // クラス色
-        getClassColor(name) {
-            var cls = this.aimodel.classes.find(cls => cls.name ==  name)
+        getClassColor(label) {
+            var cls = this.getClass(label)
             if (typeof cls !== "undefined") {
                 return cls.color
             } else {
@@ -350,6 +468,38 @@ export default {
                 })
             }
         },
+        /**
+         * フッターメニュー選択
+         * @param {Int} index メニューインデックス
+         */
+        selectFooterMenu(index) {
+            
+            switch (index) {
+            case 0:
+                // 推論結果の一括削除
+                this.showAllInferenceResultsDeleteDialog = true
+                break
+            case 1:
+                // アノテーション生成
+
+                // アノテーションデータの生成が必要かチェック
+                // 手動で追加されたバウンディングボックス（score=1.0）
+                var bboxes = this.layer.getChildren(function(node){
+                    return node.hasName('bbox') && parseFloat(node.getAttr('score')) == 1.0
+                });
+                if (bboxes.length == 0 && !(this.tabs in this.aimodelUtil.deleted_bbox_pos)) {
+                    this.$refs.snackView.showError(this.$t('aimodel.no_annotation_data'))
+                    return
+                }
+
+                this.createAnnotations()
+                break
+            case 2:
+                // 画像保存
+                this.save_image()
+                break
+            }
+        },
         // レイヤをリセット
         resetLayer() {
             // 既存の要素を削除
@@ -364,11 +514,11 @@ export default {
             this.images = images
             this.file_names = file_names
 
-            // 既存の要素を削除
-            this.resetLayer()
-
             this.aimodelUtil.predictions = {}
             this.aimodelUtil.annotations = {}
+
+            // 既存の要素を削除
+            this.resetLayer()
 
             // 図面イメージ描画
             await this.drawImage(0)
@@ -380,6 +530,9 @@ export default {
             this.images = [prediction.image]
             this.file_names = [prediction.file_name]
 
+            this.aimodelUtil.predictions = {}
+            this.aimodelUtil.annotations = {}
+
             // 既存の要素を削除
             this.resetLayer()
 
@@ -388,7 +541,7 @@ export default {
 
             this.is_predicting = true
 
-            this.aimodelUtil.drawPrediction(prediction)
+            this.aimodelUtil.drawPrediction(0, prediction)
 
             // トランスフォーマー追加
             this.createTransformer()
@@ -402,6 +555,9 @@ export default {
             this.images = [annotation.image]
             this.file_names = [annotation.file_name]
 
+            this.aimodelUtil.predictions = {}
+            this.aimodelUtil.annotations = {}
+
             // 既存の要素を削除
             this.resetLayer()
 
@@ -410,59 +566,42 @@ export default {
 
             this.is_predicting = true
 
-            this.aimodelUtil.drawAnnotation(annotation)
+            this.aimodelUtil.drawAnnotation(0, annotation)
 
             // トランスフォーマー追加
             this.createTransformer()
 
             this.is_predicting = false
         },
-        // バウンディングボックスに紐づくラベルを再表示
-        showLabel() {
-
-            if (this.tr == null) {
-                return
-            }
-
-            const nodes = this.tr.nodes()
-
-            for (var i = 0; i < nodes.length; i++) {
-                if (!nodes[i].hasName('bbox')) {
-                    continue
-                }
-
-                this.aimodelUtil.updateLabelPos(nodes[i])
-            }
-        },
         // キーボードイベント設定
         initKeyEvent() {
-            this.container = this.stage.container()
-            this.container.tabIndex = 1
-            this.container.focus()
+            document.addEventListener('keydown', (e)=>{
+              var keyCode = e.key
 
-            this.container.addEventListener('keydown', (e) => {
-                if (e.keyCode === 46) {
+                // Dキー
+                // ドラッグモード
+                if (keyCode == 'd') {
+                    this.drag_mode = 0
+                }
+                // Bキー:
+                // バウンディングボックス生成モード
+                if (keyCode == 'b') {
+                    this.drag_mode = 1
+                }
+                // 削除ボタン
+                if (keyCode === 'Delete') {
                     // 選択されているバウンディングボックスを
                     // 削除する
                     if (this.selected_bbox) {
-                        /*
-                        if (this.aimodel.image_tiling) {
-                            this.aimodelUtil.createCropAnnotation(
-                                this.tabs,
-                                this.selected_bbox.x(),
-                                this.selected_bbox.y(),
-                                this.aimodel.tile_width,
-                                this.aimodel.tile_height,
-                                this.file_names[this.tabs])
-                        } else {
-                            this.aimodelUtil.createAnnotation(
-                                this.tabs,
-                                this.file_names[this.tabs])
-                        }
-                        */
+                        this.aimodelUtil.addDeletedBboxForAnnotation(this.tabs, this.selected_bbox)
                         this.resetTransformer(this.selected_bbox)
                         this.aimodelUtil.deleteBbox(this.selected_bbox)
                         this.selected_bbox = null
+                        
+                        // メニュー非表示
+                        setTimeout(() => {
+                            this.showMenu = false
+                        })
                     }
                 }
                 e.preventDefault()
@@ -474,10 +613,9 @@ export default {
             // ステージクリック
             this.stage.on('mousedown', (e) => {
 
-
                 if (this.targetImage == null) return
-                // 範囲選択終了時
                 if (this.is_finish_selection) return
+                if (this.selected_bbox) return
 
                 // 推論・エクスポートの範囲選択
                 if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
@@ -507,6 +645,7 @@ export default {
                 }
             })
             this.stage.on('mousemove', (e) => {
+                if (this.targetImage == null) return
                 if (this.is_finish_selection) return
 
                 // 推論・エクスポートの範囲選択
@@ -531,22 +670,12 @@ export default {
                 }
             })
             this.stage.on('mouseup', async (e) => {
+                if (this.targetImage == null) return
                 if (this.is_finish_selection) return
+                if (this.selected_bbox) return
 
-                if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
-
-                    // メニュー表示
-                    this.menu_x = e.evt.clientX
-                    this.menu_y = e.evt.clientY
-                    setTimeout(() => {
-                        this.showMenu = true
-                    })
-
-                    this.selected_bbox = this.aimodelUtil.createdNewBbox()
-                    this.createTransformer()
-                }
                 // エクスポートの範囲選択
-                else if (this.is_exporting) {
+                if (this.is_exporting) {
                     this.showProgress(true)
                     this.is_finish_selection = true
 
@@ -558,8 +687,9 @@ export default {
 
                     this.aimodelUtil.exportCSV(this.selectionRect)
 
-                    this.stage.setAttr('draggable', true)
-                    this.aimodelUtil.setBBoxDragable(true)
+                    this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
+                    this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
+                    this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
                     this.is_exporting = false
 
                     this.showProgress(false)
@@ -588,10 +718,27 @@ export default {
                     // トランスフォーマー追加
                     this.createTransformer()
 
-                    this.aimodelUtil.setBBoxDragable(true)
+                    this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
+                    this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
+                    this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
                     this.is_predicting = false
 
+                    this.showProgress(false)
+
                     this.is_finish_selection = false
+                }
+                // BBOX作図
+                else if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
+
+                    // メニュー表示
+                    this.menu_x = e.evt.clientX
+                    this.menu_y = e.evt.clientY
+                    setTimeout(() => {
+                        this.showMenu = true
+                    })
+
+                    this.selected_bbox = this.aimodelUtil.createdNewBbox()
+                    this.createTransformer()
                 }
 
             })
@@ -611,8 +758,6 @@ export default {
                     if (this.tr == null) {
                         return
                     }
-                    // ラベル位置を更新
-                    this.showLabel()
 
                     this.tr.nodes([]);
                     return;
@@ -623,9 +768,6 @@ export default {
                     return;
                 }
 
-                // ラベル位置を更新
-                this.showLabel()
-
                 const isSelected = this.tr.nodes().indexOf(e.target) >= 0;
 
                 // 未選択であれば選択
@@ -633,18 +775,9 @@ export default {
 
                     // 選択されたBboxを保持
                     this.selected_bbox = e.target
-
+                    this.selected_class = [this.getClass(e.target.getAttr('label'))]
+                    
                     this.tr.nodes([e.target])
-
-                    // 選択されたbboxのラベルを非表示
-                    var label = this.aimodelUtil.findLabel(e.target)
-                    if (label) {
-                        label.hide()
-                    }
-                    label = this.aimodelUtil.findOCRLabel(e.target)
-                    if (label) {
-                        label.hide()
-                    }
 
                     // メニュー表示
                     this.menu_x = e.evt.clientX + parseInt(e.target.getAttr('width'))
@@ -653,9 +786,12 @@ export default {
                         this.showMenu = true
                     })
 
-                } else if (isSelected) {
+                }
+                // 選択があれば選択解除
+                else if (isSelected) {
                     this.resetTransformer(e.target)
                     this.selected_bbox = null
+                    this.selected_class = []
                 }
             });
 
@@ -709,6 +845,8 @@ export default {
             // 既存の要素を削除
             this.resetLayer()
             await this.drawImage(index)
+
+            this.aimodelUtil.drawPrediction(index)
         },
         // 図面イメージ描画
         drawImage(index) {
@@ -722,13 +860,11 @@ export default {
                         name: 'image',
                         x: 0,
                         y: 0,
-                        //x: this.stage.width() / 2 - 250,
-                        //y: this.stage.height() / 2 - 250,
-                        //width: 500,
-                        //height: 500,
                         image: this.targetImage,
                     });
                     this.layer.add(backgroundImage);
+
+                    this.aimodelUtil.image = this.targetImage
 
                     // 画像サイズにでStageのスケールを調整
                     this.setStageScale()
@@ -767,6 +903,11 @@ export default {
                 }
                 this.stage.scale({ x:scale, y:scale })
             }
+
+            // センタリング
+            var containerRect = this.$refs.container.getBoundingClientRect()
+            var offset_x = (containerRect.width - Math.min(img_width, this.stage.width())) / 2
+            this.stage.position({ x:offset_x, y:50 })
         },
         // 推論実行
         // execute prediction
@@ -780,6 +921,7 @@ export default {
             // 範囲選択オペレーションに移行
             if (this.aimodel.image_tiling) {
                 this.is_predicting = true
+                this.stage.container().style.cursor = 'default'
                 this.$refs.snackView.showSuccess(this.$t('file.please_select_predict_area'))
                 this.stage.setAttr('draggable', false)
                 this.aimodelUtil.setBBoxDragable(false)
@@ -813,6 +955,7 @@ export default {
 
             this.$refs.snackView.showSuccess(this.$t('file.please_select_export_area'))
             this.is_exporting = true
+            this.stage.container().style.cursor = 'default'
             this.stage.setAttr('draggable', false)
             this.aimodelUtil.setBBoxDragable(false)
 
@@ -841,6 +984,17 @@ export default {
 
             this.is_image_saving = false
         },
+        // アノテーションデータ生成
+        async createAnnotations() {
+                this.showProgress(true)
+   
+                // サーバーに推論結果を送信
+                await this.aimodelUtil.createAnnotations(this.tabs, this.file_names[this.tabs])
+
+                this.showProgress(false)
+
+                this.$refs.snackView.showSuccess(this.$t('aimodel.finish_create_annotation'))
+        },
         // トランスフォーマー追加
         createTransformer() {
 
@@ -864,6 +1018,9 @@ export default {
             if (this.selected_bbox == null) return
             await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color)
 
+            // DB更新
+            this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
+
             this.selected_bbox = null
             this.showMenu = false
             this.search = ''
@@ -872,15 +1029,40 @@ export default {
         // プログレス表示
         showProgress(show) {
             this.show_progress = show
+        },
+
+        /**
+         * 推論結果の一括削除確認ダイアログ
+         * 削除実行
+         */
+        deleteAllInferenceResultsDialog() {
+            this.showAllInferenceResultsDeleteDialog = false
+            // 既存の要素を削除
+            if (this.selectionRect) {
+                this.selectionRect.destroy()
+                this.selectionRect = null
+            }
+            this.aimodelUtil.deleteBboxes()
+
+            this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
+            this.aimodelUtil.annotations = {}
+        },
+
+        /**
+         * 推論結果の一括削除確認ダイアログ
+         * 閉じる（キャンセル）
+         */
+        closeAllInferenceResultsDialog() {
+            this.showAllInferenceResultsDeleteDialog = false
         }
     }
-
 }
 
 </script>
 
 <style scoped lnag="sass">
 #container {
-    background-color: white;
+    background-color: gray;
 }
+
 </style>

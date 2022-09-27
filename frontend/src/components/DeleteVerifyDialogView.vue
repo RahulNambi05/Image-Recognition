@@ -5,15 +5,17 @@
             rounded="lg"
             outlined
         >
-            <v-col>
-                <v-card-title class="text-h5 mb-4 font-weight-bold grey--text">{{ title }}</v-card-title>
-                <v-card-text class="grey--text">{{ message }}</v-card-text>
-            </v-col>
+
+            <v-card-title class="text-h7 font-weight-bold">{{ title }}</v-card-title>
+            
+            <v-card-text>{{ message }}</v-card-text>
+
+            <v-divider></v-divider>
             <!-- right justified -->
             <v-card-actions class="pa-4">
             <v-spacer></v-spacer>
             <v-btn color="error" @click="deleteItem"> {{ $t('common.delete') }} </v-btn>
-            <v-btn outlined text @click="closeDelete"> {{ $t('common.close') }} </v-btn>
+            <v-btn @click="closeDelete"> {{ $t('common.close') }} </v-btn>
             </v-card-actions>
         </v-card>
     </v-dialog>
