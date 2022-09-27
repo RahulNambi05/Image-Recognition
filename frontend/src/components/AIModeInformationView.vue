@@ -10,6 +10,7 @@
                 <v-tab key="0">{{ $t('aimodel.tab_baseinfo') }}</v-tab>
                 <v-tab key="1">{{ $t('aimodel.tab_modelfile') }}</v-tab>
                 <v-tab key="2">{{ $t('aimodel.tab_other') }}</v-tab>
+                <v-tab v-if="is_roboflow" key="3" style="text-transform: none">{{ $t('roboflow.service_name') }}</v-tab>
             </v-tabs>
 
             <v-tabs-items v-model="tabs">
@@ -121,23 +122,6 @@
                         </div>
                         <v-divider class="mb-3" v-if="aimodel.image_tiling"></v-divider>
                         <div class="d-flex">
-                            <v-text-field
-                                :label="$t('roboflow.workspace_name')"
-                                :placeholder="$t('roboflow.workspace_name')"
-                                outlined
-                                v-model="aimodel.rf_workspace_name"
-                                >
-                                </v-text-field>
-                            <v-spacer></v-spacer>
-                            <v-text-field
-                                :label="$t('roboflow.project_name')"
-                                :placeholder="$t('roboflow.project_name')"
-                                outlined
-                                v-model="aimodel.rf_project_name"
-                                >
-                                </v-text-field>
-                        </div>
-                        <div class="d-flex">
                             <!-- OCR実行 -->
                             <v-switch
                                 inset
@@ -156,6 +140,31 @@
                         </div>
                     </v-container>
                 </v-tab-item>
+
+                <!-- Roboflow -->
+                <v-tab-item key="3" transition="false">
+                    <v-container class="pa-5">
+                        <div class="d-flex">
+                            <v-text-field
+                                :label="$t('roboflow.workspace_name')"
+                                :placeholder="$t('roboflow.workspace_name')"
+                                outlined
+                                v-model="aimodel.rf_workspace_name"
+                                >
+                            </v-text-field>
+                        </div>
+                        <div class="d-flex">
+                            <v-text-field
+                                :label="$t('roboflow.project_name')"
+                                :placeholder="$t('roboflow.project_name')"
+                                outlined
+                                v-model="aimodel.rf_project_name"
+                                >
+                            </v-text-field>
+                        </div>
+                    </v-container>
+                </v-tab-item>
+
             </v-tabs-items>
 
             <v-divider></v-divider>
@@ -201,7 +210,26 @@ export default {
     computed: {
         ...mapState({
             loggedInUser: state => state.account.loggedInUser,
+            userContract: state => state.account.contracts.results,
         })
+    },
+    created: async function() {
+        try {
+                const res = await this.$store.dispatch('fetchContracts');
+                if(this.userContract.length == 1) {
+                    if(this.userContract[0].rf_api_key != '') {
+                        this.is_roboflow = true
+                    }
+                }
+                else {
+                    if(this.loggedInUser.is_superuser) {
+                        this.is_roboflow = true
+                    }
+                }
+                console.log(res);
+            } catch(err) {
+                console.log(err);
+        }
     },
     data() {
         return {
@@ -258,6 +286,7 @@ export default {
             showDeleteModelFileDialog: false,
             deleteModelFileMessage: {title: this.$t('model_file.delete_dialog.title'), message: this.$t('model_file.delete_dialog.message'),},
 
+            is_roboflow: false,
         }
     },
     watch: {
