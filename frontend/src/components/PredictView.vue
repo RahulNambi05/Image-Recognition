@@ -88,7 +88,7 @@
         </v-menu>
 
         <!-- キャンバス -->
-        <div id="container" ref="container"></div>
+        <div id="container" ref="container" tabindex="1"></div>
 
         <v-overlay :value="show_progress">
             <v-progress-circular indeterminate size="64"></v-progress-circular>
@@ -273,6 +273,8 @@ export default {
             menu_y: 0,
             thumbnail_size: 30,
 
+            clickEvent: null,
+
             search: '',
             headers: [
                 {
@@ -356,6 +358,10 @@ export default {
                     this.selected_bbox = null
                     this.selected_class = []
                 }
+
+                // メニュー非表示後、コンテナにフォーカス
+                this.stage.container().focus({ preventScroll: true })
+
             } else {
                 // 既存のバウンディングボックスの選択時に選択されたクラスの位置に
                 // スクロールする
@@ -415,7 +421,6 @@ export default {
 
             // aimodel util生成
             this.initAIModelUtil()
-
         },
         /**
          * クラスのインデックス取得
@@ -575,7 +580,8 @@ export default {
         },
         // キーボードイベント設定
         initKeyEvent() {
-            document.addEventListener('keydown', (e)=>{
+
+            this.stage.container().addEventListener('keydown', (e)=>{
               var keyCode = e.key
 
                 // Dキー

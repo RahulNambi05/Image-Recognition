@@ -42,7 +42,7 @@
         </v-navigation-drawer>
         <!-- メイン main -->
         <v-main>
-            <v-container class="px-16" fluid>
+            <v-container class="px-4" fluid>
 
                 <v-sheet elevation="2" min-height="85vh" rounded="lg">
                     <v-container class="d-flex justify-center" fluid>

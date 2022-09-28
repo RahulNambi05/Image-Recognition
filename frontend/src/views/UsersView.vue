@@ -4,7 +4,7 @@
         <!-- Header -->
         <HeaderView></HeaderView>
 
-        <v-container class="px-16" fluid>
+        <v-container class="px-4" fluid>
             <v-sheet
                 elevation="2"
                 min-height="85vh"

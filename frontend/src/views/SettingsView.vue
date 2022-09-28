@@ -31,7 +31,7 @@
             </v-list>
         </v-navigation-drawer>
         <v-main>
-            <v-container class="px-16" fluid>
+            <v-container class="px-4" fluid>
                 <!-- contract list -->
                 <ContractsView v-if="selectedItem == 0"></ContractsView>
                 <!-- log list -->
