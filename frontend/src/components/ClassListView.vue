@@ -4,14 +4,19 @@
         <div class="d-flex mb-6" flat>
             <!-- 新規作成 -->
             <div class="align-self-center">
-                <v-btn color="primary" @click="onCreateClassButton()">
+                <v-btn
+                    color="primary"
+                    @click="onCreateClassButton()">
+                    <v-icon>
+                        mdi-new-box
+                    </v-icon>
                     {{ $t('common.create') }}
                 </v-btn>
             </div>
 
             <!-- インポート -->
             <div class="align-self-center ml-2">
-                <v-btn color="primary" @click="onImportClass()">
+                <v-btn color="secondary" @click="onImportClass()">
                     <v-icon>
                         mdi-file-import-outline
                     </v-icon>
@@ -27,7 +32,7 @@
             </div>
             <!-- エクスポート -->
             <div class="align-self-center ml-2">
-                <v-btn color="primary" @click="onExportClass()">
+                <v-btn color="secondary" @click="onExportClass()">
                     <v-icon>
                         mdi-file-export-outline
                     </v-icon>

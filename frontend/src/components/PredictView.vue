@@ -171,7 +171,7 @@
                     cols="12"
                     sm="1">
                     <v-btn
-                        color="primary"
+                        color="secondary"
                         :loading="is_exporting"
                         @click="execute_export">
                         <v-icon>

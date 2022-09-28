@@ -1,7 +1,13 @@
 <template>
     <v-sheet elevation="2" min-height="85vh" rounded="lg">
         <v-col>
-            <v-btn color="error" v-on:click="openDeleteDialog" :disabled="deleteBtnDisabled">
+            <v-btn
+                color="error"
+                v-on:click="openDeleteDialog"
+                :disabled="deleteBtnDisabled">
+                <v-icon>
+                    mdi-delete
+                </v-icon>
                 {{deleteBtnText}}
             </v-btn>
         </v-col>

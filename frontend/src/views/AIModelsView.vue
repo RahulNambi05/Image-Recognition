@@ -8,7 +8,13 @@
             <div class="d-flex" flat>
                 <!-- 新規作成ボタン -->
                 <div class="align-self-center">
-                    <v-btn color="primary" @click="onCreateAiModelButton()" :disabled="addModelBtnDisabled">
+                    <v-btn
+                        color="primary"
+                        @click="onCreateAiModelButton()"
+                        :disabled="addModelBtnDisabled">
+                        <v-icon>
+                            mdi-new-box
+                        </v-icon>
                         {{ $t('common.create') }}
                     </v-btn>
                 </div>

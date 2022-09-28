@@ -97,6 +97,9 @@
                             class="mb-2"
                             @click="onClickCreateClassPair"
                             >
+                            <v-icon>
+                                mdi-new-box
+                            </v-icon>
                             {{ $t('common.create') }}
                         </v-btn>
 

@@ -4,25 +4,45 @@
         <div class="d-flex mb-6" flat>
             <!-- 全ON -->
             <div class="align-self-center">
-                <v-btn color="primary" @click="onSelectAllButton()">
+                <v-btn color="secondary" @click="onSelectAllButton()">
+                    <v-icon>
+                        mdi-checkbox-marked-outline
+                    </v-icon>
                     {{ $t('common.all_on') }}
                 </v-btn>
             </div>
             <!-- 全OFF -->
             <div class="align-self-center ml-2">
-                <v-btn color="primary" @click="onDeSelectAllButton()">
+                <v-btn
+                    color="secondary"
+                    @click="onDeSelectAllButton()">
+                    <v-icon>
+                        mdi-checkbox-blank-outline
+                    </v-icon>
                     {{ $t('common.all_off') }}
                 </v-btn>
             </div>
             <!-- アップロード -->
             <div class="align-self-center ml-6">
-                <v-btn color="primary" @click="onUploadAnnotation()" :disabled="uploadBtnDisabled">
+                <v-btn
+                    color="primary"
+                    @click="onUploadAnnotation()"
+                    :disabled="uploadBtnDisabled">
+                    <v-icon>
+                        mdi-cloud-upload
+                    </v-icon>
                     {{ $t('common.upload') }}
                 </v-btn>
             </div>
             <!-- 一括削除 -->
             <div class="align-self-center ml-6">
-                <v-btn color="error" @click="onDeleteCheckedAnnotationButton()" :disabled="bulkDeleteBtnDisabled">
+                <v-btn
+                    color="error"
+                    @click="onDeleteCheckedAnnotationButton()"
+                    :disabled="bulkDeleteBtnDisabled">
+                    <v-icon>
+                        mdi-delete
+                    </v-icon>
                     {{ $t('common.bulk_delete') }}
                 </v-btn>
             </div>

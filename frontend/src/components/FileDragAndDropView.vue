@@ -16,6 +16,9 @@
                 <v-btn
                     color="primary"
                     @click="onFileSelectButton">
+                        <v-icon>
+                            mdi-file-outline
+                        </v-icon>
                         {{ $t('common.file_select') }}
                     </v-btn>
 
