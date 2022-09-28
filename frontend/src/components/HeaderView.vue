@@ -2,16 +2,25 @@
     <div>
         <v-app-bar app clipped-left>
             
-            <router-link
-                to="/aimodels">
-                <v-img
-                    class="mr-2"
-                    contain
-                    max-height="50"
-                    max-width="150"
-                    :src="require('../assets/logo.svg')">
-                </v-img>
-            </router-link>
+            <v-app-bar-nav-icon
+                v-show="showMenuButton"
+                @click="onNavigationMenuButton">
+            </v-app-bar-nav-icon>
+
+            <v-toolbar-title>
+                <router-link
+                    to="/aimodels">
+                    <v-img
+                        class="mr-2"
+                        contain
+                        max-height="50"
+                        max-width="150"
+                        :src="require('../assets/logo.svg')">
+                    </v-img>
+                </router-link>
+            </v-toolbar-title>
+
+            <v-divider vertical class="mx-4"></v-divider>
 
             <v-btn
                 to="/aimodels"
@@ -24,6 +33,12 @@
                 {{ $t('appbar.menus.aimodels')}}
             </v-btn>
 
+            <v-divider
+                v-show="this.user.is_staff"
+                vertical
+                class="mx-4">
+            </v-divider>
+
             <v-btn
                 to="/users"
                 text
@@ -35,6 +50,12 @@
                 </v-icon>
                 {{ $t('appbar.menus.users')}}
             </v-btn>
+
+            <v-divider
+                v-show="this.user.is_superuser"
+                vertical
+                class="mx-4">
+            </v-divider>
 
             <v-btn
                 to="/settings"
@@ -106,6 +127,12 @@ import UserInformationView from '../components//UserInformationView'
 import SnackView from '../components/SnackView'
 
 export default {
+    props: {
+        showMenuButton: {
+            type: Boolean,
+            default: false
+        },
+    },
     components: {
         UserInformationView,
         SnackView,
@@ -153,6 +180,9 @@ export default {
             this.$refs.snackView.showError(err.request.response)
             console.log(err)
         },
+        onNavigationMenuButton() {
+            this.$emit('onNavigationMenuButton');
+        }
     },
 }
 </script>

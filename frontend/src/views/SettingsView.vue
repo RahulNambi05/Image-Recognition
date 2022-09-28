@@ -1,8 +1,17 @@
 <template>
     <div>
         <!-- Header -->
-        <HeaderView></HeaderView>
-        <v-navigation-drawer app clipped :mini-variant="navigationMin" :expand-on-hover="navigationMin" permanent>
+        <HeaderView
+            showMenuButton = "true"
+            @onNavigationMenuButton="onNavigationMenuButton">
+        </HeaderView>
+        
+        <v-navigation-drawer
+            v-model="drawer"
+            app
+            clipped
+            mini-variant
+            expand-on-hover>
             <v-list>
                 <v-subheader>
                     <v-icon>mdi-cog</v-icon>
@@ -54,25 +63,24 @@ export default {
     },
     name: 'Settings',
     computed: {
-        navigationMin () {
-            switch (this.$vuetify.breakpoint.name) {
-                case 'xs': return true
-                case 'sm': return true
-                case 'md': return true
-                case 'lg': return false
-                case 'xl': return false
-            }
-            return false
-        },
     },
     data()  {
         return {
+            drawer: true,
             menus: [
                 { text: this.$t('setting.contract'), icon: 'mdi-file-sign' },
                 { text: this.$t('setting.log'), icon: 'mdi-clipboard-text-clock-outline' },
             ],
             selectedItem: 0,
         }
+    },
+    methods: {
+        /**
+         * メニューボタン押下
+         */
+         onNavigationMenuButton() {
+            this.drawer = true
+        },
     },
 }
 </script>

@@ -96,9 +96,17 @@
 
         <!-- フッター -->
         <v-footer fixed>
-            <v-row align="center">
-                <v-col cols="2"></v-col>
-                <v-col class="text-center" cols="3">
+            <v-row
+                align="center"
+                no-gutters
+                align-self="center"
+                >
+                <!-- しきい値スライダー -->
+                <v-col
+                    class="text-center"
+                    offset-sm="2"
+                    cols="12"
+                    sm="3">
                     <v-slider
                         hide-details
                         v-model="thresh_score_min"
@@ -114,7 +122,11 @@
                         thumb-color="red">
                     </v-slider>
                 </v-col>
-                <v-col cols="1">
+
+                <!-- ドラッグモード -->
+                <v-col
+                    cols="12"
+                    sm="1">
                     <v-btn-toggle
                         rounded
                         mandatory
@@ -128,7 +140,11 @@
                         </v-btn>
                     </v-btn-toggle>
                 </v-col>
-                <v-col cols="2">
+
+                <!-- OCR スイッチ -->
+                <v-col
+                    cols="12"
+                    sm="1">
                     <v-switch
                         v-if="aimodel.ocr_run"
                         inset
@@ -136,7 +152,11 @@
                         v-model="is_show_ocr_label"
                     ></v-switch>
                 </v-col>
-                <v-col cols="4">
+
+                <!-- ボタン -->
+                <v-col
+                    cols="12"
+                    sm="1">
                     <v-btn
                         :loading="is_predicting"
                         color="primary"
@@ -146,8 +166,11 @@
                         </v-icon>
                         {{ $t('common.execute_prediction') }}
                     </v-btn>
+                </v-col>
+                <v-col
+                    cols="12"
+                    sm="1">
                     <v-btn
-                        class="ml-4"
                         color="primary"
                         :loading="is_exporting"
                         @click="execute_export">
@@ -156,7 +179,11 @@
                         </v-icon>
                         {{ $t('common.export') }}
                     </v-btn>
-
+                </v-col>
+                <v-col
+                    cols="12"
+                    offset-sm="1"
+                    sm="2">
                     <v-menu
                         top
                         offset-y
@@ -164,7 +191,6 @@
                         <template v-slot:activator="{ on, attrs }">
                         <v-btn
                             icon
-                            class="ml-4"
                             :loading="is_image_saving"
                             v-bind="attrs"
                             v-on="on"
@@ -394,15 +420,21 @@ export default {
         }
     },
     methods: {
+        canvas_width() {
+            var main_container = document.getElementById("right_main_container")
+            return main_container.getBoundingClientRect().width*0.97
+        },
+        canvas_height() {
+            var main_container = document.getElementById("right_main_container")
+            return main_container.getBoundingClientRect().height*0.85
+        },
         // キャンバス初期化
         init() {
             // ステージ生成
-            var width = window.innerWidth;
-            var height = window.innerHeight;
             this.stage = new Konva.Stage({
                 container: 'container',   // id of container <div>
-                width: width * 0.75,
-                height: height,
+                width: this.canvas_width(),
+                height: this.canvas_height(),
                 draggable: true,
             })
 
@@ -466,10 +498,10 @@ export default {
         },
         handleResize() {
             // 画面リサイズでStageのサイズを調整する
-            if (this.stage) {
+            if (this.stage) {   
                 this.stage.setAttrs({
-                    width: window.innerWidth * 0.75,
-                    height: window.innerHeight
+                    width: this.canvas_width(),
+                    height: this.canvas_height()
                 })
             }
         },

@@ -1,11 +1,20 @@
 <template>
     <div>
         <!-- ヘッダー header -->
-        <HeaderView></HeaderView>
-        <v-navigation-drawer app clipped  :mini-variant="navigationMin" :expand-on-hover="navigationMin" permanent>
+        <HeaderView
+            showMenuButton = "true"
+            @onNavigationMenuButton="onNavigationMenuButton">
+        </HeaderView>
+        
+        <v-navigation-drawer
+            v-model="drawer"
+            app
+            clipped
+            mini-variant
+            expand-on-hover>
             <v-list>
                 <v-subheader class="pl-4" align="center" >
-                    <div style="font-weight: bold;">
+                    <div style="font-weight: bold; overflow: hidden;">
                         {{ aimodel.name }}
                     </div>
                     <v-spacer></v-spacer>
@@ -44,7 +53,13 @@
         <v-main>
             <v-container class="px-4" fluid>
 
-                <v-sheet elevation="2" min-height="85vh" rounded="lg">
+                <v-sheet
+                    elevation="2"
+                    min-height="85vh"
+                    rounded="lg"
+                    id="right_main_container"
+                    >
+                    
                     <v-container class="d-flex justify-center" fluid>
 
                         <!-- ファイルドラッグ&ドロップ  -->
@@ -123,20 +138,10 @@ export default {
             aimodels: state => state.aimodel.aimodels.results,
             aimodel: state => state.aimodel.selected_aimodel,
         }),
-        navigationMin () {
-            switch (this.$vuetify.breakpoint.name) {
-                case 'xs': return true
-                case 'sm': return true
-                case 'md': return true
-                case 'lg': return false
-                case 'xl': return false
-            }
-            return false
-        },
     },
     data() {
         return {
-            drawer: null,
+            drawer: true,
             active_status: 0,
             status: {
                 FILE_DRAG_AND_DROP: 0,
@@ -177,7 +182,13 @@ export default {
         }
     },
     methods: {
-
+        
+        /**
+         * メニューボタン押下
+         */
+        onNavigationMenuButton() {
+            this.drawer = true
+        },
         // AIモデル設定ボタン押下
         // click ai model settting button
         onClickAiModelSettingButton() {
