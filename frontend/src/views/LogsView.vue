@@ -27,7 +27,7 @@
                     :headers="headers"
                     :items="logs"
                     :single-select="singleSelect"
-                    item-key="date"
+                    item-key="id"
                     show-select
                     class="elevation-1"
                     :hide-default-footer="true"
