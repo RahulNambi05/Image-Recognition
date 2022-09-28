@@ -20,16 +20,18 @@ const mutations = {
     },
     // アノテーション情報をstateから削除する
     // remove ai model from state
-    deleteAnnotation: function(state, annotation_id) {
+    deleteAnnotation: function(state, annotation_ids) {
         var copied = Array.from(state.annotations.results)
-        const index = copied.findIndex(annotation => annotation.id == annotation_id)
-        if (typeof index !== 'undefined') {
-            // 要素削除
-            // delete object
-            copied.splice(index, 1)
-            state.annotations.results = copied
-            state.annotations.count -= 1
-        }
+        annotation_ids.forEach(function(id) {
+            let index = copied.findIndex(annotation => annotation.id == id)
+            if (index >= 0) {
+                // 要素削除
+                // delete object
+                copied.splice(index, 1)
+            }
+          });
+        state.annotations.results = copied
+        state.annotations.count -= annotation_ids.length
     },
     // アノテーションをstateに追加する
     addAnnotation: function(state, created_annotation) {
@@ -180,7 +182,26 @@ const actions = {
 
             axios.delete(url)
                 .then(res => {
-                    commit('deleteAnnotation', annotation_id)
+                    commit('deleteAnnotation', [annotation_id])
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+
+    // アノテーションの削除
+    deleteAnnotations: ({commit}, data) => {
+        return new Promise((resolve, reject) => {
+            let annotation_ids  = data
+            annotation_ids.reverse()
+            const url = `/api/logs/${annotation_ids}`
+
+            axios.delete(url)
+                .then(res => {
+                    commit('deleteAnnotation', annotation_ids)
                     resolve(res)
                 })
                 .catch(err => {

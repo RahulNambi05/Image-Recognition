@@ -29,7 +29,7 @@ class AiModelSerializer(serializers.ModelSerializer):
             if value['thumbnail'] != '':
                 ret['classes'][index]['thumbnail'] = settings.SITE_URL + str(ret['classes'][index]['thumbnail'])
 
-        ret['model_files'] = AiModelFileSerializer(instance=instance.model_files.filter(deleted_at__isnull=True), many=True).data
+        ret['model_files'] = AiModelFileSerializer(instance=instance.model_files.filter(deleted_at__isnull=True).order_by('-created_at'), many=True).data
 
         for index ,value in enumerate(ret['model_files']):
             if value['weight_file'] != '':

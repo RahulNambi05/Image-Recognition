@@ -166,8 +166,9 @@ export default {
         },
     },
     roboflow: {
-        workspace_name:"Roboflow ワークスペース名",
-        project_name: "Roboflow プロジェクト名",
+        service_name: "Roboflow",
+        workspace_name:"ワークスペース名",
+        project_name: "プロジェクト名",
         api_key : "Roboflow APIキー",
     },
     appbar: {

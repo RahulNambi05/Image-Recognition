@@ -293,7 +293,7 @@ export default {
         },
         // アノテーション削除 確認ダイアログを表示
         onDeleteAnnotationButton(annotation) {
-            self.delete_annotation = annotation
+            this.delete_annotation = annotation
             this.showDeleteAnnotationDialog = true
             console.log(annotation)
         },
@@ -302,9 +302,9 @@ export default {
         async deleteAnnotationDialog() {
 
             try {
-                const res = await this.$store.dispatch('deleteAnnotation', self.delete_annotation.id)
-
+                const res = await this.$store.dispatch('deleteAnnotation', this.delete_annotation.id)
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                this.fetchAnnotations()
                 this.showDeleteAnnotationDialog = false
                 console.log(res);
             } catch (err) {
@@ -328,20 +328,20 @@ export default {
         },
         // アノテーション一括削除ダイアログ 了解ボタン押下
         // click ok button
-        deleteCheckedAnnotationDialog() {
-            /*
-            this.$store.dispatch('deleteAnnotation', self.delete_annotation.id)
-                .then(res => {
-                    this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
-                    this.showDeleteCheckedAnnotationDialog = false
-                    console.log(res);
-                })
-                .catch(err => {
-                    this.$refs.snackView.showError(err.request.response)
-                    this.showDeleteCheckedAnnotationDialog = false
-                    console.log(err);
-                })
-            */
+        async deleteCheckedAnnotationDialog() {
+            try {
+                const res = await this.$store.dispatch('deleteAnnotation', this.checked_annotations)
+                console.log(this.checked_annotations)
+                this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                this.showDeleteCheckedAnnotationDialog = false
+                this.checked_annotations = []
+                this.fetchAnnotations()
+                console.log(res);
+            } catch(err) {
+                this.$refs.snackView.showError(err.request.response)
+                this.showDeleteCheckedAnnotationDialog = false
+                console.log(err);
+            }
         },
         // アノテーション一括削除ダイアログ 閉じるボタン押下
         // click cancel button

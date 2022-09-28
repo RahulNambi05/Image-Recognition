@@ -245,6 +245,7 @@ export default {
             try {
                 const res = await this.$store.dispatch('deletePrediction', this.delete_prediction.id)
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
+                this.fetchPredictions()
                 this.showDeletePredictionDialog = false
                 console.log(res);
             } catch (err) {
