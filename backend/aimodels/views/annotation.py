@@ -5,6 +5,9 @@ from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
 from .log import LogViewSet
 from django.utils.translation import gettext_lazy as _
+from rest_framework.response import Response
+from rest_framework import status as http_status
+from django.db import transaction
 
 # Annotation list
 # アノテーション一覧
@@ -70,6 +73,30 @@ class AnnotationViewSet(viewsets.ModelViewSet):
         serializer.save(updated_by=self.request.user, updated_at=timezone.now())
         detail = self.createLogDetailString({"ai_model_name":serializer.instance.ai_model.name, "file_name":serializer.instance.file_name})
         LogViewSet.add_log(self.request, type=2, function=self.log_function_name, detail=detail)
+
+    def destroy(self, request, *args, **kwargs):
+        annotation_ids = kwargs['pk']
+        if (annotation_ids):
+            ids = annotation_ids.split(',')
+
+        try:
+            # get selected objects
+            instance = Annotation.objects.filter(id__in=ids)
+            delete_query = []
+            log_detail = []
+            for record in instance:
+                record.deleted_by = self.request.user
+                record.deleted_at = timezone.now()
+                # query for bulk request
+                delete_query.append(record)
+                log_detail.append(self.createLogDetailString({"ai_model_name":record.ai_model.name, "file_name":record.file_name}))
+            with transaction.atomic():
+                Annotation.objects.bulk_update(delete_query, fields=['deleted_by', 'deleted_at'])
+                LogViewSet.add_log_bulk(request, type=3, function=self.log_function_name,details=log_detail)
+        except:
+            return Response(data=_('failed to delete annotation data'), status=http_status.HTTP_500_INTERNAL_SERVER_ERROR)
+        else:
+            return Response(status=http_status.HTTP_200_OK)
 
     def perform_destroy(self, instance):
         # 契約が異なる場合は、405エラー

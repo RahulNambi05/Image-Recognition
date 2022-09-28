@@ -62,3 +62,16 @@ class LogViewSet(viewsets.ModelViewSet):
         name = request.user.last_name + ' ' + request.user.first_name
         log = Log(date=timezone.now(), user_name=name, company_name=company_name, type=type, function=function, detail=detail)
         log.save()
+
+    def add_log_bulk(request, type, function, details):
+        company_name = ""
+        if(request.user.contract):
+            company_name = request.user.contract.company_name
+        else:
+            company_name = _('systems nakashima')
+        name = request.user.last_name + ' ' + request.user.first_name
+        add_query = []
+        for detail in details:
+            log = Log(date=timezone.now(), user_name=name, company_name=company_name, type=type, function=function, detail=detail)
+            add_query.append(log)
+        Log.objects.bulk_create(add_query)
