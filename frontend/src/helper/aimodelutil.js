@@ -248,7 +248,7 @@ export class AIModelUtil {
             // 処理中の領域を描画する
             if (this.predictingRect == null && this.aimodel.image_tiling) {
                 this.predictingRect = new Konva.Rect({
-                    fill: 'rgba(0,0,255,0.5)',
+                    fill: 'rgba(255,165,0,0.6)',
                     width: this.image_width,
                     height: this.image_height,
                     visible: false,
@@ -390,7 +390,6 @@ export class AIModelUtil {
      * @param {Int} offset_y 分割画像位置によるオフセットY座標
      */
     drawResult(res, index, offset_x, offset_y) {
-        console.log(res, offset_x, offset_y)
 
         // Font options.
         //const font = "16px sans-serif"

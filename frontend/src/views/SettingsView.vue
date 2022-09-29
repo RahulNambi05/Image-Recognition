@@ -2,7 +2,7 @@
     <div>
         <!-- Header -->
         <HeaderView
-            showMenuButton = "true"
+            :showMenuButton = "true"
             @onNavigationMenuButton="onNavigationMenuButton">
         </HeaderView>
         
