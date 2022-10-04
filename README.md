@@ -151,3 +151,10 @@ http://127.0.0.1:8000/admin/
 `python3 manage.py migrate`  
 `python3 manage.py createsuperuser`  
 
+# For production
+
+1. create .env file in `ai_prediction/backend/.env`  
+rename .env.example to .env and change config parameters
+
+1. export DJANGO_SETTINGS_MODULE  
+write `export DJANGO_SETTINGS_MODULE = backend.settings.production` in ~/.bash_profile
