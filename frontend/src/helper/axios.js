@@ -3,7 +3,7 @@ import store from '../store/index'
 import router from '../router'
 
 export default function axiosSetup() {
-    axios.defaults.baseURL = 'http://127.0.0.1:8000';
+    axios.defaults.baseURL = process.env.VUE_APP_ROOT_API;
     axios.interceptors.request.use(
         function(config) {
             const token = store.getters.accessToken;

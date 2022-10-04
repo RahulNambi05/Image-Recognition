@@ -16,6 +16,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from rest_framework import routers
+from django.views.generic import TemplateView
 from users.views import UserViewSet, GroupViewSet, CustomTokenObtainPairView
 from aimodels.views import *
 from aimodels.views.roboflow import RoboflowAnnotationView
@@ -40,6 +41,7 @@ router.register('favoriteaimodels', FavoriteAiModelViewSet)
 router.register('logs', LogViewSet)
 
 urlpatterns = [
+    path('', TemplateView.as_view(template_name='index.html')),
     path('api/', include(router.urls)),
     path('api/predict', PredictView.as_view()),
     path('admin/', admin.site.urls),
