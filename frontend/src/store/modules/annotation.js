@@ -36,7 +36,7 @@ const mutations = {
     // アノテーションをstateに追加する
     addAnnotation: function(state, created_annotation) {
         var copied = _.cloneDeep(state.annotations.results)
-        copied.push(created_annotation)
+        copied.unshift(created_annotation)
         state.annotations.results = copied
         state.annotations.count += 1
     },

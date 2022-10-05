@@ -32,7 +32,7 @@ const mutations = {
     // 推論履歴をstateに追加する
     addPrediction: function(state, created_prediction) {
         var copied = _.cloneDeep(state.predictions.results)
-        copied.push(created_prediction)
+        copied.unshift(created_prediction)
         state.predictions.results = copied
         state.predictions.count += 1
     },
