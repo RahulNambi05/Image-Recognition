@@ -137,7 +137,8 @@
                         :headers="headers"
                         :items="predictions"
                         :search="search"
-                        @click:row="onSelectActivity">
+                        @click:row="onSelectActivity"
+                        :items-per-page="this.$dataTableItemsPerPage">
                         <!-- サムネイル thumbnail -->
                         <template v-slot:[`item.thumbnail`]="{ item }">
                             <v-avatar class="ma-3" size="80">

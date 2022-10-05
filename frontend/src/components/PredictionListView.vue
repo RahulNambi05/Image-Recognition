@@ -69,7 +69,7 @@
                 v-if="displayType == 1">
                 <v-card
                     class="ma-2 justify-space-between"
-                    v-for="prediction in predictions"
+                    v-for="prediction of getCardViewData"
                     :key="prediction.id"
                     @click="onSelectPrediction(prediction)"
                     >
@@ -150,7 +150,11 @@ export default {
         }),
         page_count: function() {
             return this.$Utils.calcPageCount(this.predictions_count);
-        }
+        },
+        getCardViewData: function() {
+            let dataCount = this.$dataTableItemsPerPage < this.predictions_count ? this.$dataTableItemsPerPage : this.predictions_count
+            return this.predictions.slice(0, dataCount)
+        },
     },
     data() {
         return {
