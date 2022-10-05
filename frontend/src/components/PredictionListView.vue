@@ -31,7 +31,8 @@
                 :items="predictions"
                 :hide-default-footer="true"
                 @click:row="onSelectPrediction"
-                v-if="displayType == 0">
+                v-if="displayType == 0"
+                :items-per-page="this.$dataTableItemsPerPage">
                 <!-- サムネイル thumbnail -->
                 <template v-slot:[`item.thumbnail`]="{ item }">
                     <v-avatar class="ma-3" size="80">
