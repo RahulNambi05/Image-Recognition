@@ -723,7 +723,7 @@ export default {
                         this.selectionRect.visible(false);
                     })
 
-                    this.aimodelUtil.exportCSV(this.selectionRect)
+                    this.aimodelUtil.exportCSV()
 
                     this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
                     this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)

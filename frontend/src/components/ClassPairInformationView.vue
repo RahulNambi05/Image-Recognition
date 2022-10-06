@@ -113,8 +113,8 @@ export default {
                 id: null,
                 set_class: null,
                 remarks: "",
-                thresh_min: 0,
-                thresh_max: 0,
+                thresh_min: 0.0,
+                thresh_max: 1.0,
             }
         }
     },
