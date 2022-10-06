@@ -579,7 +579,7 @@ export default {
 
             this.aimodelUtil.drawPrediction(0, prediction)
             // ドラッグモードを反映
-            this.reflectDraggable(false)
+            this.reflectDraggable()
 
             // トランスフォーマー追加
             this.createTransformer()
