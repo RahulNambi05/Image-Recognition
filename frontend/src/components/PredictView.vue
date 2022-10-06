@@ -366,8 +366,7 @@ export default {
         // ドラッグモード変更
         drag_mode: function () {
             this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
-            this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
-            this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
+            this.reflectDraggable()
         },
         // メニューの表示・非表示切り替え
         showMenu: function() {
@@ -579,6 +578,8 @@ export default {
             this.is_predicting = true
 
             this.aimodelUtil.drawPrediction(0, prediction)
+            // ドラッグモードを反映
+            this.reflectDraggable(false)
 
             // トランスフォーマー追加
             this.createTransformer()
@@ -604,6 +605,8 @@ export default {
             this.is_predicting = true
 
             this.aimodelUtil.drawAnnotation(0, annotation)
+            // ドラッグモードを反映
+            this.reflectDraggable()
 
             // トランスフォーマー追加
             this.createTransformer()
@@ -726,8 +729,7 @@ export default {
                     this.aimodelUtil.exportCSV()
 
                     this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
-                    this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
-                    this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
+                    this.reflectDraggable()
                     this.is_exporting = false
 
                     this.showProgress(false)
@@ -757,8 +759,7 @@ export default {
                     this.createTransformer()
 
                     this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
-                    this.stage.setAttr('draggable', this.drag_mode == this.DRAG_TYPE.NORMAL)
-                    this.aimodelUtil.setBBoxDragable(this.drag_mode == this.DRAG_TYPE.NORMAL)
+                    this.reflectDraggable()
                     this.is_predicting = false
 
                     this.showProgress(false)
@@ -961,9 +962,7 @@ export default {
                 this.is_predicting = true
                 this.stage.container().style.cursor = 'default'
                 this.$refs.snackView.showSuccess(this.$t('file.please_select_predict_area'))
-                this.stage.setAttr('draggable', false)
-                this.aimodelUtil.setBBoxDragable(false)
-
+                this.reflectDraggable(false)
                 // 範囲選択オペレーションへ移行
             }
             // 画像分割 無し
@@ -978,9 +977,7 @@ export default {
 
                 // トランスフォーマー追加
                 this.createTransformer()
-
-                this.stage.setAttr('draggable', true)
-                this.aimodelUtil.setBBoxDragable(true)
+                this.reflectDraggable()
                 this.is_predicting = false
                 this.showProgress(false)
             }
@@ -994,9 +991,7 @@ export default {
             this.$refs.snackView.showSuccess(this.$t('file.please_select_export_area'))
             this.is_exporting = true
             this.stage.container().style.cursor = 'default'
-            this.stage.setAttr('draggable', false)
-            this.aimodelUtil.setBBoxDragable(false)
-
+            this.reflectDraggable(false)
             // 範囲選択オペレーションへ移行
         },
         // 拾い結果を画像に保存する
@@ -1092,6 +1087,15 @@ export default {
          */
         closeAllInferenceResultsDialog() {
             this.showAllInferenceResultsDeleteDialog = false
+        },
+
+        /**
+         * バウンディングボックスにドラッグ可否を反映する
+         */
+        reflectDraggable(mode=null) {
+            let draggable = mode != null ? mode : this.drag_mode == this.DRAG_TYPE.NORMAL
+            this.stage.setAttr('draggable', draggable)
+            this.aimodelUtil.setBBoxDragable(draggable)
         }
     }
 }

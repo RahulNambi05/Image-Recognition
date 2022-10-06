@@ -9,7 +9,7 @@ import { createWorker } from 'tesseract.js';
 export class AIModelUtil {
 
     /**
-     * 
+     *
      * @param {Object} aimodel AIモデル
      * @param {Array} classpairs クラスペア情報
      * @param {Stage} stage Konva Stageオブジェクト
@@ -102,7 +102,7 @@ export class AIModelUtil {
      * @param {HTMLImageElement} image HTML画像要素
      */
     async tilingImage(image) {
-        
+
         this.images = []
 
         // モデルの画像タイル処理が有効
@@ -118,12 +118,12 @@ export class AIModelUtil {
             // 画像をオーバーラップさせて座標を取得
             this.col_pts = this.start_overlap_points(image.width, tile_width, tile_overlap_ratio)
             this.row_pts = this.start_overlap_points(image.height, tile_height, tile_overlap_ratio)
-            
+
             const canvas = document.createElement('canvas')
             canvas.width = tile_width
             canvas.height = tile_height
             const ctx = canvas.getContext('2d')
-            
+
             // 分割処理実行
             for (var i=0; i<this.row_pts.length; i++) {
                 var y = this.row_pts[i]
@@ -138,14 +138,14 @@ export class AIModelUtil {
                         var tiled_image = await new Promise((resolve, reject) => {
                             var img = new Image();
                             img.crossOrigin = 'anonymous'
-        
+
                             img.onload = () => {
                                 resolve(img)
                             }
                             img.onerror = (err) => {
                                 reject(err)
                             }
-        
+
                             img.src = canvas.toDataURL("image/png")
                         })
                         this.images.push(tiled_image)
@@ -197,7 +197,7 @@ export class AIModelUtil {
                                     },
                                 })
         }
-          
+
         let [modelWidth, modelHeight] = this.tf_model.inputs[0].shape.slice(1, 3)
 
         // 画像をタイル状に分割する
@@ -260,7 +260,7 @@ export class AIModelUtil {
             if (this.predictingRect && this.aimodel.image_tiling) {
 
                 var ret = this.isIntersectionSelectionArea(rect)
-                
+
                 // 選択範囲が分割領域に含まれるかチェック
                 if (!ret) {
                     ret = this.isSelectionAreaIncludedIn(rect)
@@ -276,11 +276,11 @@ export class AIModelUtil {
                     this.predictingRect.visible(true)
                     this.predictingRect.setAttrs(pos)
                     await new Promise(resolve => setTimeout(resolve, 100));
-                    
+
                 } else {
                     this.predictingRect.visible(false);
                     await new Promise(resolve => setTimeout(resolve, 100));
-                    
+
                     if (selected_rect) {
                         // 選択された領域よりも右側に推論領域がいった場合、下の行に移動
                         if (rect.x > selected_rect.x + selected_rect.width) {
@@ -329,7 +329,7 @@ export class AIModelUtil {
                 console.log(err)
             }
         }
-        
+
         // 処理中の領域表示削除
         if (this.predictingRect && this.aimodel.image_tiling) {
             this.predictingRect.destroy()
@@ -375,7 +375,7 @@ export class AIModelUtil {
 
         const br = {
             x: lt.x + this.selectionRect.getAttr('width'),
-            y: lt.y + this.selectionRect.getAttr('height') 
+            y: lt.y + this.selectionRect.getAttr('height')
         }
 
         const ret1 = lt.x <= rect.x
@@ -384,7 +384,7 @@ export class AIModelUtil {
         const ret4 = rect.y + rect.height <= br.y
 
         return ret1 && ret2 && ret3 && ret4
-                
+
     }
 
     /**
@@ -402,7 +402,7 @@ export class AIModelUtil {
 
         const br = {
             x: lt.x + this.selectionRect.getAttr('width'),
-            y: lt.y + this.selectionRect.getAttr('height') 
+            y: lt.y + this.selectionRect.getAttr('height')
         }
 
         const ret1 = rect.x <= lt.x
@@ -410,7 +410,7 @@ export class AIModelUtil {
         const ret3 = br.x <= rect.x + rect.width
         const ret4 = br.y <= rect.y + rect.height
 
-        return ret1 && ret2 && ret3 && ret4        
+        return ret1 && ret2 && ret3 && ret4
     }
 
     /**
@@ -478,10 +478,10 @@ export class AIModelUtil {
 
     /**
      * APIで取得した推論を描画する
-     * @param {Object} prediction 
+     * @param {Object} prediction
      */
     drawPrediction(page, prediction=null) {
-        
+
         if (page in this.predictions) {
             this.drawBoundingBoxes(this.predictions[page].data)
         } else if (prediction) {
@@ -489,17 +489,17 @@ export class AIModelUtil {
                 id: prediction.id,
                 data: prediction.prediction
             }
-    
+
             this.drawBoundingBoxes(prediction.prediction)
         }
     }
 
     /**
      * APIで取得したアノテーションを描画する
-     * @param {Object} annotation 
+     * @param {Object} annotation
      */
     drawAnnotation(page, annotation=null) {
-        
+
         if (page in this.annotations) {
             this.drawBoundingBoxes(this.annotations[page].data)
         } else if (annotation) {
@@ -507,7 +507,7 @@ export class AIModelUtil {
                 id: annotation.id,
                 data: annotation.annotation
             }
-    
+
             this.drawBoundingBoxes(annotation.annotation)
         }
     }
@@ -517,7 +517,7 @@ export class AIModelUtil {
      * @param {Array} bboxes REST APIで取得したBBOX情報
      */
     drawBoundingBoxes(bboxes) {
-        
+
         for (var index = 0; index < bboxes.length; index++) {
 
             const label = bboxes[index].label
@@ -527,13 +527,13 @@ export class AIModelUtil {
             const y = bboxes[index].y
             const width = bboxes[index].width
             const height = bboxes[index].height
-            
+
             const color = classInfo != null ? classInfo.color : "#FF0000FF"
             const ocr_run = classInfo != null ? classInfo.ocr_run : false
             const ocr_pre_rotate = classInfo != null ? classInfo.ocr_pre_rotate : 0
 
             const score = bboxes[index].score
-            
+
             const bbox = this.drawBoundingBox(index, x, y, width, height, color, label, score, true, ocr_run, ocr_pre_rotate)
             this.drawLabel(index, x, y, color, label, score)
 
@@ -739,7 +739,7 @@ export class AIModelUtil {
         rect.on('dragmove', () => {
             this.updateLabelPos(rect)
         })
-        
+
         // トランスフォーマーでのサイズ変更時
         // width、heightを更新する
         rect.on('transform', () => {
@@ -780,7 +780,7 @@ export class AIModelUtil {
                     label.show()
                     if (labelOCR && this.is_show_ocr_label) {
                         labelOCR.show()
-                    } 
+                    }
                 }
             } else {
                 bboxes[index].hide()
@@ -820,7 +820,7 @@ export class AIModelUtil {
             var y_index = Math.floor(index/this.col_pts.length)
 
             // 右分割領域とマージ（右端でない場合に処理）
-            targetIndex = parseInt(index) + 1            
+            targetIndex = parseInt(index) + 1
             if (targetIndex.toString() in this.preds_to_merge && x_index < this.col_pts.length-1) {
                 bbox1 = this.preds_to_merge[index.toString()]
                 bbox2 = this.preds_to_merge[targetIndex]
@@ -966,7 +966,7 @@ export class AIModelUtil {
                 })
                 this.predictions[page] = {
                     id: this.predictions[page].id,
-                    data: preds                    
+                    data: preds
                 }
             }
             // 新規
@@ -974,10 +974,10 @@ export class AIModelUtil {
                 res = await store.dispatch('createPrediction', data)
                 this.predictions[page] = {
                     id: res.data.id,
-                    data: preds                    
+                    data: preds
                 }
             }
-            
+
             console.log(res)
         } catch(err) {
             console.log(err)
@@ -1002,7 +1002,7 @@ export class AIModelUtil {
             var y = 0
             var width = 0
             var height = 0
-            
+
             for (var i=0; i<bboxes.length; i++) {
                 x = bboxes[i].x()
                 y = bboxes[i].y()
@@ -1075,7 +1075,7 @@ export class AIModelUtil {
                     data: annos
                 }
             }
-            
+
             console.log(res)
         } catch(err) {
             console.log(err)
@@ -1152,7 +1152,7 @@ export class AIModelUtil {
      * HtmlImageElementをBlobに変換
      * @param {HtmlImageElement} img 対象のHTML画像要素
      * @param {String} mime_type mimeタイプ 例）image/jpg
-     * @returns 
+     * @returns
      */
     imageToBlob(img, mime_type) {
         // キャンバス作成
@@ -1258,7 +1258,7 @@ export class AIModelUtil {
 
         // ステージ上のマウス座標
         var pos = this.stage.getRelativePointerPosition()
-        
+
         this.drawing_x = pos.x
         this.drawing_y = pos.y
 
@@ -1266,8 +1266,8 @@ export class AIModelUtil {
         if (maxIndex < 0) {
             return
         }
-        
-        this.drawing_bbox = this.drawBoundingBox(maxIndex+1, pos.x, pos.y, 0, 0, "#FF0000FF", this.NO_CLASS_LABEL, 1.0, true, false, 0) 
+
+        this.drawing_bbox = this.drawBoundingBox(maxIndex+1, pos.x, pos.y, 0, 0, "#FF0000FF", this.NO_CLASS_LABEL, 1.0, false, false, 0)
 
         this.is_new_bbox_drawing = true
     }
@@ -1297,7 +1297,7 @@ export class AIModelUtil {
         var x = this.drawing_bbox.getAttr('x')
         var y = this.drawing_bbox.getAttr('y')
         var index = this.getBBoxIndex(this.drawing_bbox)
-        
+
         this.drawLabel(index, x, y, "#FFFFFF00", '', 1.0)
 
         this.is_new_bbox_drawing = false
@@ -1310,26 +1310,26 @@ export class AIModelUtil {
      * @param {node} bbox 処理基準のバウンディングボックス
      * @param {String} label クラス名
      * @param {String} color クラス色
-     * @returns 
+     * @returns
      */
     updateBbox(bbox, label, color) {
 
         return new Promise(resolve => {
             bbox.setAttr('label', label)
             bbox.setAttr('stroke', color)
-    
+
             var id = this.getBBoxIndex(bbox)
 
             // 更新するラベル
             var lbl = this.findLabel(bbox)
             if (lbl != null) {
-    
+
                 lbl.removeChildren()
-    
+
                 lbl.setAttrs({
                     label: label,
                 })
-    
+
                 // タグ
                 lbl.add(
                     new Konva.Tag({
@@ -1346,7 +1346,7 @@ export class AIModelUtil {
                         fill: 'white',
                     })
                 )
-    
+
                 this.layer.add(lbl)
             }
 
@@ -1378,7 +1378,7 @@ export class AIModelUtil {
             if (this.is_show_ocr_label) {
                 label.show()
             }
-        }    
+        }
     }
 
     /**
@@ -1508,7 +1508,7 @@ export class AIModelUtil {
         );
 
         var is_paired_id = []
-        
+
         for (var i=0; i<selected_bboxes.length; i++) {
 
             // 既にペアクラスで処理されている
@@ -1534,7 +1534,7 @@ export class AIModelUtil {
                         // 矩形の高さ・幅で大きい方を取得
                         var rectSize = Math.max(selected_bboxes[j].width(), selected_bboxes[j].height())
                         var len = this.closestLength2p(selected_bboxes[i], selected_bboxes[j])
-                      
+
                         var pair_classes = main_classes[label].filter(pair_class => {
                             return pair_class.set_class_name == pair_label && pair_class.thresh_min*rectSize < len && len < pair_class.thresh_max*rectSize
                         })
@@ -1581,7 +1581,7 @@ export class AIModelUtil {
         })
 
         csv.unshift(Vue.i18n.t('common.export_columns'))
-    
+
         csvFile = new Blob([csv.join("\n")], {type:"text/csv"});
 
         downloadLink = document.createElement("a");
@@ -1618,11 +1618,11 @@ export class AIModelUtil {
 
     /**
      * 矩形の頂点、辺中心点の8点を取得
-     * 
+     *
      *  1 2 3
      *  8   4
      *  7 6 5
-     * 
+     *
      * @param {node} bbox バウンディングボックス
      */
     rect8pt(bbox) {
@@ -1631,7 +1631,7 @@ export class AIModelUtil {
 
         const x2 = x1 + bbox.width()/2
         const y2 = y1
-        
+
         const x3 = x1 + bbox.width()
         const y3 = y1
 
@@ -1673,7 +1673,7 @@ export class AIModelUtil {
     /**
      * クラス一覧のインデックスからクラス情報を参照する
      * @param {Int} index クラス一覧のインデックス
-     * @returns 
+     * @returns
      */
     getClassInfoByIndex(index) {
         if (this.aimodel.classes.length-1 < index) {
@@ -1734,12 +1734,12 @@ export class AIModelUtil {
             var width = bboxes[i].getAttr('width')
             var height = bboxes[i].getAttr('height')
             var ocr_pre_rotate = parseInt(bboxes[i].getAttr('ocr_pre_rotate'))
-    
+
             const canvas = document.createElement('canvas')
             canvas.width = width
             canvas.height = height
             const ctx = canvas.getContext('2d')
-            
+
             ctx.clearRect(0, 0, width, height)
 
             // OCR前に回転する
@@ -1752,12 +1752,12 @@ export class AIModelUtil {
             } else {
                 ctx.drawImage(this.image, x, y, width, height, 0, 0, width, height)
             }
-    
+
             try {
                 await new Promise((resolve, reject) => {
                     var img = new Image();
                     img.crossOrigin = 'anonymous'
-    
+
                     img.onload = async () => {
                         var { data: { text } } = await worker.recognize(img)
 
@@ -1771,14 +1771,14 @@ export class AIModelUtil {
                     img.onerror = (err) => {
                         reject(err)
                     }
-    
+
                     img.src = canvas.toDataURL("image/png")
                 })
             }
             catch(err) {
                 console.log(err)
                 await worker.terminate();
-            }    
+            }
         }
 
         await worker.terminate();
