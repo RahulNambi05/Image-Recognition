@@ -263,7 +263,7 @@ export class AIModelUtil {
                 
                 // 選択範囲が分割領域に含まれるかチェック
                 if (!ret) {
-                    ret = this.isSelectionAreaIncluded(rect)
+                    ret = this.isSelectionAreaIncludedIn(rect)
                 }
 
                 if (ret) {
@@ -339,7 +339,7 @@ export class AIModelUtil {
 
     /**
      * 選択した領域と重なっているかを判定する
-     * @param {node} rect 重なりをチェックする対象矩形
+     * @param {dict} rect 重なりをチェックする対象矩形
      * @returns true:重なっている、false：重なっていない
      */
     isIntersectionSelectionArea(rect) {
@@ -362,11 +362,11 @@ export class AIModelUtil {
     }
 
     /**
-     * 選択した領域が分割矩形に含まれるかどうか
-     * @param {node} rect 矩形包含チェックを行う対象矩形
+     * 矩形が選択した領域に含まれるか
+     * @param {dict} rect 矩形包含チェックを行う対象矩形
      * @returns true:含まれる、false：含まれない
      */
-    isSelectionAreaIncluded(rect) {
+     isIncludedInSelectionArea(rect) {
 
         const lt = {
             x: this.selectionRect.getAttr('x'),
@@ -378,8 +378,39 @@ export class AIModelUtil {
             y: lt.y + this.selectionRect.getAttr('height') 
         }
 
-        return (rect.x <= lt.x && rect.y <= lt.y && br.x <= rect.x + rect.width && br.y <= rect.y + rect.height)
+        const ret1 = lt.x <= rect.x
+        const ret2 = lt.y <= rect.y
+        const ret3 = rect.x + rect.width <= br.x
+        const ret4 = rect.y + rect.height <= br.y
+
+        return ret1 && ret2 && ret3 && ret4
                 
+    }
+
+    /**
+     * 選択した領域が分割矩形に含まれるかどうか
+     * 小さいエリアで選択した場合
+     * @param {dict} rect タイリングした矩形
+     * @returns true:含まれる、false：含まれない
+     */
+    isSelectionAreaIncludedIn(rect) {
+
+        const lt = {
+            x: this.selectionRect.getAttr('x'),
+            y: this.selectionRect.getAttr('y')
+        }
+
+        const br = {
+            x: lt.x + this.selectionRect.getAttr('width'),
+            y: lt.y + this.selectionRect.getAttr('height') 
+        }
+
+        const ret1 = rect.x <= lt.x
+        const ret2 = rect.y <= lt.y
+        const ret3 = br.x <= rect.x + rect.width
+        const ret4 = br.y <= rect.y + rect.height
+
+        return ret1 && ret2 && ret3 && ret4        
     }
 
     /**
@@ -426,7 +457,7 @@ export class AIModelUtil {
 
             // 選択した範囲に含まれない場合は描画しない
             const bbox_rect = {x:x1, y:y1, width:width, height:height}
-            if (!this.isIntersectionSelectionArea(bbox_rect) && !this.isSelectionAreaIncluded(bbox_rect)) {
+            if (!this.isIntersectionSelectionArea(bbox_rect) && !this.isIncludedInSelectionArea(bbox_rect)) {
                 continue
             }
 
@@ -1362,7 +1393,7 @@ export class AIModelUtil {
         if (rectArea) {
             bboxes.forEach((bbox) => {
                 const bbox_rect = {x:bbox.x(), y:bbox.y(), width:bbox.width(), height:bbox.height()}
-                if (this.isIntersectionSelectionArea(bbox_rect) || this.isSelectionAreaIncluded(bbox_rect)) {
+                if (this.isIntersectionSelectionArea(bbox_rect) || this.isIncludedInSelectionArea(bbox_rect)) {
                     this.deleteBbox(bbox)
                 }
             })
@@ -1430,7 +1461,7 @@ export class AIModelUtil {
      * csvエクスポート
      * @param {node} selectionRect 選択領域矩形オブジェクト
      */
-    exportCSV(selectionRect) {
+    exportCSV() {
         var csvFile;
         var downloadLink;
         var items = {}
@@ -1441,6 +1472,7 @@ export class AIModelUtil {
         // メインクラス名をキーにするDictionaryを生成し、ペアクラス
         // を管理する
         this.classpairs.forEach(classPair => {
+            // すでにキーがあれば追加
             if (classPair.main_class_name in main_classes) {
                 main_classes[classPair.main_class_name].push({
                     set_class_name: classPair.set_class_name,
@@ -1448,7 +1480,10 @@ export class AIModelUtil {
                     thresh_min: classPair.thresh_min,
                     thresh_max: classPair.thresh_max
                 })
-            } else {
+            }
+            // 新規の場合配列を設定
+            else {
+                // メインクラスのラベルをキーにペアのクラスを管理
                 main_classes[classPair.main_class_name] = [{
                     set_class_name: classPair.set_class_name,
                     remarks: classPair.remarks,
@@ -1465,17 +1500,20 @@ export class AIModelUtil {
 
         // 選択範囲にあるバウンディングボックスを収集する
         var bboxes = this.stage.find('.bbox')
-        var rect = selectionRect.getClientRect()
-
-        var selected_bboxes = bboxes.filter((bbox) =>
-            Konva.Util.haveIntersection(rect, bbox.getClientRect()) && bbox.isVisible()
+        var selected_bboxes = bboxes.filter((bbox) => {
+                // 選択範囲と交差または、含まれる
+                const bbox_rect = {x:bbox.x(), y:bbox.y(), width:bbox.width(), height:bbox.height()}
+                return (this.isIntersectionSelectionArea(bbox_rect) || this.isIncludedInSelectionArea(bbox_rect)) && bbox.isVisible()
+            }
         );
 
         var is_paired_id = []
+        
         for (var i=0; i<selected_bboxes.length; i++) {
 
             // 既にペアクラスで処理されている
-            if (is_paired_id.find(index => index == i) !== "undefined") {
+            var findResult = is_paired_id.find(index => index == i)
+            if (typeof findResult !== "undefined") {
                 continue
             }
 
@@ -1483,15 +1521,8 @@ export class AIModelUtil {
             var classInfo = this.getClassInfoByLabel(label)
             var remarks_pair = ""
 
-            if (classInfo == null) {
-                continue
-            }
-
             // クラスペアの設定がある
             if (main_classes.length) {
-
-                var x1 = selected_bboxes[i].x + selected_bboxes[i].width / 2
-                var y1 = selected_bboxes[i].y + selected_bboxes[i].height / 2
 
                 if (label in main_classes) {
 
@@ -1500,14 +1531,12 @@ export class AIModelUtil {
 
                     for (var j=i+1; j<selected_bboxes.length-1; j++) {
                         var pair_label = selected_bboxes[j].getAttr('label')
-
-                        var x2 = selected_bboxes[j].x
-                        var y2 = selected_bboxes[j].y
-
-                        var len = this.length2p(x1, y1, x2, y2)
+                        // 矩形の高さ・幅で大きい方を取得
+                        var rectSize = Math.max(selected_bboxes[j].width(), selected_bboxes[j].height())
+                        var len = this.closestLength2p(selected_bboxes[i], selected_bboxes[j])
                       
                         var pair_classes = main_classes[label].filter(pair_class => {
-                            return pair_class.set_class_name == pair_label && pair_class.thresh_min < len && len < pair_class.thresh_max
+                            return pair_class.set_class_name == pair_label && pair_class.thresh_min*rectSize < len && len < pair_class.thresh_max*rectSize
                         })
 
                         if (pair_classes.length == 1 && len < len2p) {
@@ -1531,9 +1560,9 @@ export class AIModelUtil {
             } else {
                 items[label] = {
                     count: 1,
-                    name: classInfo.common_name,
-                    remarks1: classInfo.remarks1,
-                    remarks2: classInfo.remarks2,
+                    name: classInfo != null ? classInfo.common_name : "",
+                    remarks1: classInfo != null ? classInfo.remarks1 : "",
+                    remarks2: classInfo != null ? classInfo.remarks2 : "",
                     remarks_pair: remarks_pair
                 }
             }
@@ -1561,6 +1590,72 @@ export class AIModelUtil {
         downloadLink.style.display = "none";
         document.body.appendChild(downloadLink);
         downloadLink.click();
+    }
+
+    /**
+     * 2つの矩形間の最短距離（辺の中心を含めた8座標）
+     * @param {node} bbox1 バウンディングボックス1
+     * @param {node} bbox2 バウンディングボックス2
+     */
+    closestLength2p(bbox1, bbox2) {
+
+        var minLength = Number.MAX_SAFE_INTEGER
+        const rect8pt1 = this.rect8pt(bbox1)
+        const rect8pt2 = this.rect8pt(bbox2)
+
+        for (var i=0; i<rect8pt1.length; i++){
+            for (var j=0; j<rect8pt2.length; j++) {
+                var len = this.length2p(rect8pt1[i].x, rect8pt1[i].y, rect8pt2[j].x, rect8pt2[j].y)
+                if (len < minLength) {
+                    minLength = len
+                }
+
+            }
+        }
+
+        return minLength
+    }
+
+    /**
+     * 矩形の頂点、辺中心点の8点を取得
+     * 
+     *  1 2 3
+     *  8   4
+     *  7 6 5
+     * 
+     * @param {node} bbox バウンディングボックス
+     */
+    rect8pt(bbox) {
+        const x1 = bbox.x()
+        const y1 = bbox.y()
+
+        const x2 = x1 + bbox.width()/2
+        const y2 = y1
+        
+        const x3 = x1 + bbox.width()
+        const y3 = y1
+
+        const x4 = x3
+        const y4 = y1 + bbox.heigth()/2
+
+        const x5 = x3
+        const y5 = y1 + bbox.heigth()
+
+        const x6 = x2
+        const y6 = y5
+
+        const x7 = x1
+        const y7 = y5
+
+        const x8 = x1
+        const y8 = y4
+
+        const basePt = [
+            {x:x1, y:y1},{x:x2, y:y2},{x:x3, y:y3},{x:x4, y:y4},
+            {x:x5, y:y5},{x:x6, y:y6},{x:x7, y:y7},{x:x8, y:y8}
+        ]
+
+        return basePt
     }
 
     /**

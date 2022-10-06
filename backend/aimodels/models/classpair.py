@@ -54,15 +54,15 @@ class	ClassPair(models.Model):
 	)
 
 	# 閾値（最小値）
-	thresh_min = models.PositiveSmallIntegerField(
+	thresh_min = models.FloatField(
 		verbose_name=_('thresh_min'),
-		default=0,
+		default=0.0,
 	)
 
 	# 閾値（最第値）
-	thresh_max = models.PositiveSmallIntegerField(
+	thresh_max = models.FloatField(
 		verbose_name=_('thresh_max'),
-		default=0,
+		default=1.0,
 	)
 
 	# 更新日時
