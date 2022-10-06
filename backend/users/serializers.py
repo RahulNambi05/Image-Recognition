@@ -5,6 +5,7 @@ from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from aimodels.serializers.contract import ContractSerializer
 from aimodels.models.contract import Contract
+from django.utils.translation import gettext_lazy as _
 
 # User serializer
 # ユーザー用シリアライザー
@@ -26,7 +27,7 @@ class UserSerializer(serializers.ModelSerializer):
         make password hash
         """
         if value != self.initial_data['password_confirm']:
-            raise serializers.ValidationError('確認用パスワードが一致しません')
+            raise serializers.ValidationError(_('confirm password does not match'))
         return make_password(value)
 
     def to_representation(self, instance):

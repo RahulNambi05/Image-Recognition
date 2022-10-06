@@ -200,7 +200,7 @@
                             </v-icon>
                         </v-btn>
                         </template>
-                
+
                         <v-list>
                         <v-list-item
                             v-for="(item, index) in footer_menu_items"
@@ -289,7 +289,7 @@ export default {
             selection_y1: 0,
             selection_x2: 0,
             selection_y2: 0,
-            
+
             is_show_ocr_label: false,
 
             selected_bbox: null,
@@ -356,7 +356,7 @@ export default {
             this.aimodelUtil.thresh_score_min = this.thresh_score_min
             this.aimodelUtil.filterByThreshScore()
             localStorage.setItem("score_thresh_min", this.thresh_score_min)
-            
+
         },
         thresh_score_max: function () {
             this.aimodelUtil.thresh_score_max = this.thresh_score_max
@@ -374,7 +374,7 @@ export default {
             if (this.showMenu == false) {
                 if (this.selected_bbox) {
                     this.resetTransformer(this.selected_bbox)
-                    
+
                     // クラス未選択の場合は削除
                     var label = this.selected_bbox.getAttr('label')
                     if ( label == this.aimodelUtil.NO_CLASS_LABEL) {
@@ -391,12 +391,12 @@ export default {
             } else {
                 // 既存のバウンディングボックスの選択時に選択されたクラスの位置に
                 // スクロールする
-                if (this.selected_bbox) {                    
+                if (this.selected_bbox) {
                     // クラス未選択の場合は削除
                     label = this.selected_bbox.getAttr('label')
 
                     // クラス選択有り
-                    if (label != this.aimodelUtil.NO_CLASS_LABEL) {   
+                    if (label != this.aimodelUtil.NO_CLASS_LABEL) {
                         // メニューを表示させるため待つ
                         setTimeout(() => {
                             var selected = document.querySelector('.v-data-table__selected').offsetTop
@@ -469,7 +469,7 @@ export default {
          * @param {Sring} label クラス名
          */
         getClass(label) {
-            var cls =  this.aimodel.classes.find(cls => cls.name ==  label) 
+            var cls =  this.aimodel.classes.find(cls => cls.name ==  label)
             if (typeof cls !== "undefined") {
                 return cls
             } else {
@@ -488,7 +488,7 @@ export default {
         // aimodel util生成
         initAIModelUtil() {
             this.aimodelUtil = new AIModelUtil(this.aimodel, this.classpairs, this.stage, this.layer)
-            
+
             this.aimodelUtil.thresh_score_min = this.thresh_score_min
             this.aimodelUtil.thresh_score_max = this.thresh_score_max
             this.aimodelUtil.is_show_ocr_label = this.is_show_ocr_label
@@ -498,7 +498,7 @@ export default {
         },
         handleResize() {
             // 画面リサイズでStageのサイズを調整する
-            if (this.stage) {   
+            if (this.stage) {
                 this.stage.setAttrs({
                     width: this.canvas_width(),
                     height: this.canvas_height()
@@ -510,7 +510,7 @@ export default {
          * @param {Int} index メニューインデックス
          */
         selectFooterMenu(index) {
-            
+
             switch (index) {
             case 0:
                 // 推論結果の一括削除
@@ -635,7 +635,7 @@ export default {
                         this.resetTransformer(this.selected_bbox)
                         this.aimodelUtil.deleteBbox(this.selected_bbox)
                         this.selected_bbox = null
-                        
+
                         // メニュー非表示
                         setTimeout(() => {
                             this.showMenu = false
@@ -814,7 +814,7 @@ export default {
                     // 選択されたBboxを保持
                     this.selected_bbox = e.target
                     this.selected_class = [this.getClass(e.target.getAttr('label'))]
-                    
+
                     this.tr.nodes([e.target])
 
                     // メニュー表示
@@ -922,7 +922,7 @@ export default {
         setStageScale() {
             const img_width = parseFloat(this.targetImage.width)
             const img_height = parseFloat(this.targetImage.height)
-            
+
             var scale = 1.0
             this.stage.scale({ x:scale, y:scale })
             this.stage.position({ x:0, y:0 })
@@ -1025,7 +1025,7 @@ export default {
         // アノテーションデータ生成
         async createAnnotations() {
                 this.showProgress(true)
-   
+
                 // サーバーに推論結果を送信
                 await this.aimodelUtil.createAnnotations(this.tabs, this.file_names[this.tabs])
 

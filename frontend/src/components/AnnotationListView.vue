@@ -73,7 +73,7 @@
             <!-- AIモデル -->
             <v-card
                 class="ma-2 justify-space-between"
-                v-for="annotation in annotations"
+                v-for="annotation of getCardViewData"
                 :key="annotation.id"
                 @click="onSelectAnnotationCard(annotation)"
                 v-show="!only_no_uploaded || (only_no_uploaded && !annotation.rf_uploaded)"
@@ -195,7 +195,11 @@ export default {
         }),
         page_count: function() {
             return this.$Utils.calcPageCount(this.annotations_count);
-        }
+        },
+        getCardViewData: function() {
+            let dataCount = this.$dataTableItemsPerPage < this.annotations_count ? this.$dataTableItemsPerPage : this.annotations_count
+            return this.annotations.slice(0, dataCount)
+        },
     },
     data() {
         return {
