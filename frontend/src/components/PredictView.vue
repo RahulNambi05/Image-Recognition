@@ -1100,7 +1100,7 @@ export default {
 
 <style scoped lnag="sass">
 #container {
-    background-color: gray;
+    background-color: #cccccc;
 }
 
 </style>
