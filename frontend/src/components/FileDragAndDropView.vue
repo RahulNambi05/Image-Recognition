@@ -141,7 +141,7 @@
                         </v-btn-toggle>
                     <v-spacer></v-spacer>
                     <v-btn
-                        :loading="is_loading" 
+                        :loading="is_loading"
                         color="primary"
                         @click="onPdfPreviewDialogOKButton()">
                         {{ $t('common.ok') }}
@@ -152,8 +152,8 @@
                     </v-btn>
                 </v-card-actions>
             </v-card>
-            
-        </v-dialog> 
+
+        </v-dialog>
         <!-- フルスクリーン -->
         <v-dialog
             :value="showFullScreen"
@@ -167,13 +167,13 @@
                     {{ $t('common.file_preview') }}
                 </v-card-title>
                 <v-divider></v-divider>
-                
+
                 <v-card-text>
-                    <div class="d-flex justify-center" id="fullscreen-container" />   
+                    <div class="d-flex justify-center" id="fullscreen-container" />
                 </v-card-text>
 
                 <v-divider></v-divider>
-                <v-card-actions>  
+                <v-card-actions>
                     <v-spacer></v-spacer>
                     <v-btn
                         @click="onFullScreenPreviewDialogCloseButton()">
@@ -320,7 +320,7 @@ export default {
         },
         // 画像を描画
         renderImagePage(pageNumber) {
-            
+
             var img = new Image()
 
             img.onload = () => {
@@ -504,7 +504,7 @@ export default {
                 if (pdf_count == 0 && img_count == 1) {
                     this.use_pages.push(1)
                 }
-             
+
              },500)
         },
         // ドラッグ開始
@@ -533,7 +533,7 @@ export default {
         },
         // Pページ画像を生成する
         cratePageImage(pageNumber) {
-            
+
             return new Promise((resolve, reject) => {
 
                 var img = new Image()
@@ -557,7 +557,7 @@ export default {
                     reject(error)
                 }
                 img.src = this.imgDocs[pageNumber-1]
-            })     
+            })
         },
         // PDFのページ画像を生成する
         cratePdfPageImage(pageNumber) {
@@ -596,7 +596,7 @@ export default {
                     })
                 })
             })
-            
+
         },
         // PDFプレビューダイアログ 了解
         async onPdfPreviewDialogOKButton() {
@@ -615,7 +615,7 @@ export default {
             for (let i in this.use_pages) {
                 var data = null
                 var pageNumber = this.use_pages[i] // 1始まり
-                
+
                 try {
                     if (this.isPdfSelected) {
                         data =  await this.cratePdfPageImage(pageNumber)
@@ -637,7 +637,7 @@ export default {
                         file_name = this.files[pageNumber-1].name
                         file_names.push(file_name)
                     }
-                    
+
                     images.push(data)
                 }
             }
@@ -653,9 +653,9 @@ export default {
                 var canvas = document.getElementById('canvas-'+ (index+1))
                 if (canvas) {
                     const context = canvas.getContext('2d')
-                    context.clearRect(0, 0, canvas.width , canvas.height)  
+                    context.clearRect(0, 0, canvas.width , canvas.height)
                 }
-            }         
+            }
             this.files = []
             this.resetValue()
         },
@@ -697,7 +697,7 @@ export default {
 
                 this.isFullScreenRendering = false
             }
-            img.src = this.imgDocs[this.currentPageNumber-1]            
+            img.src = this.imgDocs[this.currentPageNumber-1]
         },
         // フルスクリーンでPDFを描画
         renderFullScreenPdf() {
@@ -738,7 +738,7 @@ export default {
         // フルスクリーンプレビュー閉じる
         onFullScreenPreviewDialogCloseButton() {
             this.clearFullScreenCanvas()
-            this.showFullScreen = false         
+            this.showFullScreen = false
         },
         // フルスクリーン用のステージ初期化
         initFullScreenStage() {
