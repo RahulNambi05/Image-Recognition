@@ -549,7 +549,7 @@ export default {
                 this.showDeleteAimodelDialog = false
                 self.delete_ai_model = null
                 console.log(res);
-
+                this.fetchAiModels()
             } catch (err) {
                     this.$refs.snackView.showError(err.request.response)
                     this.showDeleteAimodelDialog = false
@@ -569,6 +569,7 @@ export default {
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
                 this.showDeleteActivityDialog = false
                 console.log(res);
+                this.fetchPredictions()
             } catch (err) {
                 this.$refs.snackView.showError(err.request.response)
                 this.showDeleteActivityDialog = false
