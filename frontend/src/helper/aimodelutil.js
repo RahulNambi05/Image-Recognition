@@ -449,7 +449,7 @@ export class AIModelUtil {
 
             const width = x2 - x1
             const height = y2 - y1
-            const label = classInfo != null ? classInfo.label : classes_data[i]
+            const label = classInfo != null ? classInfo.name : classes_data[i]
             const color = classInfo != null ? classInfo.color : "#FF0000FF"
             const ocr_run = classInfo != null ? classInfo.ocr_run : false
             const ocr_pre_rotate = classInfo != null ? classInfo.ocr_pre_rotate : 0
@@ -1522,14 +1522,14 @@ export class AIModelUtil {
             var remarks_pair = ""
 
             // クラスペアの設定がある
-            if (main_classes.length) {
+            if (Object.keys(main_classes).length != 0) {
 
                 if (label in main_classes) {
 
                     var len2p = Number.MAX_SAFE_INTEGER
                     var pair_id = -1
 
-                    for (var j=i+1; j<selected_bboxes.length-1; j++) {
+                    for (var j=i+1; j<selected_bboxes.length; j++) {
                         var pair_label = selected_bboxes[j].getAttr('label')
                         // 矩形の高さ・幅で大きい方を取得
                         var rectSize = Math.max(selected_bboxes[j].width(), selected_bboxes[j].height())
@@ -1549,7 +1549,7 @@ export class AIModelUtil {
             }
 
             if (pair_id >= 0) {
-                label = label + "_" + selected_bboxes[pair_id].getAttr('label')
+                label = label + "-" + selected_bboxes[pair_id].getAttr('label')
                 is_paired_id.push(pair_id)
             }
 
@@ -1636,10 +1636,10 @@ export class AIModelUtil {
         const y3 = y1
 
         const x4 = x3
-        const y4 = y1 + bbox.heigth()/2
+        const y4 = y1 + bbox.height()/2
 
         const x5 = x3
-        const y5 = y1 + bbox.heigth()
+        const y5 = y1 + bbox.height()
 
         const x6 = x2
         const y6 = y5
@@ -1680,6 +1680,7 @@ export class AIModelUtil {
             return null
         }
         return {
+            name: this.aimodel.classes[index].name,
             common_name: this.aimodel.classes[index].common_name,
             remarks1: this.aimodel.classes[index].remarks1,
             remarks2: this.aimodel.classes[index].remarks2,
@@ -1699,6 +1700,7 @@ export class AIModelUtil {
 
         if (classObj.length == 1) {
             return {
+                name: classObj[0].name,
                 common_name: classObj[0].common_name,
                 remarks1: classObj[0].remarks1,
                 remarks2: classObj[0].remarks2,
