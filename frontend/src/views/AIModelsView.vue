@@ -136,7 +136,6 @@
                         :hide-default-footer="true"
                         :headers="headers"
                         :items="predictions"
-                        :search="search"
                         @click:row="onSelectActivity"
                         :items-per-page="this.$dataTableItemsPerPage">
                         <!-- サムネイル thumbnail -->
