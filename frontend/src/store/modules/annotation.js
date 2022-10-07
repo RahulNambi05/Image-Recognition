@@ -1,5 +1,6 @@
 import axios from "axios"
 import _ from "lodash"
+import utils from "../../helper/utils"
 
 const state = {
     // アノテーション
@@ -68,19 +69,7 @@ const actions = {
         return new Promise((resolve, reject) => {
 
             var url = `/api/annotations/`
-
-            var query  = ''
-            if ('model_id' in data) {
-                query = `model_id=${data.model_id}`
-            }
-            if ('page' in data) {
-                if (query.length > 0) {
-                    query = query + '&'
-                }
-                query = query + `page=${data.page}`
-            }
-
-            url = `${url}?${query}`
+            url = utils.createApiUrl(url, data)
 
             axios.get(url)
                 .then(res => {

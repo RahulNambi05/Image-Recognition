@@ -61,7 +61,7 @@ const actions = {
         return new Promise((resolve, reject) => {
 
             var url = `/api/predictions/`
-            url += utils.createQueryParam(data)
+            url = utils.createApiUrl(url, data)
 
             axios.get(url)
                 .then(res => {

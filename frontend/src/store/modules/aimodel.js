@@ -249,7 +249,7 @@ const actions = {
     fetchAiModels: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             let url = `/api/aimodels/`
-            url += utils.createQueryParam(data)
+            url = utils.createApiUrl(url, data)
 
             axios.get(url)
                 .then(res => {

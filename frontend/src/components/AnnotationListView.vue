@@ -46,10 +46,11 @@
                     {{ $t('common.bulk_delete') }}
                 </v-btn>
             </div>
-            <!-- お気に入りのみ -->
+            <!-- 未アップロードのみ -->
             <div flat class="ml-auto">
                 <v-switch inset v-model="only_no_uploaded" :label="$t('annotation.only_no_uploaded')"></v-switch>
             </div>
+            <!-- 降順・昇順 -->
             <v-btn-toggle
                 rounded
                 mandatory
@@ -57,10 +58,10 @@
                 v-model="disp_order"
                 >
                 <v-btn>
-                    <v-icon>mdi-sort-ascending</v-icon>
+                    <v-icon>mdi-sort-descending</v-icon>
                 </v-btn>
                 <v-btn>
-                    <v-icon>mdi-sort-descending</v-icon>
+                    <v-icon>mdi-sort-ascending</v-icon>
                 </v-btn>
             </v-btn-toggle>
         </div>
@@ -179,7 +180,6 @@ import _ from 'lodash'
 import SnackView from '../components/SnackView'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 import { dateTimeString } from '../helper/datetime'
-import dayjs from 'dayjs'
 
 export default {
 
@@ -226,17 +226,7 @@ export default {
     watch: {
         // 一覧の昇順・降順変更
         disp_order: function() {
-            var sorted = []
-            if (this.disp_order) {
-                sorted = this.annotations.sort(function(value1, value2) {
-                    return dayjs(value1).isBefore(dayjs(value2)) ? 1 : -1
-                })
-            } else {
-                sorted = this.annotations.sort(function(value1, value2) {
-                    return dayjs(value1).isAfter(dayjs(value2)) ? 1 : -1
-                })
-            }
-            this.$store.dispatch('setAnnotationsResults', sorted)
+           this.fetchAnnotations()
         },
         page: function() {
             this.fetchAnnotations()
@@ -256,6 +246,9 @@ export default {
                 this.page = this.page_count;
             }
         },
+        only_no_uploaded: function() {
+            this.fetchAnnotations()
+        },
     },
     methods: {
         // 日付文字列取得
@@ -266,7 +259,13 @@ export default {
         // 過去の推論情報を取得
         async fetchAnnotations() {
             try {
-                const res = await this.$store.dispatch('fetchAnnotations', {model_id: this.selected_aimodel.id, page: this.page})
+                let ordering = this.disp_order ? "created_at" : "-created_at"
+                const res = await this.$store.dispatch('fetchAnnotations', {
+                    model_id: this.selected_aimodel.id,
+                    page: this.page,
+                    ordering: ordering,
+                    only_no_uploaded: this.only_no_uploaded
+                })
                 console.log(res);
 
                 // チェック状態を更新するためコピー
