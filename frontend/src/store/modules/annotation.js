@@ -60,7 +60,7 @@ const actions = {
         return new Promise((resolve, reject) => {
 
             var url = `/api/annotations/`
-            url =  utils.createapiUrl(url, data)
+            url = utils.createApiUrl(url, data)
 
             axios.get(url)
                 .then(res => {

@@ -33,7 +33,7 @@ export default {
      * @param {object} params
      * @returns {string}
      */
-    createapiUrl : function(baseUrl, params) {
+    createApiUrl : function(baseUrl, params) {
         let apiUrl = baseUrl + this.createQueryParam(params)
         console.log(apiUrl)
         return apiUrl
@@ -61,7 +61,7 @@ export default {
             return query;
         }
         Object.keys(param).forEach(function(key){
-            if (param[key] != '') {
+            if (param[key] !== '') {
                 if (paramCount == 0) {
                     query = `?${key}=${param[key]}`;
                 }
@@ -71,7 +71,6 @@ export default {
                 paramCount += 1;
             }
         })
-        console.log(query)
         return query;
     }
 }

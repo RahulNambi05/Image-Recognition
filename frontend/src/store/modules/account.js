@@ -219,7 +219,7 @@ const actions = {
     fetchUsers: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             let url = `/api/users/`
-            url += utils.createQueryParam(data)
+            url = utils.createApiUrl(url, data)
 
             axios.get(url)
                 .then(res => {
@@ -238,7 +238,7 @@ const actions = {
     fetchUsersFromContract: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             let url = `/api/users/`
-            url += utils.createQueryParam(data)
+            url = utils.createApiUrl(url, data)
 
             axios.get(url)
                 .then(res => {
@@ -340,7 +340,7 @@ const actions = {
     fetchContracts: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             let url = `/api/contracts/`
-            url += utils.createQueryParam(data)
+            url = utils.createApiUrl(url, data)
 
             axios.get(url)
                 .then(res => {

@@ -50,8 +50,8 @@ const actions = {
     fetchLogs: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             let url = `/api/logs/`
-            url += utils.createQueryParam(data)
-            console.log(url);
+            url = utils.createApiUrl(url, data)
+
             axios.get(url)
                 .then(res => {
                     commit('setLogs', res.data)
