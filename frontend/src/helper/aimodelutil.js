@@ -950,10 +950,8 @@ export class AIModelUtil {
         this.predicted_count = preds.length
 
         var data = {
-            file_name: file_name,
             prediction: JSON.stringify(preds),
             ai_model: this.aimodel.id,
-            image: this.imageToBlob(this.image, 'image/png')
         }
 
         try {
@@ -971,6 +969,10 @@ export class AIModelUtil {
             }
             // 新規
             else {
+                // 新規の時は画像を設定
+                data["file_name"] = file_name,
+                data["image"] = this.imageToBlob(this.image, 'image/png')
+
                 res = await store.dispatch('createPrediction', data)
                 this.predictions[page] = {
                     id: res.data.id,
@@ -1048,10 +1050,8 @@ export class AIModelUtil {
         var annos = this.collectBBoxes()
 
         var data = {
-            file_name: file_name,
             annotation: JSON.stringify(annos),
             ai_model: this.aimodel.id,
-            image: this.imageToBlob(this.image, 'image/png')
         }
 
         try {
@@ -1069,6 +1069,10 @@ export class AIModelUtil {
             }
             // 新規
             else {
+                // 新規の時は画像を設定
+                data["file_name"] = file_name,
+                data["image"] = this.imageToBlob(this.image, 'image/png')
+        
                 res = await store.dispatch('createAnnotation', data)
                 this.annotations[page] = {
                     id: res.data.id,

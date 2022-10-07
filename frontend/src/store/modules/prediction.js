@@ -36,6 +36,17 @@ const mutations = {
         state.predictions.results = copied
         state.predictions.count += 1
     },
+
+
+    // 推論情報の更新
+    updatePrediciton: function(state, updated_prediction) {
+        var copied = Array.from(state.predictions.results)
+        const index = copied.findIndex(prediction => prediction.id == updated_prediction.id)
+        if (index >= 0) {
+            copied[index] = updated_prediction
+            state.predictions.results = copied
+        }
+    },
 }
 
 const getters = {
@@ -106,10 +117,13 @@ const actions = {
 
             // formデータ生成
             const formData = new FormData()
-            formData.append('file_name', data.file_name)
             formData.append('prediction', data.prediction)
             formData.append('ai_model', data.ai_model)
-            formData.append('image', data.image, 'prediction.png')
+
+            if ('file_name' in data) {
+                formData.append('file_name', data.file_name)
+                formData.append('image', data.image, 'prediction.png')
+            }
 
             axios.post(url, formData, config)
                 .then(res => {
@@ -125,7 +139,7 @@ const actions = {
 
     // 推論の更新
     // update prediction
-    updatePrediction: (context, data) => {
+    updatePrediction: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/predictions/${data.id}/`
 
@@ -137,13 +151,17 @@ const actions = {
 
             // formデータ生成
             const formData = new FormData()
-            formData.append('file_name', data.data.file_name)
             formData.append('prediction', data.data.prediction)
             formData.append('ai_model', data.data.ai_model)
-            formData.append('image', data.data.image, 'prediction.png')
+
+            if ('file_name' in data.data) {
+                formData.append('file_name', data.data.file_name)
+                formData.append('image', data.data.image, 'prediction.png')
+            }
 
             axios.put(url, formData, config)
                 .then(res => {
+                    commit('updatePrediciton', res.data)
                     resolve(res)
                 })
                 .catch(err => {
