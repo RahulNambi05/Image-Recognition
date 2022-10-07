@@ -498,7 +498,12 @@ export default {
                     // 過去の推論情報を取得
                     res = await this.$store.dispatch('fetchPredictions', { model_id: model_id, page: 1 })
                     // アノテーション情報を取得
-                    res = await this.$store.dispatch('fetchAnnotations', { model_id: model_id, page: 1 })
+                    res = await this.$store.dispatch('fetchAnnotations', {
+                        model_id: model_id,
+                        page: 1,
+                        ordering: '-created_at',
+                        only_no_uploaded: false
+                    })
                     // クラスペア
                     res = await this.$store.dispatch('fetchAiModelClassPair', model_id)
 
@@ -527,7 +532,12 @@ export default {
                     // 過去の推論情報を取得
                     res = await this.$store.dispatch('fetchPredictions', { model_id: aimodel.id, page: 1 })
                     // アノテーション情報を取得
-                    res = await this.$store.dispatch('fetchAnnotations', { model_id: aimodel.id, page: 1 })
+                    res = await this.$store.dispatch('fetchAnnotations', {
+                        model_id: aimodel.id,
+                        page: 1,
+                        ordering: '-created_at',
+                        only_no_uploaded: false
+                    })
                     // クラスペア
                     res = await this.$store.dispatch('fetchAiModelClassPair', aimodel.id)
 

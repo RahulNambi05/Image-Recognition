@@ -27,16 +27,31 @@ export default {
         return baseName.slice(pos + 1).toLowerCase()
     },
 
-    // オブジェクトからクエリパラメータを作成する
-    // create query parameter from object
-    /*
+    /**
+     * create API URL from base URL and query params
+     * @param {string} baseUrl
+     * @param {object} params
+     * @returns {string}
+     */
+    createapiUrl : function(baseUrl, params) {
+        let apiUrl = baseUrl + this.createQueryParam(params)
+        console.log(apiUrl)
+        return apiUrl
+    },
+
+    /**
+     * create query parameter from object
+     * @param {object} param
+     * @returns {string}
+     */
+    createQueryParam : function(param) {
+        /*
         data = {
             page: 1,
             search: "検索文字列",
         }
         query: ?page=1&search=検索文字列
-    */
-    createQueryParam : function(param) {
+        */
         let query  = '';
         let paramCount = 0;
         if(param === void 0) {

@@ -19,7 +19,7 @@ class AnnotationViewSet(viewsets.ModelViewSet):
 
     # 削除されていないもの
     # not deleted records
-    queryset = Annotation.objects.filter(deleted_at__isnull=True).order_by('-created_at')
+    queryset = Annotation.objects.filter(deleted_at__isnull=True)
     serializer_class = AnnotationSerializer
     permission_classes = [permissions.IsAuthenticated]
     log_function_name = _('annotation')
@@ -51,6 +51,17 @@ class AnnotationViewSet(viewsets.ModelViewSet):
             if not model_id:
                 raise NotFound()
             queryset = queryset.filter(ai_model__id=model_id)
+
+        # change descending or ascending
+        order = self.request.query_params.get('ordering')
+        if order:
+            queryset = queryset.order_by(order)
+
+        # select only not uploaded
+        only_no_uploaded = self.request.query_params.get('only_no_uploaded')
+        if order:
+            if only_no_uploaded == 'true':
+                queryset = queryset.filter(rf_uploaded=False)
 
         return queryset
 
