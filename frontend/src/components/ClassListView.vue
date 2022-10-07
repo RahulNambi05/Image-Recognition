@@ -317,10 +317,17 @@ export default {
                     for (let i = 0; i < lines.length; i++) {
                         lines[i] = lines[i].trim()
                         dataArr = lines[i].split(",")
+                        
                         if (i === 0) {
                             header = dataArr
                             continue
                         }
+
+                        // 空白チェック
+                        if (dataArr == "") {
+                            continue
+                        }
+
                         let data = {}
                         for (let j = 0; j < dataArr.length; j++) {
                             data[header[j]] = dataArr[j]
