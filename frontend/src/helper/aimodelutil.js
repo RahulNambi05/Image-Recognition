@@ -32,7 +32,7 @@ export class AIModelUtil {
         this.row_pts = []               // 分割時 Y軸方向座標
 
         this.predictions = {}           // 推論結果
-        this.annotations = {}           // アノテーション情報
+        this.annotations = null           // アノテーション情報
         this.preds_to_merge = {}        // 認識結果をマージ用に分割画像毎に保持
 
         this.thresh_score_min = 0       // 推論表示しきい値（最小）
@@ -53,6 +53,13 @@ export class AIModelUtil {
         this.deleted_bbox_pos = {}      // 削除されたバウンディングボックスの座標
 
         this.NO_CLASS_LABEL = '---'
+    }
+
+    /**
+     * 推論 or アノテーションモードのチェック
+     */
+    isPredictionMode() {
+        return this.predictions != null && this.annotations == null ? true : false
     }
 
     /**
@@ -988,12 +995,18 @@ export class AIModelUtil {
 
     /**
      * アノテーションデータを生成しサーバーに送信する
+     * 1. 手動で追加されたバウンディングボックスにてデータ生成
+     * 2. 削除されたバウンディングボックスの位置でデータ生成
      */
     async createAnnotations(page, file_name) {
         // 画像分割処理有り
         if (this.aimodel.image_tiling) {
             const tile_width = this.aimodel.tile_width
             const tile_height = this.aimodel.tile_height
+
+            //
+            // 1. 手動で追加されたバウンディングボックスにてデータ生成
+            //
 
             // 手動で追加されたバウンディングボックス（score=1.0）
             var bboxes = this.layer.getChildren(function(node){
@@ -1017,6 +1030,10 @@ export class AIModelUtil {
 
                 await this.createCropAnnotation(x, y, tile_width, tile_height, file_name)
             }
+
+            //
+            // 2. 削除されたバウンディングボックスの位置でデータ生成
+            //
 
             // 削除されたバウンディングボックスの位置でアノテーションデータを
             // 生成する

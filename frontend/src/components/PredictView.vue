@@ -158,6 +158,7 @@
                     cols="12"
                     sm="1">
                     <v-btn
+                        v-if="isPredictionMode"
                         :loading="is_predicting"
                         color="primary"
                         @click="execute_prediction">
@@ -171,6 +172,7 @@
                     cols="12"
                     sm="1">
                     <v-btn
+                        v-if="isPredictionMode"
                         color="secondary"
                         :loading="is_exporting"
                         @click="execute_export">
@@ -185,6 +187,7 @@
                     offset-sm="1"
                     sm="2">
                     <v-menu
+                        v-if="isPredictionMode"
                         top
                         offset-y
                     >
@@ -259,6 +262,12 @@ export default {
             aimodel: state => state.aimodel.selected_aimodel,
             classpairs: state => state.aimodel.classpairs.results,
         }),
+        /**
+         * 推論実行モードかチェック
+         */
+        isPredictionMode: function() {
+            return this.aimodelUtil != null ? this.aimodelUtil.isPredictionMode() && this.images.length != 0 : false
+        },
     },
     data() {
         return {
@@ -378,6 +387,9 @@ export default {
                     var label = this.selected_bbox.getAttr('label')
                     if ( label == this.aimodelUtil.NO_CLASS_LABEL) {
                         this.aimodelUtil.deleteBbox(this.selected_bbox)
+                    } else {
+                        // REST APIにてバウンディングボックスを更新
+                        this.updateBBoxRestAPI()
                     }
 
                     this.selected_bbox = null
@@ -545,13 +557,17 @@ export default {
             }
             this.layer.removeChildren()
         },
-        // イメージ設定
-        async setImages(images, file_names) {
+        /**
+         * 画像選択完了時に、画像を設定する
+         * @param {HtmlImageElement} images 選択された画像
+         * @param {String} file_names 選択された画像ファイル名
+         */
+         async setImages(images, file_names) {
             this.images = images
             this.file_names = file_names
 
             this.aimodelUtil.predictions = {}
-            this.aimodelUtil.annotations = {}
+            this.aimodelUtil.annotations = null
 
             // 既存の要素を削除
             this.resetLayer()
@@ -567,7 +583,7 @@ export default {
             this.file_names = [prediction.file_name]
 
             this.aimodelUtil.predictions = {}
-            this.aimodelUtil.annotations = {}
+            this.aimodelUtil.annotations = null
 
             // 既存の要素を削除
             this.resetLayer()
@@ -593,7 +609,7 @@ export default {
             this.images = [annotation.image]
             this.file_names = [annotation.file_name]
 
-            this.aimodelUtil.predictions = {}
+            this.aimodelUtil.predictions = null
             this.aimodelUtil.annotations = {}
 
             // 既存の要素を削除
@@ -1052,11 +1068,25 @@ export default {
             await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color)
 
             // DB更新
-            this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
+            this.updateBBoxRestAPI()
 
             this.selected_bbox = null
             this.showMenu = false
             this.search = ''
+        },
+
+        /**
+         * REST APIを実行しバウンディングボックスの情報を更新する
+         */
+        async updateBBoxRestAPI() {
+            // 推論モード
+            if (this.aimodelUtil.isPredictionMode()) {
+                await this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
+            }
+            // アノテーションデータ表示
+            else {
+                await this.aimodelUtil.createAnnotation(this.tabs, this.file_names[this.tabs])
+            }
         },
 
         // プログレス表示
