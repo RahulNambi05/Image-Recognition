@@ -106,7 +106,7 @@
                     class="text-center"
                     offset-sm="2"
                     cols="12"
-                    sm="3">
+                    sm="2">
                     <v-slider
                         hide-details
                         v-model="thresh_score_min"
@@ -587,6 +587,7 @@ export default {
 
             this.aimodelUtil.predictions = {}
             this.aimodelUtil.annotations = null
+            this.deleted_bbox_pos = {}
 
             // 既存の要素を削除
             this.resetLayer()
@@ -603,6 +604,7 @@ export default {
 
             this.aimodelUtil.predictions = {}
             this.aimodelUtil.annotations = null
+            this.deleted_bbox_pos = {}
 
             // 既存の要素を削除
             this.resetLayer()
@@ -630,6 +632,7 @@ export default {
 
             this.aimodelUtil.predictions = null
             this.aimodelUtil.annotations = {}
+            this.deleted_bbox_pos = {}
 
             // 既存の要素を削除
             this.resetLayer()
