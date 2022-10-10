@@ -48,6 +48,7 @@ export class AIModelUtil {
         this.selectionRect = null       // 選択範囲矩形
 
         this.showProgressFunc = null    // プログレス表示関数（componentに実態）
+        this.is_show_label = true       // ラベルの表示・非表示フラグ
         this.is_show_ocr_label = false  // OCRラベルの表示・非表示フラグ
 
         this.deleted_bbox_pos = {}      // 削除されたバウンディングボックスの座標
@@ -573,7 +574,7 @@ export class AIModelUtil {
             x: x,
             y: y-28,
             opacity: 0.6,
-            visible: this.isScoreBetweenMinMax(score)
+            visible: this.isScoreBetweenMinMax(score) && this.is_show_label
             })
 
         // id
@@ -607,6 +608,26 @@ export class AIModelUtil {
         )
 
         this.layer.add(lbl)
+    }
+
+
+    /**
+     * ラベルの表示・非表示
+     * @param {Boolean} show true:表示、false:非表示
+     */
+     showLabel(show) {
+        this.is_show_label = show
+
+        var labels = this.stage.find('.label')
+        for (var i=0; i<labels.length; i++) {
+            const score = parseFloat(labels[i].getAttr('score'))
+            if (show && this.isScoreBetweenMinMax(score)) {
+                labels[i].show()
+            }
+            else {
+                labels[i].hide()
+            }
+        }
     }
 
     /**
@@ -783,7 +804,8 @@ export class AIModelUtil {
 
             if (this.isScoreBetweenMinMax(score)) {
                 bboxes[index].show()
-                if (typeof label !== "undefined") {
+                // ラベルの表示
+                if (typeof label !== "undefined" && this.is_show_label) {
                     label.show()
                     if (labelOCR && this.is_show_ocr_label) {
                         labelOCR.show()
@@ -791,6 +813,7 @@ export class AIModelUtil {
                 }
             } else {
                 bboxes[index].hide()
+                // ラベルの非表示
                 if (typeof label !== "undefined") {
                     label.hide()
                     if (labelOCR) labelOCR.hide()

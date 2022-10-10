@@ -141,6 +141,16 @@
                     </v-btn-toggle>
                 </v-col>
 
+                <!-- ラベル表示 スイッチ -->
+                <v-col
+                    cols="12"
+                    sm="1">
+                    <v-switch
+                        inset
+                        :label="$t('inference.show_label')"
+                        v-model="is_show_label"
+                    ></v-switch>
+                </v-col>
                 <!-- OCR スイッチ -->
                 <v-col
                     cols="12"
@@ -299,6 +309,7 @@ export default {
             selection_x2: 0,
             selection_y2: 0,
 
+            is_show_label: true,
             is_show_ocr_label: false,
 
             selected_bbox: null,
@@ -355,6 +366,10 @@ export default {
         // OCR結果のON/OFF
         var value = localStorage.getItem('show_ocr_result')
         this.is_show_ocr_label = (value != null && value == 'true') ? true : false
+
+        // ラベル表示のON/OFF
+        value = localStorage.getItem('show_result')
+        this.is_show_label = (value != null && value == 'true') ? true : false
     },
     beforeDestroy: function () {
         window.removeEventListener('resize', this.handleResize)
@@ -428,6 +443,10 @@ export default {
         is_show_ocr_label: function() {
             this.aimodelUtil.showOCRLabel(this.is_show_ocr_label)
             localStorage.setItem("show_ocr_result", this.is_show_ocr_label);
+        },
+        is_show_label: function() {
+            this.aimodelUtil.showLabel(this.is_show_label)
+            localStorage.setItem("show_result", this.is_show_label);
         }
     },
     methods: {

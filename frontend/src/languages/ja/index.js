@@ -62,6 +62,7 @@ export default {
         delete_dialog: {
             message: "現在の推論結果を一括削除してもよろしいですか？"
         },
+        show_label: "ラベル表示",
     },
     file: {
         invalid_format: "未対応なPDFフォーマットです。",
