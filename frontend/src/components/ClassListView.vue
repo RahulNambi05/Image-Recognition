@@ -252,7 +252,7 @@ export default {
             this.isOverlayView = true
             let classes = this.selected_aimodel.classes
             let csvData = []
-            let header = ["name", "common_name", "remarks1", "remarks2", "color"]
+            let header = ["name", "common_name", "remarks1", "remarks2", "color", "ocr_run", "ocr_pre_rotate"]
             let row =""
             // add header
             header.forEach(function(data, index) {
@@ -318,7 +318,7 @@ export default {
                     for (let i = 0; i < lines.length; i++) {
                         lines[i] = lines[i].trim()
                         dataArr = lines[i].split(",")
-                        
+
                         if (i === 0) {
                             header = dataArr
                             continue
