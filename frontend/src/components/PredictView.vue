@@ -451,12 +451,10 @@ export default {
     },
     methods: {
         canvas_width() {
-            var main_container = document.getElementById("right_main_container")
-            return main_container.getBoundingClientRect().width*0.97
+            return document.documentElement.clientWidth*0.92
         },
         canvas_height() {
-            var main_container = document.getElementById("right_main_container")
-            return main_container.getBoundingClientRect().height*0.85
+            return document.documentElement.clientHeight*0.85
         },
         // キャンバス初期化
         init() {
@@ -971,25 +969,27 @@ export default {
             this.stage.scale({ x:scale, y:scale })
             this.stage.position({ x:0, y:0 })
 
-            // 横長画像
-            if (img_width > img_height) {
-                if (img_width > this.stage.width()) {
-                    scale = parseFloat(this.stage.width()) / img_width
-                }
-                this.stage.scale({ x:scale, y:scale })
+            var containerRect = this.$refs.container.getBoundingClientRect()
+            var width = containerRect.width
+            var height = containerRect.height
+
+            var scale_x = 1.0
+            if (img_width > width) {
+                scale_x = parseFloat(width) / img_width    
             }
-            // 縦長画像
-            else {
-                if (img_height > this.stage.height()) {
-                    scale = parseFloat(this.stage.height()) / img_height
-                }
-                this.stage.scale({ x:scale, y:scale })
+            var scale_y = 1.0
+            if (img_height > height) {
+                scale_y = parseFloat(height) / img_height
             }
 
+            scale = Math.min(scale_x, scale_y)
+            this.stage.scale({ x:scale, y:scale })
+
             // センタリング
-            var containerRect = this.$refs.container.getBoundingClientRect()
-            var offset_x = (containerRect.width - Math.min(img_width, this.stage.width())) / 2
-            this.stage.position({ x:offset_x, y:50 })
+            var offset_x = (width - img_width*scale) / 2.0
+            var offset_y = (height - img_height*scale) / 2.0
+
+            this.stage.position({ x:offset_x, y:offset_y })
         },
         // 推論実行
         // execute prediction
@@ -1046,6 +1046,10 @@ export default {
             this.is_image_saving = true
 
             await new Promise((resolve) =>{
+
+                // 画像サイズにでStageのスケールを調整
+                this.setStageScale()
+
                 var dataURL = this.stage.toDataURL({ pixelRatio: 3 });
                 var link = document.createElement('a');
                 link.download = 'hiroi_result.png'
@@ -1062,17 +1066,17 @@ export default {
         },
         // アノテーションデータ生成
         async createAnnotations() {
-                this.showProgress(true)
+            this.showProgress(true)
 
-                // サーバーに推論結果を送信
-                await this.aimodelUtil.createAnnotations(this.tabs, this.file_names[this.tabs])
+            // サーバーに推論結果を送信
+            await this.aimodelUtil.createAnnotations(this.tabs, this.file_names[this.tabs])
 
-                this.showProgress(false)
+            this.showProgress(false)
 
-                this.$refs.snackView.showSuccess(this.$t('aimodel.finish_create_annotation'))
+            this.$refs.snackView.showSuccess(this.$t('aimodel.finish_create_annotation'))
 
-                // コンテナにフォーカス
-                this.stage.container().focus({ preventScroll: true })
+            // コンテナにフォーカス
+            this.stage.container().focus({ preventScroll: true })
         },
         // トランスフォーマー追加
         createTransformer() {
