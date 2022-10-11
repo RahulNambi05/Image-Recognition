@@ -139,7 +139,7 @@ export default {
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
                 this.closeDeleteDialog();
                 this.selectItem = [];
-                this.fetchLogs();
+                await this.fetchLogs();
                 console.log(res);
             } catch (err) {
                 this.$refs.snackView.showError(err.request.response);

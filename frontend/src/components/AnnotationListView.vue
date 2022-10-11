@@ -302,7 +302,7 @@ export default {
             try {
                 const res = await this.$store.dispatch('uploadAnnotation', this.checked_annotations)
                 this.$refs.snackView.showSuccess(this.$t('common.success_upload'))
-                this.fetchAnnotations()
+                await this.fetchAnnotations()
                 this.checked_annotations = []
                 console.log(res)
             } catch (err) {
@@ -327,7 +327,7 @@ export default {
             try {
                 const res = await this.$store.dispatch('deleteAnnotation', this.delete_annotation.id)
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
-                this.fetchAnnotations()
+                await this.fetchAnnotations()
                 this.showDeleteAnnotationDialog = false
                 console.log(res);
             } catch (err) {
@@ -358,7 +358,7 @@ export default {
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
                 this.showDeleteCheckedAnnotationDialog = false
                 this.checked_annotations = []
-                this.fetchAnnotations()
+                await this.fetchAnnotations()
                 console.log(res);
             } catch(err) {
                 this.$refs.snackView.showError(err.request.response)

@@ -219,7 +219,7 @@ export default {
                 const res = await this.$store.dispatch('deleteUser', this.editUserInfo.id);
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'));
                 this.deleteDialog = false;
-                this.fetchUsers();
+                await this.fetchUsers();
                 console.log(res);
             } catch (err) {
                 this.$refs.snackView.showError(err.request.response);
