@@ -411,7 +411,7 @@ export default {
                     this.selected_class = []
                 }
 
-                // メニュー非表示後、コンテナにフォーカス
+                // コンテナにフォーカス
                 this.stage.container().focus({ preventScroll: true })
 
             } else {
@@ -525,6 +525,9 @@ export default {
 
             // プログレス表示非表示ファンクション
             this.aimodelUtil.showProgressFunc = this.showProgress
+
+            // 更新処理
+            this.aimodelUtil.updateBBoxRestAPIFunc = this.updateBBoxRestAPI
         },
         handleResize() {
             // 画面リサイズでStageのサイズを調整する
@@ -552,7 +555,7 @@ export default {
                 // アノテーションデータの生成が必要かチェック
                 // 手動で追加されたバウンディングボックス（score=1.0）
                 var bboxes = this.layer.getChildren(function(node){
-                    return node.hasName('bbox') && parseFloat(node.getAttr('score')) == 1.0
+                    return node.hasName('bbox') && node.getAttr('edited') == true
                 });
                 if (bboxes.length == 0 && !(this.tabs in this.aimodelUtil.deleted_bbox_pos)) {
                     this.$refs.snackView.showError(this.$t('aimodel.no_annotation_data'))
@@ -676,6 +679,8 @@ export default {
                         this.resetTransformer(this.selected_bbox)
                         this.aimodelUtil.deleteBbox(this.selected_bbox)
                         this.selected_bbox = null
+
+                        this.updateBBoxRestAPI()
 
                         // メニュー非表示
                         setTimeout(() => {
@@ -1065,6 +1070,9 @@ export default {
                 this.showProgress(false)
 
                 this.$refs.snackView.showSuccess(this.$t('aimodel.finish_create_annotation'))
+
+                // コンテナにフォーカス
+                this.stage.container().focus({ preventScroll: true })
         },
         // トランスフォーマー追加
         createTransformer() {
@@ -1087,7 +1095,7 @@ export default {
         // クラス選択
         async onSelectClass(selected_class) {
             if (this.selected_bbox == null) return
-            await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color)
+            await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color, 1.0)
 
             // DB更新
             this.updateBBoxRestAPI()
@@ -1129,8 +1137,11 @@ export default {
             }
             this.aimodelUtil.deleteBboxes()
 
-            this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
-            this.aimodelUtil.annotations = {}
+            // DB更新
+            this.updateBBoxRestAPI()
+
+            // コンテナにフォーカス
+            this.stage.container().focus({ preventScroll: true })
         },
 
         /**
