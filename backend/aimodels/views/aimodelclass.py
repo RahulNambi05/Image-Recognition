@@ -97,4 +97,4 @@ class AiModelClassListViewSet(generics.CreateAPIView):
     # Create New data
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user, created_at=timezone.now())
-        LogViewSet.add_log(self.request, type=1, function=self.log_function_name, detail="CSVインポート")
+        LogViewSet.add_log(self.request, type=1, function=self.log_function_name, detail=_("csv import"))
