@@ -778,6 +778,10 @@ export class AIModelUtil {
               scaleY: 1,
             })
             this.updateLabelPos(rect)
+
+            // 手作業で修正されたのでscore=1.0に変更
+            var label = this.findLabel(rect)
+            label.setAttr('score', 1.0)
           })
 
         // add the shape to the layer
@@ -1073,6 +1077,9 @@ export class AIModelUtil {
 
                     await this.createCropAnnotation(x, y, tile_width, tile_height, file_name)
                 }
+
+                // 作成後、初期化
+                this.deleted_bbox_pos = {}
             }
         }
         // 画像分割無し
@@ -1361,6 +1368,8 @@ export class AIModelUtil {
         return new Promise(resolve => {
             bbox.setAttr('label', label)
             bbox.setAttr('stroke', color)
+            // 手作業で修正したのでsore=1.0にする
+            bbox.setAttr('score', 1.0)
 
             var id = this.getBBoxIndex(bbox)
 
@@ -1372,6 +1381,7 @@ export class AIModelUtil {
 
                 lbl.setAttrs({
                     label: label,
+                    score: 1.0, // 手作業で修正したのでscore=1.0にする
                 })
 
                 // タグ
