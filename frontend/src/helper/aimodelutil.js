@@ -48,6 +48,7 @@ export class AIModelUtil {
         this.selectionRect = null       // 選択範囲矩形
 
         this.showProgressFunc = null    // プログレス表示関数（componentに実態）
+        this.updateBBoxRestAPIFunc = null // バウンディングボックスの更新API
         this.is_show_label = true       // ラベルの表示・非表示フラグ
         this.is_show_ocr_label = false  // OCRラベルの表示・非表示フラグ
 
@@ -430,10 +431,8 @@ export class AIModelUtil {
      */
     drawResult(res, index, offset_x, offset_y) {
 
-        // Font options.
-        //const font = "16px sans-serif"
-        //ctx.font = font
-        //ctx.textBaseline = "top"
+        var preds = this.collectBBoxes()
+        this.predicted_count = preds.length
 
         const [boxes, scores, classes, valid_detections] = res
         const boxes_data = boxes.dataSync()
@@ -443,7 +442,7 @@ export class AIModelUtil {
 
         tf.dispose(res)
 
-        var preds = []
+        preds = []
         var i
 
         for (i = 0; i < valid_detections_data; ++i) {
@@ -470,8 +469,9 @@ export class AIModelUtil {
             }
 
             // Draw the bounding box.
-            var bbox = this.drawBoundingBox(this.predicted_count+i, x1, y1, width, height, color, label, score, false/* ドラッグ不可 */, ocr_run, ocr_pre_rotate)
-            this.drawLabel(this.predicted_count+i, x1, y1, color, label, score)
+            this.predicted_count++
+            var bbox = this.drawBoundingBox(this.predicted_count, x1, y1, width, height, color, label, score, false/* ドラッグ不可 */, ocr_run, ocr_pre_rotate)
+            this.drawLabel(this.predicted_count, x1, y1, color, label, score)
 
             // 認識結果を保持
             preds.push(bbox)
@@ -610,7 +610,6 @@ export class AIModelUtil {
         this.layer.add(lbl)
     }
 
-
     /**
      * ラベルの表示・非表示
      * @param {Boolean} show true:表示、false:非表示
@@ -740,7 +739,7 @@ export class AIModelUtil {
             height: height,
             stroke: color,
             strokeWidth: 1,
-            draggable: draggable,
+            draggable: true,
             visible: this.isScoreBetweenMinMax(score)
         })
 
@@ -750,23 +749,20 @@ export class AIModelUtil {
             label: label,
             score: score,
             ocr_run: ocr_run,
-            ocr_pre_rotate: ocr_pre_rotate
+            ocr_pre_rotate: ocr_pre_rotate,
+            edited: false,
         })
-/*
-        rect.on('dragstart', () => {
-            var label = this.findLabel(rect)
-            if (label) {
-                label.hide()
-            }
-            label = this.findOCRLabel(rect)
-            if (label) {
-                label.hide()
-            }
-        })
-*/
+
         rect.on('dragmove', () => {
             this.updateLabelPos(rect)
         })
+
+        rect.on('dragend', () => {
+            rect.setAttr('edited', true)
+            if (this.updateBBoxRestAPIFunc) {
+                this.updateBBoxRestAPIFunc()
+            }
+        });
 
         // トランスフォーマーでのサイズ変更時
         // width、heightを更新する
@@ -778,12 +774,10 @@ export class AIModelUtil {
               scaleY: 1,
             })
             this.updateLabelPos(rect)
-
-            // 手作業で修正されたのでscore=1.0に変更
-            var label = this.findLabel(rect)
-            label.setAttr('score', 1.0)
+            rect.setAttr('edited', true)
           })
 
+        rect.setAttr('draggable', draggable)
         // add the shape to the layer
         this.layer.add(rect)
 
@@ -967,6 +961,7 @@ export class AIModelUtil {
                 label: bbox_nodes[index].getAttr('label'),
                 score: bbox_nodes[index].getAttr('score'),
                 ocr_result: bbox_nodes[index].getAttr('ocr_result'),
+                edited: bbox_nodes[index].getAttr('edited'),
             })
         }
 
@@ -1037,7 +1032,7 @@ export class AIModelUtil {
 
             // 手動で追加されたバウンディングボックス（score=1.0）
             var bboxes = this.layer.getChildren(function(node){
-                return node.hasName('bbox') && parseFloat(node.getAttr('score')) == 1.0
+                return node.hasName('bbox') && node.getAttr('edited') == true
             });
 
             var x = 0
@@ -1050,6 +1045,8 @@ export class AIModelUtil {
                 y = bboxes[i].y()
                 width = bboxes[i].width()
                 height = bboxes[i].height()
+
+                bboxes[i].setAttr('edited', false)
 
                 // 対象位置がクロップする画像中央にくるように計算する
                 x = parseInt(Math.max(0, x+width/2 - tile_width/2))
@@ -1319,6 +1316,7 @@ export class AIModelUtil {
         }
 
         this.drawing_bbox = this.drawBoundingBox(maxIndex+1, pos.x, pos.y, 0, 0, "#FF0000FF", this.NO_CLASS_LABEL, 1.0, false, false, 0)
+        this.drawing_bbox.setAttr('edited', true)
 
         this.is_new_bbox_drawing = true
     }
@@ -1363,7 +1361,7 @@ export class AIModelUtil {
      * @param {String} color クラス色
      * @returns
      */
-    updateBbox(bbox, label, color) {
+    updateBbox(bbox, label, color, score) {
 
         return new Promise(resolve => {
             bbox.setAttr('label', label)
@@ -1375,38 +1373,53 @@ export class AIModelUtil {
 
             // 更新するラベル
             var lbl = this.findLabel(bbox)
-            if (lbl != null) {
-
-                lbl.removeChildren()
-
-                lbl.setAttrs({
-                    label: label,
-                    score: 1.0, // 手作業で修正したのでscore=1.0にする
-                })
-
-                // タグ
-                lbl.add(
-                    new Konva.Tag({
-                        fill: color,
-                    })
-                    )
-                // テキスト
-                lbl.add(
-                    new Konva.Text({
-                        text: "[" + id + "]" + label + ":" + bbox.getAttr('score'),
-                        fontFamily: 'Calibri',
-                        fontSize: 18,
-                        padding: 5,
-                        fill: 'white',
-                    })
-                )
-
-                this.layer.add(lbl)
-            }
+            this.updateLabel(id, lbl, color, score, label)
 
             resolve()
         })
     }
+
+
+    /**
+     * ラベルを更新する
+     * @param {node} lbl ラベルオブジェクト
+     * @param {String} label ラベル注釈
+     * @param {Int} score 確度
+     * @param {String} color 色
+     * @returns 
+     */
+    updateLabel(id, lbl, color, score, label) {
+        if (lbl == null) {
+            return
+        }
+
+        lbl.removeChildren()
+
+        lbl.setAttrs({
+            label: label,
+            score: score,
+        })
+
+        // タグ
+        lbl.add(
+            new Konva.Tag({
+                fill: color,
+            })
+        )
+
+        // テキスト
+        lbl.add(
+            new Konva.Text({
+                text: "[" + id + "]" + label + ":" + score,
+                fontFamily: 'Calibri',
+                fontSize: 18,
+                padding: 5,
+                fill: 'white',
+            })
+        )
+
+        this.layer.add(lbl)
+    }   
 
     /**
      * 関連するバウンディングボックスを基準に、ラベル、OCRラベル
