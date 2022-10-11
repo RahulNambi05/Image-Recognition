@@ -298,6 +298,7 @@ export default {
                 // create data
                 await this.$store.dispatch('createAiModelClassBulk', this.importData)
                 await this.$store.dispatch('reloadSelectedAiModel', this.selected_aimodel.id)
+                await this.$store.dispatch('fetchAiModelClassPair', this.selected_aimodel.id)
                 this.$refs.snackView.showSuccess(this.$t('common.success_import'));
             } catch(err) {
                 this.$refs.snackView.showError(this.$t('common.failed_import'));

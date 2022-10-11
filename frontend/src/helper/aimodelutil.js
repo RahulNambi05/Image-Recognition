@@ -32,7 +32,7 @@ export class AIModelUtil {
         this.row_pts = []               // 分割時 Y軸方向座標
 
         this.predictions = {}           // 推論結果
-        this.annotations = {}           // アノテーション情報
+        this.annotations = null           // アノテーション情報
         this.preds_to_merge = {}        // 認識結果をマージ用に分割画像毎に保持
 
         this.thresh_score_min = 0       // 推論表示しきい値（最小）
@@ -48,11 +48,19 @@ export class AIModelUtil {
         this.selectionRect = null       // 選択範囲矩形
 
         this.showProgressFunc = null    // プログレス表示関数（componentに実態）
+        this.is_show_label = true       // ラベルの表示・非表示フラグ
         this.is_show_ocr_label = false  // OCRラベルの表示・非表示フラグ
 
         this.deleted_bbox_pos = {}      // 削除されたバウンディングボックスの座標
 
         this.NO_CLASS_LABEL = '---'
+    }
+
+    /**
+     * 推論 or アノテーションモードのチェック
+     */
+    isPredictionMode() {
+        return this.predictions != null && this.annotations == null ? true : false
     }
 
     /**
@@ -566,7 +574,7 @@ export class AIModelUtil {
             x: x,
             y: y-28,
             opacity: 0.6,
-            visible: this.isScoreBetweenMinMax(score)
+            visible: this.isScoreBetweenMinMax(score) && this.is_show_label
             })
 
         // id
@@ -600,6 +608,26 @@ export class AIModelUtil {
         )
 
         this.layer.add(lbl)
+    }
+
+
+    /**
+     * ラベルの表示・非表示
+     * @param {Boolean} show true:表示、false:非表示
+     */
+     showLabel(show) {
+        this.is_show_label = show
+
+        var labels = this.stage.find('.label')
+        for (var i=0; i<labels.length; i++) {
+            const score = parseFloat(labels[i].getAttr('score'))
+            if (show && this.isScoreBetweenMinMax(score)) {
+                labels[i].show()
+            }
+            else {
+                labels[i].hide()
+            }
+        }
     }
 
     /**
@@ -776,7 +804,8 @@ export class AIModelUtil {
 
             if (this.isScoreBetweenMinMax(score)) {
                 bboxes[index].show()
-                if (typeof label !== "undefined") {
+                // ラベルの表示
+                if (typeof label !== "undefined" && this.is_show_label) {
                     label.show()
                     if (labelOCR && this.is_show_ocr_label) {
                         labelOCR.show()
@@ -784,6 +813,7 @@ export class AIModelUtil {
                 }
             } else {
                 bboxes[index].hide()
+                // ラベルの非表示
                 if (typeof label !== "undefined") {
                     label.hide()
                     if (labelOCR) labelOCR.hide()
@@ -950,10 +980,8 @@ export class AIModelUtil {
         this.predicted_count = preds.length
 
         var data = {
-            file_name: file_name,
             prediction: JSON.stringify(preds),
             ai_model: this.aimodel.id,
-            image: this.imageToBlob(this.image, 'image/png')
         }
 
         try {
@@ -971,6 +999,10 @@ export class AIModelUtil {
             }
             // 新規
             else {
+                // 新規の時は画像を設定
+                data["file_name"] = file_name,
+                data["image"] = this.imageToBlob(this.image, 'image/png')
+
                 res = await store.dispatch('createPrediction', data)
                 this.predictions[page] = {
                     id: res.data.id,
@@ -986,12 +1018,18 @@ export class AIModelUtil {
 
     /**
      * アノテーションデータを生成しサーバーに送信する
+     * 1. 手動で追加されたバウンディングボックスにてデータ生成
+     * 2. 削除されたバウンディングボックスの位置でデータ生成
      */
     async createAnnotations(page, file_name) {
         // 画像分割処理有り
         if (this.aimodel.image_tiling) {
             const tile_width = this.aimodel.tile_width
             const tile_height = this.aimodel.tile_height
+
+            //
+            // 1. 手動で追加されたバウンディングボックスにてデータ生成
+            //
 
             // 手動で追加されたバウンディングボックス（score=1.0）
             var bboxes = this.layer.getChildren(function(node){
@@ -1015,6 +1053,10 @@ export class AIModelUtil {
 
                 await this.createCropAnnotation(x, y, tile_width, tile_height, file_name)
             }
+
+            //
+            // 2. 削除されたバウンディングボックスの位置でデータ生成
+            //
 
             // 削除されたバウンディングボックスの位置でアノテーションデータを
             // 生成する
@@ -1048,10 +1090,8 @@ export class AIModelUtil {
         var annos = this.collectBBoxes()
 
         var data = {
-            file_name: file_name,
             annotation: JSON.stringify(annos),
             ai_model: this.aimodel.id,
-            image: this.imageToBlob(this.image, 'image/png')
         }
 
         try {
@@ -1069,6 +1109,10 @@ export class AIModelUtil {
             }
             // 新規
             else {
+                // 新規の時は画像を設定
+                data["file_name"] = file_name,
+                data["image"] = this.imageToBlob(this.image, 'image/png')
+        
                 res = await store.dispatch('createAnnotation', data)
                 this.annotations[page] = {
                     id: res.data.id,

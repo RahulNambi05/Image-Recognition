@@ -41,6 +41,15 @@ const mutations = {
         state.annotations.results = copied
         state.annotations.count += 1
     },
+    // アノテーション情報の更新
+    updateAnnotation: function(state, updated_annotation) {
+        var copied = Array.from(state.annotations.results)
+        const index = copied.findIndex(annotation => annotation.id == updated_annotation.id)
+        if (index >= 0) {
+            copied[index] = updated_annotation
+            state.annotations.results = copied
+        }
+    },
 }
 
 const getters = {
@@ -116,10 +125,13 @@ const actions = {
 
             // formデータ生成
             const formData = new FormData()
-            formData.append('file_name', data.file_name)
             formData.append('annotation', data.annotation)
             formData.append('ai_model', data.ai_model)
-            formData.append('image', data.image, 'annotation.png')
+            
+            if ('file_name' in data) {
+                formData.append('file_name', data.file_name)
+                formData.append('image', data.image, 'annotation.png')
+            }
 
             axios.post(url, formData, config)
                 .then(res => {
@@ -135,7 +147,7 @@ const actions = {
 
     // アノテーションの更新
     // update annotation
-    updateAnnotation: (context, data) => {
+    updateAnnotation: ({commit}, data) => {
         return new Promise((resolve, reject) => {
             const url = `/api/annotations/${data.id}/`
 
@@ -147,13 +159,17 @@ const actions = {
 
             // formデータ生成
             const formData = new FormData()
-            formData.append('file_name', data.data.file_name)
             formData.append('annotation', data.data.annotation)
             formData.append('ai_model', data.data.ai_model)
-            formData.append('image', data.data.image, 'annotation.png')
+
+            if ('file_name' in data.data) {
+                formData.append('file_name', data.data.file_name)
+                formData.append('image', data.data.image, 'annotation.png')
+            }
 
             axios.put(url, formData, config)
                 .then(res => {
+                    commit('updateAnnotation', res.data)
                     resolve(res)
                 })
                 .catch(err => {
