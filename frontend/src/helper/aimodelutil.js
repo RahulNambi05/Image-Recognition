@@ -739,6 +739,7 @@ export class AIModelUtil {
             height: height,
             stroke: color,
             strokeWidth: 1,
+            fill: this.colorWithScore(color, score),
             draggable: true,
             visible: this.isScoreBetweenMinMax(score)
         })
@@ -782,6 +783,22 @@ export class AIModelUtil {
         this.layer.add(rect)
 
         return rect
+    }
+
+    /**
+     * 確度を考慮した色を生成
+     * @param {String} color HEXカラー
+     * @param {float} score 確度
+     * @returns 確度を考慮した色（1.0 = 透明）
+     */
+    colorWithScore(color, score) {
+        score = parseFloat(score)
+        var rgb = color.substring(0, color.length-2)
+
+        var hex = Number(parseInt(255.0 * (1.0 - score))).toString(16)
+        if (hex.length ==1 ) hex = "0" + hex
+
+        return rgb + hex
     }
 
     /**
@@ -1367,7 +1384,8 @@ export class AIModelUtil {
             bbox.setAttr('label', label)
             bbox.setAttr('stroke', color)
             // 手作業で修正したのでsore=1.0にする
-            bbox.setAttr('score', 1.0)
+            bbox.setAttr('score', score)
+            bbox.setAttr('fill', this.colorWithScore(color, score))
 
             var id = this.getBBoxIndex(bbox)
 
