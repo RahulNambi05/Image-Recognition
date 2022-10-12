@@ -57,7 +57,6 @@
                     elevation="2"
                     min-height="85vh"
                     rounded="lg"
-                    id="right_main_container"
                     >
                     
                     <v-container class="d-flex justify-center" fluid>
