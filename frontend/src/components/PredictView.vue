@@ -407,6 +407,12 @@ export default {
                         this.updateBBoxRestAPI()
                     }
 
+                    // ラベル非表示モードの場合、クリックされた時にだけ
+                    // ラベルを表示する
+                    if (this.is_show_label == false) {
+                        this.aimodelUtil.showBboxLabel(this.selected_bbox, false)
+                    }
+
                     this.selected_bbox = null
                     this.selected_class = []
                 }
@@ -834,6 +840,12 @@ export default {
 
                 // ステージのクリックで矩形の選択解除
                 if (e.target === this.stage || e.target.hasName('image')) {
+                    
+                    // ラベル非表示モードの場合、クリックされた時にだけ
+                    // ラベルを表示する
+                    if (this.is_show_label == false) {
+                        this.aimodelUtil.showBboxLabel(this.selected_bbox, false)
+                    }
 
                     if (this.tr == null) {
                         return
@@ -866,9 +878,21 @@ export default {
                         this.showMenu = true
                     })
 
+                    // ラベル非表示モードの場合、クリックされた時にだけ
+                    // ラベルを表示する
+                    if (this.is_show_label == false) {
+                        this.aimodelUtil.showBboxLabel(this.selected_bbox, true)
+                    }
+
                 }
                 // 選択があれば選択解除
                 else if (isSelected) {
+                    // ラベル非表示モードの場合、クリックされた時にだけ
+                    // ラベルを表示する
+                    if (this.is_show_label == false) {
+                        this.aimodelUtil.showBboxLabel(this.selected_bbox, false)
+                    }
+
                     this.resetTransformer(e.target)
                     this.selected_bbox = null
                     this.selected_class = []

@@ -630,6 +630,20 @@ export class AIModelUtil {
     }
 
     /**
+     * バウンディングボックスに関連するラベルを表示する
+     * @param {node} bbox バウンディングボックス
+     * @param {Boolean} show true：表示、false：非表示
+     */
+    showBboxLabel(bbox, show) {
+        var label = this.findLabel(bbox)
+        if (show) {
+            label.show()
+        } else {
+            label.hide()
+        }
+    }
+
+    /**
      * OCRラベルの表示・非表示
      * @param {Boolean} show true:表示、false:非表示
      */
@@ -1451,7 +1465,8 @@ export class AIModelUtil {
         if (label) {
             label.x(bbox.x())
             label.y(bbox.y() - 28)
-            label.show()
+            if (label.visible())
+                label.show()
         }
 
         // OCRラベル位置更新
@@ -1461,7 +1476,8 @@ export class AIModelUtil {
             label.y(bbox.y() + bbox.height())
 
             if (this.is_show_ocr_label) {
-                label.show()
+                if (label.visible())
+                    label.show()
             }
         }
     }
@@ -1541,6 +1557,8 @@ export class AIModelUtil {
             bboxes[index].setAttr('draggable', enable)
         }
     }
+
+    
 
     /**
      * csvエクスポート
