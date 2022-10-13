@@ -810,15 +810,15 @@ export default {
                 // BBOX作図
                 else if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
 
+                    this.selected_bbox = this.aimodelUtil.createdNewBbox()
+                    this.createTransformer()
+
                     // メニュー表示
-                    this.menu_x = e.evt.clientX
+                    this.menu_x = e.evt.clientX + this.selected_bbox.width() * this.stage.scaleX()
                     this.menu_y = e.evt.clientY
                     setTimeout(() => {
                         this.showMenu = true
                     })
-
-                    this.selected_bbox = this.aimodelUtil.createdNewBbox()
-                    this.createTransformer()
                 }
 
             })
@@ -860,7 +860,7 @@ export default {
                     this.tr.nodes([e.target])
 
                     // メニュー表示
-                    this.menu_x = e.evt.clientX + parseInt(e.target.getAttr('width'))
+                    this.menu_x = e.evt.clientX + this.selected_bbox.width() * this.stage.scaleX()
                     this.menu_y = e.evt.clientY
                     setTimeout(() => {
                         this.showMenu = true
