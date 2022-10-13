@@ -17,15 +17,6 @@
                 <v-tab-item key="0" transition="false">
                     <v-container class="pa-5">
                         <div class="d-flex">
-                             <!--サブクラス -->
-                             <v-switch
-                                inset
-                                :label="$t('class.sub_class')"
-                                v-model="aimodel_class.sub_class"
-                                ></v-switch>
-                            <v-spacer></v-spacer>
-                        </div>
-                        <div class="d-flex">
                             <!-- 名前 -->
                             <v-text-field
                                 :label="$t('class.name')"
@@ -220,7 +211,6 @@ export default {
             aimodel_class: {
                 id: "",
                 ai_model: "",
-                sub_class: false,
                 name: "",
                 common_name: "",
                 thumbnail : "",
@@ -287,7 +277,6 @@ export default {
             this.aimodel_class = {
                 id: "",
                 ai_model: "",
-                sub_class: false,
                 name: "",
                 common_name: "",
                 thumbnail : null,

@@ -56,17 +56,7 @@
                 :headers="headers"
                 :items="selected_aimodel.classes"
                 @click:row="onSelectClass">
-                <!-- サブクラス sub_class -->
-                <template v-slot:[`item.sub_class`]="{ item }">
-                    <v-chip
-                        v-if="item.sub_class"
-                        outlined
-                        label
-                        color="green"
-                        >
-                        {{ $t('class.sub_class') }}
-                        </v-chip>
-                </template>
+
                 <!-- サムネイル thumbnail -->
                 <template v-slot:[`item.thumbnail`]="{ item }">
                     <v-avatar class="ma-3" size="40">
@@ -146,11 +136,6 @@ export default {
             deleteClassMessage: {title: this.$t('class.delete_dialog.title'), message: this.$t('class.delete_dialog.message'),},
 
             headers: [
-                {
-                    text: this.$t('class.type'),
-                    sortable: false,
-                    value: 'sub_class'
-                },
                 {
                     text: this.$t('common.thumbnail'),
                     sortable: false,
@@ -268,7 +253,7 @@ export default {
             this.isOverlayView = true
             let classes = this.selected_aimodel.classes
             let csvData = []
-            let header = ["sub_class", "name", "common_name", "remarks1", "remarks2", "color", "ocr_run", "ocr_pre_rotate"]
+            let header = ["name", "common_name", "remarks1", "remarks2", "color", "ocr_run", "ocr_pre_rotate"]
             let row =""
             // add header
             header.forEach(function(data, index) {
