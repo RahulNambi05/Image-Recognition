@@ -16,8 +16,16 @@
                 <!-- 基本情報 Base info-->
                 <v-tab-item key="0" transition="false">
                     <v-container class="pa-5">
-                        <v-row>
-                            <v-col>
+                        <div class="d-flex">
+                             <!--サブクラス -->
+                             <v-switch
+                                inset
+                                :label="$t('class.sub_class')"
+                                v-model="aimodel_class.sub_class"
+                                ></v-switch>
+                            <v-spacer></v-spacer>
+                        </div>
+                        <div class="d-flex">
                             <!-- 名前 -->
                             <v-text-field
                                 :label="$t('class.name')"
@@ -29,60 +37,51 @@
                                     <FieldRequireChipView>{{ $t('class.name') }}</FieldRequireChipView>
                                 </template>
                                 </v-text-field>
-                            </v-col>
-                            <v-col>
-                                <!-- タイトル -->
-                                <v-text-field
-                                    :label="$t('class.common_name')"
-                                    :placeholder="$t('class.common_name')"
-                                    outlined
-                                    v-model="aimodel_class.common_name"
-                                    ></v-text-field>
+                            <v-spacer></v-spacer>
+                            <!-- タイトル -->
+                            <v-text-field
+                                :label="$t('class.common_name')"
+                                :placeholder="$t('class.common_name')"
+                                outlined
+                                v-model="aimodel_class.common_name"
+                                ></v-text-field>
+                        </div>
 
-                            </v-col>
-                        </v-row>
+                        <div class="d-flex">
+                            <!-- 備考1 remarks1 -->
+                            <v-text-field
+                                :label="$t('class.remarks1')"
+                                :placeholder="$t('class.remarks1')"
+                                outlined
+                                v-model="aimodel_class.remarks1"
+                                ></v-text-field>
+                                <v-spacer></v-spacer>
+                            <!-- 備考2 remarks2 -->
+                            <v-text-field
+                                :label="$t('class.remarks2')"
+                                :placeholder="$t('class.remarks2')"
+                                outlined
+                                v-model="aimodel_class.remarks2"
+                                ></v-text-field>
+                        </div>
 
-                        <v-row>
-                            <v-col>
-                                <!-- 備考1 remarks1 -->
-                                <v-text-field
-                                    :label="$t('class.remarks1')"
-                                    :placeholder="$t('class.remarks1')"
-                                    outlined
-                                    v-model="aimodel_class.remarks1"
-                                    ></v-text-field>
-                            </v-col>
-                            <v-col>
-                                <!-- 備考2 remarks2 -->
-                                <v-text-field
-                                    :label="$t('class.remarks2')"
-                                    :placeholder="$t('class.remarks2')"
-                                    outlined
-                                    v-model="aimodel_class.remarks2"
-                                    ></v-text-field>
-                            </v-col>
-                        </v-row>
-
-                        <v-row>
-                            <v-col>
-                                <!-- 色 color -->
-                                <v-color-picker
-                                    hide-canvas
-                                    hide-inputs
-                                    hide-sliders
-                                    mode="hexa"
-                                    show-swatches
-                                    swatches-max-height="100"
-                                    v-model="aimodel_class.color"
-                                ></v-color-picker>
-                            </v-col>
-                            <v-col>
-                                <!-- サムネイル thumbnail-->
-                                <v-file-input
-                                    v-model="aimodel_class.thumbnail"
-                                    ></v-file-input>
-                            </v-col>
-                        </v-row>
+                        <div class="d-flex">
+                            <!-- 色 color -->
+                            <v-color-picker
+                                hide-canvas
+                                hide-inputs
+                                hide-sliders
+                                mode="hexa"
+                                show-swatches
+                                swatches-max-height="100"
+                                v-model="aimodel_class.color"
+                            ></v-color-picker>
+                            <v-spacer></v-spacer>
+                            <!-- サムネイル thumbnail-->
+                            <v-file-input
+                                v-model="aimodel_class.thumbnail"
+                                ></v-file-input>
+                        </div>
 
                     </v-container>
                 </v-tab-item>
@@ -135,8 +134,7 @@
                 <!-- OCR OCR info-->
                 <v-tab-item key="2" transition="false">
                     <v-container class="pa-5">
-                        <v-row>
-                            <v-col>
+                        <div class="d-flex">
                             <!-- OCR実行 -->
                                 <v-switch
                                 inset
@@ -151,9 +149,7 @@
                                 outlined
                                 v-model="aimodel_class.ocr_pre_rotate"
                                 ></v-text-field>
-                            </v-col>
-                        </v-row>
-
+                        </div>
                     </v-container>
                 </v-tab-item>
 
@@ -224,6 +220,7 @@ export default {
             aimodel_class: {
                 id: "",
                 ai_model: "",
+                sub_class: false,
                 name: "",
                 common_name: "",
                 thumbnail : "",
@@ -290,6 +287,7 @@ export default {
             this.aimodel_class = {
                 id: "",
                 ai_model: "",
+                sub_class: false,
                 name: "",
                 common_name: "",
                 thumbnail : null,

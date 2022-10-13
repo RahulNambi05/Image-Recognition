@@ -33,6 +33,10 @@ class AiModelClassInlineAdmin(admin.StackedInline):
     model=AiModelClass
     extra = 1
 
+    # 削除されているクラスは非表示
+    def get_queryset(self, request):
+        return AiModelClass.objects.filter(deleted_at__isnull=True)
+
 # AIモデル
 # AiModel
 class AiModelAdmin(admin.ModelAdmin):
@@ -56,7 +60,7 @@ class AiModelClassAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('id', 'preview', 'name', 'common_name', 'ai_model', 'thumbnail', \
+    list_display = ('id', 'preview', 'sub_class', 'name', 'common_name', 'ai_model', 'thumbnail', \
          'updated_by', 'updated_at', 'created_by', 'created_at', 'deleted_by', 'deleted_at')
 
     # search fields

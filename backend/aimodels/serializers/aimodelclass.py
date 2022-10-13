@@ -18,7 +18,7 @@ class AiModelClassSerializer(serializers.ModelSerializer):
         model = AiModelClass
         fields = ['id', 'ai_model', 'name', 'common_name', \
         'thumbnail', \
-        'color', 'remarks1', 'remarks2', 'ocr_run', 'ocr_pre_rotate',\
+        'color', 'remarks1', 'remarks2', 'ocr_run', 'ocr_pre_rotate', 'sub_class', \
         'updated_at', 'created_at', \
         'updated_by', 'created_by']
         list_serializer_class = AiModelClassListSerializer

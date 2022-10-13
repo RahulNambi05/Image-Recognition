@@ -37,6 +37,12 @@ class	AiModelClass(models.Model):
 		related_name="classes",
 		on_delete=models.CASCADE,
 	)
+	
+	# サブクラス
+	sub_class = models.BooleanField(
+		verbose_name=_('sub class'),
+		default=False,
+	)
 
 	# クラス名
 	name = models.CharField(

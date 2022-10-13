@@ -111,7 +111,9 @@ export default {
         language: "OCR言語設定",
     },
     class: {
+        type: "種類",
         settings: "クラス設定",
+        sub_class: "サブクラス",
         pair_settings: "クラスペア設定",
         tab_baseinfo: "基本情報",
         tab_classpair: "クラスペア",
