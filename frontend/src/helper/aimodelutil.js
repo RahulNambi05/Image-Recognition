@@ -635,6 +635,8 @@ export class AIModelUtil {
      * @param {Boolean} show true：表示、false：非表示
      */
     showBboxLabel(bbox, show) {
+        if (bbox == null) return
+        
         var label = this.findLabel(bbox)
         if (show) {
             label.show()
