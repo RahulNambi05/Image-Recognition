@@ -821,8 +821,7 @@ export default {
                     this.createTransformer()
 
                     // メニュー表示
-                    this.menu_x = e.evt.clientX + this.selected_bbox.width() * this.stage.scaleX()
-                    this.menu_y = e.evt.clientY
+                    this.setMenu(e.evt, this.selected_bbox)
                     setTimeout(() => {
                         this.showMenu = true
                     })
@@ -873,8 +872,7 @@ export default {
                     this.tr.nodes([e.target])
 
                     // メニュー表示
-                    this.menu_x = e.evt.clientX + this.selected_bbox.width() * this.stage.scaleX()
-                    this.menu_y = e.evt.clientY
+                    this.setMenu(e.evt, this.selected_bbox)
                     setTimeout(() => {
                         this.showMenu = true
                     })
@@ -900,8 +898,7 @@ export default {
                     this.tr.nodes([e.target])
 
                     // メニュー表示
-                    this.menu_x = e.evt.clientX + this.selected_bbox.width() * this.stage.scaleX()
-                    this.menu_y = e.evt.clientY
+                    this.setMenu(e.evt, this.selected_bbox)
                     // ラベル取得
                     var label = this.selected_bbox.getAttr('label')
                     // ラベル位置にスクロール
@@ -1167,7 +1164,10 @@ export default {
 
             // DB更新
             this.updateBBoxRestAPI()
-
+            if (this.is_show_label == false) {
+                this.aimodelUtil.showBboxLabel(this.selected_bbox, false)
+            }
+            this.resetTransformer(this.selected_bbox)
             this.selected_bbox = null
             this.showMenu = false
             this.search = ''
@@ -1227,7 +1227,47 @@ export default {
             let draggable = mode != null ? mode : this.drag_mode == this.DRAG_TYPE.NORMAL
             this.stage.setAttr('draggable', draggable)
             this.aimodelUtil.setBBoxDragable(draggable)
-        }
+        },
+        /**
+         * メニュー位置の調整
+         * @param {object} evt mouse pointer
+         * @param {object} selected_bbox bbox to place menu
+         */
+        setMenu(evt, selected_bbox) {
+            let setPos = this.calcMenuPosition(evt, selected_bbox)
+            this.menu_x = setPos.x
+            this.menu_y = setPos.y
+        },
+        /**
+         * 選択されているバウンディングボックスから表示するメニューの座標を計算する
+         * @param {object} evt mouse pointer
+         * @param {object} selected_bbox bbox to place menu
+         */
+        calcMenuPosition(evt, selected_bbox) {
+            // マウスポインタ―のcanvas上の座標
+            let mousePos = this.stage.getPointerPosition()
+            // 選択中のバウンディングボックス左上座標
+            let boxPos = {
+                x: selected_bbox.getAttr('x') * this.stage.scaleX() + this.stage.x(),
+                y: selected_bbox.getAttr('y') * this.stage.scaleY() + this.stage.y(),
+            }
+            // ボックスの左上上とクリック位置の差
+            var pointDiff = {
+                x: mousePos.x - boxPos.x,
+                y: mousePos.y - boxPos.y,
+            }
+            var menuPos = {
+                x: evt.clientX + selected_bbox.width() * this.stage.scaleX() - pointDiff.x + 20,
+                y: evt.clientY,
+            }
+            return menuPos
+        },
+        /**
+         * サイドメニュー変更時にクラスメニューを非表示にする
+         */
+        hideClassMenu() {
+            this.showMenu = false
+        },
     }
 }
 
