@@ -13,6 +13,7 @@
 
         <!-- クラス選択メニュー -->
         <v-menu
+            :close-on-click="drag_mode == DRAG_TYPE.DRAWING_BBOX"
             :close-on-content-click="false"
             v-model="showMenu"
             :position-x="menu_x"
@@ -840,7 +841,7 @@ export default {
 
                 // ステージのクリックで矩形の選択解除
                 if (e.target === this.stage || e.target.hasName('image')) {
-                    
+                    this.showMenu = false
                     // ラベル非表示モードの場合、クリックされた時にだけ
                     // ラベルを表示する
                     if (this.is_show_label == false) {
@@ -857,14 +858,14 @@ export default {
 
                 // バウンディングボックスが選択されていなければ処理終了
                 if (!e.target.hasName('bbox')) {
+                    this.showMenu = false
                     return;
                 }
 
                 const isSelected = this.tr.nodes().indexOf(e.target) >= 0;
 
                 // 未選択であれば選択
-                if (!isSelected) {
-
+                if (!isSelected && this.selected_bbox == null) {
                     // 選択されたBboxを保持
                     this.selected_bbox = e.target
                     this.selected_class = [this.getClass(e.target.getAttr('label'))]
@@ -885,6 +886,45 @@ export default {
                     }
 
                 }
+                // 未選択かつ別のバウンディングボックスが選択中
+                else if (!isSelected && this.selected_bbox != null) {
+                    // 選択中のバウンディングボックスのラベル表示切り替え
+                    if (this.is_show_label == false) {
+                        this.aimodelUtil.showBboxLabel(this.selected_bbox, false)
+                    }
+                    this.resetTransformer(this.selected_bbox)
+
+                    // 選択されたBboxを保持
+                    this.selected_bbox = e.target
+                    this.selected_class = [this.getClass(e.target.getAttr('label'))]
+                    this.tr.nodes([e.target])
+
+                    // メニュー表示
+                    this.menu_x = e.evt.clientX + this.selected_bbox.width() * this.stage.scaleX()
+                    this.menu_y = e.evt.clientY
+                    // ラベル取得
+                    var label = this.selected_bbox.getAttr('label')
+                    // ラベル位置にスクロール
+                    if (label != this.aimodelUtil.NO_CLASS_LABEL) {
+                        setTimeout(() => {
+                            var selected = document.querySelector('.v-data-table__selected').offsetTop
+                            this.$vuetify.goTo(selected, { container: this.$refs.menu_card })
+                        }, 100)
+                    }
+                    // クラス未選択は、一番上にスクロール
+                    else {
+                        var menu_card = this.$refs.menu_card
+                        if (typeof menu_card !== "undefined") {
+                            this.$vuetify.goTo(0, { container: this.$refs.menu_card })
+                        }
+                    }
+
+                    // ラベル非表示モードの場合、クリックされた時にだけ
+                    // ラベルを表示する
+                    if (this.is_show_label == false) {
+                        this.aimodelUtil.showBboxLabel(this.selected_bbox, true)
+                    }
+                }
                 // 選択があれば選択解除
                 else if (isSelected) {
                     // ラベル非表示モードの場合、クリックされた時にだけ
@@ -892,7 +932,7 @@ export default {
                     if (this.is_show_label == false) {
                         this.aimodelUtil.showBboxLabel(this.selected_bbox, false)
                     }
-
+                    this.showMenu = false
                     this.resetTransformer(e.target)
                     this.selected_bbox = null
                     this.selected_class = []
@@ -999,7 +1039,7 @@ export default {
 
             var scale_x = 1.0
             if (img_width > width) {
-                scale_x = parseFloat(width) / img_width    
+                scale_x = parseFloat(width) / img_width
             }
             var scale_y = 1.0
             if (img_height > height) {
