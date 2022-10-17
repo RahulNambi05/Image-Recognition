@@ -222,6 +222,7 @@ export default {
     // contract view
     contract: {
         table_header: {
+            is_active: "ステータス",
             contract_date: "契約日",
             company_name: "会社名",
             user_num: "利用者数",
@@ -232,6 +233,8 @@ export default {
             title: "契約削除",
             message: "選択された契約情報を削除してもよろしいですか？",
         },
+        active: "有効",
+        not_active: "無効",
         company_name_kana: "会社名ふりがな",
         rf_api_key: "Roboflow APIキー",
         info: "契約情報",

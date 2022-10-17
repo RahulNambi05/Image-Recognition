@@ -17,7 +17,7 @@ class ContractViewSet(viewsets.ModelViewSet):
 
     # 削除されていないかつ、有効なレコードのみ取得
     # receive not deleted and active record
-    queryset = Contract.objects.filter(deleted_at__isnull=True, is_active=True).order_by('-created_at')
+    queryset = Contract.objects.filter(deleted_at__isnull=True).order_by('-created_at')
     serializer_class = ContractSerializer
     permission_classes = [permissions.IsAuthenticated]
     log_function_name = _('contract')
