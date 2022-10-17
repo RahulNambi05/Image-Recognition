@@ -208,6 +208,7 @@
                             :loading="is_image_saving"
                             v-bind="attrs"
                             v-on="on"
+                            @click="showMenu = false"
                             >
                             <v-icon>
                                 mdi-menu
@@ -985,6 +986,7 @@ export default {
         async onTabSelected(index) {
             // 既存の要素を削除
             this.resetLayer()
+            this.showMenu = false
             await this.drawImage(index)
 
             this.aimodelUtil.drawPrediction(index)
@@ -1055,7 +1057,7 @@ export default {
         // 推論実行
         // execute prediction
         async execute_prediction() {
-
+            this.showMenu = false
             if (this.targetImage == null) {
                 return
             }
@@ -1088,6 +1090,7 @@ export default {
         },
         // エクスポートボタン押下
         execute_export() {
+            this.showMenu = false
             if (this.targetImage == null) {
                 return
             }
