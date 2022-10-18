@@ -13,164 +13,166 @@
                 <v-tab v-if="is_roboflow" key="3" style="text-transform: none">{{ $t('roboflow.service_name') }}</v-tab>
             </v-tabs>
 
-            <v-tabs-items v-model="tabs">
-                <!-- 基本情報 Base info-->
-                <v-tab-item key="0" transition="false">
-                    <v-container class="pa-5">
-                        <v-text-field
-                            :label="$t('aimodel.ai_model_name')"
-                            :placeholder="$t('aimodel.ai_model_name')"
-                            outlined
-                            v-model="aimodel.name"
-                            >
-                            <template v-slot:label>
-                                <FieldRequireChipView>{{ $t('aimodel.ai_model_name') }}</FieldRequireChipView>
-                            </template>
-                            </v-text-field>
-                        <v-textarea
-                            outlined
-                            :label="$t('common.overview')"
-                            :placeholder="$t('common.overview')"
-                            v-model="aimodel.overview"
-                            ></v-textarea>
-                    </v-container>
-                </v-tab-item>
-
-                <!-- AIモデルファイル AI model files-->
-                <v-tab-item key="1" transition="false">
-                    <v-container class="pa-5">
-                        <!-- ファイル -->
-                        <v-file-input
-                            multiple
-                            chips
-                            v-model="new_model_files"
-                            ></v-file-input>
-                        <!-- ファイル一覧 -->
-                        <v-data-table
-                            :headers="headers"
-                            item-key="id"
-                            show-select
-                            single-select
-                            hide-default-footer
-                            :items="model_files"
-                            v-model="selected_model_files"
-                            class="overflow-y-auto"
-                            style="max-height: 320px;"
-                            :items-per-page=-1
-                            >
-
-                            <!-- 作成日 created_at -->
-                            <template v-slot:[`item.created_at`]="{ item }">
-                                {{ dateTimeString(item.created_at) }}
-                            </template>
-
-                            <!-- アクション action -->
-                            <template v-slot:[`item.action`]="{ item }">
-                                <v-btn
-                                    icon
-                                    v-show="!is_active_model_file(item)"
-                                    @click="deleteModelFile(item)">
-                                    <v-icon color="error">
-                                        mdi-delete-outline
-                                    </v-icon>
-                                </v-btn>
-                            </template>
-
-                        </v-data-table>
-                    </v-container>
-                </v-tab-item>
-
-                <!-- その他 other -->
-                <v-tab-item key="2" transition="false">
-                    <v-container class="pa-5">
-
-                        <v-switch
-                            inset
-                            :label="$t('aimodel.tiling')"
-                            v-model="aimodel.image_tiling"
-                        ></v-switch>
-                        <div class="d-flex">
-                            <v-text-field v-if="aimodel.image_tiling"
-                                :label="$t('aimodel.tiling_width')"
-                                :placeholder="$t('aimodel.tiling_width')"
+                <v-tabs-items v-model="tabs">
+                    <!-- 基本情報 Base info-->
+                    <v-tab-item key="0" transition="false">
+                        <v-container class="pa-5">
+                            <v-text-field
+                                :label="$t('aimodel.ai_model_name')"
+                                :placeholder="$t('aimodel.ai_model_name')"
+                                :rules="[rules.required_ai_model_name]"
                                 outlined
-                                type="number"
-                                v-model="aimodel.tile_width"
+                                v-model="aimodel.name"
                                 >
+                                <template v-slot:label>
+                                    <FieldRequireChipView>{{ $t('aimodel.ai_model_name') }}</FieldRequireChipView>
+                                </template>
                                 </v-text-field>
-                            <v-spacer></v-spacer>
-                            <v-text-field v-if="aimodel.image_tiling"
-                                :label="$t('aimodel.tiling_height')"
-                                :placeholder="$t('aimodel.tiling_height')"
+                            <v-textarea
                                 outlined
-                                type="number"
-                                v-model="aimodel.tile_height"
+                                :label="$t('common.overview')"
+                                :placeholder="$t('common.overview')"
+                                v-model="aimodel.overview"
+                                ></v-textarea>
+                        </v-container>
+                    </v-tab-item>
+
+                    <!-- AIモデルファイル AI model files-->
+                    <v-tab-item key="1" transition="false">
+                        <v-container class="pa-5">
+                            <!-- ファイル -->
+                            <v-file-input
+                                multiple
+                                chips
+                                v-model="new_model_files"
+                                ></v-file-input>
+                            <!-- ファイル一覧 -->
+                            <v-data-table
+                                :headers="headers"
+                                item-key="id"
+                                show-select
+                                single-select
+                                hide-default-footer
+                                :items="model_files"
+                                v-model="selected_model_files"
+                                class="overflow-y-auto"
+                                style="max-height: 320px;"
+                                :items-per-page=-1
                                 >
-                                </v-text-field>
-                        </div>
-                        <div class="d-flex">
-                            <v-text-field v-if="aimodel.image_tiling"
-                                class="cols-6"
-                                :label="$t('aimodel.tiling_overlap_ration')"
-                                :placeholder="$t('aimodel.tiling_overlap_ration')"
-                                outlined
-                                type="number"
-                                hide-spin-buttons
-                                v-model="aimodel.tile_overlap_ratio"
-                                >
-                                </v-text-field>
-                        </div>
-                        <v-divider class="mb-3" v-if="aimodel.image_tiling"></v-divider>
-                        <div class="d-flex">
-                            <!-- OCR実行 -->
+
+                                <!-- 作成日 created_at -->
+                                <template v-slot:[`item.created_at`]="{ item }">
+                                    {{ dateTimeString(item.created_at) }}
+                                </template>
+
+                                <!-- アクション action -->
+                                <template v-slot:[`item.action`]="{ item }">
+                                    <v-btn
+                                        icon
+                                        v-show="!is_active_model_file(item)"
+                                        @click="deleteModelFile(item)">
+                                        <v-icon color="error">
+                                            mdi-delete-outline
+                                        </v-icon>
+                                    </v-btn>
+                                </template>
+
+                            </v-data-table>
+                        </v-container>
+                    </v-tab-item>
+
+                    <!-- その他 other -->
+                    <v-tab-item key="2" transition="false">
+                        <v-container class="pa-5">
+
                             <v-switch
                                 inset
-                                :label="$t('ocr.run')"
-                                v-model="aimodel.ocr_run"
-                                ></v-switch>
-                            <v-spacer></v-spacer>
-                            <v-select v-if="aimodel.ocr_run"
-                                :items="ocr_languages"
-                                item-value="id"
-                                item-text="text"
-                                :label="$t('ocr.language')"
-                                outlined
-                                v-model="aimodel.ocr_language"
-                            ></v-select>
-                        </div>
-                    </v-container>
-                </v-tab-item>
+                                :label="$t('aimodel.tiling')"
+                                v-model="aimodel.image_tiling"
+                            ></v-switch>
+                            <div class="d-flex">
+                                <v-text-field v-if="aimodel.image_tiling"
+                                    :label="$t('aimodel.tiling_width')"
+                                    :placeholder="$t('aimodel.tiling_width')"
+                                    outlined
+                                    type="number"
+                                    v-model="aimodel.tile_width"
+                                    >
+                                    </v-text-field>
+                                <v-spacer></v-spacer>
+                                <v-text-field v-if="aimodel.image_tiling"
+                                    :label="$t('aimodel.tiling_height')"
+                                    :placeholder="$t('aimodel.tiling_height')"
+                                    outlined
+                                    type="number"
+                                    v-model="aimodel.tile_height"
+                                    >
+                                    </v-text-field>
+                            </div>
+                            <div class="d-flex">
+                                <v-text-field v-if="aimodel.image_tiling"
+                                    class="cols-6"
+                                    :label="$t('aimodel.tiling_overlap_ration')"
+                                    :placeholder="$t('aimodel.tiling_overlap_ration')"
+                                    outlined
+                                    type="number"
+                                    hide-spin-buttons
+                                    v-model="aimodel.tile_overlap_ratio"
+                                    >
+                                    </v-text-field>
+                            </div>
+                            <v-divider class="mb-3" v-if="aimodel.image_tiling"></v-divider>
+                            <div class="d-flex">
+                                <!-- OCR実行 -->
+                                <v-switch
+                                    inset
+                                    :label="$t('ocr.run')"
+                                    v-model="aimodel.ocr_run"
+                                    ></v-switch>
+                                <v-spacer></v-spacer>
+                                <v-select v-if="aimodel.ocr_run"
+                                    :items="ocr_languages"
+                                    item-value="id"
+                                    item-text="text"
+                                    :label="$t('ocr.language')"
+                                    outlined
+                                    v-model="aimodel.ocr_language"
+                                ></v-select>
+                            </div>
+                        </v-container>
+                    </v-tab-item>
 
-                <!-- Roboflow -->
-                <v-tab-item key="3" transition="false">
-                    <v-container class="pa-5">
-                        <div class="d-flex">
-                            <v-text-field
-                                :label="$t('roboflow.workspace_name')"
-                                :placeholder="$t('roboflow.workspace_name')"
-                                outlined
-                                v-model="aimodel.rf_workspace_name"
-                                >
-                            </v-text-field>
-                        </div>
-                        <div class="d-flex">
-                            <v-text-field
-                                :label="$t('roboflow.project_name')"
-                                :placeholder="$t('roboflow.project_name')"
-                                outlined
-                                v-model="aimodel.rf_project_name"
-                                >
-                            </v-text-field>
-                        </div>
-                    </v-container>
-                </v-tab-item>
+                    <!-- Roboflow -->
+                    <v-tab-item key="3" transition="false">
+                        <v-container class="pa-5">
+                            <div class="d-flex">
+                                <v-text-field
+                                    :label="$t('roboflow.workspace_name')"
+                                    :placeholder="$t('roboflow.workspace_name')"
+                                    outlined
+                                    v-model="aimodel.rf_workspace_name"
+                                    >
+                                </v-text-field>
+                            </div>
+                            <div class="d-flex">
+                                <v-text-field
+                                    :label="$t('roboflow.project_name')"
+                                    :placeholder="$t('roboflow.project_name')"
+                                    outlined
+                                    v-model="aimodel.rf_project_name"
+                                    >
+                                </v-text-field>
+                            </div>
+                        </v-container>
+                    </v-tab-item>
 
-            </v-tabs-items>
+                </v-tabs-items>
 
             <v-divider></v-divider>
             <v-card-actions>
                 <v-spacer></v-spacer>
                 <v-btn
+                    :disabled="!is_save_available()"
                     :loading="is_loading"
                     color="primary"
                     @click="saveInfo()">
@@ -256,6 +258,10 @@ export default {
             delete_file: {}, // 削除処理をテンポラリー
             deleted_model_files: [],
 
+            rules: {
+                required_ai_model_name: value => !!value || this.$t('aimodel.enter_ai_model_name'),
+            },
+
             headers: [
                 {
                     text: this.$t('common.file_name'),
@@ -295,6 +301,12 @@ export default {
         }
     },
     methods: {
+        /**
+         * 保存ボタンの押下が可能化
+         */
+        is_save_available() {
+            return this.aimodel.name.length != 0
+        },
         // 日付文字列取得
         // get datetime string
         dateTimeString(datetime) {

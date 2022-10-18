@@ -100,6 +100,7 @@ export default {
         finish_create_annotation: "アノテーションデータを生成しました。",
         no_annotation_data: "アノテーションデータの対象となるデータがありません。",
         class: "クラス",
+        enter_ai_model_name: "AIモデル名を入力してください",
     },
     ocr: {
         show: 'OCR結果',
