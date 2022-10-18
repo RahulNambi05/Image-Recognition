@@ -41,7 +41,7 @@
                             type="error"
                             v-show="isLoginError"
                             transition="scale-transition">
-                            {{ $t('login.error.no_email_or_password') }}
+                            {{ message }}
                         </v-alert>
                     </v-form>
 
@@ -66,6 +66,7 @@ export default {
         return {
             isLoading: false,
             isLoginError: false,
+            message: this.$t('login.error.no_email_or_password'),
             email: "",
             password:"",
             rules: {
@@ -79,7 +80,7 @@ export default {
         }
     },
     methods: {
-        login() {
+        async login() {
             this.isLoginError = false;
             this.isLoading = true;
 
@@ -88,27 +89,33 @@ export default {
                 email: this.$data.email,
                 password: this.$data.password
             }
+            var res = null
 
-            this.$store.dispatch('logIn', credentials)
-                .then(res => {
-                    console.log(res);
-                    this.$store.dispatch('fetchUser', res.data.user_id)
-                    .then(res => {
-                        this.isLoading = false;
-                        console.log(res);
-                        this.$router.push({ name: 'aimodels' });
-                    })
-                    .catch(err => {
+            try {
+                res = await this.$store.dispatch('logIn', credentials)
+                res = await this.$store.dispatch('fetchUser', res.data.user_id)
+                
+                // スーパーユーザーでない場合、契約が有効化チェック
+                if (!res.data.is_superuser) {
+                    res = await this.$store.dispatch('fetchContracts', {})
+                    if (!res.data.results[0].is_active) {
+                        this.message = this.$t('login.error.not_available')
                         this.isLoginError = true;
-                        console.log(err);
                         this.isLoading = false;
-                    })
-                })
-                .catch(err => {
-                    this.isLoginError = true;
-                    console.log(err);
-                    this.isLoading = false;
-                })
+                        return
+                    }
+                }
+                // AIモデル一覧へ
+                this.isLoading = false;
+                console.log(res);
+                this.$router.push({ name: 'aimodels' });
+            } catch(err) {
+                this.message = this.$t('login.error.no_email_or_password'),
+                this.isLoginError = true;
+                console.log(err);
+                this.isLoading = false;
+            }
+
         },
 
     },

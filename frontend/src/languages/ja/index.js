@@ -187,7 +187,8 @@ export default {
         error: {
             enter_email: "メールアドレスを入力してください",
             enter_password: "パスワードを入力してください",
-            no_email_or_password: "メールアドレスまたはパスワードが正しくありません"
+            no_email_or_password: "メールアドレスまたはパスワードが正しくありません",
+            not_available: "ご利用可能なアカウント情報が見つかりませんでした",
         },
     },
 
