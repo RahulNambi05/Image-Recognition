@@ -5,7 +5,7 @@
             :showMenuButton = "true"
             @onNavigationMenuButton="onNavigationMenuButton">
         </HeaderView>
-        
+
         <v-navigation-drawer
             v-model="drawer"
             app
@@ -58,7 +58,7 @@
                     min-height="85vh"
                     rounded="lg"
                     >
-                    
+
                     <v-container class="d-flex justify-center" fluid>
 
                         <!-- ファイルドラッグ&ドロップ  -->
@@ -180,8 +180,15 @@ export default {
             this.onSelectedAnnotation(annotation)
         }
     },
+    watch: {
+        active_status: function() {
+            if (this.active_status != status.PREDICT) {
+                this.$refs.predictView.hideClassMenu()
+            }
+        },
+    },
     methods: {
-        
+
         /**
          * メニューボタン押下
          */

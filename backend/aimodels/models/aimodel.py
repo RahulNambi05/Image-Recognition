@@ -26,7 +26,7 @@ class	AiModel(models.Model):
 	# 契約
 	contract = models.ForeignKey(
 		to=Contract,
-		related_name="contact_ai_models",
+		related_name="ai_models",
 		on_delete=models.CASCADE,
 	)
 
@@ -66,7 +66,7 @@ class	AiModel(models.Model):
 	tile_overlap_ratio = models.FloatField(
 		verbose_name=_('tile overlap ratio'),
 		default=0.15,
-	) 
+	)
 
 	# Roboflow ワークスペース名
 	rf_workspace_name = models.CharField(

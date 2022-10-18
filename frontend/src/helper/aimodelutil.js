@@ -636,10 +636,9 @@ export class AIModelUtil {
      */
     showBboxLabel(bbox, show) {
         if (bbox == null) return
-        
+
         var label = this.findLabel(bbox)
         if (label == null) return
-
         if (show) {
             label.show()
         } else {
@@ -1151,7 +1150,7 @@ export class AIModelUtil {
                 // 新規の時は画像を設定
                 data["file_name"] = file_name,
                 data["image"] = this.imageToBlob(this.image, 'image/png')
-        
+
                 res = await store.dispatch('createAnnotation', data)
                 this.annotations[page] = {
                     id: res.data.id,
@@ -1422,7 +1421,7 @@ export class AIModelUtil {
      * @param {String} label ラベル注釈
      * @param {Int} score 確度
      * @param {String} color 色
-     * @returns 
+     * @returns
      */
     updateLabel(id, lbl, color, score, label) {
         if (lbl == null) {
@@ -1455,7 +1454,7 @@ export class AIModelUtil {
         )
 
         this.layer.add(lbl)
-    }   
+    }
 
     /**
      * 関連するバウンディングボックスを基準に、ラベル、OCRラベル
@@ -1562,7 +1561,7 @@ export class AIModelUtil {
         }
     }
 
-    
+
 
     /**
      * csvエクスポート

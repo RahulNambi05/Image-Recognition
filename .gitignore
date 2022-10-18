@@ -12,3 +12,7 @@ __pycache__
 pyvenv.cfg
 .venv
 pip-selfcheck.json
+/backend/media/
+/backend/aimodels/migrations/
+/backend/users/migrations/
+.env
