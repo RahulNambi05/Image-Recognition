@@ -136,7 +136,8 @@ export default {
             message: "選択されたクラスペアを削除してもよろしいですか？"
         },
         error: {
-            same_class_exist: "既に同じクラスに対する設定が登録されています"
+            same_class_exist: "既に同じクラスに対する設定が登録されています",
+            enter_name: "クラス名を入力してください",
         }
     },
     model_file: {
