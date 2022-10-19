@@ -138,6 +138,7 @@ export default {
         error: {
             same_class_exist: "既に同じクラスに対する設定が登録されています",
             enter_name: "クラス名を入力してください",
+            not_same_name: "同一のクラス名が存在します",
         }
     },
     model_file: {

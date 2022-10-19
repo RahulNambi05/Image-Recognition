@@ -19,7 +19,7 @@
                         <div class="d-flex">
                             <!-- 名前 -->
                             <v-text-field
-                                :rules="[rules.required_class_name]"
+                                :rules="[rules.required_class_name, rules.same_name_not_available]"
                                 :label="$t('class.name')"
                                 :placeholder="$t('class.name')"
                                 outlined
@@ -209,6 +209,7 @@ export default {
         return {
             is_show: false,
             is_loading: false,
+            org_aimodel_class_name: '',
             aimodel_class_id: '',
             aimodel_class: {
                 id: "",
@@ -226,13 +227,15 @@ export default {
             tabs: 0,
 
             classpairs: [],
-
             delete_class_pair: {}, // 削除処理をテンポラリー
             deleted_class_pairs: [],
             created_class_paris: [],
 
             rules: {
                 required_class_name: value => !!value || this.$t('class.error.enter_name'),
+                same_name_not_available: value => {
+                    return !this.existSameClassName(value) || this.$t('class.error.not_same_name')
+                },
             },
 
             headers: [
@@ -276,7 +279,8 @@ export default {
          * 保存ボタンの押下が可能化
          */
          is_save_available() {
-            return this.aimodel_class.name.length != 0
+            // 更新時
+            return this.aimodel_class.name.length != 0 && !this.existSameClassName(this.aimodel_class.name)
         },
         // 日付文字列取得
         // get datetime string
@@ -308,14 +312,21 @@ export default {
         },
         // 編集用AIモデルクラス情報設定
         setEditAiModelClass(aimodel_class) {
+
+            this.classpairs = []
+            this.delete_class_pair = {} // 削除処理をテンポラリー
+            this.deleted_class_pairs = []
+            this.created_class_paris = []
+
             this.tabs = 0
             this.aimodel_class_id  = aimodel_class.id
+            this.org_aimodel_class_name = aimodel_class.name
             this.aimodel_class = _.cloneDeep(aimodel_class)
 
             this.aimodel_class.thumbnail = null
 
             // 編集用のクラスペアをコピー
-            if (this.$store.state.aimodel.classpairs.count) {
+            if (this.$store.state.aimodel.classpairs.results.length) {
                 this.classpairs = this.$store.state.aimodel.classpairs.results.filter(classpair => classpair.main_class == this.aimodel_class_id)
             }
 
@@ -391,6 +402,23 @@ export default {
                     console.log(err);
                 }
             }
+        },
+        /**
+         * 同じクラス名が存在する
+         * @param {String} name クラス名
+         */
+        existSameClassName(name) {
+            // 更新時
+            // 同一名称でもOK
+            if (this.aimodel_class_id) {
+                if (name == this.org_aimodel_class_name) {
+                    return false
+                }
+            }
+
+            var cls = this.aimodel.classes.find(cls => cls.name == name)
+            return (typeof cls !== "undefined")
+
         },
         // クラスペアの登録
         async createUpdateModelClassPairs(class_id) {
