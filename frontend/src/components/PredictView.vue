@@ -169,6 +169,7 @@
                     cols="12"
                     sm="1">
                     <v-btn
+                        :disabled="!is_model_file_exist()"
                         v-if="isPredictionMode"
                         :loading="is_predicting"
                         color="primary"
@@ -489,6 +490,12 @@ export default {
 
             // aimodel util生成
             this.initAIModelUtil()
+        },
+        /**
+         * モデルファイルが登録されているかどうか
+         */
+        is_model_file_exist() {
+            return this.aimodel.model_files.length != 0
         },
         /**
          * クラスのインデックス取得
