@@ -124,3 +124,16 @@ class AnnotationViewSet(viewsets.ModelViewSet):
 
     def createLogDetailString(self, data):
         return data['ai_model_name'] + ":"  + data['file_name']
+
+    def delete_bulk(self, annotations):
+        query = []
+        log_detail = []
+        for annotation in annotations:
+            annotation.deleted_by = self.request.user
+            annotation.deleted_at = timezone.now()
+            # query for bulk request
+            query.append(annotation)
+            log_detail.append(self.createLogDetailString({"ai_model_name":annotation.ai_model.name, "file_name":annotation.file_name}))
+        with transaction.atomic():
+            Annotation.objects.bulk_update(query, fields=['deleted_by', 'deleted_at'])
+            LogViewSet.add_log_bulk(self.request, type=3, function=self.log_function_name,details=log_detail)

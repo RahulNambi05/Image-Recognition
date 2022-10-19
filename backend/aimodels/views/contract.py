@@ -6,6 +6,8 @@ from django.utils import timezone
 from django.db.models import Q
 from .log import LogViewSet
 from django.utils.translation import gettext_lazy as _
+from django.db import transaction
+from .aimodel import AiModelViewSet
 
 # Contract list
 # 契約一覧
@@ -71,13 +73,28 @@ class ContractViewSet(viewsets.ModelViewSet):
         LogViewSet.add_log(self.request, type=2, function=self.log_function_name, detail=self.request.data['company_name'])
 
     def perform_destroy(self, instance):
-        # 契約が異なる場合は、405エラー
+        from users.views import UserViewSet
+        # super userでないリクエストの場合、405エラー
         if not self.request.user.is_superuser:
             raise MethodNotAllowed()
 
         # 論理削除、削除者、日付を設定しレコードを更新
         # soft delete by setting deleted_by and deleted_at
-        instance.deleted_by = self.request.user
-        instance.deleted_at = timezone.now()
-        instance.save()
-        LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=instance.company_name)
+        with transaction.atomic():
+            instance.deleted_by = self.request.user
+            instance.deleted_at = timezone.now()
+            instance.save()
+            LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=instance.company_name)
+            # 契約に関連するAIモデルを論理削除
+            # soft delete AI models related to contract
+            aiModels = list(instance.ai_models.all())
+            aiModelViewSet = AiModelViewSet()
+            aiModelViewSet.request = self.request
+            for aiModel in aiModels:
+                aiModelViewSet.perform_destroy_from_admin(aiModel)
+            # 契約に関連する利用者を無効化
+            # deactivate users related to contract
+            users = list(instance.users.all())
+            userViewSet = UserViewSet()
+            userViewSet.request = self.request
+            userViewSet.update_active_status_bulk(users, False)

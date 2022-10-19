@@ -5,6 +5,7 @@ from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
 from .log import LogViewSet
 from django.utils.translation import gettext_lazy as _
+from django.db import transaction
 
 # AI model file list
 # AIモデルファイル一覧
@@ -71,3 +72,16 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
         instance.deleted_at = timezone.now()
         instance.save()
         LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=instance.file_name)
+
+    def delete_bulk(self, modelFiles):
+        query = []
+        log_detail = []
+        for modelFile in modelFiles:
+            modelFile.deleted_by = self.request.user
+            modelFile.deleted_at = timezone.now()
+            # query for bulk request
+            query.append(modelFile)
+            log_detail = modelFile.file_name
+        with transaction.atomic():
+            AiModelFile.objects.bulk_update(query, fields=['deleted_by', 'deleted_at'])
+            LogViewSet.add_log_bulk(self.request, type=3, function=self.log_function_name,details=log_detail)

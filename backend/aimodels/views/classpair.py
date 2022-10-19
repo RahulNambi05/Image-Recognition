@@ -3,6 +3,7 @@ from ..serializers.classpair import ClassPairSerializer
 from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
+from django.db import transaction
 
 # class pairs list
 # クラスペア一覧
@@ -74,3 +75,21 @@ class ClassPaisrViewSet(viewsets.ModelViewSet):
         instance.deleted_by = self.request.user
         instance.deleted_at = timezone.now()
         instance.save()
+
+    def delete_bulk(self, classes):
+        query = []
+        for modelClass in classes:
+            classPairMains = list(modelClass.main_classes.all())
+            classPairSets = list(modelClass.set_classes.all())
+            for classPairMain in classPairMains:
+                classPairMain.deleted_by = self.request.user
+                classPairMain.deleted_at = timezone.now()
+                # query for bulk request
+                query.append(classPairMain)
+            for classPairSet in classPairSets:
+                classPairSet.deleted_by = self.request.user
+                classPairSet.deleted_at = timezone.now()
+                # query for bulk request
+                query.append(classPairSet)
+        with transaction.atomic():
+            ClassPair.objects.bulk_update(query, fields=['deleted_by', 'deleted_at'])
