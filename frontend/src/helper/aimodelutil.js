@@ -837,7 +837,7 @@ export class AIModelUtil {
             if (this.isScoreBetweenMinMax(score)) {
                 bboxes[index].show()
                 // ラベルの表示
-                if (typeof label !== "undefined" && this.is_show_label) {
+                if (label != null && this.is_show_label) {
                     label.show()
                     if (labelOCR && this.is_show_ocr_label) {
                         labelOCR.show()
@@ -846,7 +846,7 @@ export class AIModelUtil {
             } else {
                 bboxes[index].hide()
                 // ラベルの非表示
-                if (typeof label !== "undefined") {
+                if (label != null) {
                     label.hide()
                     if (labelOCR) labelOCR.hide()
                 }

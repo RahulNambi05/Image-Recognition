@@ -100,6 +100,7 @@ export default {
         finish_create_annotation: "アノテーションデータを生成しました。",
         no_annotation_data: "アノテーションデータの対象となるデータがありません。",
         class: "クラス",
+        enter_ai_model_name: "AIモデル名を入力してください",
     },
     ocr: {
         show: 'OCR結果',
@@ -135,7 +136,8 @@ export default {
             message: "選択されたクラスペアを削除してもよろしいですか？"
         },
         error: {
-            same_class_exist: "既に同じクラスに対する設定が登録されています"
+            same_class_exist: "既に同じクラスに対する設定が登録されています",
+            enter_name: "クラス名を入力してください",
         }
     },
     model_file: {
@@ -187,7 +189,8 @@ export default {
         error: {
             enter_email: "メールアドレスを入力してください",
             enter_password: "パスワードを入力してください",
-            no_email_or_password: "メールアドレスまたはパスワードが正しくありません"
+            no_email_or_password: "メールアドレスまたはパスワードが正しくありません",
+            not_available: "ご利用可能なアカウント情報が見つかりませんでした",
         },
     },
 
@@ -222,6 +225,7 @@ export default {
     // contract view
     contract: {
         table_header: {
+            is_active: "ステータス",
             contract_date: "契約日",
             company_name: "会社名",
             user_num: "利用者数",
@@ -232,6 +236,8 @@ export default {
             title: "契約削除",
             message: "選択された契約情報を削除してもよろしいですか？",
         },
+        active: "有効",
+        not_active: "無効",
         company_name_kana: "会社名ふりがな",
         rf_api_key: "Roboflow APIキー",
         info: "契約情報",

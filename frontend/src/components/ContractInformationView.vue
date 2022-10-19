@@ -20,12 +20,13 @@
                 <v-tab
                     key="1"
                 >
-                {{ $t('common.others') }}
+                {{ $t('user.info') }}
                 </v-tab>
                 <v-tab
                     key="2"
                 >
-                {{ $t('user.info') }}
+                {{ $t('common.others') }}
+                
                 </v-tab>
             </v-tabs>
             <v-tabs-items
@@ -86,30 +87,9 @@
                     </v-card>
                 </v-tab-item>
 
-                <!-- others tab-->
-                <v-tab-item
-                    key="1"
-                    :transition="tabTransition"
-                >
-                    <v-card flat :min-height="tabMinHeight">
-                        <v-card-text>
-                            <v-col cols="6">
-                                <v-row>
-                                    <v-text-field
-                                        :label="$t('roboflow.api_key')"
-                                        outlined
-                                        class="ma-2"
-                                        v-model="editContractInfo.rf_api_key"
-                                    ></v-text-field>
-                                </v-row>
-                            </v-col>
-                        </v-card-text>
-                    </v-card>
-                </v-tab-item>
-
                 <!-- user tab -->
                 <v-tab-item
-                    key="2"
+                    key="1"
                     :transition="tabTransition"
                 >
                     <v-card flat :min-height="tabMinHeight">
@@ -155,6 +135,28 @@
                         </v-card-text>
                     </v-card>
                 </v-tab-item>
+
+                <!-- others tab-->
+                <v-tab-item
+                    key="2"
+                    :transition="tabTransition"
+                >
+                    <v-card flat :min-height="tabMinHeight">
+                        <v-card-text>
+                            <v-col cols="6">
+                                <v-row>
+                                    <v-text-field
+                                        :label="$t('roboflow.api_key')"
+                                        outlined
+                                        class="ma-2"
+                                        v-model="editContractInfo.rf_api_key"
+                                    ></v-text-field>
+                                </v-row>
+                            </v-col>
+                        </v-card-text>
+                    </v-card>
+                </v-tab-item>
+
             </v-tabs-items>
             <!-- right justified -->
             <v-divider></v-divider>

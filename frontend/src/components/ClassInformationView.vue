@@ -19,6 +19,7 @@
                         <div class="d-flex">
                             <!-- 名前 -->
                             <v-text-field
+                                :rules="[rules.required_class_name]"
                                 :label="$t('class.name')"
                                 :placeholder="$t('class.name')"
                                 outlined
@@ -150,6 +151,7 @@
             <v-card-actions>
                 <v-spacer></v-spacer>
                 <v-btn
+                    :disabled="!is_save_available()"
                     :loading="is_loading"
                     color="primary"
                     @click="saveInfo()">
@@ -229,6 +231,10 @@ export default {
             deleted_class_pairs: [],
             created_class_paris: [],
 
+            rules: {
+                required_class_name: value => !!value || this.$t('class.error.enter_name'),
+            },
+
             headers: [
                 {
                     text: this.$t('class.name'),
@@ -266,6 +272,12 @@ export default {
     watch: {
     },
     methods: {
+        /**
+         * 保存ボタンの押下が可能化
+         */
+         is_save_available() {
+            return this.aimodel_class.name.length != 0
+        },
         // 日付文字列取得
         // get datetime string
         dateTimeString(datetime) {

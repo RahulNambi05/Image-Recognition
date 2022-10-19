@@ -46,6 +46,25 @@
                     :hide-default-footer="true"
                     :items-per-page="this.$dataTableItemsPerPage"
                 >
+                    <!-- active -->
+                    <template v-slot:[`item.is_active`]="{ item }">
+                        <v-chip
+                            v-if="item.is_active==true"
+                            class="ma-2"
+                            color="green"
+                            text-color="white"
+                        >
+                        {{ $t('contract.active')}}
+                        </v-chip>
+                        <v-chip
+                            v-if="item.is_active==false"
+                            class="ma-2"
+                            color="red"
+                            text-color="white"
+                        >
+                        {{ $t('contract.not_active') }}
+                        </v-chip>
+                    </template>
                     <!-- contract date -->
                     <template v-slot:[`item.created_at`]="{ item }">
                         {{ formatDate(item.created_at) }}
@@ -120,6 +139,7 @@ export default {
             // data table setting
             search: '',
             headers: [
+                { text: this.$t('contract.table_header.is_active'), align: 'start',value: 'is_active'},
                 { text: this.$t('contract.table_header.contract_date'), align: 'start',value: 'created_at'},
                 { text: this.$t('contract.table_header.company_name'), sortable: false, value: 'company_name' },
                 { text: this.$t('contract.table_header.kana'), sortable: false, value: 'company_name_kana' },
