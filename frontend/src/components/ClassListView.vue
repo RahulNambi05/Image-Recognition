@@ -211,7 +211,8 @@ export default {
         async deleteClassDialog() {
 
             try {
-                const res = await this.$store.dispatch('deleteAiModelClass', self.delete_class.id)
+                let res = await this.$store.dispatch('deleteAiModelClass', self.delete_class.id)
+                res = await this.$store.dispatch('fetchAiModelClassPair', this.selected_aimodel.id)
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
                 this.showDeleteClassDialog = false
                 console.log(res);
@@ -228,7 +229,9 @@ export default {
         },
         // AIモデルクラス更新 完了
         async onSuccessUpdateAiModelClass(res) {
+            res = await this.$store.dispatch('fetchAiModels')
             res = await this.$store.dispatch('reloadSelectedAiModel', this.selected_aimodel.id)
+            res = await this.$store.dispatch('fetchAiModelClassPair', this.selected_aimodel.id)
             console.log(res)
         },
         // AIモデルクラス更新 失敗
