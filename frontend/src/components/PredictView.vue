@@ -434,8 +434,10 @@ export default {
                     if (label != this.aimodelUtil.NO_CLASS_LABEL) {
                         // メニューを表示させるため待つ
                         setTimeout(() => {
-                            var selected = document.querySelector('.v-data-table__selected').offsetTop
-                            this.$vuetify.goTo(selected, { container: this.$refs.menu_card })
+                            var selected_item = document.querySelector('.v-data-table__selected')
+                            if (selected_item) {
+                                this.$vuetify.goTo(selected_item.offsetTop, { container: this.$refs.menu_card })
+                            }
                         }, 100)
 
                     }
@@ -782,7 +784,11 @@ export default {
                         this.selectionRect.visible(false);
                     })
 
-                    this.aimodelUtil.exportCSV()
+                    const ret = this.aimodelUtil.exportCSV()
+                    if (ret == false){
+                        // エクスポートするデータがありません
+                        this.$refs.snackView.showError(this.$t('aimodel.no_export_data'))
+                    }
 
                     this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
                     this.reflectDraggable()
@@ -912,8 +918,10 @@ export default {
                     // ラベル位置にスクロール
                     if (label != this.aimodelUtil.NO_CLASS_LABEL) {
                         setTimeout(() => {
-                            var selected = document.querySelector('.v-data-table__selected').offsetTop
-                            this.$vuetify.goTo(selected, { container: this.$refs.menu_card })
+                            var selected_item = document.querySelector('.v-data-table__selected')
+                            if (selected_item) {
+                                this.$vuetify.goTo(selected_item.offsetTop, { container: this.$refs.menu_card })
+                            }
                         }, 100)
                     }
                     // クラス未選択は、一番上にスクロール
@@ -1074,7 +1082,7 @@ export default {
             if (this.aimodel.image_tiling) {
                 this.is_predicting = true
                 this.stage.container().style.cursor = 'default'
-                this.$refs.snackView.showSuccess(this.$t('file.please_select_predict_area'))
+                this.$refs.snackView.showSuccess(this.$t('aimodel.please_select_predict_area'))
                 this.reflectDraggable(false)
                 // 範囲選択オペレーションへ移行
             }
@@ -1102,7 +1110,7 @@ export default {
                 return
             }
 
-            this.$refs.snackView.showSuccess(this.$t('file.please_select_export_area'))
+            this.$refs.snackView.showSuccess(this.$t('aimodel.please_select_export_area'))
             this.is_exporting = true
             this.stage.container().style.cursor = 'default'
             this.reflectDraggable(false)

@@ -1612,6 +1612,9 @@ export class AIModelUtil {
                 return (this.isIntersectionSelectionArea(bbox_rect) || this.isIncludedInSelectionArea(bbox_rect)) && bbox.isVisible()
             }
         );
+        if (selected_bboxes.length == 0) {
+            return false
+        }
 
         var is_paired_id = []
 
@@ -1628,12 +1631,12 @@ export class AIModelUtil {
             var remarks_pair = ""
 
             // クラスペアの設定がある
+            var len2p = Number.MAX_SAFE_INTEGER
+            var pair_id = -1
+
             if (Object.keys(main_classes).length != 0) {
 
                 if (label in main_classes) {
-
-                    var len2p = Number.MAX_SAFE_INTEGER
-                    var pair_id = -1
 
                     for (var j=i+1; j<selected_bboxes.length; j++) {
                         var pair_label = selected_bboxes[j].getAttr('label')
@@ -1659,11 +1662,14 @@ export class AIModelUtil {
                 is_paired_id.push(pair_id)
             }
 
+            // 既に同一のキーがある場合は、カウントアップ
             if (label in items) {
                 var copied = _.cloneDeep(items[label])
                 copied.count = copied.count + 1 // 数量カウントアップ
                 items[label] = copied
-            } else {
+            }
+            // 新規の場合は数値1で追加
+            else {
                 items[label] = {
                     count: 1,
                     name: classInfo != null ? classInfo.common_name : "",
@@ -1696,6 +1702,8 @@ export class AIModelUtil {
         downloadLink.style.display = "none";
         document.body.appendChild(downloadLink);
         downloadLink.click();
+
+        return true
     }
 
     /**
