@@ -6,6 +6,7 @@ from django.utils import timezone
 from .log import LogViewSet
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+from django.db import transaction
 
 # Prediction list
 # 推論一覧
@@ -40,6 +41,8 @@ class PredictionViewSet(viewsets.ModelViewSet):
                 model_id = self.request.query_params.get('model_id')
                 if model_id:
                     queryset = queryset.filter(ai_model__id=model_id, ai_model__contract__id=self.request.user.contract.id)
+                else:
+                    queryset = queryset.filter(ai_model__contract__id=self.request.user.contract.id)
         else:
             # スーパーユーザーの場合は、契約情報を無視する
             # if superuser, ignore contract
@@ -89,3 +92,16 @@ class PredictionViewSet(viewsets.ModelViewSet):
     def createLogDetailString(self, data):
         time = data['created_at'].strftime('%Y/%m/%d %H:%M:%S')
         return data['ai_model_name'] + ":" + time + " "  + data['file_name']
+
+    def delete_bulk(self, predictions):
+        query = []
+        log_detail = []
+        for prediction in predictions:
+            prediction.deleted_by = self.request.user
+            prediction.deleted_at = timezone.now()
+            # query for bulk request
+            query.append(prediction)
+            log_detail.append(self.createLogDetailString({"ai_model_name":prediction.ai_model.name,"file_name":prediction.file_name, "created_at":prediction.created_at}))
+        with transaction.atomic():
+            Prediction.objects.bulk_update(query, fields=['deleted_by', 'deleted_at'])
+            LogViewSet.add_log_bulk(self.request, type=3, function=self.log_function_name,details=log_detail)

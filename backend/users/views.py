@@ -7,10 +7,9 @@ from .serializers import UserSerializer, GroupSerializer, CustomTokenObtainPairS
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework.exceptions import NotFound
 from django.db.models import Q
-import sys
-sys.path.append('../')
 from aimodels.views.log import LogViewSet
 from django.utils.translation import gettext_lazy as _
+from django.db import transaction
 
 # User list
 # ユーザー一覧
@@ -77,6 +76,20 @@ class UserViewSet(viewsets.ModelViewSet):
 
     def createLogDetailString(self, data):
         return data["last_name"] + " " + data["first_name"]
+
+    # 利用者状態の一括変更
+    def update_active_status_bulk(self, users, status):
+        query = []
+        log_detail = []
+
+        for user in users:
+            user.is_active = status
+            # query for bulk request
+            query.append(user)
+            log_detail.append(self.createLogDetailString({"last_name":user.last_name, "first_name":user.first_name}))
+        with transaction.atomic():
+            CustomUser.objects.bulk_update(query, fields=['is_active'])
+            LogViewSet.add_log_bulk(self.request, type=2, function=self.log_function_name,details=log_detail)
 
 # Group list
 # グループ一覧

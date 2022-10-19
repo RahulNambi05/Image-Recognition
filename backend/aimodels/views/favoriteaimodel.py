@@ -3,6 +3,7 @@ from ..serializers.favoriteaimodel import FavoriteAiModelSerializer
 from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
+from django.db import transaction
 
 # Favorite AI model list
 # お気に入りAIモデル一覧
@@ -57,3 +58,13 @@ class FavoriteAiModelViewSet(viewsets.ModelViewSet):
         instance.deleted_by = self.request.user
         instance.deleted_at = timezone.now()
         instance.save()
+
+    def delete_bulk(self, favorites):
+        query = []
+        for favorite in favorites:
+            favorite.deleted_by = self.request.user
+            favorite.deleted_at = timezone.now()
+            # query for bulk request
+            query.append(favorite)
+        with transaction.atomic():
+            FavoriteAiModel.objects.bulk_update(query, fields=['deleted_by', 'deleted_at'])

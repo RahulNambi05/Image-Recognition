@@ -6,6 +6,8 @@ from django.utils import timezone
 from .log import LogViewSet
 from django.utils.translation import gettext_lazy as _
 from rest_framework import generics
+from django.db import transaction
+from .classpair import ClassPaisrViewSet
 
 # AI model class list
 # AIモデルクラス一覧
@@ -74,14 +76,35 @@ class AiModelClassViewSet(viewsets.ModelViewSet):
 
         # 論理削除、削除者、日付を設定しレコードを更新
         # soft delete by setting deleted_by and deleted_at
-        instance.deleted_by = self.request.user
-        instance.deleted_at = timezone.now()
-        instance.save()
-        detail = self.createLogDetailString({"ai_model_name":instance.ai_model.name, "name":instance.name})
-        LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=detail)
+        with transaction.atomic():
+            instance.deleted_by = self.request.user
+            instance.deleted_at = timezone.now()
+            instance.save()
+            detail = self.createLogDetailString({"ai_model_name":instance.ai_model.name, "name":instance.name})
+            LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=detail)
+            self.delete_class_pair([instance])
 
     def createLogDetailString(self, data):
         return data['ai_model_name'] + ":"  + data['name']
+
+    def delete_bulk(self, classes):
+        query = []
+        log_detail = []
+        for modelClass in classes:
+            modelClass.deleted_by = self.request.user
+            modelClass.deleted_at = timezone.now()
+            # query for bulk request
+            query.append(modelClass)
+            log_detail = self.createLogDetailString({"ai_model_name":modelClass.ai_model.name, "name":modelClass.name})
+        with transaction.atomic():
+            AiModelClass.objects.bulk_update(query, fields=['deleted_by', 'deleted_at'])
+            LogViewSet.add_log_bulk(self.request, type=3, function=self.log_function_name,details=log_detail)
+            self.delete_class_pair(classes)
+
+    def delete_class_pair(self, classes):
+        classPairsViewSet = ClassPaisrViewSet()
+        classPairsViewSet.request = self.request
+        classPairsViewSet.delete_bulk(classes)
 
 # AI model class view for bulk request
 # AIモデルクラスバルクリクエスト用ビュー
