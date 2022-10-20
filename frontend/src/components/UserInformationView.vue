@@ -49,7 +49,7 @@
                                         outlined
                                         class="ma-2"
                                         v-model="userData.first_name"
-                                        :rules="[rules.required_first_name, rules.email]"
+                                        :rules="[rules.required_first_name]"
                                     >
                                         <template v-slot:label>
                                             <FieldRequireChipView> {{ $t('user.first_name') }} </FieldRequireChipView>
@@ -174,10 +174,11 @@ export default {
          * 保存ボタンの押下が可能化
          */
          is_save_available() {
-            return  this.userData.last_name.length != 0 && 
-                    this.userData.first_name.length != 0 &&
-                    this.userData.email.length != 0 &&
-                    this.userData.password == this.userData.password_confirm
+            if (typeof this.userData.last_name === "undefined") return false
+            if (typeof this.userData.first_name === "undefined") return false
+            if (typeof this.userData.email === "undefined") return false
+            if (this.userData.password != this.userData.password_confirm) return false
+            return true    
         },
         setInfo(info) {
             // set information to display
