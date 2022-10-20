@@ -26,7 +26,7 @@
                     key="2"
                 >
                 {{ $t('common.others') }}
-                
+
                 </v-tab>
             </v-tabs>
             <v-tabs-items
@@ -45,6 +45,7 @@
                                         outlined
                                         class="ma-2"
                                         v-model="editContractInfo.company_name"
+                                        :rules="[rules.required_company_name]"
                                     >
                                         <template v-slot:label>
                                             <FieldRequireChipView> {{ $t('contract.table_header.company_name') }} </FieldRequireChipView>
@@ -54,6 +55,7 @@
                                         outlined
                                         class="ma-2"
                                         v-model="editContractInfo.company_name_kana"
+                                        :rules="[rules.required_company_name_kana]"
                                     >
                                         <template v-slot:label>
                                             <FieldRequireChipView> {{ $t('contract.company_name_kana') }} </FieldRequireChipView>
@@ -67,6 +69,9 @@
                                         outlined
                                         class="ma-2"
                                         v-model="editContractInfo.ai_model_max"
+                                        type="number"
+                                        min="0"
+                                        :rules="[rules.required_ai_model_max, rules.is_natural_number]"
                                     >
                                         <template v-slot:label>
                                             <FieldRequireChipView> {{ $t('contract.table_header.model_num') }} </FieldRequireChipView>
@@ -76,6 +81,9 @@
                                         outlined
                                         class="ma-2"
                                         v-model="editContractInfo.user_max"
+                                        type="number"
+                                        min="0"
+                                        :rules="[rules.required_user_max, rules.is_natural_number]"
                                     >
                                         <template v-slot:label>
                                             <FieldRequireChipView> {{ $t('contract.table_header.user_num') }} </FieldRequireChipView>
@@ -171,7 +179,13 @@
                     v-model="editContractInfo.is_active"
                 ></v-switch>
                 <v-spacer></v-spacer>
-                <v-btn color="primary" :loading="isLoading"  @click="saveInfo"> {{ $t('common.save') }} </v-btn>
+                <v-btn
+                    :disabled="!this.is_save_available()"
+                    color="primary"
+                    :loading="isLoading"
+                    @click="saveInfo">
+                    {{ $t('common.save') }}
+                </v-btn>
                 <v-btn @click="showDialog(false)"> {{ $t('common.close') }} </v-btn>
             </v-card-actions>
             <!-- user information dialog -->
@@ -246,6 +260,15 @@ export default {
             editUserInfo: {},
             page: 1,
             isLoading: false,
+            rules: {
+                required_company_name: value => !!value || this.$t('contract.error.enter_company_name'),
+                required_company_name_kana: value => !!value || this.$t('contract.error.enter_company_name_kana'),
+                required_ai_model_max: value => !!value || this.$t('contract.error.enter_ai_model_max'),
+                required_user_max: value => !!value || this.$t('contract.error.enter_user_max'),
+                is_natural_number: value => {
+                    return 0 <= value || this.$t('contract.error.is_natural_number')
+                },
+            },
         }
     },
     methods: {
@@ -386,7 +409,30 @@ export default {
             } catch (err) {
                 console.log(err);
             }
-        }
+        },
+        is_save_available() {
+            if (typeof this.editContractInfo.company_name === "undefined") {
+                return false
+            } else if (this.editContractInfo.company_name.length == 0){
+                return false
+            }
+            if (typeof this.editContractInfo.company_name_kana === "undefined") {
+                return false
+            } else if (this.editContractInfo.company_name_kana.length == 0){
+                return false
+            }
+            if (typeof this.editContractInfo.ai_model_max === "undefined") {
+                return false
+            } else if (this.editContractInfo.ai_model_max.length == 0 || this.editContractInfo.ai_model_max < 0){
+                return false
+            }
+            if (typeof this.editContractInfo.user_max === "undefined") {
+                return false
+            } else if (this.editContractInfo.user_max.length == 0 || this.editContractInfo.user_max < 0){
+                return false
+            }
+            return true
+        },
     },
     watch: {
         page: function() {
