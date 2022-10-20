@@ -11,14 +11,12 @@ export class AIModelUtil {
     /**
      *
      * @param {Object} aimodel AIモデル
-     * @param {Array} classpairs クラスペア情報
      * @param {Stage} stage Konva Stageオブジェクト
      * @param {Layer} layer Konva Layerオブジェクト
      */
-    constructor(aimodel, classpairs, stage, layer) {
+    constructor(aimodel, stage, layer) {
 
         this.aimodel = aimodel          // AIモデルDBオブジェクト
-        this.classpairs = classpairs    // クラスペア情報
         this.stage = stage              // Konvaステージ
         this.layer = layer              // Konvaレイヤー
         this.tf_model = null            // TensorFlow.jsモデルオブジェクト
@@ -1553,13 +1551,12 @@ export class AIModelUtil {
         }
     }
 
-
-
     /**
      * csvエクスポート
      * @param {node} selectionRect 選択領域矩形オブジェクト
+     * @param {object} classpairs クラスペア
      */
-    exportCSV(selectionRect) {
+    exportCSV(selectionRect, classpairs) {
         var csvFile;
         var downloadLink;
         var items = {}
@@ -1571,7 +1568,7 @@ export class AIModelUtil {
         // 集計用にメイン・サブクラスを整備する
         // メインクラス名をキーにするDictionaryを生成し、ペアクラス
         // を管理する
-        this.classpairs.forEach(classPair => {
+        classpairs.forEach(classPair => {
             // すでにキーがあれば追加
             if (classPair.main_class_name in main_classes) {
                 main_classes[classPair.main_class_name].push({

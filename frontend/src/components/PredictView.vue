@@ -532,7 +532,7 @@ export default {
         },
         // aimodel util生成
         initAIModelUtil() {
-            this.aimodelUtil = new AIModelUtil(this.aimodel, this.classpairs, this.stage, this.layer)
+            this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer)
 
             this.aimodelUtil.thresh_score_min = this.thresh_score_min
             this.aimodelUtil.thresh_score_max = this.thresh_score_max
@@ -784,7 +784,7 @@ export default {
                         this.selectionRect.visible(false);
                     })
 
-                    const ret = this.aimodelUtil.exportCSV(this.selectionRect)
+                    const ret = this.aimodelUtil.exportCSV(this.selectionRect, this.classpairs)
                     if (ret == false){
                         // エクスポートするデータがありません
                         this.$refs.snackView.showError(this.$t('aimodel.no_export_data'))
