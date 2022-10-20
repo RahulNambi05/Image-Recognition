@@ -39,6 +39,7 @@
                                         outlined
                                         class="ma-2"
                                         v-model="userData.last_name"
+                                        :rules="[rules.required_last_name]"
                                     >
                                         <template v-slot:label>
                                             <FieldRequireChipView> {{ $t('user.last_name') }} </FieldRequireChipView>
@@ -48,6 +49,7 @@
                                         outlined
                                         class="ma-2"
                                         v-model="userData.first_name"
+                                        :rules="[rules.required_first_name, rules.email]"
                                     >
                                         <template v-slot:label>
                                             <FieldRequireChipView> {{ $t('user.first_name') }} </FieldRequireChipView>
@@ -61,6 +63,7 @@
                                         outlined
                                         class="ma-2"
                                         v-model="userData.email"
+                                        :rules="[rules.required_email, rules.email]"
                                     >
                                         <template v-slot:label>
                                             <FieldRequireChipView> {{ $t('user.table_header.email') }} </FieldRequireChipView>
@@ -68,7 +71,9 @@
                                     </v-text-field>
                                 </v-row>
                             </v-col>
-                            <v-col>
+                            <v-col
+                                cols="12"
+                                sm="4">
                                 <v-switch
                                     flat
                                     inset
@@ -120,7 +125,13 @@
             <v-divider></v-divider>
                 <v-card-actions class="pa-4">
                 <v-spacer></v-spacer>
-                <v-btn color="primary" :loading="isLoading" @click="saveInfo"> {{ $t('common.save') }} </v-btn>
+                <v-btn
+                :disabled="!this.is_save_available()"
+                    color="primary"
+                    :loading="isLoading"
+                    @click="saveInfo">
+                    {{ $t('common.save') }}
+                </v-btn>
                 <v-btn @click="showDialog(false)"> {{ $t('common.close') }} </v-btn>
             </v-card-actions>
         </v-card>
@@ -145,10 +156,29 @@ export default {
             password_confirm_show: false,
             isProfileView: false,
             isLoading: false,
+
+            rules: {
+                required_last_name: value => !!value || this.$t('user.error.required_last_name'),
+                required_first_name: value => !!value || this.$t('user.error.required_first_name'),
+                required_email: value => !!value || this.$t('user.error.required_email'),
+                email: value => {
+                    const pattern = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+                return pattern.test(value) || this.$t('login.error.enter_email')
+                },
+            },
         }
     },
 
     methods: {
+        /**
+         * 保存ボタンの押下が可能化
+         */
+         is_save_available() {
+            return  this.userData.last_name.length != 0 && 
+                    this.userData.first_name.length != 0 &&
+                    this.userData.email.length != 0 &&
+                    this.userData.password == this.userData.password_confirm
+        },
         setInfo(info) {
             // set information to display
             this.userData = info;
