@@ -458,8 +458,6 @@ export class AIModelUtil {
             const height = y2 - y1
             const label = classInfo != null ? classInfo.name : classes_data[i]
             const color = classInfo != null ? classInfo.color : "#FF0000FF"
-            const ocr_run = classInfo != null ? classInfo.ocr_run : false
-            const ocr_pre_rotate = classInfo != null ? classInfo.ocr_pre_rotate : 0
             const score = scores_data[i].toFixed(2)
 
             // 選択した範囲に含まれない場合は描画しない
@@ -470,7 +468,7 @@ export class AIModelUtil {
 
             // Draw the bounding box.
             this.predicted_count++
-            var bbox = this.drawBoundingBox(this.predicted_count, x1, y1, width, height, color, label, score, false/* ドラッグ不可 */, ocr_run, ocr_pre_rotate)
+            var bbox = this.drawBoundingBox(this.predicted_count, x1, y1, width, height, color, label, score, false/* ドラッグ不可 */)
             this.drawLabel(this.predicted_count, x1, y1, color, label, score)
 
             // 認識結果を保持
@@ -537,12 +535,10 @@ export class AIModelUtil {
             const height = bboxes[index].height
 
             const color = classInfo != null ? classInfo.color : "#FF0000FF"
-            const ocr_run = classInfo != null ? classInfo.ocr_run : false
-            const ocr_pre_rotate = classInfo != null ? classInfo.ocr_pre_rotate : 0
 
             const score = bboxes[index].score
 
-            const bbox = this.drawBoundingBox(index, x, y, width, height, color, label, score, true, ocr_run, ocr_pre_rotate)
+            const bbox = this.drawBoundingBox(index, x, y, width, height, color, label, score, true)
             this.drawLabel(index, x, y, color, label, score)
 
             // OCRラベルを生成する
@@ -742,11 +738,9 @@ export class AIModelUtil {
      * @param {String} label ラベル
      * @param {String} score 推論確度
      * @param {Boolean} draggable ドラッグ可否
-     * @param {Boolean} ocr_run OCR実行
-     * @param {Int} ocr_pre_rotate OCR前画像回転確度
      * @returns 生成したバウンディングボックス矩形
      */
-    drawBoundingBox(index, x, y, width, height, color, label, score, draggable=true, ocr_run, ocr_pre_rotate) {
+    drawBoundingBox(index, x, y, width, height, color, label, score, draggable=true) {
 
         var rect = new Konva.Rect({
             name: 'bbox',
@@ -766,8 +760,6 @@ export class AIModelUtil {
             id: 'bbox-'+index,
             label: label,
             score: score,
-            ocr_run: ocr_run,
-            ocr_pre_rotate: ocr_pre_rotate,
             edited: false,
         })
 
@@ -1841,9 +1833,16 @@ export class AIModelUtil {
      */
     async runOCR() {
 
-        var bboxes = this.layer.getChildren(function(node){
-            return node.hasName('bbox')
-        });
+        var bboxes = this.stage.find('.bbox')
+        var selected_bboxes = bboxes.filter((bbox) => {
+            // 選択範囲と交差または、含まれる
+            const bbox_rect = {x:bbox.x(), y:bbox.y(), width:bbox.width(), height:bbox.height()}
+            return (this.isIntersectionSelectionArea(bbox_rect) || this.isIncludedInSelectionArea(bbox_rect)) && bbox.isVisible()
+        }
+        );
+        if (selected_bboxes.length == 0) {
+            return false
+        }
 
         const worker = createWorker();
 
@@ -1852,13 +1851,20 @@ export class AIModelUtil {
         await worker.loadLanguage(this.aimodel.ocr_language);
         await worker.initialize(this.aimodel.ocr_language);
 
-        for (var i=0; i<bboxes.length; i++) {
+        for (var i=0; i<selected_bboxes.length; i++) {
 
-            var x = bboxes[i].getAttr('x')
-            var y = bboxes[i].getAttr('y')
-            var width = bboxes[i].getAttr('width')
-            var height = bboxes[i].getAttr('height')
-            var ocr_pre_rotate = parseInt(bboxes[i].getAttr('ocr_pre_rotate'))
+            var label = selected_bboxes[i].getAttr('label')
+            var classInfo = this.getClassInfoByLabel(label)
+
+            if (!classInfo.ocr_run) {
+                continue
+            }
+
+            var x = selected_bboxes[i].getAttr('x')
+            var y = selected_bboxes[i].getAttr('y')
+            var width = selected_bboxes[i].getAttr('width')
+            var height = selected_bboxes[i].getAttr('height')
+            var ocr_pre_rotate = classInfo.ocr_pre_rotate
 
             const canvas = document.createElement('canvas')
             canvas.width = width
@@ -1889,8 +1895,8 @@ export class AIModelUtil {
                         // 最終位置の改行削除
                         text = text.replace(/\n$/, '')
 
-                        bboxes[i].setAttr('ocr_result', text)
-                        this.drawOCRLabel(bboxes[i], text)
+                        selected_bboxes[i].setAttr('ocr_result', text)
+                        this.drawOCRLabel(selected_bboxes[i], text)
                         resolve()
                     }
                     img.onerror = (err) => {
