@@ -114,7 +114,7 @@ export default {
                 set_class: null,
                 remarks: "",
                 thresh_min: 0.0,
-                thresh_max: 1.0,
+                thresh_max: 1.5,
             }
         }
     },
@@ -126,7 +126,7 @@ export default {
             this.data.set_class = null
             this.data.remarks = "",
             this.data.thresh_min = 0
-            this.data.thresh_max = 0
+            this.data.thresh_max = 1.5
         },
         showDialog(show) {
             this.tabs = 0

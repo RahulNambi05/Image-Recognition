@@ -59,7 +59,9 @@
 
                 <!-- サムネイル thumbnail -->
                 <template v-slot:[`item.thumbnail`]="{ item }">
-                    <v-avatar class="ma-3" size="40">
+                    <v-avatar
+                        v-if="item.thumbnail!=null"
+                        class="ma-3" size="40">
                         <v-img :src="item.thumbnail"></v-img>
                     </v-avatar>
                 </template>
