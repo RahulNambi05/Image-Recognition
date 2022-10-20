@@ -34,6 +34,7 @@ export default {
         success_upload: "アップロードが完了しました",
         success_import: "インポートが完了しました",
         failed_import: "インポートに失敗しました",
+        failed_delete: "データの削除に失敗しました",
         file_dd_select: "ファイルをドラッグ&ドロップまたは選択してください。",
         file_select: "ファイル選択",
         all_on: "全ON",

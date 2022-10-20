@@ -333,7 +333,7 @@ export default {
             console.log(res)
         },
         onFailedUpdateUser(err) {
-            this.$refs.snackView.showError(err.request.response)
+            this.$refs.snackView.showError(this.$Utils.getErrorMessage(err))
             console.log(err)
         },
         onSuccessCreateUser(res) {
@@ -342,7 +342,7 @@ export default {
             console.log(res)
         },
         onFailedCreateUser(err) {
-            this.$refs.snackView.showError(err.request.response)
+            this.$refs.snackView.showError(this.$Utils.getErrorMessage(err))
             console.log(err)
         },
         async deleteUser() {
@@ -353,7 +353,7 @@ export default {
                 this.closeDeleteDialog();
                 console.log(res);
             } catch (err) {
-                this.$refs.snackView.showError(err.request.response);
+                this.$refs.snackView.showError(this.$t('common.failed_delete'));
                 console.log(err);
             }
         },
