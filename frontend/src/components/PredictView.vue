@@ -784,7 +784,7 @@ export default {
                         this.selectionRect.visible(false);
                     })
 
-                    const ret = this.aimodelUtil.exportCSV()
+                    const ret = this.aimodelUtil.exportCSV(this.selectionRect)
                     if (ret == false){
                         // エクスポートするデータがありません
                         this.$refs.snackView.showError(this.$t('aimodel.no_export_data'))

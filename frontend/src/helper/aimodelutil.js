@@ -1567,12 +1567,14 @@ export class AIModelUtil {
      * csvエクスポート
      * @param {node} selectionRect 選択領域矩形オブジェクト
      */
-    exportCSV() {
+    exportCSV(selectionRect) {
         var csvFile;
         var downloadLink;
         var items = {}
         var main_classes = {}
         var set_classes = {}
+
+        this.selectionRect = selectionRect
 
         // 集計用にメイン・サブクラスを整備する
         // メインクラス名をキーにするDictionaryを生成し、ペアクラス
@@ -1639,6 +1641,13 @@ export class AIModelUtil {
                 if (label in main_classes) {
 
                     for (var j=i+1; j<selected_bboxes.length; j++) {
+
+                        // 既にペアクラスで処理されている
+                        findResult = is_paired_id.find(index => index == j)
+                        if (typeof findResult !== "undefined") {
+                            continue
+                        }
+
                         var pair_label = selected_bboxes[j].getAttr('label')
                         // 矩形の高さ・幅で大きい方を取得
                         var rectSize = Math.max(selected_bboxes[j].width(), selected_bboxes[j].height())
