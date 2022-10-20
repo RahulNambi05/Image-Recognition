@@ -216,6 +216,11 @@ export default {
         },
         last_name: "姓",
         first_name: "名",
+        error: {
+            required_last_name: "姓を入力してください",
+            required_first_name: "名を入力してください",
+            required_email: "メールアドレスを入力してください"
+        }
     },
 
 	// system setting view
