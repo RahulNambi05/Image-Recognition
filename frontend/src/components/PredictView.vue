@@ -406,6 +406,8 @@ export default {
                     if ( label == this.aimodelUtil.NO_CLASS_LABEL) {
                         this.aimodelUtil.deleteBbox(this.selected_bbox)
                     } else {
+                        // アノテーションデータ生成用に、editedフラグを設定
+                        this.selected_bbox.setAttr('edited', true)
                         // REST APIにてバウンディングボックスを更新
                         this.updateBBoxRestAPI()
                     }

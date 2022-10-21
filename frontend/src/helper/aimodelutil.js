@@ -1393,6 +1393,7 @@ export class AIModelUtil {
             // 手作業で修正したのでsore=1.0にする
             bbox.setAttr('score', score)
             bbox.setAttr('fill', this.colorWithScore(color, score))
+            bbox.setAttr('edited', true)
 
             var id = this.getBBoxIndex(bbox)
 
