@@ -174,11 +174,33 @@ export default {
          * 保存ボタンの押下が可能化
          */
          is_save_available() {
-            if (typeof this.userData.last_name === "undefined") return false
-            if (typeof this.userData.first_name === "undefined") return false
-            if (typeof this.userData.email === "undefined") return false
+            if (typeof this.userData.last_name === "undefined") {
+                return false
+            } else if (this.userData.last_name.length == 0) {
+                return false
+            }
+            if (typeof this.userData.first_name === "undefined") {
+                return false
+            } else if (this.userData.first_name.length == 0) {
+                return false
+            }
+            if (typeof this.userData.email === "undefined") {
+                return false
+            } else if (this.userData.email.length == 0) {
+                return false
+            } else {
+                const pattern = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+                if (!pattern.test(this.userData.email)) {
+                    return false
+                }
+            }
+            if (this.userData.id === '' ) {
+                if (this.userData.password === '') {
+                    return false
+                }
+            }
             if (this.userData.password != this.userData.password_confirm) return false
-            return true    
+            return true
         },
         setInfo(info) {
             // set information to display
