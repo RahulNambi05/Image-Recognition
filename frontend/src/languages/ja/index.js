@@ -34,6 +34,7 @@ export default {
         success_upload: "アップロードが完了しました",
         success_import: "インポートが完了しました",
         failed_import: "インポートに失敗しました",
+        failed_delete: "データの削除に失敗しました",
         file_dd_select: "ファイルをドラッグ&ドロップまたは選択してください。",
         file_select: "ファイル選択",
         all_on: "全ON",
@@ -248,6 +249,13 @@ export default {
         company_name_kana: "会社名ふりがな",
         rf_api_key: "Roboflow APIキー",
         info: "契約情報",
+        error: {
+            enter_company_name: "会社名を入力してください",
+            enter_company_name_kana: "会社名のふりがなを入力してください",
+            enter_ai_model_max: "モデル数を入力してください",
+            enter_user_max: "利用者数を入力してください",
+            is_natural_number: "0以上を設定してください",
+        },
     },
 
     // log view

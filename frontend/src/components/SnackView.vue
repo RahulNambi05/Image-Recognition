@@ -6,7 +6,7 @@
         top
         >
         <div class="d-flex justify-space-between">
-            <div class="align-self-center">
+            <div class="align-self-center" style="white-space:pre;">
                 {{ message }}
             </div>
             <v-btn

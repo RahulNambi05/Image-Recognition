@@ -72,5 +72,19 @@ export default {
             }
         })
         return query;
-    }
+    },
+
+    /**
+     * get error message from http response
+     * @param {*} err
+     */
+    getErrorMessage: function(err) {
+        let msgJson = JSON.parse(err.request.response)
+        let errMsg = ""
+        Object.values(msgJson).forEach(function(value){
+            errMsg += value+"\n"
+        })
+        console.log(errMsg)
+        return errMsg
+    },
 }
