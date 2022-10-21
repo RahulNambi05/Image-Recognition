@@ -141,6 +141,12 @@ export default {
             same_class_exist: "既に同じクラスに対する設定が登録されています",
             enter_name: "クラス名を入力してください",
             not_same_name: "同一のクラス名が存在します",
+            select_class_name: "クラス名を選択してください",
+            is_natural_number: "0以上を設定してください",
+            enter_thresh_min: "最小距離を入力してください",
+            enter_thresh_max: "最大距離を入力してください",
+            check_thresh_min_value: "最大距離より小さい数値を設定してください",
+            check_thresh_max_value: "最小距離より大きい数値を設定してください",
         }
     },
     model_file: {

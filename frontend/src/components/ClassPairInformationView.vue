@@ -24,7 +24,12 @@
                                     item-text="name"
                                     item-value="id"
                                     outlined
-                                ></v-select>
+                                    :rules="[rules.required_class_name]"
+                                >
+                                    <template v-slot:label>
+                                        <FieldRequireChipView>{{ $t('class.name') }}</FieldRequireChipView>
+                                    </template>
+                                </v-select>
                             </v-col>
                             <v-col>
                                 <!-- 備考 remarks -->
@@ -45,9 +50,18 @@
                                     :label="$t('class.min_distance')"
                                     :placeholder="$t('class.min_distance')"
                                     type="number"
+                                    min="0"
                                     outlined
-                                    v-model="data.thresh_min"
-                                    ></v-text-field>
+                                    v-model.number="data.thresh_min"
+                                    :rules="[rules.required_thresh_min, rules.is_natural_number]"
+                                    :error="thresh_min_error"
+                                    :error-messages="thresh_min_error_message"
+                                    @input="check_thresh()"
+                                    >
+                                    <template v-slot:label>
+                                        <FieldRequireChipView>{{ $t('class.name') }}</FieldRequireChipView>
+                                    </template>
+                                </v-text-field>
                             </v-col>
                             <v-col cols="2" class="text-center">
                                 {{ $t('common.from_to') }}
@@ -58,8 +72,13 @@
                                     :label="$t('class.max_distance')"
                                     :placeholder="$t('class.max_distance')"
                                     type="number"
+                                    min="0"
                                     outlined
-                                    v-model="data.thresh_max"
+                                    v-model.number="data.thresh_max"
+                                    :rules="[rules.required_thresh_max, rules.is_natural_number]"
+                                    :error="thresh_max_error"
+                                    :error-messages="thresh_max_error_message"
+                                    @input="check_thresh()"
                                     >
                                     <template v-slot:label>
                                         <FieldRequireChipView>{{ $t('class.max_distance') }}</FieldRequireChipView>
@@ -78,6 +97,7 @@
                 <v-spacer></v-spacer>
                 <v-btn
                     color="primary"
+                    :disabled="!this.is_save_available()"
                     @click="saveInfo()">
                     {{ $t('common.save') }}
                 </v-btn>
@@ -115,7 +135,19 @@ export default {
                 remarks: "",
                 thresh_min: 0.0,
                 thresh_max: 1.5,
-            }
+            },
+            rules: {
+                required_class_name: value => !!value || this.$t('class.error.select_class_name'),
+                required_thresh_min: value => value !== "" || this.$t('class.error.enter_thresh_min'),
+                required_thresh_max: value => value !== "" || this.$t('class.error.enter_thresh_max'),
+                is_natural_number: value => {
+                    return 0 <= value || this.$t('class.error.is_natural_number')
+                },
+            },
+            thresh_min_error: false,
+            thresh_min_error_message: "",
+            thresh_max_error: false,
+            thresh_max_error_message: "",
         }
     },
     watch: {
@@ -154,6 +186,40 @@ export default {
         closeInfo() {
             // send close event to parent
             this.is_show = false
+        },
+        check_thresh() {
+            if (this.data.thresh_max <= this.data.thresh_min) {
+                this.thresh_min_error = true
+                this.thresh_min_error_message = this.$t('class.error.check_thresh_min_value')
+                this.thresh_max_error = true
+                this.thresh_max_error_message = this.$t('class.error.check_thresh_max_value')
+            } else {
+                this.thresh_min_error = false
+                this.thresh_min_error_message = ""
+                this.thresh_max_error = false
+                this.thresh_max_error_message = ""
+            }
+        },
+        is_save_available() {
+            if (typeof this.data.set_class === "undefined") {
+                return false
+            } else if (this.data.set_class == null){
+                return false
+            }
+            if (typeof this.data.thresh_min === "undefined") {
+                return false
+            } else if (this.data.thresh_min.length == 0 || this.data.thresh_min < 0){
+                return false
+            }
+            if (typeof this.data.thresh_max === "undefined") {
+                return false
+            } else if (this.data.thresh_max.length == 0 || this.data.thresh_max < 0){
+                return false
+            }
+            if (this.data.thresh_max <= this.data.thresh_min) {
+                return false
+            }
+            return true
         },
     }
 

@@ -41,8 +41,10 @@ class RoboflowAPI():
             buffered = io.BytesIO()
             # 開発中のためqualityは40に設定
             image.save(buffered, quality=40, format="PNG")
+            # image file name
+            image_file_name = annotation.image.name.split("/")[-1]
             # create post data
-            post_data = MultipartEncoder(fields={'file': (annotation.file_name, buffered.getvalue())})
+            post_data = MultipartEncoder(fields={'file': (image_file_name, buffered.getvalue())})
             # join api key into URL
             upload_url = "".join([
                 self.image_upload_url,
@@ -62,7 +64,7 @@ class RoboflowAPI():
 
             # retrieve the uploaded image id
             uploaded_image_id = res["id"]
-            annotation_filename = annotation.file_name.split(".")[0] + ".xml"
+            annotation_filename = image_file_name.split(".")[0] + ".xml"
             # load annotation json from record
             annotation_xml = self.createAnnotationXML(annotation.annotation)
             # join image id and api key, file name into URL
