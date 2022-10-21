@@ -441,6 +441,7 @@ export default {
                     console.log(err)
                 }
             }
+            this.deleted_model_files = []
 
             // 新しくモデルファイルが選択された場合、既存のモデルファイル
             // は、アクティブ（is_active）をOFFにする
