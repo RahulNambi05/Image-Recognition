@@ -916,7 +916,7 @@ export class AIModelUtil {
                 y: bbox1[bboxIndex1].getAttr('y') + bbox1[bboxIndex1].getAttr('height'),
             }
 
-            for (bboxIndex2=0; bboxIndex2<bbox2.length; bboxIndex2++) {
+            for (bboxIndex2=bbox2.length-1; bboxIndex2>=0; bboxIndex2--) {
                 lt2 = {
                     x: bbox2[bboxIndex2].getAttr('x'),
                     y: bbox2[bboxIndex2].getAttr('y'),
@@ -958,6 +958,20 @@ export class AIModelUtil {
 
                         this.deleteBbox(bbox1[bboxIndex1])
                         bbox1.splice(bboxIndex1, 1)
+                        break
+                    }
+                    // ラベル名が異なる場合、確度が小さい方を削除
+                    else {
+                        var score1 = parseFloat(bbox1[bboxIndex1].getAttr('score'))
+                        var score2 = parseFloat(bbox2[bboxIndex2].getAttr('score'))
+
+                        if (score1 > score2) {
+                            this.deleteBbox(bbox2[bboxIndex2])
+                            bbox2.splice(bboxIndex2, 1)
+                        } else {
+                            this.deleteBbox(bbox1[bboxIndex1])
+                            bbox1.splice(bboxIndex1, 1)
+                        }
                         break
                     }
                 }
