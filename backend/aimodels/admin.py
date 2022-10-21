@@ -111,7 +111,7 @@ class AiModelFileAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('id', 'is_active', 'ai_model', 'file_name', 'weight_file', \
+    list_display = ('id', 'is_active', 'ai_model', 'sub_folder_name', 'file_name', 'weight_file', \
          'updated_by', 'updated_at', 'created_by', 'created_at', 'deleted_by', 'deleted_at')
 
     # search fields

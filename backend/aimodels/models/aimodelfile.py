@@ -10,9 +10,9 @@ def get_file_path(instance, filename):
 	name = str(uuid.uuid4()).replace('-', '')
 	extension = os.path.splitext(filename)[-1]
 	if (extension == '.bin'):
-		return 'ai_models/{0}/weights/{1}'.format(instance.ai_model.id, filename)
+		return 'ai_models/{0}/weights/{1}/{2}'.format(instance.ai_model.id, instance.sub_folder_name, filename)
 	else:
-		return 'ai_models/{0}/weights/{1}{2}'.format(instance.ai_model.id, name, extension)
+		return 'ai_models/{0}/weights/{1}/{2}{3}'.format(instance.ai_model.id, instance.sub_folder_name, name, extension)
 
 
 # T205. AIモデルファイル
@@ -46,6 +46,12 @@ class	AiModelFile(models.Model):
 		on_delete=models.CASCADE,
 	)
 
+	# サブフォルダ名
+	sub_folder_name = models.CharField(
+		verbose_name=_('sub folder name'),
+		max_length=256,
+	)
+
 	# ウェイトファイル名
 	file_name = models.CharField(
 		verbose_name=_('file name'),
@@ -55,6 +61,7 @@ class	AiModelFile(models.Model):
 	# ウェイトファイル
 	weight_file = models.FileField(
 		verbose_name=_('weight file'),
+		max_length=512,
 		upload_to=get_file_path,
 	)
 
