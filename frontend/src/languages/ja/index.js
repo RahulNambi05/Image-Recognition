@@ -153,6 +153,10 @@ export default {
         delete_dialog: {
             title: "モデルファイル削除",
             message: "選択されたモデルファイルを削除してもよろしいですか？"
+        },
+        delete_all_dialog: {
+            title: "モデルファイル一括削除",
+            message: "モデルファイルを一括削除してもよろしいですか？"
         }
     },
     prediction: {

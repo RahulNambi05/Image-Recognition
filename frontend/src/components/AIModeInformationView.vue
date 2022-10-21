@@ -40,12 +40,24 @@
                     <!-- AIモデルファイル AI model files-->
                     <v-tab-item key="1" transition="false">
                         <v-container class="pa-5">
-                            <!-- ファイル -->
-                            <v-file-input
-                                multiple
-                                chips
-                                v-model="new_model_files"
-                                ></v-file-input>
+                            <v-row no-gutters>
+                                <v-col cols="8">
+                                    <!-- ファイル -->
+                                    <v-file-input
+                                        multiple
+                                        chips
+                                        v-model="new_model_files"
+                                        ></v-file-input>
+                                </v-col>
+                                <v-spacer></v-spacer>
+                                <v-col cols="2">
+                                    <v-btn
+                                        color="error"
+                                        @click="deleteAllModelFile">
+                                        {{ $t('common.bulk_delete') }}
+                                    </v-btn>
+                                </v-col>
+                            </v-row>
                             <!-- ファイル一覧 -->
                             <v-data-table
                                 :headers="headers"
@@ -195,6 +207,15 @@
         >
         </DeleteVerifyDialogView>
 
+        <!-- model file delete verify dialog -->
+        <DeleteVerifyDialogView
+            :title="deleteAllModelFileMessage.title"
+            :message="deleteAllModelFileMessage.message"
+            :isOpen="showAllDeleteModelFileDialog"
+            @deleteItem="deleteAllModelFileDialog"
+            @closeDelete="closeAllDeleteModelFileDialog"
+        >
+        </DeleteVerifyDialogView>
     </v-dialog>
 
 </template>
@@ -291,6 +312,9 @@ export default {
             // 単一削除
             showDeleteModelFileDialog: false,
             deleteModelFileMessage: {title: this.$t('model_file.delete_dialog.title'), message: this.$t('model_file.delete_dialog.message'),},
+            // 一括削除
+            showAllDeleteModelFileDialog: false,
+            deleteAllModelFileMessage: {title: this.$t('model_file.delete_all_dialog.title'), message: this.$t('model_file.delete_all_dialog.message'),},
 
             is_roboflow: false,
         }
@@ -491,7 +515,10 @@ export default {
             // send close event to parent
             this.is_show = false
         },
-
+        // モデルファイルの一括削除
+        deleteAllModelFile() {
+            this.showAllDeleteModelFileDialog = true
+        },
         // モデルファイル削除
         deleteModelFile(model_file) {
             this.delete_file = model_file
@@ -517,6 +544,20 @@ export default {
         // 閉じるボタン押下
         closeDeleteModelFileDialog() {
             this.showDeleteModelFileDialog = false
+        },
+        // モデルファイル削除ダイアログ
+        // 一括削除ボタン押下
+        deleteAllModelFileDialog() {
+            this.deleted_model_files = this.deleted_model_files.concat(this.model_files)            
+            // ファイル一覧から削除
+            this.model_files = []
+
+            this.showAllDeleteModelFileDialog = false
+        },
+        // モデルファイル削除ダイアログ
+        // 一括削除閉じるボタン押下
+        closeAllDeleteModelFileDialog() {
+            this.showAllDeleteModelFileDialog = false
         }
     }
 
