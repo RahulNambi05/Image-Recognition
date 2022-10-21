@@ -9,7 +9,7 @@ class AiModelFileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AiModelFile
-        fields = ['id', 'is_active', 'ai_model', 'file_name', 'weight_file', \
+        fields = ['id', 'is_active', 'ai_model', 'sub_folder_name', 'file_name', 'weight_file', \
 			'updated_at', 'created_at', \
 			'updated_by', 'created_by']
 

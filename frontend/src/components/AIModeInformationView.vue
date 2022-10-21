@@ -407,12 +407,15 @@ export default {
         async createModelFile(model_id) {
             if (this.new_model_files.length == 0) return
 
+            const sub_folder_name = this.$Utils.generateUUID()
+
             for (let index=0; index<this.new_model_files.length; index++) {
                 const new_file = this.new_model_files[index]
 
                 // ファイル追加用データ生成
                 const data = {
                     ai_model: model_id,
+                    sub_folder_name: sub_folder_name,
                     file_name: new_file.name,
                     weight_file: new_file,
                     is_active: this.$Utils.getFileExtension(new_file.name) == 'json' ? true : false
