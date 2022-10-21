@@ -1173,7 +1173,7 @@ export class AIModelUtil {
         // 特定領域にて重なっているバウンディングボックスを
         // 抽出する
         for (var index=0; index<bboxes.length; index++) {
-            var attr = bboxes[index].getAttrs()
+            var attr = _.cloneDeep(bboxes[index].getAttrs())
 
             var left = Math.max(attr.x, x)
             var right = Math.min(attr.x+attr.width, x+width)
