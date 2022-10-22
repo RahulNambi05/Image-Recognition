@@ -965,18 +965,38 @@ export class AIModelUtil {
                         var score1 = parseFloat(bbox1[bboxIndex1].getAttr('score'))
                         var score2 = parseFloat(bbox2[bboxIndex2].getAttr('score'))
 
-                        if (score1 > score2) {
-                            this.deleteBbox(bbox2[bboxIndex2])
-                            bbox2.splice(bboxIndex2, 1)
-                        } else {
-                            this.deleteBbox(bbox1[bboxIndex1])
-                            bbox1.splice(bboxIndex1, 1)
+                        const iou = this.calcIOU(lt1, rb1, lt2, rb2, merged_lt, merged_rb)
+                        if (iou >= 0.4) {
+                            if (score1 > score2) {
+                                this.deleteBbox(bbox2[bboxIndex2])
+                                bbox2.splice(bboxIndex2, 1)
+                            } else {
+                                this.deleteBbox(bbox1[bboxIndex1])
+                                bbox1.splice(bboxIndex1, 1)
+                            }
+                            break
                         }
-                        break
                     }
                 }
             }
         }
+    }
+
+    /**
+     * IOUの計算
+     * @param {Int} lt1 領域1の左上座標
+     * @param {Int} rb1 領域1の右下座標
+     * @param {Int} lt2 領域2の左上座標
+     * @param {Int} rb2 領域2の右下座標
+     * @param {Int} olt 重なっている領域の左上座標
+     * @param {Int} orb 重なっている領域の右下座標
+     */
+    calcIOU(lt1, rb1, lt2, rb2, olt, orb) {
+        const area1 = (rb1.x - lt1.x) * (rb1.y - lt1.y)
+        const area2 = (rb2.x - lt2.x) * (rb2.y - lt2.y)
+        const overlap_area = Math.abs(orb.x - olt.x) * Math.abs(orb.y - olt.y)
+
+        return overlap_area / (area1 + area2 - overlap_area)
     }
 
     /**
