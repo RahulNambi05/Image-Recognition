@@ -87,6 +87,7 @@
                         <!-- クラス一覧 class list -->
                         <ClassListView v-show="active_status==status.CLASS_LIST"
                             ref="classListView"
+                            @updatedAiModelClass="updatedAiModelClass"
                         />
 
                     </v-container>
@@ -261,7 +262,11 @@ export default {
             this.$refs.predictView.setImages(this.images, this.file_names)
 
             this.active_status = this.status.PREDICT
-        }
+        },
+
+        updatedAiModelClass() {
+            this.$refs.predictView.initAIModelUtil()
+        },
     }
 }
 </script>

@@ -214,7 +214,7 @@ export default {
 
             try {
                 let res = await this.$store.dispatch('deleteAiModelClass', self.delete_class.id)
-                res = await this.$store.dispatch('fetchAiModelClassPair', this.selected_aimodel.id)
+                this.updatedClassInformation()
                 this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
                 this.showDeleteClassDialog = false
                 console.log(res);
@@ -231,9 +231,7 @@ export default {
         },
         // AIモデルクラス更新 完了
         async onSuccessUpdateAiModelClass(res) {
-            res = await this.$store.dispatch('fetchAiModels')
-            res = await this.$store.dispatch('reloadSelectedAiModel', this.selected_aimodel.id)
-            res = await this.$store.dispatch('fetchAiModelClassPair', this.selected_aimodel.id)
+            this.updatedClassInformation()
             console.log(res)
         },
         // AIモデルクラス更新 失敗
@@ -242,7 +240,7 @@ export default {
         },
         // AIモデルクラス生成 完了
         async onSuccessCreateAiModelClass(res) {
-            res = await this.$store.dispatch('reloadSelectedAiModel', this.selected_aimodel.id)
+            this.updatedClassInformation()
             console.log(res)
         },
         // AIモデルクラス生成 失敗
@@ -303,8 +301,7 @@ export default {
                 await this.readFile()
                 // create data
                 await this.$store.dispatch('createAiModelClassBulk', this.importData)
-                await this.$store.dispatch('reloadSelectedAiModel', this.selected_aimodel.id)
-                await this.$store.dispatch('fetchAiModelClassPair', this.selected_aimodel.id)
+                this.updatedClassInformation()
                 this.$refs.snackView.showSuccess(this.$t('common.success_import'));
             } catch(err) {
                 this.$refs.snackView.showError(this.$t('common.failed_import'));
@@ -347,7 +344,13 @@ export default {
                 reader.onerror = reject
                 this.importData = csvData
             })
-        }
+        },
+        async updatedClassInformation() {
+            await this.$store.dispatch('fetchAiModels')
+            await this.$store.dispatch('reloadSelectedAiModel', this.selected_aimodel.id)
+            await this.$store.dispatch('fetchAiModelClassPair', this.selected_aimodel.id)
+            this.$emit('updatedAiModelClass');
+        },
     }
 
 }
