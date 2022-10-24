@@ -59,7 +59,7 @@
                                     @input="check_thresh()"
                                     >
                                     <template v-slot:label>
-                                        <FieldRequireChipView>{{ $t('class.name') }}</FieldRequireChipView>
+                                        <FieldRequireChipView>{{ $t('class.min_distance') }}</FieldRequireChipView>
                                     </template>
                                 </v-text-field>
                             </v-col>
