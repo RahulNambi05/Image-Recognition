@@ -104,7 +104,7 @@
                             :items="classpairs"
                             @click:row="onSelectClassPair"
                             class="overflow-y-auto"
-                            style="max-height: 320px;"
+                            style="max-height: 320px; cursor: pointer"
                             :items-per-page="-1"
                             >
 
@@ -525,9 +525,12 @@ export default {
         },
         // クラスペア了解ボタン押下
         onSuccessUpdateAiModelClassPair(data) {
-
+            // セットになるクラスとマインクラスが同一の場合はエラー
+            if (data.set_class == this.aimodel_class_id) {
+                this.$refs.snackView.showError(this.$t('class.error.same_class_cannnot_be_set'))
+            }
             // 新規
-            if (data.id == null) {
+            else if (data.id == null) {
                 const index = this.classpairs.findIndex(item => item.set_class == data.set_class)
                 // 既に同一のクラスがある場合
                 if (index >= 0) {

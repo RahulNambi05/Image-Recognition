@@ -147,6 +147,7 @@ export default {
             enter_thresh_max: "最大距離を入力してください",
             check_thresh_min_value: "最大距離より小さい数値を設定してください",
             check_thresh_max_value: "最小距離より大きい数値を設定してください",
+            same_class_cannnot_be_set: "同一クラスはペアにできません",
         }
     },
     model_file: {
