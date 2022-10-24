@@ -231,7 +231,8 @@ export default {
         error: {
             required_last_name: "姓を入力してください",
             required_first_name: "名を入力してください",
-            required_email: "メールアドレスを入力してください"
+            required_email: "メールアドレスを入力してください",
+            confirm_password_does_not_match: "確認パスワードが一致していません",
         }
     },
 

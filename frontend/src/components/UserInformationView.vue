@@ -114,6 +114,7 @@
                                         :append-icon="password_confirm_show ? 'mdi-eye' : 'mdi-eye-off'"
                                         @click:append="password_confirm_show = !password_confirm_show"
                                         :type="password_confirm_show ? 'text' : 'password'"
+                                        :rules="[rules.password_does_not_match]"
                                     ></v-text-field>
                                 </v-row>
                             </v-col>
@@ -135,14 +136,19 @@
                 <v-btn @click="showDialog(false)"> {{ $t('common.close') }} </v-btn>
             </v-card-actions>
         </v-card>
+        <!-- SnackView View -->
+        <SnackView ref="snackView"></SnackView>
     </v-dialog>
 </template>
 
 <script>
+import SnackView from '../components/SnackView'
 
 export default {
     name: 'UserInformationView',
-
+    components: {
+        SnackView,
+    },
     data () {
         return {
             is_show: false,
@@ -165,6 +171,11 @@ export default {
                     const pattern = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
                 return pattern.test(value) || this.$t('login.error.enter_email')
                 },
+                password_does_not_match: value => {
+                    if (this.userData.password !== "") {
+                        return value  == this.userData.password || this.$t('user.error.confirm_password_does_not_match')
+                    }
+                }
             },
         }
     },
@@ -217,6 +228,7 @@ export default {
                     this.$emit('onSuccessCreateUser', res);
                     this.is_show = false;
                 } catch (err) {
+                    this.$refs.snackView.showError(this.$Utils.getErrorMessage(err))
                     this.$emit('onFailedCreateUser', err);
                 }
             }
@@ -227,6 +239,7 @@ export default {
                     this.$emit('onSuccessUpdateUser', res);
                     this.is_show = false;
                 } catch (err) {
+                    this.$refs.snackView.showError(this.$Utils.getErrorMessage(err))
                     this.$emit('onFailedUpdateUser', err);
                 }
             }

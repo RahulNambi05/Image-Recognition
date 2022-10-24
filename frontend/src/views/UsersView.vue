@@ -199,7 +199,7 @@ export default {
             console.log(res)
         },
         onFailedUpdateUser(err) {
-            this.$refs.snackView.showError(this.$Utils.getErrorMessage(err))
+            // this.$refs.snackView.showError(this.$Utils.getErrorMessage(err))
             console.log(err)
         },
         onSuccessCreateUser(res) {
@@ -208,7 +208,7 @@ export default {
             console.log(res)
         },
         onFailedCreateUser(err) {
-            this.$refs.snackView.showError(this.$Utils.getErrorMessage(err))
+            //this.$refs.snackView.showError(this.$Utils.getErrorMessage(err))
             console.log(err)
         },
 
