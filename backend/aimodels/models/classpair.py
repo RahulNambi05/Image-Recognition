@@ -94,7 +94,7 @@ class	ClassPair(models.Model):
 		blank=True,
 		default=None,
 		related_name="updated_class_pairs",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)
 
 	# 作成ユーザー
@@ -104,7 +104,7 @@ class	ClassPair(models.Model):
 		blank=True,
 		default=None,
 		related_name="created_class_pairs",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)
 
 	# 削除ユーザー
@@ -114,5 +114,5 @@ class	ClassPair(models.Model):
 		blank=True,
 		default=None,
 		related_name="deleted_class_pairs",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)

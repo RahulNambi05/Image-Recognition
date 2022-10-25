@@ -97,7 +97,7 @@ class	Annotation(models.Model):
 		blank=True,
 		default=None,
 		related_name="updated_annotations",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)
 
 	# 作成ユーザー
@@ -107,7 +107,7 @@ class	Annotation(models.Model):
 		blank=True,
 		default=None,
 		related_name="created_annotations",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)
 
 	# 削除ユーザー
@@ -117,7 +117,7 @@ class	Annotation(models.Model):
 		blank=True,
 		default=None,
 		related_name="deleted_annotations",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)
 
 	def save(self, *args, **kwargs):

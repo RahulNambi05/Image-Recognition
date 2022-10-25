@@ -129,7 +129,7 @@ class	AiModel(models.Model):
 		blank=True,
 		default=None,
 		related_name="updated_aimodels",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)
 
 	# 作成ユーザー
@@ -139,7 +139,7 @@ class	AiModel(models.Model):
 		blank=True,
 		default=None,
 		related_name="created_aimodels",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)
 
 	# 削除ユーザー
@@ -149,5 +149,5 @@ class	AiModel(models.Model):
 		blank=True,
 		default=None,
 		related_name="deleted_aimodels",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)

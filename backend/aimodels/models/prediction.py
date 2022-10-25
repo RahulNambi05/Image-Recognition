@@ -91,7 +91,7 @@ class	Prediction(models.Model):
 		blank=True,
 		default=None,
 		related_name="updated_predictions",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)
 
 	# 作成ユーザー
@@ -101,7 +101,7 @@ class	Prediction(models.Model):
 		blank=True,
 		default=None,
 		related_name="created_predictions",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)
 
 	# 削除ユーザー
@@ -111,7 +111,7 @@ class	Prediction(models.Model):
 		blank=True,
 		default=None,
 		related_name="deleted_predictions",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)
 
 	def save(self, *args, **kwargs):

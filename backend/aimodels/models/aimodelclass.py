@@ -37,7 +37,7 @@ class	AiModelClass(models.Model):
 		related_name="classes",
 		on_delete=models.CASCADE,
 	)
-	
+
 	# クラス名
 	name = models.CharField(
 		verbose_name=_('name'),
@@ -127,7 +127,7 @@ class	AiModelClass(models.Model):
 		blank=True,
 		default=None,
 		related_name="updated_aimodel_classes",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)
 
 	# 作成ユーザー
@@ -137,7 +137,7 @@ class	AiModelClass(models.Model):
 		blank=True,
 		default=None,
 		related_name="created_aimodel_classes",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)
 
 	# 削除ユーザー
@@ -147,5 +147,5 @@ class	AiModelClass(models.Model):
 		blank=True,
 		default=None,
 		related_name="deleted_aimodel_classes",
-		on_delete=models.CASCADE,
+		on_delete=models.SET_NULL,
 	)
