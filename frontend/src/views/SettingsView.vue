@@ -5,7 +5,7 @@
             :showMenuButton = "true"
             @onNavigationMenuButton="onNavigationMenuButton">
         </HeaderView>
-        
+
         <v-navigation-drawer
             v-model="drawer"
             app

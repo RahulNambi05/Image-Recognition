@@ -4,7 +4,11 @@
         <div class="d-flex mb-6" flat>
             <!-- 全ON -->
             <div class="align-self-center">
-                <v-btn color="secondary" @click="onSelectAllButton()">
+                <v-btn
+                    color="secondary"
+                    @click="onSelectAllButton()"
+                    :loading="is_loading_annotations"
+                >
                     <v-icon>
                         mdi-checkbox-marked-outline
                     </v-icon>
@@ -15,7 +19,9 @@
             <div class="align-self-center ml-2">
                 <v-btn
                     color="secondary"
-                    @click="onDeSelectAllButton()">
+                    @click="onDeSelectAllButton()"
+                    :loading="is_loading_annotations"
+                >
                     <v-icon>
                         mdi-checkbox-blank-outline
                     </v-icon>
@@ -27,7 +33,9 @@
                 <v-btn
                     color="primary"
                     @click="onUploadAnnotation()"
-                    :disabled="uploadBtnDisabled">
+                    :disabled="uploadBtnDisabled"
+                    :loading="is_loading_annotations"
+                >
                     <v-icon>
                         mdi-cloud-upload
                     </v-icon>
@@ -39,7 +47,9 @@
                 <v-btn
                     color="error"
                     @click="onDeleteCheckedAnnotationButton()"
-                    :disabled="bulkDeleteBtnDisabled">
+                    :disabled="bulkDeleteBtnDisabled"
+                    :loading="is_loading_annotations"
+                >
                     <v-icon>
                         mdi-delete
                     </v-icon>
@@ -48,7 +58,12 @@
             </div>
             <!-- 未アップロードのみ -->
             <div flat class="ml-auto">
-                <v-switch inset v-model="only_no_uploaded" :label="$t('annotation.only_no_uploaded')"></v-switch>
+                <v-switch
+                    inset
+                    v-model="only_no_uploaded"
+                    :label="$t('annotation.only_no_uploaded')"
+                    :disabled="is_loading_annotations"
+                ></v-switch>
             </div>
             <!-- 降順・昇順 -->
             <v-btn-toggle
@@ -57,10 +72,10 @@
                 class="align-self-center ml-6"
                 v-model="disp_order"
                 >
-                <v-btn>
+                <v-btn :disabled="is_loading_annotations">
                     <v-icon>mdi-sort-descending</v-icon>
                 </v-btn>
-                <v-btn>
+                <v-btn :disabled="is_loading_annotations">
                     <v-icon>mdi-sort-ascending</v-icon>
                 </v-btn>
             </v-btn-toggle>
@@ -69,7 +84,10 @@
         <!-- アノテーション annotation-->
         <v-card
             oulined
-            class="mt-2 d-flex flex-wrap">
+            class="mt-2 d-flex flex-wrap"
+            :loading="is_loading_annotations"
+            :disabled="is_loading_annotations"
+        >
 
             <!-- AIモデル -->
             <v-card
@@ -138,6 +156,7 @@
             v-model="page"
             :length="page_count"
             :total-visible="10"
+            :disabled="is_loading_annotations"
         >
         </v-pagination>
 
@@ -221,6 +240,7 @@ export default {
             showDeleteCheckedAnnotationDialog: false,
             deleteCheckedAnnotationMessage: {title: this.$t('annotation.delete_checked_dialog.title'), message: this.$t('annotation.delete_checked_dialog.message'),},
 
+            is_loading_annotations: false,
             }
     },
     watch: {
@@ -258,6 +278,7 @@ export default {
         },
         // 過去の推論情報を取得
         async fetchAnnotations() {
+            this.is_loading_annotations = true
             try {
                 let ordering = this.disp_order ? "created_at" : "-created_at"
                 const res = await this.$store.dispatch('fetchAnnotations', {
@@ -272,6 +293,8 @@ export default {
                 this.checked_annotations = _.cloneDeep(this.checked_annotations)
             } catch (err) {
                 console.log(err);
+            } finally {
+                this.is_loading_annotations = false
             }
         },
         // 過去の拾い情報を選択

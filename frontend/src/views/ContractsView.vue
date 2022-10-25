@@ -3,7 +3,9 @@
         <v-col>
             <v-btn
                 color="primary"
-                v-on:click="addContract">
+                v-on:click="addContract"
+                :loading="is_loading_contracts"
+            >
                 <v-icon>
                     mdi-new-box
                 </v-icon>
@@ -24,6 +26,7 @@
             <v-card
                 class="mx-auto"
                 outlined
+                :disabled="is_loading_contracts"
             >
                 <v-card-title>
                 <v-spacer></v-spacer>
@@ -45,6 +48,7 @@
                     @click:row="editContract"
                     :hide-default-footer="true"
                     :items-per-page="this.$dataTableItemsPerPage"
+                    :loading="is_loading_contracts"
                 >
                     <!-- active -->
                     <template v-slot:[`item.is_active`]="{ item }">
@@ -149,6 +153,7 @@ export default {
             ],
             editContractInfo: {},
             page: 1,
+            is_loading_contracts: false,
         }
     },
     methods: {
@@ -165,11 +170,14 @@ export default {
             };
         },
         async fetchContracts() {
+            this.is_loading_contracts = true
             try {
                 const res = await this.$store.dispatch('fetchContracts', {page: this.page, search: this.search});
                 console.log(res);
             } catch(err) {
                 console.log(err);
+            } finally {
+                this.is_loading_contracts = false
             }
         },
         // information dialog event

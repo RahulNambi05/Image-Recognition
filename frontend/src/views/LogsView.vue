@@ -4,7 +4,9 @@
             <v-btn
                 color="error"
                 v-on:click="openDeleteDialog"
-                :disabled="deleteBtnDisabled">
+                :disabled="deleteBtnDisabled"
+                :loading="is_loading_logs"
+            >
                 <v-icon>
                     mdi-delete
                 </v-icon>
@@ -15,6 +17,7 @@
             <v-card
                 class="mx-auto"
                 outlined
+                :disabled="is_loading_logs"
             >
                 <v-card-title>
                     <v-spacer></v-spacer>
@@ -38,6 +41,7 @@
                     class="elevation-1"
                     :hide-default-footer="true"
                     :items-per-page="this.$dataTableItemsPerPage"
+                    :loading="is_loading_logs"
                 >
                     <!-- log date -->
                     <template v-slot:[`item.date`]="{ item }">
@@ -113,16 +117,20 @@ export default {
             ],
             page: 1,
             selectItem: [],
+            is_loading_logs: false,
         }
     },
     methods: {
         async fetchLogs() {
+            this.is_loading_logs = true
             try {
                 this.pageCheck();
                 const res = await this.$store.dispatch('fetchLogs', {page: this.page, search: this.search});
                 console.log(res);
             } catch(err) {
                 console.log(err);
+            } finally {
+                this.is_loading_logs = false
             }
         },
         // delete confirm dialog event

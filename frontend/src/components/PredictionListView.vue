@@ -1,6 +1,9 @@
 <template>
     <v-container fluid>
-        <v-card>
+        <v-card
+            :disabled="is_loading_preditions"
+            :loading="displayType == 1 && is_loading_preditions"
+        >
             <v-card-title>
                 <v-spacer></v-spacer>
                 <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('common.search')">
@@ -23,7 +26,7 @@
             <v-data-table
                 style="cursor: pointer"
                 item-key="predictions"
-                :loading="is_loading"
+                :loading="is_loading_preditions"
                 :loading-text="$t('common.please_wait_now_loading')"
                 single-line
                 hide-details
@@ -72,7 +75,7 @@
                     v-for="prediction of getCardViewData"
                     :key="prediction.id"
                     @click="onSelectPrediction(prediction)"
-                    >
+                >
                     <v-img
                         height="200"
                         width="300"
@@ -158,7 +161,6 @@ export default {
     },
     data() {
         return {
-            is_loading: false,
             delete_prediction: {},
             showDeletePredictionDialog: false,
             deletePredictionMessage: {title: this.$t('prediction.delete_dialog.title'), message: this.$t('prediction.delete_dialog.message'),},
@@ -196,6 +198,7 @@ export default {
             ],
             page: 1,
             displayType: 0,
+            is_loading_preditions: false,
         }
     },
     watch: {
@@ -220,12 +223,15 @@ export default {
         },
         // // 過去の推論情報を取得
         async fetchPredictions() {
+            this.is_loading_preditions = true
             try {
                 const res = await this.$store.dispatch('fetchPredictions', {model_id: this.selected_aimodel.id, page: this.page, search: this.search })
                 console.log(res);
 
             } catch (err) {
                 console.log(err);
+            } finally {
+                this.is_loading_preditions = false
             }
         },
         // 過去の拾い情報を選択

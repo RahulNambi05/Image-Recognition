@@ -14,7 +14,9 @@
                     <v-btn
                         color="primary"
                         v-on:click="addUser"
-                        :disabled="currentUser.is_superuser || addUserBtn">
+                        :disabled="currentUser.is_superuser || addUserBtn"
+                        :loading="is_loading_users"
+                    >
                         <v-icon>
                             mdi-new-box
                         </v-icon>
@@ -36,6 +38,7 @@
                     <v-card
                         class="mx-auto"
                         outlined
+                        :disabled="is_loading_users"
                     >
                         <v-card-title>
                         <v-spacer></v-spacer>
@@ -57,6 +60,7 @@
                             @click:row="editUser"
                             :hide-default-footer="true"
                             :items-per-page="this.$dataTableItemsPerPage"
+                            :loading="is_loading_users"
                         >
                             <!-- user name -->
                             <template v-slot:[`item.last_name`]="{ item }">
@@ -154,6 +158,7 @@ export default {
             ],
             editUserInfo: {},
             page: 1,
+            is_loading_users: false,
         }
     },
     methods: {
@@ -170,11 +175,14 @@ export default {
             };
         },
         async fetchUsers() {
+            this.is_loading_users = true
             try {
                 const res = await this.$store.dispatch('fetchUsers', {page: this.page, search: this.search});
                 console.log(res);
             } catch(err) {
                 console.log(err);
+            } finally {
+                this.is_loading_users = false
             }
         },
         // information dialog event

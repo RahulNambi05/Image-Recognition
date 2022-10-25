@@ -11,7 +11,8 @@
                     <v-btn
                         color="primary"
                         @click="onCreateAiModelButton()"
-                        :disabled="addModelBtnDisabled">
+                        :disabled="addModelBtnDisabled "
+                        :loading="is_loading_activities || is_loading_aimodels">
                         <v-icon>
                             mdi-new-box
                         </v-icon>
@@ -20,7 +21,12 @@
                 </div>
                 <!-- お気に入りのみ -->
                 <div flat class="ml-auto">
-                    <v-switch inset v-model="only_favorite" :label="$t('common.only_favorite')"></v-switch>
+                    <v-switch
+                        inset
+                        v-model="only_favorite"
+                        :label="$t('common.only_favorite')"
+                        :disabled="is_loading_activities || is_loading_aimodels"
+                    ></v-switch>
                 </div>
             </div>
             <div class="mt-5">
@@ -28,6 +34,8 @@
             </div>
             <v-card
                 oulined
+                :loading="is_loading_aimodels"
+                :disabled="is_loading_aimodels"
                 class="mt-2 d-flex flex-wrap">
 
                 <!-- AIモデル -->
@@ -120,7 +128,9 @@
                 {{ $t('common.recent_activities') }}
             </div>
             <v-card class="mt-2">
-                <v-card>
+                <v-card
+                    :disabled="is_loading_activities"
+                >
                     <v-card-title>
                         <v-spacer></v-spacer>
                         <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('common.search')">
@@ -246,6 +256,7 @@ export default {
         return {
             only_favorite: false,
             is_loading_activities: false,
+            is_loading_aimodels: false,
 
             // delete activity
             delete_activity: null,
@@ -333,6 +344,7 @@ export default {
         },
         // 初期データ取得
         async fetchAll() {
+            this.setLoading(true)
             try {
                 var res = null
                 // AIモデル情報
@@ -345,29 +357,34 @@ export default {
                 console.log(res)
             } catch (err) {
                 console.log(err)
+            } finally {
+                this.setLoading(false)
             }
         },
         // AIモデル一覧取得
         async fetchAiModels() {
+            this.setLoading(true)
             // get ai models
             try {
                 const res = await this.$store.dispatch('fetchAiModels', { page: this.model_page })
                 console.log(res);
             } catch (err) {
                 console.log(err);
+            } finally {
+                this.setLoading(false)
             }
         },
         // 推論一覧取得
         async fetchPredictions() {
             // get predictions
-            this.is_loading_activities = true
+            this.setLoading(true)
             try {
                 const res = await this.$store.dispatch('fetchPredictions', { page: this.activity_page, search: this.search })
-                this.is_loading_activities = false
                 console.log(res);
             } catch (err) {
-                this.is_loading_activities = false
                 console.log(err);
+            } finally {
+                this.setLoading(false)
             }
         },
         // AIモデルに関するお気に入り情報を取得
@@ -487,7 +504,7 @@ export default {
             const selected_prediction = this.predictions.indexOf(prediction);
             console.log(selected_prediction)
             if (selected_prediction >= 0) {
-
+                this.setLoading(true)
                 try {
                     var res = null
                     var model_id = prediction.ai_model
@@ -512,6 +529,8 @@ export default {
                     this.$router.push({ name: 'aimodel', params: {prediction: prediction} });
                 } catch (err) {
                     console.log(err)
+                } finally {
+                    this.setLoading(false)
                 }
             }
 
@@ -523,7 +542,7 @@ export default {
             console.log(selected_aimodel)
 
             if (selected_aimodel >= 0) {
-
+                this.setLoading(true)
                 try {
                     var res = null
                     // 選択されてAIモデル情報をstateに設定
@@ -546,6 +565,8 @@ export default {
                     this.$router.push({ name: 'aimodel', params: {id: aimodel.id} });
                 } catch (err) {
                     console.log(err)
+                } finally {
+                    this.setLoading(false)
                 }
             }
         },
@@ -589,6 +610,10 @@ export default {
         // click cancel button
         closeDeleteActivityDialog() {
             this.showDeleteActivityDialog = false
+        },
+        setLoading(is_loading) {
+            this.is_loading_activities = is_loading
+            this.is_loading_aimodels = is_loading
         }
     }
 }
