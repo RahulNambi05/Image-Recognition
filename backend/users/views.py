@@ -70,7 +70,9 @@ class UserViewSet(viewsets.ModelViewSet):
     # 削除処理
     # Delete data
     def perform_destroy(self, instance):
-        instance.delete()
+        #instance.delete()
+        instance.is_active = False
+        instance.save()
         detail = self.createLogDetailString({"last_name":instance.last_name, "first_name":instance.first_name})
         LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=detail)
 
