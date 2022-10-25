@@ -10,8 +10,8 @@ class AiModelFileSerializer(serializers.ModelSerializer):
     class Meta:
         model = AiModelFile
         fields = ['id', 'is_active', 'ai_model', 'sub_folder_name', 'file_name', 'weight_file', \
-			'updated_at', 'created_at', \
-			'updated_by', 'created_by']
+            'updated_at', 'created_at', \
+            'updated_by', 'created_by']
 
     def to_representation(self, instance):
         ret = super().to_representation(instance)

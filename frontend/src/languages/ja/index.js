@@ -236,11 +236,11 @@ export default {
         }
     },
 
-	// system setting view
-	setting: {
-		contract: "契約",
-		log: "ログ",
-	},
+    // system setting view
+    setting: {
+        contract: "契約",
+        log: "ログ",
+    },
 
     // contract view
     contract: {

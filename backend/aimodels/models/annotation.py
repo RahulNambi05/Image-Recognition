@@ -10,151 +10,151 @@ from django.core.files.base import ContentFile
 
 # ファイル名uuidで生成する
 def get_image_path(instance, filename):
-	name = str(uuid.uuid4()).replace('-', '')
-	extension = os.path.splitext(filename)[-1]
-	return 'ai_models/{0}/annotations/{1}{2}'.format(instance.ai_model.id, name, extension)
+    name = str(uuid.uuid4()).replace('-', '')
+    extension = os.path.splitext(filename)[-1]
+    return 'ai_models/{0}/annotations/{1}{2}'.format(instance.ai_model.id, name, extension)
 
 # T203. アノテーション
-class	Annotation(models.Model):
+class    Annotation(models.Model):
 
-	class Meta():
-		db_table = 'annotations'
-		verbose_name = _('Annotation')
-		verbose_name_plural = _('Annotations')
+    class Meta():
+        db_table = 'annotations'
+        verbose_name = _('Annotation')
+        verbose_name_plural = _('Annotations')
 
-	def __str__(self):
-		return self.ai_model.name + " " + self.file_name
+    def __str__(self):
+        return self.ai_model.name + " " + self.file_name
 
-	# ID
-	id = models.UUIDField(
-		verbose_name=_('id'),
-		primary_key=True,
-		default=uuid.uuid4,
-		editable=False,
+    # ID
+    id = models.UUIDField(
+        verbose_name=_('id'),
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
     )
 
-	# AI model
-	ai_model = models.ForeignKey(
-		to=AiModel,
-		related_name="annotations",
-		on_delete=models.CASCADE,
-	)
+    # AI model
+    ai_model = models.ForeignKey(
+        to=AiModel,
+        related_name="annotations",
+        on_delete=models.CASCADE,
+    )
 
-	# ファイル名
-	file_name = models.CharField(
-		verbose_name=_('file name'),
-		max_length=512,
-	)
+    # ファイル名
+    file_name = models.CharField(
+        verbose_name=_('file name'),
+        max_length=512,
+    )
 
-	# アノテーション
-	annotation = models.JSONField(
-		verbose_name=_('annotation'),
-	)
+    # アノテーション
+    annotation = models.JSONField(
+        verbose_name=_('annotation'),
+    )
 
-	# 画像
-	image = models.ImageField(
-		verbose_name=_('image'),
-		upload_to=get_image_path,
-	)
+    # 画像
+    image = models.ImageField(
+        verbose_name=_('image'),
+        upload_to=get_image_path,
+    )
 
-	# 画像サムネイル
-	thumbnail = models.ImageField(
-		verbose_name=_('thumbnail'),
-	)
+    # 画像サムネイル
+    thumbnail = models.ImageField(
+        verbose_name=_('thumbnail'),
+    )
 
-	# Roboflowアップロード状況
-	rf_uploaded = models.BooleanField(
-		verbose_name=_('rf uploaded'),
-		default=False,
-	)
+    # Roboflowアップロード状況
+    rf_uploaded = models.BooleanField(
+        verbose_name=_('rf uploaded'),
+        default=False,
+    )
 
-	# 更新日時
-	updated_at = models.DateTimeField(
-		verbose_name=_('updated at'),
-		auto_now=True,
-		null=True,
-		blank=True,
-	)
+    # 更新日時
+    updated_at = models.DateTimeField(
+        verbose_name=_('updated at'),
+        auto_now=True,
+        null=True,
+        blank=True,
+    )
 
-	# 作成日時
-	created_at = models.DateTimeField(
-		verbose_name=_('created at'),
-		auto_now_add=True,
-	)
+    # 作成日時
+    created_at = models.DateTimeField(
+        verbose_name=_('created at'),
+        auto_now_add=True,
+    )
 
-	# 削除日時
-	deleted_at = models.DateTimeField(
-		verbose_name=_('deleted at'),
-		null=True,
-		blank=True,
-		default=None,
-	)
+    # 削除日時
+    deleted_at = models.DateTimeField(
+        verbose_name=_('deleted at'),
+        null=True,
+        blank=True,
+        default=None,
+    )
 
-	# 更新ユーザー
-	updated_by = models.ForeignKey(
-		to=CustomUser,
-		null=True,
-		blank=True,
-		default=None,
-		related_name="updated_annotations",
-		on_delete=models.SET_NULL,
-	)
+    # 更新ユーザー
+    updated_by = models.ForeignKey(
+        to=CustomUser,
+        null=True,
+        blank=True,
+        default=None,
+        related_name="updated_annotations",
+        on_delete=models.SET_NULL,
+    )
 
-	# 作成ユーザー
-	created_by = models.ForeignKey(
-		to=CustomUser,
-		null=True,
-		blank=True,
-		default=None,
-		related_name="created_annotations",
-		on_delete=models.SET_NULL,
-	)
+    # 作成ユーザー
+    created_by = models.ForeignKey(
+        to=CustomUser,
+        null=True,
+        blank=True,
+        default=None,
+        related_name="created_annotations",
+        on_delete=models.SET_NULL,
+    )
 
-	# 削除ユーザー
-	deleted_by = models.ForeignKey(
-		to=CustomUser,
-		null=True,
-		blank=True,
-		default=None,
-		related_name="deleted_annotations",
-		on_delete=models.SET_NULL,
-	)
+    # 削除ユーザー
+    deleted_by = models.ForeignKey(
+        to=CustomUser,
+        null=True,
+        blank=True,
+        default=None,
+        related_name="deleted_annotations",
+        on_delete=models.SET_NULL,
+    )
 
-	def save(self, *args, **kwargs):
+    def save(self, *args, **kwargs):
 
-		if not self.make_thumbnail():
-			# set to a default thumbnail
-			raise Exception('Could not create thumbnail - is the file type valid?')
+        if not self.make_thumbnail():
+            # set to a default thumbnail
+            raise Exception('Could not create thumbnail - is the file type valid?')
 
-		super(Annotation, self).save(*args, **kwargs)
+        super(Annotation, self).save(*args, **kwargs)
 
-	def make_thumbnail(self):
+    def make_thumbnail(self):
 
-		image = Image.open(self.image)
-		image.thumbnail((400,400), Image.ANTIALIAS)
+        image = Image.open(self.image)
+        image.thumbnail((400,400), Image.ANTIALIAS)
 
-		thumb_name, thumb_extension = os.path.splitext(self.image.name)
-		thumb_extension = thumb_extension.lower()
+        thumb_name, thumb_extension = os.path.splitext(self.image.name)
+        thumb_extension = thumb_extension.lower()
 
-		name = str(uuid.uuid4()).replace('-', '')
-		thumb_filename = 'ai_models/{0}/annotations/thumbnail/{1}{2}'.format(self.ai_model.id, name, thumb_extension)
+        name = str(uuid.uuid4()).replace('-', '')
+        thumb_filename = 'ai_models/{0}/annotations/thumbnail/{1}{2}'.format(self.ai_model.id, name, thumb_extension)
 
-		if thumb_extension in ['.jpg', '.jpeg']:
-			FTYPE = 'JPEG'
-		elif thumb_extension == '.gif':
-			FTYPE = 'GIF'
-		elif thumb_extension == '.png':
-			FTYPE = 'PNG'
-		else:
-			return False    # Unrecognized file type
+        if thumb_extension in ['.jpg', '.jpeg']:
+            FTYPE = 'JPEG'
+        elif thumb_extension == '.gif':
+            FTYPE = 'GIF'
+        elif thumb_extension == '.png':
+            FTYPE = 'PNG'
+        else:
+            return False    # Unrecognized file type
 
-		# Save thumbnail to in-memory file as StringIO
-		temp_thumb = BytesIO()
-		image.save(temp_thumb, FTYPE)
-		temp_thumb.seek(0)
+        # Save thumbnail to in-memory file as StringIO
+        temp_thumb = BytesIO()
+        image.save(temp_thumb, FTYPE)
+        temp_thumb.seek(0)
 
-		# set save=False, otherwise it will run in an infinite loop
-		self.thumbnail.save(thumb_filename, ContentFile(temp_thumb.read()), save=False)
-		temp_thumb.close()
+        # set save=False, otherwise it will run in an infinite loop
+        self.thumbnail.save(thumb_filename, ContentFile(temp_thumb.read()), save=False)
+        temp_thumb.close()
 
-		return True
+        return True
