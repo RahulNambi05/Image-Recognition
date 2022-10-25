@@ -173,9 +173,11 @@ export default {
                 },
                 password_does_not_match: value => {
                     if (this.userData.password !== "") {
-                        return value  == this.userData.password || this.$t('user.error.confirm_password_does_not_match')
+                        return value == this.userData.password || this.$t('user.error.confirm_password_does_not_match')
+                    } else {
+                        return true || ""
                     }
-                }
+                },
             },
         }
     },
