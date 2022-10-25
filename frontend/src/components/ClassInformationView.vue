@@ -1,6 +1,6 @@
 <template>
     <v-dialog :value="is_show" persistent max-width="600">
-        <v-card height="600">
+        <v-card height="600" :disabled="is_saving">
             <v-card-title>
                 {{ $t('class.settings') }}
             </v-card-title>
@@ -209,6 +209,7 @@ export default {
         return {
             is_show: false,
             is_loading: false,
+            is_saving: false,
             org_aimodel_class_name: '',
             aimodel_class_id: '',
             aimodel_class: {
@@ -338,6 +339,7 @@ export default {
         async saveInfo() {
             // send save event to parent
             this.is_loading = true
+            this.is_saving = true
             // 更新
             // Update
             if (this.aimodel_class_id) {
@@ -367,13 +369,14 @@ export default {
 
                     this.$emit("onSuccessUpdateAiModelClass", res)
                     this.is_show = false
-                    this.is_loading = false
                     console.log(res);
 
                 } catch (err) {
                     this.$emit("onFailedUpdateAiModelClass", err)
-                    this.is_loading = false
                     console.log(err);
+                } finally {
+                    this.is_loading = false
+                    this.is_saving = false
                 }
             }
             // 新規登録
@@ -394,12 +397,13 @@ export default {
 
                     this.$emit("onSuccessCreateAiModelClass", res)
                     this.is_show = false
-                    this.is_loading = false
                     console.log(res);
                 } catch (err) {
                     this.$emit("onFailedCreateAiModelClass", err)
-                    this.is_loading = false
                     console.log(err);
+                } finally {
+                    this.is_loading = false
+                    this.is_saving = false
                 }
             }
         },

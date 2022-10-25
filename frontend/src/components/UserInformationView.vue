@@ -3,6 +3,7 @@
         <v-card
             elevation="2"
             rounded="lg"
+            :disabled="isSaving"
         >
             <!-- title -->
             <v-card-title class="text-h5 font-weight-bold">
@@ -163,6 +164,8 @@ export default {
             isProfileView: false,
             isLoading: false,
 
+            isSaving: false,
+
             rules: {
                 required_last_name: value => !!value || this.$t('user.error.required_last_name'),
                 required_first_name: value => !!value || this.$t('user.error.required_first_name'),
@@ -222,6 +225,7 @@ export default {
         async saveInfo() {
             // send save event to parent
             this.isLoading = true
+            this.isSaving = true
             let res;
             if (this.userData.id === '') {
                 try {
@@ -232,6 +236,9 @@ export default {
                 } catch (err) {
                     this.$refs.snackView.showError(this.$Utils.getErrorMessage(err))
                     this.$emit('onFailedCreateUser', err);
+                } finally {
+                    this.isLoading = false
+                    this.isSaving = false
                 }
             }
             else {
@@ -243,9 +250,12 @@ export default {
                 } catch (err) {
                     this.$refs.snackView.showError(this.$Utils.getErrorMessage(err))
                     this.$emit('onFailedUpdateUser', err);
+                } finally {
+                    this.isLoading = false
+                    this.isSaving = false
                 }
             }
-            this.isLoading = false;
+
         },
         showDialog(show) {
             this.tab = 0;

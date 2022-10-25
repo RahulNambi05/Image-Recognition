@@ -3,6 +3,7 @@
         <v-card
             elevation="2"
             rounded="lg"
+            :disabled="isSaving"
         >
             <!-- title -->
             <v-card-title class="text-h5 font-weight-bold">
@@ -260,6 +261,7 @@ export default {
             editUserInfo: {},
             page: 1,
             isLoading: false,
+            isSaving: false,
             rules: {
                 required_company_name: value => !!value || this.$t('contract.error.enter_company_name'),
                 required_company_name_kana: value => !!value || this.$t('contract.error.enter_company_name_kana'),
@@ -374,6 +376,7 @@ export default {
         async saveInfo () {
             let res;
             this.isLoading = true
+            this.isSaving = true
             if (this.editContractInfo.id === '') {
                 // create
                 try {
@@ -382,6 +385,9 @@ export default {
                     this.is_show = false;
                 } catch (err) {
                     this.$emit('onFailedCreateContract', err);
+                } finally {
+                    this.isLoading = false
+                    this.isSaving = false
                 }
             }
             else {
@@ -392,9 +398,11 @@ export default {
                     this.is_show = false;
                 } catch (err) {
                     this.$emit('onFailedUpdateContract', err);
+                } finally {
+                    this.isLoading = false
+                    this.isSaving = false
                 }
             }
-            this.isLoading = false
         },
 
         async getUserFromContract() {
