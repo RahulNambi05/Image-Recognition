@@ -35,6 +35,7 @@
                     @click="onUploadAnnotation()"
                     :disabled="uploadBtnDisabled"
                     :loading="is_loading_annotations"
+                    v-if="isRoboflowAvailable()"
                 >
                     <v-icon>
                         mdi-cloud-upload
@@ -211,6 +212,7 @@ export default {
             annotations: state => state.annotation.annotations.results,
             annotations_count: state => state.annotation.annotations.count,
             selected_aimodel: state => state.aimodel.selected_aimodel,
+            contracts: state => state.account.contracts.results,
         }),
         page_count: function() {
             return this.$Utils.calcPageCount(this.annotations_count);
@@ -393,7 +395,24 @@ export default {
         // click cancel button
         closeCheckedDeleteAnnotationDialog() {
             this.showDeleteCheckedAnnotationDialog = false
-        }
+        },
+
+        isRoboflowAvailable() {
+            if (this.contracts.length == 1) {
+                let rfApiKey = this.contracts[0].rf_api_key
+                if (rfApiKey) {
+                    if (this.selected_aimodel.rf_workspace_name != "" && this.selected_aimodel.rf_project_name) {
+                        return true
+                    } else {
+                        return false
+                    }
+                } else {
+                    return false
+                }
+            } else {
+                return true
+            }
+        },
     }
 
 }
