@@ -163,6 +163,9 @@
                                     :placeholder="$t('roboflow.workspace_name')"
                                     outlined
                                     v-model="aimodel.rf_workspace_name"
+                                    :error="rf_workspace_name_error"
+                                    :error-messages="rf_workspace_name_error_message"
+                                    @input="checkRoboflowInfo()"
                                     >
                                 </v-text-field>
                             </div>
@@ -172,6 +175,9 @@
                                     :placeholder="$t('roboflow.project_name')"
                                     outlined
                                     v-model="aimodel.rf_project_name"
+                                    :error="rf_project_name_error"
+                                    :error-messages="rf_project_name_error_message"
+                                    @input="checkRoboflowInfo()"
                                     >
                                 </v-text-field>
                             </div>
@@ -280,7 +286,7 @@ export default {
             deleted_model_files: [],
 
             rules: {
-                required_ai_model_name: value => !!value || this.$t('aimodel.enter_ai_model_name'),
+                required_ai_model_name: value => !!value || this.$t('aimodel.error.enter_ai_model_name'),
             },
 
             headers: [
@@ -318,6 +324,11 @@ export default {
 
             is_roboflow: false,
             is_saving: false,
+
+            rf_workspace_name_error: false,
+            rf_workspace_name_error_message: "",
+            rf_project_name_error: false,
+            rf_project_name_error_message: "",
         }
     },
     watch: {
@@ -330,7 +341,14 @@ export default {
          * 保存ボタンの押下が可能化
          */
         is_save_available() {
-            return this.aimodel.name.length != 0
+            if (this.aimodel.name.length == 0) {
+                return false
+            }
+            if ((this.aimodel.rf_workspace_name == "" && this.aimodel.rf_project_name != "") ||
+                (this.aimodel.rf_workspace_name != "" && this.aimodel.rf_project_name == "")) {
+                    return false
+            }
+            return true
         },
         // 日付文字列取得
         // get datetime string
@@ -563,7 +581,27 @@ export default {
         // 一括削除閉じるボタン押下
         closeAllDeleteModelFileDialog() {
             this.showAllDeleteModelFileDialog = false
-        }
+        },
+
+        checkRoboflowInfo() {
+            if ((this.aimodel.rf_workspace_name == "" && this.aimodel.rf_project_name == "") ||
+                (this.aimodel.rf_workspace_name != "" && this.aimodel.rf_project_name != "")) {
+                this.rf_workspace_name_error = false
+                this.rf_workspace_name_error_message = ""
+                this.rf_project_name_error = false
+                this.rf_project_name_error_message = ""
+            } else if (this.aimodel.rf_workspace_name == "") {
+                this.rf_workspace_name_error = true
+                this.rf_workspace_name_error_message = this.$t('aimodel.error.enter_rf_workspace_name')
+                this.rf_project_name_error = false
+                this.rf_project_name_error_message = ""
+            } else if (this.aimodel.rf_project_name == "") {
+                this.rf_workspace_name_error = false
+                this.rf_workspace_name_error_message = ""
+                this.rf_project_name_error = true
+                this.rf_project_name_error_message = this.$t('aimodel.error.enter_rf_project_name')
+            }
+        },
     }
 
 }

@@ -99,7 +99,11 @@ export default {
         finish_create_annotation: "アノテーションデータを生成しました。",
         no_annotation_data: "アノテーションデータの対象となるデータがありません。",
         class: "クラス",
-        enter_ai_model_name: "AIモデル名を入力してください",
+        error: {
+            enter_ai_model_name: "AIモデル名を入力してください",
+            enter_rf_workspace_name: "ワークスペース名を入力してください",
+            enter_rf_project_name: "プロジェクト名を入力してください",
+        },
         please_select_export_area: "エクスポートする範囲を選択してください。",
         please_select_predict_area: "推論する範囲を選択してください。",
         no_export_data: "エクスポートするデータがありません。",
