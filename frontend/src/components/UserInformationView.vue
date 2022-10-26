@@ -106,6 +106,9 @@
                                         :append-icon="password_show ? 'mdi-eye' : 'mdi-eye-off'"
                                         @click:append="password_show = !password_show"
                                         :type="password_show ? 'text' : 'password'"
+                                        :error="password_error"
+                                        :error-messages="password_error_message"
+                                        @input="check_password()"
                                     ></v-text-field>
                                     <v-text-field
                                         :label="$t('common.password_confirm')"
@@ -115,7 +118,9 @@
                                         :append-icon="password_confirm_show ? 'mdi-eye' : 'mdi-eye-off'"
                                         @click:append="password_confirm_show = !password_confirm_show"
                                         :type="password_confirm_show ? 'text' : 'password'"
-                                        :rules="[rules.password_does_not_match]"
+                                        :error="password_confirm_error"
+                                        :error-messages="password_confirm_error_message"
+                                        @input="check_password()"
                                     ></v-text-field>
                                 </v-row>
                             </v-col>
@@ -174,14 +179,11 @@ export default {
                     const pattern = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
                 return pattern.test(value) || this.$t('login.error.enter_email')
                 },
-                password_does_not_match: value => {
-                    if (this.userData.password !== "") {
-                        return value == this.userData.password || this.$t('user.error.confirm_password_does_not_match')
-                    } else {
-                        return true || ""
-                    }
-                },
             },
+            password_error: false,
+            password_error_message: "",
+            password_confirm_error: false,
+            password_confirm_error_message: "",
         }
     },
 
@@ -215,7 +217,9 @@ export default {
                     return false
                 }
             }
-            if (this.userData.password != this.userData.password_confirm) return false
+            if (this.userData.password != '' || this.userData.password_confirm != '') {
+                if (this.userData.password != this.userData.password_confirm) return false
+            }
             return true
         },
         setInfo(info) {
@@ -260,6 +264,29 @@ export default {
         showDialog(show) {
             this.tab = 0;
             this.is_show = show;
+        },
+        /**
+         * パスワード入力時の一致チェック
+         */
+        check_password() {
+            if (this.userData.password != '' || this.userData.password_confirm != '') {
+                if (this.userData.password != this.userData.password_confirm) {
+                    this.password_error = true
+                    this.password_error_message = this.$t('user.error.password_does_not_match')
+                    this.password_confirm_error =  true
+                    this.password_confirm_error_message = this.$t('user.error.confirm_password_does_not_match')
+                } else {
+                    this.password_error = false
+                    this.password_error_message = ""
+                    this.password_confirm_error =  false
+                    this.password_confirm_error_message = ""
+                }
+            } else {
+                    this.password_error = false
+                    this.password_error_message = ""
+                    this.password_confirm_error =  false
+                    this.password_confirm_error_message = ""
+            }
         },
     }
 }
