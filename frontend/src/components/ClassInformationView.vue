@@ -24,6 +24,7 @@
                                 :placeholder="$t('class.name')"
                                 outlined
                                 v-model="aimodel_class.name"
+                                :maxlength="max_length.name"
                                 >
                                 <template v-slot:label>
                                     <FieldRequireChipView>{{ $t('class.name') }}</FieldRequireChipView>
@@ -36,6 +37,7 @@
                                 :placeholder="$t('class.common_name')"
                                 outlined
                                 v-model="aimodel_class.common_name"
+                                :maxlength="max_length.common_name"
                                 ></v-text-field>
                         </div>
 
@@ -46,6 +48,7 @@
                                 :placeholder="$t('class.remarks1')"
                                 outlined
                                 v-model="aimodel_class.remarks1"
+                                :maxlength="max_length.remarks1"
                                 ></v-text-field>
                                 <v-spacer></v-spacer>
                             <!-- 備考2 remarks2 -->
@@ -54,6 +57,7 @@
                                 :placeholder="$t('class.remarks2')"
                                 outlined
                                 v-model="aimodel_class.remarks2"
+                                :maxlength="max_length.remarks2"
                                 ></v-text-field>
                         </div>
 
@@ -140,6 +144,9 @@
                                 :placeholder="$t('ocr.pre_rotate')"
                                 outlined
                                 v-model="aimodel_class.ocr_pre_rotate"
+                                type="number"
+                                min="0"
+                                max="359"
                                 ></v-text-field>
                         </div>
                     </v-container>
@@ -224,6 +231,12 @@ export default {
                 ai_model_name: "",
                 ocr_run: false,
                 ocr_pre_rotate: 0
+            },
+            max_length: {
+                name: 64,
+                common_name: 64,
+                remarks1: 64,
+                remarks2: 64,
             },
             tabs: 0,
 

@@ -38,6 +38,7 @@
                                     :placeholder="$t('class.remarks')"
                                     outlined
                                     v-model="data.remarks"
+                                    :maxlength="max_length.remarks"
                                     ></v-text-field>
 
                             </v-col>
@@ -51,6 +52,7 @@
                                     :placeholder="$t('class.min_distance')"
                                     type="number"
                                     min="0"
+                                    step="0.1"
                                     outlined
                                     v-model.number="data.thresh_min"
                                     :rules="[rules.required_thresh_min, rules.is_natural_number]"
@@ -73,6 +75,7 @@
                                     :placeholder="$t('class.max_distance')"
                                     type="number"
                                     min="0"
+                                    step="0.1"
                                     outlined
                                     v-model.number="data.thresh_max"
                                     :rules="[rules.required_thresh_max, rules.is_natural_number]"
@@ -135,6 +138,9 @@ export default {
                 remarks: "",
                 thresh_min: 0.0,
                 thresh_max: 1.5,
+            },
+            max_length: {
+                remarks: 64,
             },
             rules: {
                 required_class_name: value => !!value || this.$t('class.error.select_class_name'),

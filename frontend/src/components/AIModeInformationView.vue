@@ -23,6 +23,7 @@
                                 :rules="[rules.required_ai_model_name]"
                                 outlined
                                 v-model="aimodel.name"
+                                :maxlength="max_length.name"
                                 >
                                 <template v-slot:label>
                                     <FieldRequireChipView>{{ $t('aimodel.ai_model_name') }}</FieldRequireChipView>
@@ -33,6 +34,7 @@
                                 :label="$t('common.overview')"
                                 :placeholder="$t('common.overview')"
                                 v-model="aimodel.overview"
+                                :maxlength="max_length.overview"
                                 ></v-textarea>
                         </v-container>
                     </v-tab-item>
@@ -108,6 +110,7 @@
                                     :placeholder="$t('aimodel.tiling_width')"
                                     outlined
                                     type="number"
+                                    min="0"
                                     v-model="aimodel.tile_width"
                                     >
                                     </v-text-field>
@@ -117,6 +120,7 @@
                                     :placeholder="$t('aimodel.tiling_height')"
                                     outlined
                                     type="number"
+                                    min="0"
                                     v-model="aimodel.tile_height"
                                     >
                                     </v-text-field>
@@ -128,7 +132,9 @@
                                     :placeholder="$t('aimodel.tiling_overlap_ration')"
                                     outlined
                                     type="number"
-                                    hide-spin-buttons
+                                    min="0"
+                                    max="1"
+                                    step="0.01"
                                     v-model="aimodel.tile_overlap_ratio"
                                     >
                                     </v-text-field>
@@ -166,6 +172,7 @@
                                     :error="rf_workspace_name_error"
                                     :error-messages="rf_workspace_name_error_message"
                                     @input="checkRoboflowInfo()"
+                                    :maxlength="max_length.rf_workspace_name"
                                     >
                                 </v-text-field>
                             </div>
@@ -178,6 +185,7 @@
                                     :error="rf_project_name_error"
                                     :error-messages="rf_project_name_error_message"
                                     @input="checkRoboflowInfo()"
+                                    :maxlength="max_length.rf_project_name"
                                     >
                                 </v-text-field>
                             </div>
@@ -276,6 +284,12 @@ export default {
                 rf_project_name: "",
                 ocr_run: false,
                 ocr_language: "jpn+eng"
+            },
+            max_length: {
+                name: 64,
+                overview: 1024,
+                rf_workspace_name: 64,
+                rf_project_name: 64,
             },
             tabs: null,
             new_model_files: [],

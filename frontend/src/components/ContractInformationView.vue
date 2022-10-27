@@ -47,6 +47,7 @@
                                         class="ma-2"
                                         v-model="editContractInfo.company_name"
                                         :rules="[rules.required_company_name]"
+                                        :maxlength="max_length.company_name"
                                     >
                                         <template v-slot:label>
                                             <FieldRequireChipView> {{ $t('contract.table_header.company_name') }} </FieldRequireChipView>
@@ -57,6 +58,7 @@
                                         class="ma-2"
                                         v-model="editContractInfo.company_name_kana"
                                         :rules="[rules.required_company_name_kana]"
+                                        :maxlength="max_length.company_name_kana"
                                     >
                                         <template v-slot:label>
                                             <FieldRequireChipView> {{ $t('contract.company_name_kana') }} </FieldRequireChipView>
@@ -159,6 +161,7 @@
                                         outlined
                                         class="ma-2"
                                         v-model="editContractInfo.rf_api_key"
+                                        :maxlength="max_length.rf_api_key"
                                     ></v-text-field>
                                 </v-row>
                             </v-col>
@@ -270,6 +273,11 @@ export default {
                 is_natural_number: value => {
                     return 0 <= value || this.$t('contract.error.is_natural_number')
                 },
+            },
+            max_length: {
+                company_name: 128,
+                company_name_kana: 256,
+                rf_api_key: 64,
             },
         }
     },

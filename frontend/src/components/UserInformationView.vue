@@ -41,6 +41,7 @@
                                         class="ma-2"
                                         v-model="userData.last_name"
                                         :rules="[rules.required_last_name]"
+                                        :maxlength="max_length.last_name"
                                     >
                                         <template v-slot:label>
                                             <FieldRequireChipView> {{ $t('user.last_name') }} </FieldRequireChipView>
@@ -51,6 +52,7 @@
                                         class="ma-2"
                                         v-model="userData.first_name"
                                         :rules="[rules.required_first_name]"
+                                        :maxlength="max_length.first_name"
                                     >
                                         <template v-slot:label>
                                             <FieldRequireChipView> {{ $t('user.first_name') }} </FieldRequireChipView>
@@ -65,6 +67,7 @@
                                         class="ma-2"
                                         v-model="userData.email"
                                         :rules="[rules.required_email, rules.email]"
+                                        :maxlength="max_length.email"
                                     >
                                         <template v-slot:label>
                                             <FieldRequireChipView> {{ $t('user.table_header.email') }} </FieldRequireChipView>
@@ -109,6 +112,7 @@
                                         :error="password_error"
                                         :error-messages="password_error_message"
                                         @input="check_password()"
+                                        :maxlength="max_length.password"
                                     ></v-text-field>
                                     <v-text-field
                                         :label="$t('common.password_confirm')"
@@ -184,6 +188,13 @@ export default {
             password_error_message: "",
             password_confirm_error: false,
             password_confirm_error_message: "",
+
+            max_length: {
+                first_name: 150,
+                last_name: 150,
+                email:254,
+                password: 128,
+            },
         }
     },
 
