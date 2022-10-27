@@ -110,9 +110,13 @@
                                     :placeholder="$t('aimodel.tiling_width')"
                                     outlined
                                     type="number"
-                                    min="0"
+                                    :min="tiling_min"
                                     v-model="aimodel.tile_width"
+                                    :rules="[rules.required_tiling_width, rules.tiling_min_value]"
                                     >
+                                    <template v-slot:label>
+                                        <FieldRequireChipView>{{ $t('aimodel.tiling_width') }}</FieldRequireChipView>
+                                    </template>
                                     </v-text-field>
                                 <v-spacer></v-spacer>
                                 <v-text-field v-if="aimodel.image_tiling"
@@ -120,9 +124,13 @@
                                     :placeholder="$t('aimodel.tiling_height')"
                                     outlined
                                     type="number"
-                                    min="0"
+                                    :min="tiling_min"
                                     v-model="aimodel.tile_height"
+                                    :rules="[rules.required_tiling_height, rules.tiling_min_value]"
                                     >
+                                    <template v-slot:label>
+                                        <FieldRequireChipView>{{ $t('aimodel.tiling_height') }}</FieldRequireChipView>
+                                    </template>
                                     </v-text-field>
                             </div>
                             <div class="d-flex">
@@ -136,7 +144,11 @@
                                     max="1"
                                     step="0.01"
                                     v-model="aimodel.tile_overlap_ratio"
+                                    :rules="[rules.required_tiling_overlap]"
                                     >
+                                    <template v-slot:label>
+                                        <FieldRequireChipView>{{ $t('aimodel.tiling_overlap_ration') }}</FieldRequireChipView>
+                                    </template>
                                     </v-text-field>
                             </div>
                             <v-divider class="mb-3" v-if="aimodel.image_tiling"></v-divider>
@@ -155,7 +167,11 @@
                                     :label="$t('ocr.language')"
                                     outlined
                                     v-model="aimodel.ocr_language"
-                                ></v-select>
+                                >
+                                <template v-slot:label>
+                                        <FieldRequireChipView>{{ $t('ocr.run') }}</FieldRequireChipView>
+                                </template>
+                            </v-select>
                             </div>
                         </v-container>
                     </v-tab-item>
@@ -301,6 +317,28 @@ export default {
 
             rules: {
                 required_ai_model_name: value => !!value || this.$t('aimodel.error.enter_ai_model_name'),
+                required_tiling_width: value => {
+                    if (this.aimodel.image_tiling) {
+                        return value !== "" || this.$t('aimodel.error.enter_tiling_width')
+                    } else {
+                        return true || ""
+                    }
+                },
+                required_tiling_height: value => {
+                    if (this.aimodel.image_tiling) {
+                        return value !== "" || this.$t('aimodel.error.enter_tiling_height')
+                    } else {
+                        return true || ""
+                    }
+                },
+                required_tiling_overlap: value => {
+                    if (this.aimodel.image_tiling) {
+                        return value !== "" || this.$t('aimodel.error.enter_tiling_overlap')
+                    } else {
+                        return true || ""
+                    }
+                },
+                tiling_min_value: value => this.tiling_min <= value || this.tiling_min + this.$t('aimodel.error.tiling_min_value')
             },
 
             headers: [
@@ -343,12 +381,27 @@ export default {
             rf_workspace_name_error_message: "",
             rf_project_name_error: false,
             rf_project_name_error_message: "",
+
+            tiling_min: 10,
         }
     },
     watch: {
         selected_model_files: function() {
             console.log(this.selected_model_files)
-        }
+        },
+        'aimodel.image_tiling': function(val) {
+            if (!val) {
+                if (this.aimodel.tile_width == "" || this.aimodel.tile_width < 0) {
+                    this.aimodel.tile_width = this.tiling_min
+                }
+                if (this.aimodel.tile_height == "" || this.aimodel.tile_height < 0) {
+                    this.aimodel.tile_height = this.tiling_min
+                }
+                if (this.aimodel.tile_overlap_ratio == "" || this.aimodel.tile_overlap_ratio < 0) {
+                    this.aimodel.tile_overlap_ratio = 0
+                }
+            }
+        },
     },
     methods: {
         /**
@@ -361,6 +414,14 @@ export default {
             if ((this.aimodel.rf_workspace_name == "" && this.aimodel.rf_project_name != "") ||
                 (this.aimodel.rf_workspace_name != "" && this.aimodel.rf_project_name == "")) {
                     return false
+            }
+            if (this.aimodel.image_tiling) {
+                if (this.aimodel.tile_width === "" || this.aimodel.tile_height === "" || this.aimodel.tile_overlap_ratio === "") {
+                    return false
+                }
+                if (this.aimodel.tile_width < this.tiling_min || this.aimodel.tile_height < this.tiling_min) {
+                    return false
+                }
             }
             return true
         },

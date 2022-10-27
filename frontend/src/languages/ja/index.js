@@ -103,6 +103,10 @@ export default {
             enter_ai_model_name: "AIモデル名を入力してください",
             enter_rf_workspace_name: "ワークスペース名を入力してください",
             enter_rf_project_name: "プロジェクト名を入力してください",
+            enter_tiling_width: "幅を入力してください",
+            enter_tiling_height: "高さを入力してください",
+            enter_tiling_overlap: "オーバーラップ率を入力してください",
+            tiling_min_value: "以上の値を入力してください"
         },
         please_select_export_area: "エクスポートする範囲を選択してください。",
         please_select_predict_area: "推論する範囲を選択してください。",
@@ -152,6 +156,7 @@ export default {
             check_thresh_min_value: "最大距離より小さい数値を設定してください",
             check_thresh_max_value: "最小距離より大きい数値を設定してください",
             same_class_cannnot_be_set: "同一クラスはペアにできません",
+            enter_ocr_pre_rotate: "実行前回転角度を入力してください",
         }
     },
     model_file: {

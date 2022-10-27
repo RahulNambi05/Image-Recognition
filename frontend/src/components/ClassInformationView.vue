@@ -145,9 +145,12 @@
                                 outlined
                                 v-model="aimodel_class.ocr_pre_rotate"
                                 type="number"
-                                min="0"
-                                max="359"
-                                ></v-text-field>
+                                :rules="[rules.required_ocr_pre_rotate]"
+                                >
+                                <template v-slot:label>
+                                    <FieldRequireChipView>{{ $t('ocr.pre_rotate') }}</FieldRequireChipView>
+                                </template>
+                            </v-text-field>
                         </div>
                     </v-container>
                 </v-tab-item>
@@ -250,6 +253,13 @@ export default {
                 same_name_not_available: value => {
                     return !this.existSameClassName(value) || this.$t('class.error.not_same_name')
                 },
+                required_ocr_pre_rotate: value => {
+                    if (this.aimodel_class.ocr_run) {
+                        return value !== "" || this.$t('class.error.enter_ocr_pre_rotate')
+                    } else {
+                        return true || ""
+                    }
+                },
             },
 
             headers: [
@@ -287,6 +297,11 @@ export default {
         }
     },
     watch: {
+        'aimodel_class.ocr_run': function(value) {
+            if(value && this.aimodel_class.ocr_pre_rotate === "") {
+                this.aimodel_class.ocr_pre_rotate = 0
+            }
+        },
     },
     methods: {
         /**
@@ -294,7 +309,13 @@ export default {
          */
          is_save_available() {
             // 更新時
-            return this.aimodel_class.name.length != 0 && !this.existSameClassName(this.aimodel_class.name)
+            if (this.aimodel_class.name.length == 0 || this.existSameClassName(this.aimodel_class.name)) {
+                return false
+            }
+            if (this.aimodel_class.ocr_run && this.aimodel_class.ocr_pre_rotate === "") {
+                return false
+            }
+            return true
         },
         // 日付文字列取得
         // get datetime string
@@ -353,6 +374,7 @@ export default {
             // send save event to parent
             this.is_loading = true
             this.is_saving = true
+            this.aimodel_class.ocr_pre_rotate %= 360
             // 更新
             // Update
             if (this.aimodel_class_id) {

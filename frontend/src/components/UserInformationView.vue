@@ -21,6 +21,9 @@
                 <v-tab
                     key="1"
                 >
+                <v-icon left color="red" v-if="this.userData.id === ''">
+                    mdi-alert-circle
+                </v-icon>
                 {{ $t('user.certification') }}
                 </v-tab>
             </v-tabs>
