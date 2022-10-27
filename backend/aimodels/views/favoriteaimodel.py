@@ -28,7 +28,7 @@ class FavoriteAiModelViewSet(viewsets.ModelViewSet):
             if not self.request.user.contract:
                 raise NotFound()
 
-            queryset = queryset.filter(created_by=self.request.user)
+        queryset = queryset.filter(created_by=self.request.user)
 
         return queryset
 
