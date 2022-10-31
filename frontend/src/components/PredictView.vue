@@ -538,6 +538,7 @@ export default {
 
             this.aimodelUtil.thresh_score_min = this.thresh_score_min
             this.aimodelUtil.thresh_score_max = this.thresh_score_max
+            this.aimodelUtil.is_show_label = this.is_show_label
             this.aimodelUtil.is_show_ocr_label = this.is_show_ocr_label
 
             // プログレス表示非表示ファンクション
