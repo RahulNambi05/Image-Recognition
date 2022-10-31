@@ -108,8 +108,8 @@ export default {
             enter_tiling_overlap: "オーバーラップ率を入力してください",
             tiling_min_value: "以上の値を入力してください"
         },
-        please_select_export_area: "エクスポートする範囲を選択してください。",
-        please_select_predict_area: "推論する範囲を選択してください。",
+        please_select_export_area: "エクスポートする範囲を選択してください。[右ボタンでキャンセル]",
+        please_select_predict_area: "推論する範囲を選択してください。[右ボタンでキャンセル]",
         no_export_data: "エクスポートするデータがありません。",
     },
     ocr: {

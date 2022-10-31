@@ -723,6 +723,22 @@ export default {
                 // 推論・エクスポートの範囲選択
                 if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
 
+                   // マウスの右ボタン押下時はキャンセル
+                   if (e.evt.button == 2) {
+                        this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
+                        this.reflectDraggable()
+
+                        this.is_exporting = false
+                        this.is_predicting = false
+
+                        this.showProgress(false)
+
+                        this.is_finish_selection = false
+                        e.evt.preventDefault()
+
+                        return false
+                    }
+
                     // 選択用矩形
                     if (this.selectionRect == null) {
                         this.selectionRect = new Konva.Rect({
@@ -816,7 +832,7 @@ export default {
                         this.selectionRect.visible(false);
                     })
 
-                    await this.aimodelUtil.predict(this.selectionRect, this.targetImage)
+                    await this.aimodelUtil.predict(this.tabs, this.selectionRect, this.targetImage)
 
                     // 推論結果をDBに保存する
                     this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
@@ -1095,7 +1111,7 @@ export default {
                 this.showProgress(true)
                 this.is_predicting = true
 
-                await this.aimodelUtil.predict(null, this.targetImage)
+                await this.aimodelUtil.predict(this.tabs, null, this.targetImage)
 
                 // サーバーに推論結果を送信
                 this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
@@ -1225,7 +1241,7 @@ export default {
                 this.selectionRect.destroy()
                 this.selectionRect = null
             }
-            this.aimodelUtil.deleteBboxes()
+            this.aimodelUtil.deleteBboxes(this.tabs, null)
 
             // DB更新
             this.updateBBoxRestAPI()
