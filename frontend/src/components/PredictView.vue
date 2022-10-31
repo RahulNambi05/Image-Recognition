@@ -479,6 +479,9 @@ export default {
                 draggable: true,
             })
 
+            // 右ボタンメニューを無効化
+            document.oncontextmenu = function() { return false; }
+
             // カーソル設定
             this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
 
@@ -736,7 +739,7 @@ export default {
                         this.is_finish_selection = false
                         e.evt.preventDefault()
 
-                        return false
+                        return
                     }
 
                     // 選択用矩形
