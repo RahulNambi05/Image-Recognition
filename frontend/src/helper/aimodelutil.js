@@ -1528,11 +1528,17 @@ export class AIModelUtil {
             })
 
         }
-        // 全削除
+        // 全削除（表示されているものだけ）
         else {
-            bboxes.forEach((bbox) => { this.deleteBbox(bbox) })
+            bboxes.forEach((bbox) => { 
+                if (bbox.isVisible()) {
+                    this.deleteBbox(bbox)
+                }
+            })
 
-            this.predicted_count = 0
+            bboxes = this.collectBBoxes()
+            this.predicted_count = bboxes.length + 1
+
             this.preds_to_merge = {}
         }
     }
