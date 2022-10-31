@@ -536,6 +536,7 @@ export default {
         initAIModelUtil() {
             this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer)
 
+            this.aimodelUtil.image = this.targetImage
             this.aimodelUtil.thresh_score_min = this.thresh_score_min
             this.aimodelUtil.thresh_score_max = this.thresh_score_max
             this.aimodelUtil.is_show_label = this.is_show_label
@@ -689,7 +690,7 @@ export default {
                     this.drag_mode = 1
                 }
                 // 削除ボタン
-                if (keyCode === 'Delete') {
+                if (keyCode === 'Delete' || keyCode === 'Backspace') {
                     // 選択されているバウンディングボックスを
                     // 削除する
                     if (this.selected_bbox) {
