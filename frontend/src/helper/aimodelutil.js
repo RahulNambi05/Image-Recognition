@@ -176,10 +176,11 @@ export class AIModelUtil {
 
     /**
      * 推論実行
+     * @param {Int} page タブ
      * @param {node} selectionRect 選択領域矩形
      * @param {HTMLImageElement} image HTML画像要素
      */
-    async predict(selectionRect, image) {
+    async predict(page, selectionRect, image) {
 
         // 範囲選択情報
         this.selectionRect = selectionRect
@@ -194,7 +195,7 @@ export class AIModelUtil {
         }
 
         // 既存のバウンディングボックスを全削除
-        this.deleteBboxes(selected_rect)
+        this.deleteBboxes(page, selected_rect)
 
         // モデル読み込み
         if (this.tf_model == null) {
@@ -430,7 +431,6 @@ export class AIModelUtil {
     drawResult(res, index, offset_x, offset_y) {
 
         var preds = this.collectBBoxes()
-        this.predicted_count = preds.length
 
         const [boxes, scores, classes, valid_detections] = res
         const boxes_data = boxes.dataSync()
@@ -477,7 +477,7 @@ export class AIModelUtil {
         this.preds_to_merge[index] = preds
 
         // 認識数をカウントアップ
-        this.predicted_count = this.predicted_count + valid_detections_data
+        this.predicted_count = this.getBBoxMaxIndex() + 1
     }
 
     /**
@@ -547,7 +547,7 @@ export class AIModelUtil {
             }
         }
 
-        this.predicted_count = bboxes.length
+        this.predicted_count = this.getBBoxMaxIndex() + 1
 
         // しきい値で表示をフィルタ
         this.filterByThreshScore()
@@ -1034,7 +1034,7 @@ export class AIModelUtil {
     async createPrediction(page, file_name) {
 
         var preds = this.collectBBoxes()
-        this.predicted_count = preds.length
+        //this.predicted_count = this.getBBoxMaxIndex() + 1
 
         var data = {
             prediction: JSON.stringify(preds),
@@ -1513,7 +1513,7 @@ export class AIModelUtil {
     /**
      * Stage上の全てのバウンディングボックスを削除する
      */
-    deleteBboxes(rectArea=null) {
+    deleteBboxes(page, rectArea=null) {
         var bboxes = this.layer.getChildren(function(node){
             return node.hasName('bbox');
         });
@@ -1526,21 +1526,19 @@ export class AIModelUtil {
                     this.deleteBbox(bbox)
                 }
             })
-
         }
         // 全削除（表示されているものだけ）
         else {
             bboxes.forEach((bbox) => { 
                 if (bbox.isVisible()) {
+                    this.addDeletedBboxForAnnotation(page, bbox)
                     this.deleteBbox(bbox)
                 }
             })
-
-            bboxes = this.collectBBoxes()
-            this.predicted_count = bboxes.length + 1
-
-            this.preds_to_merge = {}
         }
+
+        this.predicted_count = this.getBBoxMaxIndex() + 1
+        this.preds_to_merge = {}
     }
 
     /**
