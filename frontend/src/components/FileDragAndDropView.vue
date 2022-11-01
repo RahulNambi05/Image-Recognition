@@ -169,7 +169,7 @@
                 <v-divider></v-divider>
 
                 <v-card-text>
-                    <div class="d-flex justify-center" id="fullscreen-container" />
+                    <div class="d-flex justify-center" id="fullscreen_container" ref="fullscreen_container" />
                 </v-card-text>
 
                 <v-divider></v-divider>
@@ -693,6 +693,10 @@ export default {
                 this.fullscreen_canvas.height = height
 
                 context.drawImage(img, 0, 0, width, height)
+
+                // ステージの倍率の設定
+                this.setStageScale()
+
                 this.layer.batchDraw()
 
                 this.isFullScreenRendering = false
@@ -708,7 +712,7 @@ export default {
 
                 console.log('Page loaded');
 
-                var viewport = page.getViewport({scale: 1.0});
+                var viewport = page.getViewport({scale: parseFloat(this.scale)});
 
                 const context = this.fullscreen_canvas.getContext('2d')
 
@@ -722,9 +726,14 @@ export default {
                 };
 
                 var renderTask = page.render(renderContext);
+
                 renderTask.promise.then(() => {
                     this.layer.batchDraw() // 再描画
                     this.isFullScreenRendering = false
+
+                    // ステージの倍率の設定
+                    this.setStageScale()
+
                     console.log('Page rendered');
                 },
                 (reason) => {
@@ -742,11 +751,15 @@ export default {
         },
         // フルスクリーン用のステージ初期化
         initFullScreenStage() {
-            if (this.stage) return
+            if (this.stage) {
+                return
+            }
+
             var width = window.innerWidth;
             var height = window.innerHeight;
+
             this.stage = new Konva.Stage({
-                            container: 'fullscreen-container',   // id of container <div>
+                            container: 'fullscreen_container',   // id of container <div>
                             draggable: true,
                             width: width,
                             height: height,
@@ -758,15 +771,48 @@ export default {
             this.layer = new Konva.Layer();
 
             this.fullscreen_canvas = document.createElement('canvas');
+
             var image = new Konva.Image({
                 image: this.fullscreen_canvas,
-                draggable: true,
+                draggable: false,
             });
 
             this.layer.add(image)
 
             // ステージにレイヤ追加
             this.stage.add(this.layer)
+        },
+        // ステージのスケール調整
+        setStageScale() {
+
+            var img_width = this.fullscreen_canvas.width
+            var img_height = this.fullscreen_canvas.height
+
+            var scale = 1.0
+            this.stage.scale({ x:scale, y:scale })
+            this.stage.position({ x:0, y:0 })
+
+            var containerRect = this.$refs.fullscreen_container.getBoundingClientRect()
+            var width = containerRect.width
+            var height = containerRect.height
+
+            var scale_x = 1.0
+            if (img_width > width) {
+                scale_x = parseFloat(width) / img_width
+            }
+            var scale_y = 1.0
+            if (img_height > height) {
+                scale_y = parseFloat(height) / img_height
+            }
+
+            scale = Math.min(scale_x, scale_y)
+            this.stage.scale({ x:scale, y:scale })
+
+            // センタリング
+            var offset_x = (width - img_width*scale) / 2.0
+            var offset_y = (height - img_height*scale) / 2.0
+
+            this.stage.position({ x:offset_x, y:offset_y })
         },
         // フルスクリーン画面のズーム対応
         initZoomEvent() {
