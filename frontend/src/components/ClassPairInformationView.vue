@@ -44,7 +44,7 @@
                             </v-col>
                         </v-row>
 
-                        <v-row>
+                        <v-row align="baseline">
                             <v-col cols="5">
                                 <!--最小距離 thresh_min -->
                                 <v-text-field
