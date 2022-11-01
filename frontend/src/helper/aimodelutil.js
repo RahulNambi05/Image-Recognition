@@ -940,9 +940,18 @@ export class AIModelUtil {
                 // 重なっている場合は、indexの大きい方にマージし
                 // indexの小さい方からは削除
                 if (merged_lt.x < merged_rb.x && merged_lt.y < merged_rb.y) {
+
+                    var score1 = parseFloat(bbox1[bboxIndex1].getAttr('score'))
+                    var score2 = parseFloat(bbox2[bboxIndex2].getAttr('score'))
+
                     // ラベルが同じ場合マージ
                     if (bbox1[bboxIndex1].getAttr('label') == bbox2[bboxIndex2].getAttr('label')) {
 
+                        bbox2[bboxIndex2].setAttr('score', Math.max(score1, score2))
+                        // 塗り潰し色を設定
+                        if (score1 > score2) {
+                            bbox2[bboxIndex2].setAttr('fill', bbox1[bboxIndex1].getAttr('fill'))
+                        }
                         bbox2[bboxIndex2].setAttr('x', Math.min(lt1.x, lt2.x))
                         bbox2[bboxIndex2].setAttr('y', Math.min(lt1.y, lt2.y))
                         bbox2[bboxIndex2].setAttr('width', Math.max(rb1.x, rb2.x) - Math.min(lt1.x, lt2.x))
@@ -962,9 +971,6 @@ export class AIModelUtil {
                     }
                     // ラベル名が異なる場合、確度が小さい方を削除
                     else {
-                        var score1 = parseFloat(bbox1[bboxIndex1].getAttr('score'))
-                        var score2 = parseFloat(bbox2[bboxIndex2].getAttr('score'))
-
                         const iou = this.calcIOU(lt1, rb1, lt2, rb2, merged_lt, merged_rb)
                         if (iou >= 0.4) {
                             if (score1 > score2) {
