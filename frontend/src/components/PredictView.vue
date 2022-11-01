@@ -62,14 +62,12 @@
                             </v-avatar>
                         </template>
 
-                        <!-- クラス name -->
-                        <template v-slot:[`item.name`]="{ item }">
-                            <v-chip
-                                label
-                                :color="getClassColor(item.name)"
-                            >
-                            {{ item.name }}
-                            </v-chip>
+                        <!-- 色 color -->
+                        <template v-slot:[`item.color`]="{ item }">
+                            <v-avatar
+                                size="10"
+                                :color="item.color">
+                            </v-avatar>
                         </template>
 
                     </v-data-table>
@@ -330,6 +328,11 @@ export default {
                     text: this.$t('common.thumbnail'),
                     sortable: false,
                     value: 'thumbnail',
+                },
+                {
+                    text: this.$t('common.color'),
+                    sortable: false,
+                    value: 'color',
                 },
                 {
                     text: this.$t('class.name'),
