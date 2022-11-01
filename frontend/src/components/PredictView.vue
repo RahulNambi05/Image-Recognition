@@ -62,14 +62,12 @@
                             </v-avatar>
                         </template>
 
-                        <!-- クラス name -->
-                        <template v-slot:[`item.name`]="{ item }">
-                            <v-chip
-                                label
-                                :color="getClassColor(item.name)"
-                            >
-                            {{ item.name }}
-                            </v-chip>
+                        <!-- 色 color -->
+                        <template v-slot:[`item.color`]="{ item }">
+                            <v-avatar
+                                size="10"
+                                :color="item.color">
+                            </v-avatar>
                         </template>
 
                     </v-data-table>
@@ -332,6 +330,11 @@ export default {
                     value: 'thumbnail',
                 },
                 {
+                    text: this.$t('common.color'),
+                    sortable: false,
+                    value: 'color',
+                },
+                {
                     text: this.$t('class.name'),
                     sortable: false,
                     value: 'name',
@@ -356,6 +359,7 @@ export default {
                 message: this.$t('inference.delete_dialog.message'),
             },
 
+            current_select_class: null,
         }
     },
     mounted() {
@@ -442,6 +446,16 @@ export default {
                             }
                         }, 100)
 
+                    }
+                    // 最後に選択したクラスにスクロール
+                    else if (this.current_select_class) {
+                        this.selected_class = [this.current_select_class]
+                        setTimeout(() => {
+                            var selected_item = document.querySelector('.v-data-table__selected')
+                            if (selected_item) {
+                                this.$vuetify.goTo(selected_item.offsetTop, { container: this.$refs.menu_card })
+                            }
+                        }, 100)
                     }
                     // クラス未選択は、一番上にスクロール
                     else {
@@ -647,6 +661,13 @@ export default {
             this.createTransformer()
 
             this.is_predicting = false
+
+            // クラスリスト初期化
+            this.current_select_class = null
+            var menu_card = this.$refs.menu_card
+            if (typeof menu_card !== "undefined") {
+                this.$vuetify.goTo(0, { container: this.$refs.menu_card })
+            }
         },
         // アノテーション情報を設定する
         // アノテーション一覧選択時
@@ -675,6 +696,13 @@ export default {
             this.createTransformer()
 
             this.is_predicting = false
+
+            // クラスリスト初期化
+            this.current_select_class = null
+            var menu_card = this.$refs.menu_card
+            if (typeof menu_card !== "undefined") {
+                this.$vuetify.goTo(0, { container: this.$refs.menu_card })
+            }
         },
         // キーボードイベント設定
         initKeyEvent() {
@@ -1200,6 +1228,7 @@ export default {
 
         // クラス選択
         async onSelectClass(selected_class) {
+            this.current_select_class = selected_class
             if (this.selected_bbox == null) return
             await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color, 1.0)
 
