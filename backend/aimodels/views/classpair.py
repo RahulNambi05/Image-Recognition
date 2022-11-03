@@ -10,7 +10,7 @@ from django.utils.translation import gettext_lazy as _
 
 # class pairs list
 # クラスペア一覧
-class ClassPaisrViewSet(viewsets.ModelViewSet):
+class ClassPairsViewSet(viewsets.ModelViewSet):
     """
     API endpoint that allows class pairs to be viewed or edited.
     登録日順にクラスペアを取得
@@ -23,7 +23,7 @@ class ClassPaisrViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        queryset = super(ClassPaisrViewSet, self).get_queryset()
+        queryset = super(ClassPairsViewSet, self).get_queryset()
 
         # スーパーユーザーでない場合、ログインしているユーザーの契約に関するものだけを取得する
         # if not superuser, only retreive regarding login user's contract

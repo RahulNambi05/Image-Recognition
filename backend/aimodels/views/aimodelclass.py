@@ -7,7 +7,7 @@ from .log import LogViewSet
 from django.utils.translation import gettext_lazy as _
 from rest_framework import generics
 from django.db import transaction
-from .classpair import ClassPaisrViewSet
+from .classpair import ClassPairsViewSet
 
 # AI model class list
 # AIモデルクラス一覧
@@ -102,7 +102,7 @@ class AiModelClassViewSet(viewsets.ModelViewSet):
             self.delete_class_pair(classes)
 
     def delete_class_pair(self, classes):
-        classPairsViewSet = ClassPaisrViewSet()
+        classPairsViewSet = ClassPairsViewSet()
         classPairsViewSet.request = self.request
         classPairsViewSet.delete_bulk(classes)
 
