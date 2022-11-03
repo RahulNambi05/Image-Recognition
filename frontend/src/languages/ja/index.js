@@ -150,6 +150,7 @@ export default {
             same_class_exist: "既に同じクラスに対する設定が登録されています",
             enter_name: "クラス名を入力してください",
             not_same_name: "同一のクラス名が存在します",
+            no_exist_class_name: "登録されていないクラス名です",
             select_class_name: "クラス名を選択してください",
             select_pair_class_name: "ペアクラス名を選択してください",
             is_natural_number: "0以上を設定してください",

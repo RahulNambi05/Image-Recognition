@@ -21,6 +21,7 @@ from users.views import UserViewSet, GroupViewSet, CustomTokenObtainPairView
 from aimodels.views import *
 from aimodels.views.roboflow import RoboflowAnnotationView
 from aimodels.views.aimodelclass import AiModelClassListViewSet
+from aimodels.views.classpair import AiModelClassPairListViewSet
 from django.conf import settings
 from django.conf.urls.static import static
 
@@ -58,7 +59,8 @@ urlpatterns = [
     path('api/roboflow/annotation/', RoboflowAnnotationView.as_view()),
     # AIモデルクラスインポート
     path('api/aimodelclasses/bulk', AiModelClassListViewSet.as_view()),
-
+    # AIモデルクラスペアインポート
+    path('api/aimodelclasspairs/bulk', AiModelClassPairListViewSet.as_view()),
 ]
 
 if settings.DEBUG:

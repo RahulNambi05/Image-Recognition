@@ -175,6 +175,13 @@ const mutations = {
         }
     },
 
+    // AIモデルクラス情報をstateに追加する
+    // add ai model class to state
+    addAiModelClassPairsBulk: function(state, class_pairs) {
+        let copied = _.cloneDeep(state.classpairs.results)
+        state.classpairs.results = copied.concat(class_pairs)
+    },
+
     // AIモデルファイル情報をstateに追加する
     // add ai model file to state
     addAiModelFile: function(state, aimodel_file) {
@@ -544,6 +551,24 @@ const actions = {
                 })
         })
     },
+
+    // AIモデルクラスの生成
+    // create ai model class
+    createAiModelClassPairBulk: ({commit}, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/aimodelclasspairs/bulk`
+            axios.post(url, data)
+                .then(res => {
+                    commit('addAiModelClassPairsBulk', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
 
     // AIモデルファイルの生成
     // create ai model file

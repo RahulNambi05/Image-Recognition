@@ -3,7 +3,10 @@ from ..serializers.classpair import ClassPairSerializer
 from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
+from rest_framework import generics
 from django.db import transaction
+from .log import LogViewSet
+from django.utils.translation import gettext_lazy as _
 
 # class pairs list
 # クラスペア一覧
@@ -93,3 +96,20 @@ class ClassPaisrViewSet(viewsets.ModelViewSet):
                 query.append(classPairSet)
         with transaction.atomic():
             ClassPair.objects.bulk_update(query, fields=['deleted_by', 'deleted_at'])
+
+
+# AI model class pair view for bulk request
+# AIモデルクラスバルクリクエスト用ビュー
+class AiModelClassPairListViewSet(generics.CreateAPIView):
+    serializer_class = ClassPairSerializer
+    log_function_name = _("model classpair")
+    def get_serializer(self, *args, **kwargs):
+        if isinstance(kwargs.get("data", {}), list):
+            kwargs["many"] = True
+        return super(AiModelClassPairListViewSet, self).get_serializer(*args, **kwargs)
+
+    # 新規追加
+    # Create New data
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user, created_at=timezone.now())
+        LogViewSet.add_log(self.request, type=1, function=self.log_function_name, detail=_("csv import"))

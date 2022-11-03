@@ -612,7 +612,12 @@ export default {
                 this.updatedClassInformation()
                 this.$refs.snackView.showSuccess(this.$t('common.success_import'));
             } catch(err) {
-                this.$refs.snackView.showError(this.$t('common.failed_import'));
+                if (err.msg != "undefined") {
+                    this.$refs.snackView.showError(err.msg);
+                } else {
+                    this.$refs.snackView.showError(this.$t('common.failed_import'));
+                }
+                
             } finally {
                 this.isOverlayView = false
             }
@@ -643,9 +648,30 @@ export default {
 
                         let data = {}
                         for (let j = 0; j < dataArr.length; j++) {
-                            data[header[j]] = dataArr[j]
+                            // メインクラス
+                            // IDフィールドに置き換える
+                            if (header[j] == "main_class_name") {
+                                const cls_id = this.getAiModelClassIdByName(dataArr[j])
+                                if (cls_id == null) {
+                                    reject({ msg: "Line:" + i + " [" + dataArr[j] + "] " + this.$t('class.error.no_exist_class_name')})
+                                } else {
+                                    data["main_class"] = cls_id
+                                }
+                            }
+                            // サブクラス
+                            // IDフィールドに置き換える
+                            if (header[j] == "set_class_name") {
+                                const cls_id = this.getAiModelClassIdByName(dataArr[j])
+                                if (cls_id == null) {
+                                    reject({ msg: "Line:" + i + " [" + dataArr[j] + "] " + this.$t('class.error.no_exist_class_name')})
+                                } else {
+                                    data["set_class"] = cls_id
+                                }
+                            } else {
+                                data[header[j]] = dataArr[j]
+                            }
+                            
                         }
-                        data["ai_model"] = this.selected_aimodel.id
                         csvData[i-1] = data
                     }
                     resolve(reader.result)
@@ -653,6 +679,15 @@ export default {
                 reader.onerror = reject
                 this.importData = csvData
             })
+        },
+        // モデルクラスのIDを取得する
+        getAiModelClassIdByName(class_name) {
+            var classObj = this.selected_aimodel.classes.find(cls => {return cls.name == class_name})
+            if (typeof classObj !== "undefined") {
+                return classObj.id
+            } else {
+                return null
+            }
         },
 
         async updatedClassInformation() {
