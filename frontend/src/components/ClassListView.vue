@@ -143,17 +143,20 @@
 
                     <v-card>
                         <v-card-title>
+                            <v-spacer></v-spacer>
+                            <v-text-field v-model="classpair_search" append-icon="mdi-magnify" :label="$t('common.search')">
+                            </v-text-field>
                         </v-card-title>
                         <v-data-table
-                            ref="tableClassPair"
-                            :headers="classpair_headers"
+                            style="cursor: pointer"
                             item-key="id"
+                            :loading="is_loading"
+                            :loading-text="$t('common.please_wait_now_loading')"
                             single-select
                             hide-default-footer
+                            :headers="classpair_headers"
                             :items="classpairs"
-                            @click:row="onSelectClassPair"
-                            class="overflow-y-auto"
-                            style="max-height: 320px; cursor: pointer"
+                            @click:row="onSelectClassPair"                            
                             :items-per-page="-1"
                             >
 
@@ -170,6 +173,16 @@
 
                         </v-data-table>
                     </v-card>
+
+                    <div class="d-flex col-12">
+                    <v-pagination
+                        v-show="classpair_page_count > 1"
+                        v-model="classpair_page"
+                        :length="classpair_page_count"
+                        :total-visible="10"
+                        >
+                    </v-pagination>
+                    </div>
                 </v-container>
             </v-tab-item>
 
@@ -239,8 +252,12 @@ export default {
     computed: {
         ...mapState({
             selected_aimodel: state => state.aimodel.selected_aimodel,
-            classpairs: state => state.aimodel.classpairs.results
-        })
+            classpairs: state => state.aimodel.classpairs.results,
+            classpairs_count: state => state.aimodel.classpairs.count,
+        }),
+        classpair_page_count: function() {
+            return this.$Utils.calcPageCount(this.classpairs_count);
+        },
     },
     data() {
         return {
@@ -297,7 +314,9 @@ export default {
             delete_class_pair: {},
             showDeleteModelPairClassDialog: false,
             deleteModelPairClassMessage: {title: this.$t('class.pair_delete_dialog.title'), message: this.$t('class.pair_delete_dialog.message'),},
-
+            
+            classpair_page: 1,
+            classpair_search: "",
             classpair_headers: [
                 {
                     text: this.$t('class.name'),
@@ -331,6 +350,20 @@ export default {
                 },
             ],
         }
+    },
+    watch: {
+        classpair_page: function() {
+            this.fetchClassPairs()
+        },
+        classpair_search: function() {
+            this.classpair_page = 1;
+            this.fetchClassPairs()
+        },
+        classpair_page_count: function() {
+            if(0 < this.classpair_page_count && this.classpair_page_count < this.classpair_page) {
+                this.classpair_page = this.classpair_page_count;
+            }
+        },
     },
     methods: {
         // 日付文字列取得
@@ -687,6 +720,23 @@ export default {
                 return classObj.id
             } else {
                 return null
+            }
+        },
+        // AIモデルクラス
+        async fetchClassPairs() {
+            this.is_loading = true
+            try {
+                const res = await this.$store.dispatch('fetchAiModelClassPair', {
+                    model_id: this.selected_aimodel.id,
+                    page: this.classpair_page,
+                    search: this.classpair_search
+                })
+                console.log(res);
+
+            } catch (err) {
+                console.log(err);
+            } finally {
+                this.is_loading = false
             }
         },
 

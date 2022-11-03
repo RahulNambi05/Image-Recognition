@@ -221,7 +221,7 @@ export default {
         dateTimeString(datetime) {
             return dateTimeString(datetime)
         },
-        // // 過去の推論情報を取得
+        // 過去の推論情報を取得
         async fetchPredictions() {
             this.is_loading_preditions = true
             try {

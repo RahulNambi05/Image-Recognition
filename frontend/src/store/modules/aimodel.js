@@ -469,9 +469,11 @@ const actions = {
 
 
     // AIモデルクラスペア取得
-    fetchAiModelClassPair: ({commit}, model_id) => {
+    fetchAiModelClassPair: ({commit}, data) => {
         return new Promise((resolve, reject) => {
-            const url = `/api/classpairs/?model_id=${model_id}`
+            
+            var url = `/api/classpairs/`
+            url = utils.createApiUrl(url, data)
 
             axios.get(url)
                 .then(res => {

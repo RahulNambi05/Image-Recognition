@@ -6,6 +6,7 @@ from django.utils import timezone
 from rest_framework import generics
 from django.db import transaction
 from .log import LogViewSet
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 # class pairs list
@@ -18,7 +19,7 @@ class ClassPairsViewSet(viewsets.ModelViewSet):
 
     # 削除されていないもの
     # not deleted records
-    queryset = ClassPair.objects.filter(deleted_at__isnull=True).order_by('set_class__name')
+    queryset = ClassPair.objects.filter(deleted_at__isnull=True).order_by('main_class__name')
     serializer_class = ClassPairSerializer
     permission_classes = [permissions.IsAuthenticated]
 
@@ -49,6 +50,12 @@ class ClassPairsViewSet(viewsets.ModelViewSet):
             if not model_id:
                 raise NotFound()
             queryset = queryset.filter(main_class__ai_model__id=model_id)
+
+        # 検索用クエリ
+        search_string = self.request.query_params.get('search')
+        if search_string:
+            queryset = queryset.filter(Q(main_class__name__icontains=search_string)| \
+                                        Q(set_class__name__icontains=search_string))
 
         return queryset
 
