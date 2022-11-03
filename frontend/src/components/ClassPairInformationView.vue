@@ -14,35 +14,50 @@
                 <!-- 基本情報 Base info-->
                 <v-tab-item key="0" transition="false">
                     <v-container class="pa-5">
-                        <v-row>
-                            <v-col>
-                                <!-- クラス class -->
-                                <v-select
-                                    :items="aimodel.classes"
-                                    :label="$t('class.name')"
-                                    v-model="data.set_class"
-                                    item-text="name"
-                                    item-value="id"
-                                    outlined
-                                    :rules="[rules.required_class_name]"
-                                >
-                                    <template v-slot:label>
-                                        <FieldRequireChipView>{{ $t('class.name') }}</FieldRequireChipView>
-                                    </template>
-                                </v-select>
-                            </v-col>
-                            <v-col>
-                                <!-- 備考 remarks -->
-                                <v-text-field
-                                    :label="$t('class.remarks')"
-                                    :placeholder="$t('class.remarks')"
-                                    outlined
-                                    v-model="data.remarks"
-                                    :maxlength="max_length.remarks"
-                                    ></v-text-field>
+                        <div class="d-flex">
+                            <!-- メインクラス class -->
+                            <v-select v-if="is_show_main_class_field"
+                                :items="aimodel.classes"
+                                :label="$t('class.name')"
+                                v-model="data.main_class"
+                                item-text="name"
+                                item-value="id"
+                                outlined
+                                :rules="[rules.required_class_name]"
+                            >
+                                <template v-slot:label>
+                                    <FieldRequireChipView>{{ $t('class.name') }}</FieldRequireChipView>
+                                </template>
+                            </v-select>
+                        </div>
 
-                            </v-col>
-                        </v-row>
+                        <div class="d-flex">
+                            <!-- ペアクラス class -->
+                            <v-select
+                                :items="aimodel.classes"
+                                :label="$t('class.pair_name')"
+                                v-model="data.set_class"
+                                item-text="name"
+                                item-value="id"
+                                outlined
+                                :rules="[rules.required_pair_class_name]"
+                            >
+                                <template v-slot:label>
+                                    <FieldRequireChipView>{{ $t('class.pair_name') }}</FieldRequireChipView>
+                                </template>
+                            </v-select>
+                        </div>
+
+                        <div class="d-flex">
+                            <!-- 備考 remarks -->
+                            <v-text-field
+                                :label="$t('class.remarks')"
+                                :placeholder="$t('class.remarks')"
+                                outlined
+                                v-model="data.remarks"
+                                :maxlength="max_length.remarks"
+                                ></v-text-field>
+                        </div>
 
                         <v-row align="baseline">
                             <v-col cols="5">
@@ -129,11 +144,13 @@ export default {
     },
     data() {
         return {
+            is_show_main_class_field: false,
             is_show: false,
             mode: 0, // 0:create, 1:update
             tabs: 0,
             data : {
                 id: null,
+                main_class: null,
                 set_class: null,
                 remarks: "",
                 thresh_min: 0.0,
@@ -144,6 +161,8 @@ export default {
             },
             rules: {
                 required_class_name: value => !!value || this.$t('class.error.select_class_name'),
+                required_pair_class_name: value => !!value || this.$t('class.error.select_pair_class_name'),
+
                 required_thresh_min: value => value !== "" || this.$t('class.error.enter_thresh_min'),
                 required_thresh_max: value => value !== "" || this.$t('class.error.enter_thresh_max'),
                 is_natural_number: value => {
@@ -159,8 +178,10 @@ export default {
     watch: {
     },
     methods: {
-        init() {
+        init(is_show_main_class_field = false) {
+            this.is_show_main_class_field = is_show_main_class_field
             this.data.id = null
+            this.data.main_class = null,
             this.data.set_class = null
             this.data.remarks = "",
             this.data.thresh_min = 0
@@ -174,18 +195,64 @@ export default {
         setEditAiModelClassPair(class_pair) {
             this.tabs = 0
             this.data = _.cloneDeep(class_pair)
+            console.log(this.data)
         },
         // OKボタン押下
         // click OK button
-        saveInfo() {
-            // 選択されたクラスの名称を設定する
-            let index = this.aimodel.classes.findIndex(item => item.id == this.data.set_class)
-            if (index >= 0) {
-                this.data.set_class_name = this.aimodel.classes[index].name
-            }
+        async saveInfo() {
+            // ペアクラス一覧からの編集の場合
+            if (this.is_show_main_class_field) {
+                // 更新
+                // クラスペアの新規作成
+                if (this.data.id == null) {
 
-            this.$emit("onSuccessUpdateAiModelClassPair", this.data)
-            this.is_show = false
+                    const data = {
+                        main_class: this.data.main_class,
+                        set_class: this.data.set_class,
+                        remarks: this.data.remarks,
+                        thresh_min: this.data.thresh_min,
+                        thresh_max: this.data.thresh_max,
+                    }
+                    try {
+                        const res = await this.$store.dispatch('createAiModelClassPair', data)
+                        console.log(res)
+                    } catch (err) {
+                        console.log(err)
+                    }
+                }
+                // クラスペアの更新
+                else {
+
+                    const data = {
+                        class_pair_id: this.data.id,
+                        data: {
+                            main_class: this.data.main_class,
+                            set_class: this.data.set_class,
+                            remarks: this.data.remarks,
+                            thresh_min: this.data.thresh_min,
+                            thresh_max: this.data.thresh_max,
+                        }
+                    }
+                    try {
+                        const res = await this.$store.dispatch('updateAiModelClassPair', data)
+                        console.log(res)
+                    } catch (err) {
+                        console.log(err)
+                    }
+                }
+                this.$emit("onSuccessUpdateAiModelClassPair", this.data)
+                this.is_show = false
+            }
+            else {
+                // 選択されたクラスの名称を設定する
+                let index = this.aimodel.classes.findIndex(item => item.id == this.data.set_class)
+                if (index >= 0) {
+                    this.data.set_class_name = this.aimodel.classes[index].name
+                }
+
+                this.$emit("onSuccessUpdateAiModelClassPair", this.data)
+                this.is_show = false
+            }
         },
         // 閉じるボタン押下
         // click cancel button
