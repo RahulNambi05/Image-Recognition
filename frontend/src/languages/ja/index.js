@@ -54,8 +54,9 @@ export default {
         not_selected: "未選択",
         from_to: "〜",
         failed_to_create_img: "画像の生成に失敗しました。再度お試しください。",
-        thresh_score_min: "しきい値（最小値）",
-        thresh_score_max: "しきい値（最大値）",
+        thresh: "しきい値",
+        thresh_score_min: "min",
+        thresh_score_max: "max",
         export_columns: "クラス,タイトル,備考1，備考2,備考（ペア）,数量",
 
     },

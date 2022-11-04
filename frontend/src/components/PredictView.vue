@@ -100,10 +100,16 @@
                 no-gutters
                 align-self="center"
                 >
+                <v-col
+                    class="text-right pr-3"
+                    cols="12"
+                    sm="2">
+                    {{ $t('common.thresh') }}
+                </v-col>
+
                 <!-- しきい値スライダー -->
                 <v-col
                     class="text-center"
-                    offset-sm="2"
                     cols="12"
                     sm="2">
                     <v-slider
@@ -111,14 +117,14 @@
                         v-model="thresh_score_min"
                         :label="$t('common.thresh_score_min')"
                         thumb-label="always"
-                        thumb-color="red">
+                        thumb-color="primary">
                     </v-slider>
                     <v-slider
                         hide-details
                         v-model="thresh_score_max"
                         :label="$t('common.thresh_score_max')"
                         thumb-label="always"
-                        thumb-color="red">
+                        thumb-color="primary">
                     </v-slider>
                 </v-col>
 
