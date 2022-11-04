@@ -284,6 +284,7 @@ export default {
         return {
             tabs: 0,
             is_loading: false,
+            importData: [],
 
             delete_class: {},
             showDeleteClassDialog: false,
@@ -519,10 +520,13 @@ export default {
                     throw new Error("import error")
                 }
                 // read file
+                this.importData = []
                 await this.readClassFile()
                 // create data
-                await this.$store.dispatch('createAiModelClassBulk', this.importData)
-                this.updatedClassInformation()
+                if (this.importData.length != 0) {
+                    await this.$store.dispatch('createAiModelClassBulk', this.importData)
+                    this.updatedClassInformation()
+                }
                 this.$refs.snackView.showSuccess(this.$t('common.success_import'));
             } catch(err) {
                 this.$refs.snackView.showError(this.$t('common.failed_import'));
@@ -559,13 +563,24 @@ export default {
                             data[header[j]] = dataArr[j]
                         }
                         data["ai_model"] = this.selected_aimodel.id
-                        csvData[i-1] = data
+
+                        // 同一クラス名が存在する場合はスキップ
+                        if (this.isSameClassNameExist(data["name"])) {
+                            continue
+                        }
+
+                        csvData.push(data)
                     }
+                    this.importData = csvData
                     resolve(reader.result)
                 }
                 reader.onerror = reject
-                this.importData = csvData
             })
+        },
+        // 同じクラス名が存在するかチェック
+        isSameClassNameExist(class_name) {
+            var classObj = this.selected_aimodel.classes.filter(c => c.name == class_name)
+            return (classObj.length == 1)
         },
         // クラスペア新規作成ボタン押下
         onCreateClassPairButton() {
@@ -684,10 +699,13 @@ export default {
                     throw new Error("import error")
                 }
                 // read file
+                this.importData = []
                 await this.readClassPairFile()
                 // create data
-                await this.$store.dispatch('createAiModelClassPairBulk', this.importData)
-                this.updatedClassInformation()
+                if (this.importData.length != 0) {
+                    await this.$store.dispatch('createAiModelClassPairBulk', this.importData)
+                    this.updatedClassInformation()
+                }
                 this.$refs.snackView.showSuccess(this.$t('common.success_import'));
             } catch(err) {
                 if (typeof err.msg != "undefined") {
@@ -725,11 +743,15 @@ export default {
                         }
 
                         let data = {}
+                        var main_class_name = ""
+                        var set_class_name = ""
+
                         for (let j = 0; j < dataArr.length; j++) {
                             // メインクラス
                             // IDフィールドに置き換える
                             if (header[j] == "main_class_name") {
-                                const cls_id = this.getAiModelClassIdByName(dataArr[j])
+                                main_class_name = dataArr[j]
+                                const cls_id = this.getAiModelClassIdByName(main_class_name)
                                 if (cls_id == null) {
                                     reject({ msg: "Line:" + i + " [" + dataArr[j] + "] " + this.$t('class.error.no_exist_class_name')})
                                 } else {
@@ -739,7 +761,8 @@ export default {
                             // サブクラス
                             // IDフィールドに置き換える
                             if (header[j] == "set_class_name") {
-                                const cls_id = this.getAiModelClassIdByName(dataArr[j])
+                                set_class_name = dataArr[j]
+                                const cls_id = this.getAiModelClassIdByName(set_class_name)
                                 if (cls_id == null) {
                                     reject({ msg: "Line:" + i + " [" + dataArr[j] + "] " + this.$t('class.error.no_exist_class_name')})
                                 } else {
@@ -750,13 +773,27 @@ export default {
                             }
                             
                         }
-                        csvData[i-1] = data
+
+                        // 同じクラスペアが存在する場合はスキップ
+                        if (this.isSameClassPairExist(main_class_name, set_class_name)) {
+                            continue
+                        }
+
+                        csvData.push(data)
                     }
+                    this.importData = csvData
                     resolve(reader.result)
                 }
                 reader.onerror = reject
-                this.importData = csvData
+
             })
+        },
+        // 同じクラスペアが存在するかチェック
+        isSameClassPairExist(main_class_name, set_class_name) {
+            var pairs = this.$store.state.aimodel.classpairs.results.filter(classpair => {
+                return classpair.main_class_name == main_class_name && classpair.set_class_name == set_class_name
+                })
+            return (pairs.length == 1)
         },
         // モデルクラスのIDを取得する
         getAiModelClassIdByName(class_name) {
