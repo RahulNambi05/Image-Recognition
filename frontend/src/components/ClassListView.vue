@@ -760,11 +760,18 @@ export default {
             }
         },
 
+        async updatedClassPairInformation() {
+            this.fetchClassPairs()
+            this.$store.dispatch('fetchAiModelClassPair', { model_id: this.selected_aimodel.id })
+        },
+
         async updatedClassInformation() {
             await this.$store.dispatch('fetchAiModels')
             await this.$store.dispatch('reloadSelectedAiModel', this.selected_aimodel.id)
-            await this.$store.dispatch('fetchAiModelClassPair', { model_id: this.selected_aimodel.id })
+            this.fetchClassPairs()
             this.$emit('updatedAiModelClass');
+
+            this.$store.dispatch('fetchAiModelClassPair', { model_id: this.selected_aimodel.id })
         },
     }
 
