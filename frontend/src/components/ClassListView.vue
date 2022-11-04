@@ -163,6 +163,21 @@
                             @click:row="onSelectClassPair"                            
                             :items-per-page="-1"
                             >
+                            <!-- メインクラス色 color -->
+                            <template v-slot:[`item.main_class_color`]="{ item }">
+                                <v-avatar
+                                    size="10"
+                                    :color="getClassColorByLabel(item.main_class_name)">
+                                </v-avatar>
+                            </template>
+
+                            <!-- セットクラス色 color -->
+                            <template v-slot:[`item.set_class_color`]="{ item }">
+                                <v-avatar
+                                    size="10"
+                                    :color="getClassColorByLabel(item.set_class_name)">
+                                </v-avatar>
+                            </template>
 
                             <!-- アクション action -->
                             <template v-slot:[`item.action`]="{ item }">
@@ -323,9 +338,19 @@ export default {
             classpairs_count: 0,
             classpair_headers: [
                 {
+                    text: this.$t('common.color'),
+                    sortable: false,
+                    value: 'main_class_color'
+                },
+                {
                     text: this.$t('class.name'),
                     sortable: false,
                     value: 'main_class_name'
+                },
+                {
+                    text: this.$t('common.color'),
+                    sortable: false,
+                    value: 'set_class_color'
                 },
                 {
                     text: this.$t('class.pair_name'),
@@ -773,6 +798,16 @@ export default {
 
             this.$store.dispatch('fetchAiModelClassPair', { model_id: this.selected_aimodel.id })
         },
+        // クラス色
+        getClassColorByLabel(label) {
+            var classObj = this.selected_aimodel.classes.filter(c => c.name == label)
+
+            if (classObj.length == 1) {
+                return classObj[0].color
+            } else {
+                return "#FFFFFFFF"
+            }
+        }
     }
 
 }
