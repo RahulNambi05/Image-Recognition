@@ -686,7 +686,7 @@ export default {
                 this.updatedClassInformation()
                 this.$refs.snackView.showSuccess(this.$t('common.success_import'));
             } catch(err) {
-                if (err.msg != "undefined") {
+                if (typeof err.msg != "undefined") {
                     this.$refs.snackView.showError(err.msg);
                 } else {
                     this.$refs.snackView.showError(this.$t('common.failed_import'));
