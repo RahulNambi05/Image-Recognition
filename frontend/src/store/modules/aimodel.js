@@ -477,8 +477,38 @@ const actions = {
 
             axios.get(url)
                 .then(res => {
-                    commit('setClasspairs', res.data)
-                    resolve(res)
+                    data["page_size"] = res.data.count
+                    
+                    url = `/api/classpairs/`
+                    url = utils.createApiUrl(url, data)
+                    
+                    axios.get(url)
+                        .then(res => {                            
+                            commit('setClasspairs', res.data)
+                            resolve(res)
+                        })
+                        .catch(err => {
+                            console.log(err)
+                            reject(err)
+                        })
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
+    // AIモデルクラスペア取得
+    fetchAiModelClassPairPerPageNoStore: (state, data) => {
+        return new Promise((resolve, reject) => {
+            
+            var url = `/api/classpairs/`
+            url = utils.createApiUrl(url, data)
+
+            axios.get(url)
+                .then(res => {
+                    resolve(res.data)
                 })
                 .catch(err => {
                     console.log(err)

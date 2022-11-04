@@ -522,7 +522,7 @@ export default {
                         only_no_uploaded: false
                     })
                     // クラスペア
-                    res = await this.$store.dispatch('fetchAiModelClassPair', model_id)
+                    res = await this.$store.dispatch('fetchAiModelClassPair', { model_id: model_id })
 
                     console.log(res)
                     // AI拾い画面に遷移
@@ -558,7 +558,7 @@ export default {
                         only_no_uploaded: false
                     })
                     // クラスペア
-                    res = await this.$store.dispatch('fetchAiModelClassPair', aimodel.id)
+                    res = await this.$store.dispatch('fetchAiModelClassPair', { model_id: aimodel.id })
 
                     console.log(res)
                     // AI拾い画面に遷移

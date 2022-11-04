@@ -1,13 +1,21 @@
+from django.conf import settings
 from ..models.classpair  import ClassPair
 from ..serializers.classpair import ClassPairSerializer
 from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
 from rest_framework import generics
+from rest_framework import pagination
 from django.db import transaction
 from .log import LogViewSet
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+
+# AIモデルクラスペアの一括取得用のページネーションクラス
+class AiModelClassPairsPagination(pagination.PageNumberPagination):
+    page_size = settings.REST_FRAMEWORK["PAGE_SIZE"]
+    page_size_query_param = 'page_size'
+    max_page_size = 10000
 
 # class pairs list
 # クラスペア一覧
@@ -22,6 +30,7 @@ class ClassPairsViewSet(viewsets.ModelViewSet):
     queryset = ClassPair.objects.filter(deleted_at__isnull=True).order_by('main_class__name')
     serializer_class = ClassPairSerializer
     permission_classes = [permissions.IsAuthenticated]
+    pagination_class = AiModelClassPairsPagination
 
     def get_queryset(self):
         queryset = super(ClassPairsViewSet, self).get_queryset()
@@ -109,7 +118,9 @@ class ClassPairsViewSet(viewsets.ModelViewSet):
 # AIモデルクラスバルクリクエスト用ビュー
 class AiModelClassPairListViewSet(generics.CreateAPIView):
     serializer_class = ClassPairSerializer
+    permission_classes = [permissions.IsAuthenticated]
     log_function_name = _("model classpair")
+    
     def get_serializer(self, *args, **kwargs):
         if isinstance(kwargs.get("data", {}), list):
             kwargs["many"] = True
@@ -120,3 +131,4 @@ class AiModelClassPairListViewSet(generics.CreateAPIView):
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user, created_at=timezone.now())
         LogViewSet.add_log(self.request, type=1, function=self.log_function_name, detail=_("csv import"))
+

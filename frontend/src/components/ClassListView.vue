@@ -3,8 +3,12 @@
 
         <!-- タブアイテム tab items-->
         <v-tabs v-model="tabs">
-            <v-tab key="0">{{ $t('aimodel.class') }}</v-tab>
-            <v-tab key="1">{{ $t('class.pair') }}</v-tab>
+            <v-tab key="0">
+                <v-icon>mdi-tag-outline</v-icon>{{ $t('aimodel.class') }}
+            </v-tab>
+            <v-tab key="1">
+                <v-icon>mdi-tag-multiple</v-icon>{{ $t('class.pair') }}
+            </v-tab>
         </v-tabs>
 
         <v-tabs-items v-model="tabs">
@@ -174,7 +178,7 @@
                         </v-data-table>
                     </v-card>
 
-                    <div class="d-flex col-12">
+                    <div class="col-12">
                     <v-pagination
                         v-show="classpair_page_count > 1"
                         v-model="classpair_page"
@@ -252,8 +256,6 @@ export default {
     computed: {
         ...mapState({
             selected_aimodel: state => state.aimodel.selected_aimodel,
-            classpairs: state => state.aimodel.classpairs.results,
-            classpairs_count: state => state.aimodel.classpairs.count,
         }),
         classpair_page_count: function() {
             return this.$Utils.calcPageCount(this.classpairs_count);
@@ -317,6 +319,8 @@ export default {
             
             classpair_page: 1,
             classpair_search: "",
+            classpairs: [],
+            classpairs_count: 0,
             classpair_headers: [
                 {
                     text: this.$t('class.name'),
@@ -364,6 +368,9 @@ export default {
                 this.classpair_page = this.classpair_page_count;
             }
         },
+    },
+    mounted() {
+        this.fetchClassPairs()
     },
     methods: {
         // 日付文字列取得
@@ -593,9 +600,18 @@ export default {
             this.$refs.classPairFileInput.click();
         },
         // export class to csv file
-        onExportClassPair() {
+        async onExportClassPair() {
             this.isOverlayView = true
-            let classes = this.classpairs
+
+            var res = []
+            try {
+                res = await this.$store.dispatch('fetchAiModelClassPair', { model_id: this.selected_aimodel.id })
+            } catch (err) {
+                this.$refs.snackView.showError(this.$t('common.failed_export'));
+                return
+            }
+            
+            let classes = res.data.results
             let csvData = []
             let header = ["main_class_name", "set_class_name", "remarks", "thresh_min", "thresh_max"]
             let row =""
@@ -726,11 +742,15 @@ export default {
         async fetchClassPairs() {
             this.is_loading = true
             try {
-                const res = await this.$store.dispatch('fetchAiModelClassPair', {
+                const res = await this.$store.dispatch('fetchAiModelClassPairPerPageNoStore', {
                     model_id: this.selected_aimodel.id,
                     page: this.classpair_page,
                     search: this.classpair_search
                 })
+
+                this.classpairs = res.results
+                this.classpairs_count = res.count
+
                 console.log(res);
 
             } catch (err) {
@@ -743,7 +763,7 @@ export default {
         async updatedClassInformation() {
             await this.$store.dispatch('fetchAiModels')
             await this.$store.dispatch('reloadSelectedAiModel', this.selected_aimodel.id)
-            await this.$store.dispatch('fetchAiModelClassPair', this.selected_aimodel.id)
+            await this.$store.dispatch('fetchAiModelClassPair', { model_id: this.selected_aimodel.id })
             this.$emit('updatedAiModelClass');
         },
     }

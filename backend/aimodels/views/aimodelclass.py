@@ -110,7 +110,9 @@ class AiModelClassViewSet(viewsets.ModelViewSet):
 # AIモデルクラスバルクリクエスト用ビュー
 class AiModelClassListViewSet(generics.CreateAPIView):
     serializer_class = AiModelClassSerializer
+    permission_classes = [permissions.IsAuthenticated]
     log_function_name = _("model class")
+    
     def get_serializer(self, *args, **kwargs):
         if isinstance(kwargs.get("data", {}), list):
             kwargs["many"] = True
