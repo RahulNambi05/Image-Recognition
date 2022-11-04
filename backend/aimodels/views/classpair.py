@@ -27,7 +27,7 @@ class ClassPairsViewSet(viewsets.ModelViewSet):
 
     # 削除されていないもの
     # not deleted records
-    queryset = ClassPair.objects.filter(deleted_at__isnull=True).order_by('main_class__name')
+    queryset = ClassPair.objects.filter(deleted_at__isnull=True).order_by('main_class__name', 'set_class__name')
     serializer_class = ClassPairSerializer
     permission_classes = [permissions.IsAuthenticated]
     pagination_class = AiModelClassPairsPagination
