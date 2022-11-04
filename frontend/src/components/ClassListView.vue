@@ -59,12 +59,16 @@
 
                     <v-card>
                         <v-card-title>
+                            <v-spacer></v-spacer>
+                            <v-text-field v-model="class_search" append-icon="mdi-magnify" :label="$t('common.search')">
+                            </v-text-field>
                         </v-card-title>
                         <v-data-table
                             style="cursor: pointer"
                             item-key="id"
                             :loading="is_loading"
                             :loading-text="$t('common.please_wait_now_loading')"
+                            :search="class_search"
                             single-line
                             hide-details
                             hide-default-footer
@@ -284,7 +288,7 @@ export default {
             delete_class: {},
             showDeleteClassDialog: false,
             deleteClassMessage: {title: this.$t('class.delete_dialog.title'), message: this.$t('class.delete_dialog.message'),},
-            
+            class_search: "",
             class_headers: [
                 {
                     text: this.$t('common.thumbnail'),
