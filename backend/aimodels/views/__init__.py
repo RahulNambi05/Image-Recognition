@@ -1,7 +1,7 @@
 from . aimodel import AiModelViewSet
 from . contract import ContractViewSet
 from . aimodelclass import AiModelClassViewSet
-from . classpair import ClassPaisrViewSet
+from . classpair import ClassPairsViewSet
 from . annotation import AnnotationViewSet
 from . prediction import PredictionViewSet
 from . aimodelfile import AiModelFileViewSet
