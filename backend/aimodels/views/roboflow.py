@@ -39,8 +39,8 @@ class RoboflowAPI():
             # Load Image with PIL
             image = Image.open(annotation.image).convert("RGB")
             buffered = io.BytesIO()
-            # 開発中のためqualityは40に設定
-            image.save(buffered, quality=40, format="PNG")
+            # qualityは90に設定
+            image.save(buffered, quality=90, format="PNG")
             # image file name
             image_file_name = annotation.image.name.split("/")[-1]
             # create post data
