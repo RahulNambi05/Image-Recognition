@@ -57,7 +57,7 @@ export default {
         thresh: "しきい値",
         thresh_score_min: "min",
         thresh_score_max: "max",
-        export_columns: "クラス,タイトル,備考1，備考2,備考（ペア）,数量",
+        export_columns: "クラス,タイトル,備考1,備考2,備考（ペア）,数量",
 
     },
     inference: {
