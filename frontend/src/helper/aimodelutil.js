@@ -203,6 +203,10 @@ export class AIModelUtil {
                                     onProgress: (fractions) => {
                                         console.log(fractions)
                                     },
+                                    fetchFunc: async (...args) => {
+                                        await new Promise((resolve) => setTimeout(resolve, 500));
+                                        return fetch(...args)
+                                    }
                                 })
         }
 
