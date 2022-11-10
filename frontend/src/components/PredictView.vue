@@ -797,6 +797,8 @@ export default {
                 }
                 // バウンディングボックス描画
                 else if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
+                    // 作図したBBOXが表示されるように100に変更
+                    this.thresh_score_max = 100
                     this.aimodelUtil.createNewBbox()
                 }
             })
