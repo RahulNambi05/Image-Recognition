@@ -9,6 +9,7 @@ from rest_framework import status, permissions
 from ..models.annotation  import Annotation
 from .log import LogViewSet
 from django.utils.translation import gettext_lazy as _
+import logging
 
 class RoboflowAPI():
 
@@ -21,6 +22,7 @@ class RoboflowAPI():
     project = ""
     api_key = ""
     log_function_name = _('roboflow')
+    logger = logging.getLogger('django')
 
     def __init__(self, request):
         self.request = request
@@ -53,7 +55,7 @@ class RoboflowAPI():
             # send request to API
             res = requests.post(upload_url, data=post_data, headers={'Content-Type': post_data.content_type})
             res = res.json()
-            print(res)
+            self.logger.info(res)
             # if returned error response, can not upload annotation data
             if not "success" in res:
                 if "duplicate" in res:
@@ -78,7 +80,7 @@ class RoboflowAPI():
             # send request to API
             res = requests.post(upload_url, data=annotation_xml, headers={"Content-Type": "text/plain"})
             res = res.json()
-            print(res)
+            self.logger.info(res)
             if not "success" in res:
                 detail = self.createLogDetailString({"ai_model_name":annotation.ai_model.name, "file_name":annotation.file_name, "status":"failure"})
                 LogViewSet.add_log(self.request, type=4, function=self.log_function_name, detail=detail)
