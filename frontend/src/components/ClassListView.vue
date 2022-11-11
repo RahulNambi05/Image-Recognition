@@ -502,7 +502,9 @@ export default {
             console.log(csvData)
             let csvFile;
             let downloadLink;
-            csvFile = new Blob([csvData.join("\n")], {type:"text/csv"});
+
+            let bom  = new Uint8Array([0xEF, 0xBB, 0xBF]);
+            csvFile = new Blob([bom, csvData.join("\n")], {type:"text/csv"});
 
             downloadLink = document.createElement("a");
             downloadLink.download = 'modelClasses.csv';
@@ -681,7 +683,9 @@ export default {
             console.log(csvData)
             let csvFile;
             let downloadLink;
-            csvFile = new Blob([csvData.join("\n")], {type:"text/csv"});
+
+            let bom  = new Uint8Array([0xEF, 0xBB, 0xBF]);
+            csvFile = new Blob([bom, csvData.join("\n")], {type:"text/csv"});
 
             downloadLink = document.createElement("a");
             downloadLink.download = 'modelClassPairs.csv';

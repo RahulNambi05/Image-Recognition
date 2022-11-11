@@ -1735,9 +1735,11 @@ export class AIModelUtil {
             return 0
         })
 
+        // タイトル
         csv.unshift(Vue.i18n.t('common.export_columns'))
 
-        csvFile = new Blob([csv.join("\n")], {type:"text/csv"});
+        let bom  = new Uint8Array([0xEF, 0xBB, 0xBF]);
+        csvFile = new Blob([bom, csv.join("\n")], {type:"text/csv"});
 
         downloadLink = document.createElement("a");
         downloadLink.download = 'export.csv';
