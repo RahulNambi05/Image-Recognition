@@ -47,12 +47,24 @@ export class AIModelUtil {
 
         this.showProgressFunc = null    // プログレス表示関数（componentに実態）
         this.updateBBoxRestAPIFunc = null // バウンディングボックスの更新API
+        this.addMoveUndoFunc = null         // UNDOデータの登録関数
         this.is_show_label = true       // ラベルの表示・非表示フラグ
         this.is_show_ocr_label = false  // OCRラベルの表示・非表示フラグ
 
         this.deleted_bbox_pos = {}      // 削除されたバウンディングボックスの座標
 
+        this.undo = {}                  // UNDOデータ
+        this.redo = {}                  // REDOデータ
+
         this.NO_CLASS_LABEL = '---'
+
+        this.UNDO_CREATE = 0    // 新規追加UNDO
+        this.UNDO_DELETE = 1    // 削除UNDO
+        this.UNDO_UPDATE = 2    // 更新UNDO
+        this.UNDO_MOVE = 3      // 移動UNOD
+
+        this.oldBBoxInfo = {}
+
     }
 
     /**
@@ -761,6 +773,10 @@ export class AIModelUtil {
             edited: false,
         })
 
+        rect.on('dragstart', () => {
+            this.oldBBoxInfo =  this.getBBoxInfo(rect)
+        })
+
         rect.on('dragmove', () => {
             this.updateLabelPos(rect)
         })
@@ -770,6 +786,9 @@ export class AIModelUtil {
             if (this.updateBBoxRestAPIFunc) {
                 this.updateBBoxRestAPIFunc()
             }
+            
+            // UNDOデータ登録
+            this.addMoveUndoFunc(rect)
         });
 
         // トランスフォーマーでのサイズ変更時
@@ -790,6 +809,22 @@ export class AIModelUtil {
         this.layer.add(rect)
 
         return rect
+    }
+
+    /**
+     * バウンディングボックスの複製
+     * @param {node} bbox 複製するバウンディングボックス
+     * @returns 複製したバウンディングボックス
+     */
+    duplicateBoundingBox(bbox) {
+
+        var maxIndex = this.getBBoxMaxIndex() + 1
+        var info = this.getBBoxInfo(bbox)
+
+        var dupBbox = this.drawBoundingBox(maxIndex, info.x, info.y, info.width, info.height, info.color, info.label, info.score)
+        this.drawLabel(maxIndex, info.x, info.y, info.color, info.label, info.score)
+
+        return dupBbox
     }
 
     /**
@@ -1364,6 +1399,23 @@ export class AIModelUtil {
     }
 
     /**
+     * バウンディングボックスの情報を取得する
+     * @param {object} bbox 情報を取得するバウンディングボックス
+     * @returns 
+     */
+    getBBoxInfo(bbox) {
+        return {
+            x: bbox.x(),
+            y: bbox.y(),
+            width: bbox.width(),
+            height: bbox.height(),
+            label: bbox.getAttr('label'),
+            score: bbox.getAttr('score'),
+            color: bbox.getAttr('stroke')
+        }
+    }
+
+    /**
      * 新規にバウンディングボックス追加（ドラッギング開始時）
      */
     createNewBbox() {
@@ -1441,10 +1493,9 @@ export class AIModelUtil {
             var lbl = this.findLabel(bbox)
             this.updateLabel(id, lbl, color, score, label)
 
-            resolve()
+            resolve(bbox)
         })
     }
-
 
     /**
      * ラベルを更新する
@@ -1986,6 +2037,127 @@ export class AIModelUtil {
             return label
         } else {
             return null
+        }
+    }
+
+    /**
+     * UNDO情報登録
+     * @param {Int} page ページ番号
+     * @param {obj} undoData Undoデータ
+     */
+    addUndo(page, data) {
+        if (page in this.undo) {
+            this.undo[page].push(data)
+        } else {
+            this.undo[page] = [data]
+        }
+    }
+    
+    /**
+     * REDO情報登録
+     * @param {Int} page ページ番号
+     * @param {obj} redoData Undoデータ
+     */
+    addRedo(page, data) {
+        if (page in this.redo) {
+            this.redo[page].push(data)
+        } else {
+            this.redo[page] = [data]
+        }
+    }
+
+    /**
+     * UNOD実行
+     * @param {Int} page ページ番号
+     */
+    doUndo(page) {
+        if (!(page in this.undo)) return
+        if (this.undo[page].length == 0) return
+
+        var undoObj = this.undo[page].pop()
+
+        // 生成用のUNDOなので削除処理
+        if (undoObj.type == this.UNDO_CREATE) {
+            this.addRedo(page, _.cloneDeep(undoObj))
+            this.deleteBbox(undoObj.data)
+        }
+        // 削除のUNDOなので作成処理
+        else if (undoObj.type == this.UNDO_DELETE) {
+            var bbox = this.duplicateBoundingBox(undoObj.data)
+            this.addRedo(page, { type:undoObj.type, data:bbox })
+        }
+        // 移動のUNDO
+        else if (undoObj.type == this.UNDO_MOVE) {
+            var info = this.getBBoxInfo(undoObj.data)
+            undoObj.data.x(undoObj.info.x)
+            undoObj.data.y(undoObj.info.y)
+            this.updateLabelPos(undoObj.data)
+
+            this.addRedo(page, {
+                type:undoObj.type,
+                data:undoObj.data,
+                info:info
+            })
+        }
+        // クラス変更のUNDO
+        else if (undoObj.type == this.UNDO_UPDATE) {
+            info = this.getBBoxInfo(undoObj.data)
+            this.updateBbox(undoObj.data, undoObj.info.label, undoObj.info.color, undoObj.info.score)
+            
+            this.updateLabelPos(undoObj.data)
+
+            this.addRedo(page, {
+                type:undoObj.type,
+                data:undoObj.data,
+                info:info
+            })
+        }
+
+    }
+
+    /**
+     * REDO実行
+     * @param {Int} page ページ番号
+     */
+    doRedo(page) {
+        if (!(page in this.redo)) return
+        if (this.redo[page].length == 0) return
+
+        var redoObj = this.redo[page].pop()
+
+        // 生成処理のREDOなので生成処理
+        if (redoObj.type == this.UNDO_CREATE) {   
+            var bbox = this.duplicateBoundingBox(redoObj.data)
+            this.addUndo(page, { type:redoObj.type, data:bbox })
+        }
+        // 削除のREDOなので削除
+        else if (redoObj.type == this.UNDO_DELETE) {
+            this.addUndo(page, _.cloneDeep(redoObj))
+            this.deleteBbox(redoObj.data)
+        }
+        // 移動のREDO
+        else if (redoObj.type == this.UNDO_MOVE) {
+            var info = this.getBBoxInfo(redoObj.data)
+            redoObj.data.x(redoObj.info.x)
+            redoObj.data.y(redoObj.info.y)
+            this.updateLabelPos(redoObj.data)
+
+            this.addUndo(page, {
+                type:redoObj.type,
+                data:redoObj.data,
+                info:info
+            })
+        }
+        // クラス変更のREDO
+        else if (redoObj.type == this.UNDO_UPDATE) {
+            info = this.getBBoxInfo(redoObj.data)
+            this.updateBbox(redoObj.data, redoObj.info.label, redoObj.info.color, redoObj.info.score)
+
+            this.addUndo(page, {
+                type:redoObj.type,
+                data:redoObj.data,
+                info:info
+            })
         }
     }
 }

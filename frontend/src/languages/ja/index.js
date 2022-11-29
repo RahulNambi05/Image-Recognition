@@ -58,14 +58,15 @@ export default {
         thresh_score_min: "min",
         thresh_score_max: "max",
         export_columns: "クラス,タイトル,備考1,備考2,備考（ペア）,数量",
-
+        undo: "元に戻す",
+        redo: "やり直し",
     },
     inference: {
         bulk_delete: "推論結果の一括削除",
         delete_dialog: {
             message: "現在の推論結果を一括削除してもよろしいですか？"
         },
-        show_label: "ラベル表示",
+        show_label: "ラベル",
     },
     file: {
         invalid_format: "未対応なPDFフォーマットです。",
