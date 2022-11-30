@@ -225,6 +225,7 @@
                             :key="item.id"
                             link
                             @click="selectFooterMenu(index)"
+                            :disabled="!isUndoRedoMenuEnabled(index)"
                             >
                             <v-list-item-icon>
                                 <v-icon :color="item.color" >{{ item.icon }}</v-icon>
@@ -520,6 +521,12 @@ export default {
             this.initAIModelUtil()
         },
         /**
+         * メニューを強制的に更新する（UNDO/REDOの状態反映）
+         */
+        updateMenuItem() {
+            this.footer_menu_items = _.cloneDeep(this.footer_menu_items)
+        },
+        /**
          * モデルファイルが登録されているかどうか
          */
         is_model_file_exist() {
@@ -585,6 +592,9 @@ export default {
 
             // 移動UNDO登録用の関数
             this.aimodelUtil.addMoveUndoFunc = this.addMoveUndoFunc
+
+            // メニューのUNOD/REDOの状態更新
+            this.aimodelUtil.updateMenuItemFunc = this.updateMenuItem
         },
         handleResize() {
             // 画面リサイズでStageのサイズを調整する
@@ -641,6 +651,25 @@ export default {
                 break
             }
         },
+        /**
+         * 
+         * @param {Int} index 
+         */
+         isUndoRedoMenuEnabled: function(index) {
+            if (index == 3) {
+                if (this.tabs in this.aimodelUtil.undo) {
+                    return this.aimodelUtil.undo[this.tabs].length != 0
+                }
+                return false
+
+            } else if (index == 4) {
+                if (this.tabs in this.aimodelUtil.redo) {
+                    return this.aimodelUtil.redo[this.tabs].length != 0
+                }
+                return false
+            }
+            return true
+        },
         // レイヤをリセット
         resetLayer() {
             // 既存の要素を削除
@@ -661,6 +690,8 @@ export default {
 
             this.aimodelUtil.predictions = {}
             this.aimodelUtil.annotations = null
+            this.aimodelUtil.undo = {}
+            this.aimodelUtil.redo = {}
             this.deleted_bbox_pos = {}
 
             // 既存の要素を削除
@@ -678,6 +709,8 @@ export default {
 
             this.aimodelUtil.predictions = {}
             this.aimodelUtil.annotations = null
+            this.aimodelUtil.undo = {}
+            this.aimodelUtil.redo = {}
             this.deleted_bbox_pos = {}
 
             // 既存の要素を削除
@@ -713,6 +746,8 @@ export default {
 
             this.aimodelUtil.predictions = null
             this.aimodelUtil.annotations = {}
+            this.aimodelUtil.undo = {}
+            this.aimodelUtil.redo = {}
             this.deleted_bbox_pos = {}
 
             // 既存の要素を削除

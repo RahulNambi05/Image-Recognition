@@ -47,6 +47,7 @@ export class AIModelUtil {
 
         this.showProgressFunc = null    // プログレス表示関数（componentに実態）
         this.updateBBoxRestAPIFunc = null // バウンディングボックスの更新API
+        this.updateMenuItemFunc = null  // メニュー更新
         this.addMoveUndoFunc = null         // UNDOデータの登録関数
         this.is_show_label = true       // ラベルの表示・非表示フラグ
         this.is_show_ocr_label = false  // OCRラベルの表示・非表示フラグ
@@ -2051,8 +2052,8 @@ export class AIModelUtil {
         } else {
             this.undo[page] = [data]
         }
+        this.updateMenuItemFunc()
     }
-    
     /**
      * REDO情報登録
      * @param {Int} page ページ番号
@@ -2064,6 +2065,7 @@ export class AIModelUtil {
         } else {
             this.redo[page] = [data]
         }
+        this.updateMenuItemFunc()
     }
 
     /**
@@ -2112,7 +2114,7 @@ export class AIModelUtil {
                 info:info
             })
         }
-
+        this.updateMenuItemFunc()
     }
 
     /**
@@ -2159,5 +2161,6 @@ export class AIModelUtil {
                 info:info
             })
         }
+        this.updateMenuItemFunc()
     }
 }
