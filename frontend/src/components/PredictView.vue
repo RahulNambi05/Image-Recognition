@@ -99,11 +99,12 @@
                 align="center"
                 no-gutters
                 align-self="center"
+                justify="center"
                 >
                 <v-col
                     class="text-right pr-3"
                     cols="12"
-                    sm="2">
+                    md="2">
                     {{ $t('common.thresh') }}
                 </v-col>
 
@@ -111,7 +112,7 @@
                 <v-col
                     class="text-center"
                     cols="12"
-                    sm="2">
+                    md="2">
                     <v-slider
                         hide-details
                         v-model="thresh_score_min"
@@ -127,15 +128,14 @@
                         thumb-color="primary">
                     </v-slider>
                 </v-col>
-
                 <!-- ドラッグモード -->
                 <v-col
                     cols="12"
-                    sm="1">
+                    md="1">
                     <v-btn-toggle
                         rounded
                         mandatory
-                        class="align-self-center ml-6"
+                        class="align-self-center ml-3"
                         v-model="drag_mode">
                         <v-btn>
                             <v-icon>mdi-cursor-move</v-icon>
@@ -145,12 +145,12 @@
                         </v-btn>
                     </v-btn-toggle>
                 </v-col>
-
                 <!-- ラベル表示 スイッチ -->
                 <v-col
                     cols="12"
-                    sm="1">
+                    md="2">
                     <v-switch
+                        class="ml-4"
                         inset
                         :label="$t('inference.show_label')"
                         v-model="is_show_label"
@@ -159,19 +159,20 @@
                 <!-- OCR スイッチ -->
                 <v-col
                     cols="12"
-                    sm="1">
+                    md="1">
                     <v-switch
+                        class="ml-1"
                         v-if="aimodel.ocr_run"
                         inset
                         :label="$t('ocr.show')"
                         v-model="is_show_ocr_label"
                     ></v-switch>
                 </v-col>
-
+                <v-spacer />
                 <!-- ボタン -->
                 <v-col
                     cols="12"
-                    sm="1">
+                    md="3">
                     <v-btn
                         :disabled="!is_model_file_exist()"
                         v-if="isPredictionMode"
@@ -183,11 +184,8 @@
                         </v-icon>
                         {{ $t('common.execute_prediction') }}
                     </v-btn>
-                </v-col>
-                <v-col
-                    cols="12"
-                    sm="1">
                     <v-btn
+                        class="ml-1"
                         v-if="isPredictionMode"
                         color="secondary"
                         :loading="is_exporting"
@@ -198,10 +196,10 @@
                         {{ $t('common.export') }}
                     </v-btn>
                 </v-col>
+                <v-spacer />
                 <v-col
                     cols="12"
-                    offset-sm="1"
-                    sm="2">
+                    md="1">
                     <v-menu
                         v-if="isPredictionMode"
                         top
@@ -227,6 +225,7 @@
                             :key="item.id"
                             link
                             @click="selectFooterMenu(index)"
+                            :disabled="!isUndoRedoMenuEnabled(index)"
                             >
                             <v-list-item-icon>
                                 <v-icon :color="item.color" >{{ item.icon }}</v-icon>
@@ -263,6 +262,7 @@
 <script>
 
 import Konva from 'konva'
+import _ from "lodash"
 import { AIModelUtil } from '../helper/aimodelutil'
 import { mapState } from 'vuex'
 import SnackView from './SnackView'
@@ -356,6 +356,8 @@ export default {
                 { id: 0, title: this.$t('inference.bulk_delete'), icon: 'mdi-delete', color:"error" },
                 { id: 1, title: this.$t('aimodel.create_annotation'), icon: 'mdi-vector-square', color:"normal" },
                 { id: 2, title: this.$t('common.save_image'), icon: 'mdi-file-image', color:"normal" },
+                { id: 3, title: this.$t('common.undo'), icon: 'mdi-undo', color:"normal" },
+                { id: 4, title: this.$t('common.redo'), icon: 'mdi-redo', color:"normal" },
             ],
 
             // 選択一括削除
@@ -519,10 +521,27 @@ export default {
             this.initAIModelUtil()
         },
         /**
+         * メニューを強制的に更新する（UNDO/REDOの状態反映）
+         */
+        updateMenuItem() {
+            this.footer_menu_items = _.cloneDeep(this.footer_menu_items)
+        },
+        /**
          * モデルファイルが登録されているかどうか
          */
         is_model_file_exist() {
             return this.aimodel.model_files.length != 0
+        },
+        /**
+         * バウンディングボックス移動用のUNDOを登録
+         * @param {node} bbox 移動UNDOを登録するバウンディングボックス
+         */
+        addMoveUndoFunc(bbox) {
+            this.aimodelUtil.addUndo(this.tabs,{
+                type: this.aimodelUtil.UNDO_MOVE,
+                data: bbox,
+                info: this.aimodelUtil.oldBBoxInfo
+            })
         },
         /**
          * クラスのインデックス取得
@@ -570,6 +589,12 @@ export default {
 
             // 更新処理
             this.aimodelUtil.updateBBoxRestAPIFunc = this.updateBBoxRestAPI
+
+            // 移動UNDO登録用の関数
+            this.aimodelUtil.addMoveUndoFunc = this.addMoveUndoFunc
+
+            // メニューのUNOD/REDOの状態更新
+            this.aimodelUtil.updateMenuItemFunc = this.updateMenuItem
         },
         handleResize() {
             // 画面リサイズでStageのサイズを調整する
@@ -610,7 +635,40 @@ export default {
                 // 画像保存
                 this.save_image()
                 break
+                // 元に戻す
+            case 3:
+                this.aimodelUtil.doUndo(this.tabs)
+                this.aimodelUtil.showLabel(this.is_show_label)
+
+                this.updateBBoxRestAPI()
+                break
+                // やり直す
+            case 4:
+                this.aimodelUtil.doRedo(this.tabs)
+                this.aimodelUtil.showLabel(this.is_show_label)
+
+                this.updateBBoxRestAPI()
+                break
             }
+        },
+        /**
+         * 
+         * @param {Int} index 
+         */
+         isUndoRedoMenuEnabled: function(index) {
+            if (index == 3) {
+                if (this.tabs in this.aimodelUtil.undo) {
+                    return this.aimodelUtil.undo[this.tabs].length != 0
+                }
+                return false
+
+            } else if (index == 4) {
+                if (this.tabs in this.aimodelUtil.redo) {
+                    return this.aimodelUtil.redo[this.tabs].length != 0
+                }
+                return false
+            }
+            return true
         },
         // レイヤをリセット
         resetLayer() {
@@ -632,6 +690,8 @@ export default {
 
             this.aimodelUtil.predictions = {}
             this.aimodelUtil.annotations = null
+            this.aimodelUtil.undo = {}
+            this.aimodelUtil.redo = {}
             this.deleted_bbox_pos = {}
 
             // 既存の要素を削除
@@ -649,6 +709,8 @@ export default {
 
             this.aimodelUtil.predictions = {}
             this.aimodelUtil.annotations = null
+            this.aimodelUtil.undo = {}
+            this.aimodelUtil.redo = {}
             this.deleted_bbox_pos = {}
 
             // 既存の要素を削除
@@ -684,6 +746,8 @@ export default {
 
             this.aimodelUtil.predictions = null
             this.aimodelUtil.annotations = {}
+            this.aimodelUtil.undo = {}
+            this.aimodelUtil.redo = {}
             this.deleted_bbox_pos = {}
 
             // 既存の要素を削除
@@ -734,6 +798,10 @@ export default {
                         this.aimodelUtil.addDeletedBboxForAnnotation(this.tabs, this.selected_bbox)
                         this.resetTransformer(this.selected_bbox)
                         this.aimodelUtil.deleteBbox(this.selected_bbox)
+
+                        // UNDO登録
+                        this.aimodelUtil.addUndo(this.tabs, {type:this.aimodelUtil.UNDO_DELETE, data:_.cloneDeep(this.selected_bbox)})
+
                         this.selected_bbox = null
 
                         this.updateBBoxRestAPI()
@@ -1238,7 +1306,23 @@ export default {
         async onSelectClass(selected_class) {
             this.current_select_class = selected_class
             if (this.selected_bbox == null) return
-            await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color, 1.0)
+
+            // UNDO登録
+            // 新規作成
+            var label = this.selected_bbox.getAttr('label')
+            if (label == this.aimodelUtil.NO_CLASS_LABEL) {
+                var bbox = await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color, 1.0)
+                this.aimodelUtil.addUndo(this.tabs, { type:this.aimodelUtil.UNDO_CREATE, data:bbox })
+            }
+            // クラス変更
+            else {
+                this.aimodelUtil.addUndo(this.tabs, {
+                    type:this.aimodelUtil.UNDO_UPDATE,
+                    data:this.selected_bbox,
+                    info:this.aimodelUtil.getBBoxInfo(this.selected_bbox)
+                })
+                await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color, 1.0)
+            }
 
             // DB更新
             this.updateBBoxRestAPI()
