@@ -637,23 +637,17 @@ export default {
                 break
                 // 元に戻す
             case 3:
-                this.aimodelUtil.doUndo(this.tabs)
-                this.aimodelUtil.showLabel(this.is_show_label)
-
-                this.updateBBoxRestAPI()
+               this.undo()
                 break
                 // やり直す
             case 4:
-                this.aimodelUtil.doRedo(this.tabs)
-                this.aimodelUtil.showLabel(this.is_show_label)
-
-                this.updateBBoxRestAPI()
+               this.redo()
                 break
             }
         },
         /**
-         * 
-         * @param {Int} index 
+         *
+         * @param {Int} index
          */
          isUndoRedoMenuEnabled: function(index) {
             if (index == 3) {
@@ -812,6 +806,21 @@ export default {
                         })
                     }
                 }
+
+                // Ctrl同時押し
+                if(e.ctrlKey) {
+                    // Zキー
+                    // UNDO
+                    if(e.code === "KeyZ"){
+                        this.undo()
+                    }
+                    // Yキー
+                    // REDO
+                    if(e.code === "KeyY"){
+                        this.redo()
+                    }
+                }
+
                 e.preventDefault()
             })
         },
@@ -1429,6 +1438,24 @@ export default {
          */
         hideClassMenu() {
             this.showMenu = false
+        },
+
+        /**
+         * UNDO処理
+         */
+        undo() {
+            this.aimodelUtil.doUndo(this.tabs)
+            this.aimodelUtil.showLabel(this.is_show_label)
+            this.updateBBoxRestAPI()
+        },
+
+        /**
+         * REDO処理
+         */
+        redo() {
+            this.aimodelUtil.doRedo(this.tabs)
+            this.aimodelUtil.showLabel(this.is_show_label)
+            this.updateBBoxRestAPI()
         },
     }
 }
