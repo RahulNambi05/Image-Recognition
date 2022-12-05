@@ -693,6 +693,9 @@ export default {
 
             // 図面イメージ描画
             await this.drawImage(0)
+
+            // 選択タブを1ページ目に設定
+            this.tabs = 0
         },
         // 推論情報を設定する
         // 推論一覧選択時
