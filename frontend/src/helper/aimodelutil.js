@@ -2204,6 +2204,28 @@ export class AIModelUtil {
     }
 
     /**
+     * 編集履歴を初期化する
+     * @param {Int} page ページ番号
+     */
+    resetEditHistory(page)
+    {
+        this.resetUndoObject(page)
+        this.resetRedoObject(page)
+    }
+
+    /**
+     * UNDOオブジェクトを初期化する
+     * @param {Int} page ページ番号
+     */
+    resetUndoObject(page)
+    {
+        if (page in this.undo) {
+            delete this.undo[page]
+            this.updateMenuItemFunc()
+        }
+    }
+
+    /**
      * REDOオブジェクトを初期化する
      * @param {Int} page ページ番号
      */
@@ -2211,6 +2233,7 @@ export class AIModelUtil {
     {
         if (page in this.redo) {
             delete this.redo[page]
+            this.updateMenuItemFunc()
         }
     }
 }

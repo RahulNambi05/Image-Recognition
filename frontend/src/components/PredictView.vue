@@ -636,12 +636,12 @@ export default {
                 // 画像保存
                 this.save_image()
                 break
-                // 元に戻す
             case 3:
+                // 元に戻す
                 this.undo()
                 break
-                // やり直す
             case 4:
+                // やり直す
                 this.redo()
                 break
             }
@@ -847,6 +847,7 @@ export default {
                         this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
                         this.reflectDraggable()
 
+                        this.selectionRect.visible(false)
                         this.is_exporting = false
                         this.is_predicting = false
 
@@ -968,6 +969,8 @@ export default {
                     this.showProgress(false)
 
                     this.is_finish_selection = false
+
+                    this.aimodelUtil.resetEditHistory(this.tabs)
                 }
                 // BBOX作図
                 else if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
@@ -1214,6 +1217,7 @@ export default {
         // execute prediction
         async execute_prediction() {
             this.showMenu = false
+            this.is_exporting = false
             if (this.targetImage == null) {
                 return
             }
@@ -1247,6 +1251,7 @@ export default {
         // エクスポートボタン押下
         execute_export() {
             this.showMenu = false
+            this.is_predicting = false
             if (this.targetImage == null) {
                 return
             }
@@ -1388,6 +1393,8 @@ export default {
 
             // コンテナにフォーカス
             this.stage.container().focus({ preventScroll: true })
+
+            this.aimodelUtil.resetEditHistory(this.tabs)
         },
 
         /**
@@ -1451,18 +1458,22 @@ export default {
          * UNDO処理
          */
         undo() {
-            this.aimodelUtil.doUndo(this.tabs)
-            this.aimodelUtil.showLabel(this.is_show_label)
-            this.updateBBoxRestAPI()
+            if (this.isUndoRedoMenuEnabled(3)) {
+                this.aimodelUtil.doUndo(this.tabs)
+                this.aimodelUtil.showLabel(this.is_show_label)
+                this.updateBBoxRestAPI()
+            }
         },
 
         /**
          * REDO処理
          */
         redo() {
-            this.aimodelUtil.doRedo(this.tabs)
-            this.aimodelUtil.showLabel(this.is_show_label)
-            this.updateBBoxRestAPI()
+            if (this.isUndoRedoMenuEnabled(4)) {
+                this.aimodelUtil.doRedo(this.tabs)
+                this.aimodelUtil.showLabel(this.is_show_label)
+                this.updateBBoxRestAPI()
+            }
         },
     }
 }
