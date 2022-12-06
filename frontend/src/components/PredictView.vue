@@ -689,6 +689,8 @@ export default {
             this.aimodelUtil.redo = {}
             this.deleted_bbox_pos = {}
 
+            document.title = this.file_names[0]
+
             // 既存の要素を削除
             this.resetLayer()
 
@@ -710,6 +712,8 @@ export default {
             this.aimodelUtil.undo = {}
             this.aimodelUtil.redo = {}
             this.deleted_bbox_pos = {}
+
+            document.title = this.file_names[0]
 
             // 既存の要素を削除
             this.resetLayer()
@@ -748,6 +752,8 @@ export default {
             this.aimodelUtil.redo = {}
             this.deleted_bbox_pos = {}
 
+            document.title = this.file_names[0]
+            
             // 既存の要素を削除
             this.resetLayer()
 
@@ -1152,6 +1158,9 @@ export default {
         },
         // タブ選択
         async onTabSelected(index) {
+
+            document.title = this.file_names[index]
+
             // 既存の要素を削除
             this.resetLayer()
             this.showMenu = false

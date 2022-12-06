@@ -141,6 +141,9 @@ export default {
             return this.currentUser.contract_users <= this.users_count;
         },
     },
+    mounted: function () {
+        document.title = this.$t('appbar.menus.users')
+    },
     data() {
         return {
             // delete dialog

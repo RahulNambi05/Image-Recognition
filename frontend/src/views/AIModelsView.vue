@@ -333,6 +333,7 @@ export default {
         },
     },
     mounted: function () {
+        document.title = this.$t('appbar.menus.aimodels')
         // 初期データ取得
         this.fetchAll()
     },

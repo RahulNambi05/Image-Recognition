@@ -133,6 +133,9 @@ export default {
             return this.$Utils.calcPageCount(this.contract_count);
         },
     },
+    mounted: function () {
+        document.title = this.$t('appbar.menus.contracts')
+    },
     data()  {
         return {
            // detail info dialog

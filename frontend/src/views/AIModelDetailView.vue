@@ -168,6 +168,9 @@ export default {
         }
     },
     mounted: function () {
+
+        document.title = this.$t('appbar.menus.aimodels') + " - " + this.aimodel.name
+
         // 推論の選択
         if (typeof this.$route.params['prediction'] !== "undefined") {
             var prediction = this.$route.params['prediction']

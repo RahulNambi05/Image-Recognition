@@ -97,6 +97,9 @@ export default {
         },
     },
     name: 'Logs',
+    mounted: function () {
+        document.title = this.$t('setting.log')
+    },
     data()  {
         return {
             deleteBtnText: this.$t('common.delete'),

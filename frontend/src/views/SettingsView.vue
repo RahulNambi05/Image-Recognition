@@ -64,6 +64,9 @@ export default {
     name: 'Settings',
     computed: {
     },
+    mounted: function () {
+        document.title = this.$t('appbar.menus.system_settings')
+    },
     data()  {
         return {
             drawer: true,

@@ -79,6 +79,9 @@ export default {
             },
         }
     },
+    mounted: function () {
+        document.title = this.$t('common.login')
+    },
     methods: {
         async login() {
             this.isLoginError = false;
