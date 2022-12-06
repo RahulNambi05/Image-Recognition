@@ -542,6 +542,7 @@ export default {
                 data: bbox,
                 info: this.aimodelUtil.oldBBoxInfo
             })
+            this.aimodelUtil.resetRedoObject(this.tabs)
         },
         /**
          * クラスのインデックス取得
@@ -635,25 +636,19 @@ export default {
                 // 画像保存
                 this.save_image()
                 break
-                // 元に戻す
             case 3:
-                this.aimodelUtil.doUndo(this.tabs)
-                this.aimodelUtil.showLabel(this.is_show_label)
-
-                this.updateBBoxRestAPI()
+                // 元に戻す
+                this.undo()
                 break
-                // やり直す
             case 4:
-                this.aimodelUtil.doRedo(this.tabs)
-                this.aimodelUtil.showLabel(this.is_show_label)
-
-                this.updateBBoxRestAPI()
+                // やり直す
+                this.redo()
                 break
             }
         },
         /**
-         * 
-         * @param {Int} index 
+         *
+         * @param {Int} index
          */
          isUndoRedoMenuEnabled: function(index) {
             if (index == 3) {
@@ -699,6 +694,9 @@ export default {
 
             // 図面イメージ描画
             await this.drawImage(0)
+
+            // 選択タブを1ページ目に設定
+            this.tabs = 0
         },
         // 推論情報を設定する
         // 推論一覧選択時
@@ -801,6 +799,7 @@ export default {
 
                         // UNDO登録
                         this.aimodelUtil.addUndo(this.tabs, {type:this.aimodelUtil.UNDO_DELETE, data:_.cloneDeep(this.selected_bbox)})
+                        this.aimodelUtil.resetRedoObject(this.tabs)
 
                         this.selected_bbox = null
 
@@ -812,6 +811,21 @@ export default {
                         })
                     }
                 }
+
+                // Ctrl同時押し
+                if(e.ctrlKey) {
+                    // Zキー
+                    // UNDO
+                    if(e.code === "KeyZ"){
+                        this.undo()
+                    }
+                    // Yキー
+                    // REDO
+                    if(e.code === "KeyY"){
+                        this.redo()
+                    }
+                }
+
                 e.preventDefault()
             })
         },
@@ -833,6 +847,7 @@ export default {
                         this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
                         this.reflectDraggable()
 
+                        this.selectionRect.visible(false)
                         this.is_exporting = false
                         this.is_predicting = false
 
@@ -954,6 +969,8 @@ export default {
                     this.showProgress(false)
 
                     this.is_finish_selection = false
+
+                    this.aimodelUtil.resetEditHistory(this.tabs)
                 }
                 // BBOX作図
                 else if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
@@ -1200,6 +1217,7 @@ export default {
         // execute prediction
         async execute_prediction() {
             this.showMenu = false
+            this.is_exporting = false
             if (this.targetImage == null) {
                 return
             }
@@ -1233,6 +1251,7 @@ export default {
         // エクスポートボタン押下
         execute_export() {
             this.showMenu = false
+            this.is_predicting = false
             if (this.targetImage == null) {
                 return
             }
@@ -1313,6 +1332,7 @@ export default {
             if (label == this.aimodelUtil.NO_CLASS_LABEL) {
                 var bbox = await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color, 1.0)
                 this.aimodelUtil.addUndo(this.tabs, { type:this.aimodelUtil.UNDO_CREATE, data:bbox })
+                this.aimodelUtil.resetRedoObject(this.tabs)
             }
             // クラス変更
             else {
@@ -1321,6 +1341,7 @@ export default {
                     data:this.selected_bbox,
                     info:this.aimodelUtil.getBBoxInfo(this.selected_bbox)
                 })
+                this.aimodelUtil.resetRedoObject(this.tabs)
                 await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color, 1.0)
             }
 
@@ -1372,6 +1393,8 @@ export default {
 
             // コンテナにフォーカス
             this.stage.container().focus({ preventScroll: true })
+
+            this.aimodelUtil.resetEditHistory(this.tabs)
         },
 
         /**
@@ -1429,6 +1452,28 @@ export default {
          */
         hideClassMenu() {
             this.showMenu = false
+        },
+
+        /**
+         * UNDO処理
+         */
+        undo() {
+            if (this.isUndoRedoMenuEnabled(3)) {
+                this.aimodelUtil.doUndo(this.tabs)
+                this.aimodelUtil.showLabel(this.is_show_label)
+                this.updateBBoxRestAPI()
+            }
+        },
+
+        /**
+         * REDO処理
+         */
+        redo() {
+            if (this.isUndoRedoMenuEnabled(4)) {
+                this.aimodelUtil.doRedo(this.tabs)
+                this.aimodelUtil.showLabel(this.is_show_label)
+                this.updateBBoxRestAPI()
+            }
         },
     }
 }

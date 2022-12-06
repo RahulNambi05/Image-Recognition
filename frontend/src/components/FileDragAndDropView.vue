@@ -606,6 +606,11 @@ export default {
                 return
             }
 
+            // クリック順→ページ番号順にソート
+            this.use_pages.sort(function(a, b){
+                return a - b
+            })
+
             var images = []
             var file_names = []
             this.is_loading = true
