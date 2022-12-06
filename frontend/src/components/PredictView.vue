@@ -1090,7 +1090,7 @@ export default {
         },
         // ステージzoom設定
         initZoomEvent() {
-            var scaleBy = 2.01;
+            var scaleBy = 1.1;
             this.stage.on('wheel', (e) => {
                 // stop default scrolling
                 e.evt.preventDefault();
