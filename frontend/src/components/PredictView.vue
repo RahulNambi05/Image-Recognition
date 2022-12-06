@@ -1005,6 +1005,11 @@ export default {
                         this.aimodelUtil.showBboxLabel(this.selected_bbox, false)
                     }
 
+                    // バウンディングボックスのドラッグを無効にする
+                    if (this.selected_bbox != null) {
+                        this.selected_bbox.setAttr('draggable', false)
+                    }
+
                     if (this.tr == null) {
                         return
                     }
@@ -1025,6 +1030,7 @@ export default {
                 if (!isSelected && this.selected_bbox == null) {
                     // 選択されたBboxを保持
                     this.selected_bbox = e.target
+                    this.selected_bbox.setAttr('draggable', true)
                     this.selected_class = [this.getClass(e.target.getAttr('label'))]
 
                     this.tr.nodes([e.target])
@@ -1048,10 +1054,12 @@ export default {
                     if (this.is_show_label == false) {
                         this.aimodelUtil.showBboxLabel(this.selected_bbox, false)
                     }
+                    this.selected_bbox.setAttr('draggable', false)
                     this.resetTransformer(this.selected_bbox)
 
                     // 選択されたBboxを保持
                     this.selected_bbox = e.target
+                    this.selected_bbox.setAttr('draggable', true)
                     this.selected_class = [this.getClass(e.target.getAttr('label'))]
                     this.tr.nodes([e.target])
 
@@ -1091,6 +1099,7 @@ export default {
                     }
                     this.showMenu = false
                     this.resetTransformer(e.target)
+                    this.selected_bbox.setAttr('draggable', false)
                     this.selected_bbox = null
                     this.selected_class = []
                 }
@@ -1411,7 +1420,7 @@ export default {
         reflectDraggable(mode=null) {
             let draggable = mode != null ? mode : this.drag_mode == this.DRAG_TYPE.NORMAL
             this.stage.setAttr('draggable', draggable)
-            this.aimodelUtil.setBBoxDragable(draggable)
+            //this.aimodelUtil.setBBoxDragable(draggable)
         },
         /**
          * メニュー位置の調整

@@ -549,7 +549,7 @@ export class AIModelUtil {
 
             const score = bboxes[index].score
 
-            const bbox = this.drawBoundingBox(index, x, y, width, height, color, label, score, true)
+            const bbox = this.drawBoundingBox(index, x, y, width, height, color, label, score, false)
             this.drawLabel(index, x, y, color, label, score)
 
             // OCRラベルを生成する
@@ -751,7 +751,7 @@ export class AIModelUtil {
      * @param {Boolean} draggable ドラッグ可否
      * @returns 生成したバウンディングボックス矩形
      */
-    drawBoundingBox(index, x, y, width, height, color, label, score, draggable=true) {
+    drawBoundingBox(index, x, y, width, height, color, label, score, draggable=false) {
 
         var rect = new Konva.Rect({
             name: 'bbox',
@@ -762,7 +762,7 @@ export class AIModelUtil {
             stroke: color,
             strokeWidth: 1,
             fill: this.colorWithScore(color, score),
-            draggable: true,
+            draggable: draggable,
             visible: this.isScoreBetweenMinMax(score)
         })
 
@@ -1432,7 +1432,7 @@ export class AIModelUtil {
             return
         }
 
-        this.drawing_bbox = this.drawBoundingBox(maxIndex+1, pos.x, pos.y, 0, 0, "#FF0000FF", this.NO_CLASS_LABEL, 1.0, false, false, 0)
+        this.drawing_bbox = this.drawBoundingBox(maxIndex+1, pos.x, pos.y, 0, 0, "#FF0000FF", this.NO_CLASS_LABEL, 1.0, false)
         this.drawing_bbox.setAttr('edited', true)
 
         this.is_new_bbox_drawing = true
