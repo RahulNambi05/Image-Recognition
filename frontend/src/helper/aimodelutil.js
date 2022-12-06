@@ -787,7 +787,7 @@ export class AIModelUtil {
             if (this.updateBBoxRestAPIFunc) {
                 this.updateBBoxRestAPIFunc()
             }
-            
+
             // UNDOデータ登録
             this.addMoveUndoFunc(rect)
         });
@@ -1402,7 +1402,7 @@ export class AIModelUtil {
     /**
      * バウンディングボックスの情報を取得する
      * @param {object} bbox 情報を取得するバウンディングボックス
-     * @returns 
+     * @returns
      */
     getBBoxInfo(bbox) {
         return {
@@ -1522,6 +1522,12 @@ export class AIModelUtil {
         lbl.add(
             new Konva.Tag({
                 fill: color,
+                lineJoin: 'round',
+                shadowColor: 'black',
+                shadowBlur: 5,
+                shadowOffsetX: 5,
+                shadowOffsetY: 5,
+                shadowOpacity: 0.5,
             })
         )
 
@@ -1587,7 +1593,7 @@ export class AIModelUtil {
         }
         // 全削除（表示されているものだけ）
         else {
-            bboxes.forEach((bbox) => { 
+            bboxes.forEach((bbox) => {
                 if (bbox.isVisible()) {
                     this.addDeletedBboxForAnnotation(page, bbox)
                     this.deleteBbox(bbox)
@@ -2086,6 +2092,7 @@ export class AIModelUtil {
         // 削除のUNDOなので作成処理
         else if (undoObj.type == this.UNDO_DELETE) {
             var bbox = this.duplicateBoundingBox(undoObj.data)
+            this.replaceUndoRedoObject(page, undoObj.data, bbox)
             this.addRedo(page, { type:undoObj.type, data:bbox })
         }
         // 移動のUNDO
@@ -2105,7 +2112,7 @@ export class AIModelUtil {
         else if (undoObj.type == this.UNDO_UPDATE) {
             info = this.getBBoxInfo(undoObj.data)
             this.updateBbox(undoObj.data, undoObj.info.label, undoObj.info.color, undoObj.info.score)
-            
+
             this.updateLabelPos(undoObj.data)
 
             this.addRedo(page, {
@@ -2128,8 +2135,9 @@ export class AIModelUtil {
         var redoObj = this.redo[page].pop()
 
         // 生成処理のREDOなので生成処理
-        if (redoObj.type == this.UNDO_CREATE) {   
+        if (redoObj.type == this.UNDO_CREATE) {
             var bbox = this.duplicateBoundingBox(redoObj.data)
+            this.replaceUndoRedoObject(page, redoObj.data, bbox)
             this.addUndo(page, { type:redoObj.type, data:bbox })
         }
         // 削除のREDOなので削除
@@ -2162,5 +2170,47 @@ export class AIModelUtil {
             })
         }
         this.updateMenuItemFunc()
+    }
+
+    /**
+     * UNDO、REDO時に複製されたbboxで編集履歴のbboxを書き換える
+     * @param {Int} page ページ番号
+     * @param {object} historyBox 編集対象bbox
+     * @param {object} duplicatedBox 複製後bbox
+     */
+    replaceUndoRedoObject(page, historyBox, duplicatedBox)
+    {
+        if ((page in this.undo) && this.undo[page].length != 0) {
+            this.replaceObject(this.undo[page], historyBox, duplicatedBox)
+        }
+        if ((page in this.redo) && this.redo[page].length != 0) {
+            this.replaceObject(this.redo[page], historyBox, duplicatedBox)
+        }
+    }
+
+    /**
+     * 編集履歴のオブジェクトを複製後のオブジェクトに書き換える
+     * @param {object} editHistory 編集履歴
+     * @param {object} historyBox 編集対象bbox
+     * @param {object} duplicatedBox 複製後bbox
+     */
+    replaceObject(editHistory, historyBox, duplicatedBox)
+    {
+        editHistory.forEach(function(elm, index) {
+            if (elm.data._id == this._id) {
+                editHistory[index].data = duplicatedBox
+            }
+        }, historyBox)
+    }
+
+    /**
+     * REDOオブジェクトを初期化する
+     * @param {Int} page ページ番号
+     */
+    resetRedoObject(page)
+    {
+        if (page in this.redo) {
+            delete this.redo[page]
+        }
     }
 }

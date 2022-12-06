@@ -542,6 +542,7 @@ export default {
                 data: bbox,
                 info: this.aimodelUtil.oldBBoxInfo
             })
+            this.aimodelUtil.resetRedoObject(this.tabs)
         },
         /**
          * クラスのインデックス取得
@@ -637,11 +638,11 @@ export default {
                 break
                 // 元に戻す
             case 3:
-               this.undo()
+                this.undo()
                 break
                 // やり直す
             case 4:
-               this.redo()
+                this.redo()
                 break
             }
         },
@@ -798,6 +799,7 @@ export default {
 
                         // UNDO登録
                         this.aimodelUtil.addUndo(this.tabs, {type:this.aimodelUtil.UNDO_DELETE, data:_.cloneDeep(this.selected_bbox)})
+                        this.aimodelUtil.resetRedoObject(this.tabs)
 
                         this.selected_bbox = null
 
@@ -1325,6 +1327,7 @@ export default {
             if (label == this.aimodelUtil.NO_CLASS_LABEL) {
                 var bbox = await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color, 1.0)
                 this.aimodelUtil.addUndo(this.tabs, { type:this.aimodelUtil.UNDO_CREATE, data:bbox })
+                this.aimodelUtil.resetRedoObject(this.tabs)
             }
             // クラス変更
             else {
@@ -1333,6 +1336,7 @@ export default {
                     data:this.selected_bbox,
                     info:this.aimodelUtil.getBBoxInfo(this.selected_bbox)
                 })
+                this.aimodelUtil.resetRedoObject(this.tabs)
                 await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color, 1.0)
             }
 
