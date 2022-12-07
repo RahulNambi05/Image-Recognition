@@ -1062,6 +1062,7 @@ export class AIModelUtil {
                 score: bbox_nodes[index].getAttr('score'),
                 ocr_result: bbox_nodes[index].getAttr('ocr_result'),
                 edited: bbox_nodes[index].getAttr('edited'),
+                visible: bbox_nodes[index].isVisible()
             })
         }
 
@@ -1699,91 +1700,127 @@ export class AIModelUtil {
         })
 
         // 選択範囲にあるバウンディングボックスを収集する
-        var bboxes = this.stage.find('.bbox')
+        var bboxes = this.collectBBoxes()
         var selected_bboxes = bboxes.filter((bbox) => {
                 // 選択範囲と交差または、含まれる
-                const bbox_rect = {x:bbox.x(), y:bbox.y(), width:bbox.width(), height:bbox.height()}
-                return (this.isIntersectionSelectionArea(bbox_rect) || this.isIncludedInSelectionArea(bbox_rect)) && bbox.isVisible()
+                const bbox_rect = {x:bbox.x, y:bbox.y, width:bbox.width, height:bbox.height}
+                return (this.isIntersectionSelectionArea(bbox_rect) || this.isIncludedInSelectionArea(bbox_rect)) && bbox.visible
             }
         );
         if (selected_bboxes.length == 0) {
             return false
         }
 
-        var is_paired_id = []
+        // クラスペアの処理
+        if (Object.keys(main_classes).length != 0) {
 
-        for (var i=0; i<selected_bboxes.length; i++) {
+            var class_paired = {}
+            var class_none_paired = []
 
-            // 既にペアクラスで処理されている
-            var findResult = is_paired_id.find(index => index == i)
-            if (typeof findResult !== "undefined") {
-                continue
-            }
+            // ペアクラス（set_class）とメインクラス（main_class）を分ける
+            var set_bboxes = []
+            var main_bboxes = []
+    
+            selected_bboxes.forEach(bbox => {
+                // ペアクラスに設定されている
+                if (bbox.label in set_classes) {
+                    set_bboxes.push(bbox)
+                } else {
+                    main_bboxes.push(bbox)
+                }
+            })
+    
+            // set_classesに対して最も近いmain_classを特定する
+            for (var i=0; i<set_bboxes.length; i++) {
+        
+                // 距離判定用の矩形基準サイズ、矩形の高さ・幅で小さい方を取得
+                var rectSize = Math.min(set_bboxes[i].width, set_bboxes[i].height)
+    
+                // クラスペアの設定がある
+                var thresh_len = Number.MAX_SAFE_INTEGER
+                var closest_main_class_index = -1
+    
+                for (var j=0; j<main_bboxes.length; j++) {
 
-            var label = selected_bboxes[i].getAttr('label')
-            var classInfo = this.getClassInfoByLabel(label)
-            var remarks_pair = ""
+                    // 2つのバウンディングボックスの最小距離を計算する
+                    var len = this.closestLength2p(set_bboxes[i], main_bboxes[j])
 
-            // クラスペアの設定がある
-            var len2p = Number.MAX_SAFE_INTEGER
-            var pair_id = -1
+                    // しきい値範囲に含まれるか
+                    var pair_classes = main_classes[main_bboxes[j].label].filter(pair_class => {
+                        return pair_class.set_class_name == set_bboxes[i].label && pair_class.thresh_min*rectSize < len && len < pair_class.thresh_max*rectSize
+                    })
 
-            if (Object.keys(main_classes).length != 0) {
-
-                if (label in main_classes) {
-
-                    for (var j=i+1; j<selected_bboxes.length; j++) {
-
-                        // 既にペアクラスで処理されている
-                        findResult = is_paired_id.find(index => index == j)
-                        if (typeof findResult !== "undefined") {
-                            continue
-                        }
-
-                        var pair_label = selected_bboxes[j].getAttr('label')
-                        // 矩形の高さ・幅で大きい方を取得
-                        var rectSize = Math.max(selected_bboxes[j].width(), selected_bboxes[j].height())
-                        var len = this.closestLength2p(selected_bboxes[i], selected_bboxes[j])
-
-                        var pair_classes = main_classes[label].filter(pair_class => {
-                            return pair_class.set_class_name == pair_label && pair_class.thresh_min*rectSize < len && len < pair_class.thresh_max*rectSize
-                        })
-
-                        if (pair_classes.length == 1 && len < len2p) {
-                            len2p = len
-                            pair_id = j
-                            remarks_pair = pair_classes[0].remarks
-                        }
+                    // 最も近いmain_classを特定
+                    if (pair_classes.length && len < thresh_len) {
+                        closest_main_class_index = j
+                        thresh_len = len
                     }
                 }
-            }
 
-            if (pair_id >= 0) {
-                label = label + "-" + selected_bboxes[pair_id].getAttr('label')
-                is_paired_id.push(pair_id)
-            }
-
-            // 既に同一のキーがある場合は、カウントアップ
-            if (label in items) {
-                var copied = _.cloneDeep(items[label])
-                copied.count = copied.count + 1 // 数量カウントアップ
-                items[label] = copied
-            }
-            // 新規の場合は数値1で追加
-            else {
-                items[label] = {
-                    count: 1,
-                    name: classInfo != null ? classInfo.common_name : "",
-                    remarks1: classInfo != null ? classInfo.remarks1 : "",
-                    remarks2: classInfo != null ? classInfo.remarks2 : "",
-                    remarks_pair: remarks_pair
+                if (closest_main_class_index > -1) {
+                    if (closest_main_class_index in class_paired) {
+                        class_paired[closest_main_class_index].push(set_bboxes[i])
+                    } else {
+                        class_paired[closest_main_class_index] = [set_bboxes[i]]
+                    }
+                }
+                // どのmain_classともペアにならなかったもの
+                else {
+                    class_none_paired.push(set_bboxes[i])
                 }
             }
-        }
 
+            // ペアになったmain_classとset_class
+            for (var key in class_paired) {
+
+                var remarks_pairs = []
+                class_paired[key].sort((first, second) => {
+                    if (first.label < second.label) return -1
+                    if (first.label > second.label) return 1
+                    return 0
+                })
+
+                var label = main_bboxes[key].label
+
+                class_paired[key].forEach(set_class =>{
+                    label += "-" + set_class.label
+                    var pair_classes = main_classes[main_bboxes[key].label].filter(pair_class => {
+                        return pair_class.set_class_name == set_class.label
+                    })
+                    if (pair_classes.length >= 1) {
+                        remarks_pairs.push(pair_classes.remarks)
+                    }
+                })
+
+                this.addNewCSVItem(items, label, remarks_pairs.join(" "))
+            }
+
+            // ペアにならなかったmain_class
+            for (j=0; j<main_bboxes.length; j++) {
+                if (!(j in class_paired)) {
+                    label = main_bboxes[j].label
+                    this.addNewCSVItem(items, label)
+                }
+            }
+
+            // ペアにならなかったset_class
+            class_none_paired.forEach(set_bbox => {
+                var label = set_bbox.label
+                this.addNewCSVItem(items, label)
+            })
+            
+        }
+        // クラスペアの処理無し
+        else {
+            selected_bboxes.forEach(bbox => {
+                var label = bbox.label
+                this.addNewCSVItem(items, label)
+            })
+        }
+        
         // csvデータ生成
         var csv = []
-        for (var key in items) {
+        for (key in items) {
             csv.push(`${key},${items[key].name},${items[key].remarks1},${items[key].remarks2},${items[key].remarks_pair},${items[key].count}`)
         }
         // ラベル名でソートする
@@ -1807,6 +1844,31 @@ export class AIModelUtil {
         downloadLink.click();
 
         return true
+    }
+
+    /**
+     * CSV用データを新規追加または数量カウントアップ
+     * @param {Array} items CSV用データ配列
+     * @param {string} label ラベル名
+     */
+    addNewCSVItem(items, label, remarks_pair="") {
+        // 既に同一のキーがある場合は、カウントアップ
+        if (label in items) {
+            var copied = _.cloneDeep(items[label])
+            copied.count = copied.count + 1 // 数量カウントアップ
+            items[label] = copied
+        }
+        // 新規の場合は数値1で追加
+        else {
+            var classInfo = this.getClassInfoByLabel(label)
+            items[label] = {
+                count: 1,
+                name: classInfo != null ? classInfo.common_name : "",
+                remarks1: classInfo != null ? classInfo.remarks1 : "",
+                remarks2: classInfo != null ? classInfo.remarks2 : "",
+                remarks_pair: remarks_pair
+            }
+        }
     }
 
     /**
@@ -1843,20 +1905,20 @@ export class AIModelUtil {
      * @param {node} bbox バウンディングボックス
      */
     rect8pt(bbox) {
-        const x1 = bbox.x()
-        const y1 = bbox.y()
+        const x1 = bbox.x
+        const y1 = bbox.y
 
-        const x2 = x1 + bbox.width()/2
+        const x2 = x1 + bbox.width/2
         const y2 = y1
 
-        const x3 = x1 + bbox.width()
+        const x3 = x1 + bbox.width
         const y3 = y1
 
         const x4 = x3
-        const y4 = y1 + bbox.height()/2
+        const y4 = y1 + bbox.height/2
 
         const x5 = x3
-        const y5 = y1 + bbox.height()
+        const y5 = y1 + bbox.height
 
         const x6 = x2
         const y6 = y5

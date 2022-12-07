@@ -853,7 +853,10 @@ export default {
                         this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
                         this.reflectDraggable()
 
-                        this.selectionRect.visible(false)
+                        if (this.selectionRect) {
+                            this.selectionRect.visible(false)
+                        }
+                        
                         this.is_exporting = false
                         this.is_predicting = false
 
