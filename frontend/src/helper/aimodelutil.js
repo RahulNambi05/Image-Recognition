@@ -1781,6 +1781,7 @@ export class AIModelUtil {
                 })
 
                 var label = main_bboxes[key].label
+                var classInfo = this.getClassInfoByLabel(label)
 
                 class_paired[key].forEach(set_class =>{
                     label += "-" + set_class.label
@@ -1792,21 +1793,23 @@ export class AIModelUtil {
                     }
                 })
 
-                this.addNewCSVItem(items, label, remarks_pairs.join(" "))
+                this.addNewCSVItem(items, label, classInfo, remarks_pairs.join(" "))
             }
 
             // ペアにならなかったmain_class
             for (j=0; j<main_bboxes.length; j++) {
                 if (!(j in class_paired)) {
                     label = main_bboxes[j].label
-                    this.addNewCSVItem(items, label)
+                    classInfo = this.getClassInfoByLabel(label)
+                    this.addNewCSVItem(items, label, classInfo)
                 }
             }
 
             // ペアにならなかったset_class
             class_none_paired.forEach(set_bbox => {
                 var label = set_bbox.label
-                this.addNewCSVItem(items, label)
+                var classInfo = this.getClassInfoByLabel(label)
+                this.addNewCSVItem(items, label, classInfo)
             })
             
         }
@@ -1814,7 +1817,8 @@ export class AIModelUtil {
         else {
             selected_bboxes.forEach(bbox => {
                 var label = bbox.label
-                this.addNewCSVItem(items, label)
+                var classInfo = this.getClassInfoByLabel(label)
+                this.addNewCSVItem(items, label, classInfo)
             })
         }
         
@@ -1851,7 +1855,7 @@ export class AIModelUtil {
      * @param {Array} items CSV用データ配列
      * @param {string} label ラベル名
      */
-    addNewCSVItem(items, label, remarks_pair="") {
+    addNewCSVItem(items, label, classInfo, remarks_pair="") {
         // 既に同一のキーがある場合は、カウントアップ
         if (label in items) {
             var copied = _.cloneDeep(items[label])
@@ -1860,7 +1864,6 @@ export class AIModelUtil {
         }
         // 新規の場合は数値1で追加
         else {
-            var classInfo = this.getClassInfoByLabel(label)
             items[label] = {
                 count: 1,
                 name: classInfo != null ? classInfo.common_name : "",
