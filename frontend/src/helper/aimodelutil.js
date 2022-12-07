@@ -1788,7 +1788,7 @@ export class AIModelUtil {
                         return pair_class.set_class_name == set_class.label
                     })
                     if (pair_classes.length >= 1) {
-                        remarks_pairs.push(pair_classes.remarks)
+                        remarks_pairs.push(pair_classes[0].remarks)
                     }
                 })
 
