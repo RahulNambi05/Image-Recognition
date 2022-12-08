@@ -479,7 +479,7 @@ export class AIModelUtil {
 
             // Draw the bounding box.
             this.predicted_count++
-            var bbox = this.drawBoundingBox(this.predicted_count, x1, y1, width, height, color, label, score, false/* ドラッグ不可 */)
+            var bbox = this.drawBoundingBox(this.predicted_count, x1, y1, width, height, color, label, score, false/* ドラッグ不可 */, '')
             this.drawLabel(this.predicted_count, x1, y1, color, label, score)
 
             // 認識結果を保持
@@ -548,15 +548,14 @@ export class AIModelUtil {
             const color = classInfo != null ? classInfo.color : "#FF0000FF"
 
             const score = bboxes[index].score
+            const ocr_result = bboxes[index].ocr_result
 
-            const bbox = this.drawBoundingBox(index, x, y, width, height, color, label, score, false)
+            const bbox = this.drawBoundingBox(index, x, y, width, height, color, label, score, false, ocr_result)
             this.drawLabel(index, x, y, color, label, score)
 
             // OCRラベルを生成する
             if ('ocr_result' in bboxes[index]) {
-                if (typeof bboxes[index].ocr_result !== "undefined") {
-                    this.drawOCRLabel(bbox, bboxes[index].ocr_result)
-                }
+                this.drawOCRLabel(bbox, bboxes[index].ocr_result)
             }
         }
 
@@ -678,6 +677,9 @@ export class AIModelUtil {
      * @param {String} text OCR結果テキスト
      */
     drawOCRLabel(bbox, text) {
+        if (text == '') {
+            return
+        }
         var index = this.getBBoxIndex(bbox)
 
         var x = bbox.getAttr('x')
@@ -751,7 +753,7 @@ export class AIModelUtil {
      * @param {Boolean} draggable ドラッグ可否
      * @returns 生成したバウンディングボックス矩形
      */
-    drawBoundingBox(index, x, y, width, height, color, label, score, draggable=false) {
+    drawBoundingBox(index, x, y, width, height, color, label, score, draggable=false, ocr_result='') {
 
         var rect = new Konva.Rect({
             name: 'bbox',
@@ -772,6 +774,7 @@ export class AIModelUtil {
             label: label,
             score: score,
             edited: false,
+            ocr_result: ocr_result,
         })
 
         rect.on('dragstart', () => {
@@ -822,8 +825,9 @@ export class AIModelUtil {
         var maxIndex = this.getBBoxMaxIndex() + 1
         var info = this.getBBoxInfo(bbox)
 
-        var dupBbox = this.drawBoundingBox(maxIndex, info.x, info.y, info.width, info.height, info.color, info.label, info.score)
+        var dupBbox = this.drawBoundingBox(maxIndex, info.x, info.y, info.width, info.height, info.color, info.label, info.score, false, info.ocr_result)
         this.drawLabel(maxIndex, info.x, info.y, info.color, info.label, info.score)
+        this.drawOCRLabel(dupBbox, info.ocr_result)
 
         return dupBbox
     }
@@ -1413,7 +1417,8 @@ export class AIModelUtil {
             height: bbox.height(),
             label: bbox.getAttr('label'),
             score: bbox.getAttr('score'),
-            color: bbox.getAttr('stroke')
+            color: bbox.getAttr('stroke'),
+            ocr_result: bbox.getAttr('ocr_result')
         }
     }
 
@@ -1433,7 +1438,7 @@ export class AIModelUtil {
             return
         }
 
-        this.drawing_bbox = this.drawBoundingBox(maxIndex+1, pos.x, pos.y, 0, 0, "#FF0000FF", this.NO_CLASS_LABEL, 1.0, false)
+        this.drawing_bbox = this.drawBoundingBox(maxIndex+1, pos.x, pos.y, 0, 0, "#FF0000FF", this.NO_CLASS_LABEL, 1.0, false, '')
         this.drawing_bbox.setAttr('edited', true)
 
         this.is_new_bbox_drawing = true
@@ -1720,7 +1725,7 @@ export class AIModelUtil {
             // ペアクラス（set_class）とメインクラス（main_class）を分ける
             var set_bboxes = []
             var main_bboxes = []
-    
+
             selected_bboxes.forEach(bbox => {
                 // ペアクラスに設定されている
                 if (bbox.label in set_classes) {
@@ -1729,17 +1734,17 @@ export class AIModelUtil {
                     main_bboxes.push(bbox)
                 }
             })
-    
+
             // set_classesに対して最も近いmain_classを特定する
             for (var i=0; i<set_bboxes.length; i++) {
-        
+
                 // 距離判定用の矩形基準サイズ、矩形の高さ・幅で小さい方を取得
                 var rectSize = Math.min(set_bboxes[i].width, set_bboxes[i].height)
-    
+
                 // クラスペアの設定がある
                 var thresh_len = Number.MAX_SAFE_INTEGER
                 var closest_main_class_index = -1
-    
+
                 for (var j=0; j<main_bboxes.length; j++) {
 
                     // 2つのバウンディングボックスの最小距離を計算する
@@ -1811,7 +1816,7 @@ export class AIModelUtil {
                 var classInfo = this.getClassInfoByLabel(label)
                 this.addNewCSVItem(items, label, classInfo)
             })
-            
+
         }
         // クラスペアの処理無し
         else {
@@ -1821,7 +1826,7 @@ export class AIModelUtil {
                 this.addNewCSVItem(items, label, classInfo)
             })
         }
-        
+
         // csvデータ生成
         var csv = []
         for (key in items) {
