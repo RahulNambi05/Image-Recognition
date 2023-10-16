@@ -1751,9 +1751,12 @@ export class AIModelUtil {
                     var len = this.closestLength2p(set_bboxes[i], main_bboxes[j])
 
                     // しきい値範囲に含まれるか
-                    var pair_classes = main_classes[main_bboxes[j].label].filter(pair_class => {
-                        return pair_class.set_class_name == set_bboxes[i].label && pair_class.thresh_min*rectSize < len && len < pair_class.thresh_max*rectSize
-                    })
+                    var pair_classes = []
+                    if (main_bboxes[j].label in main_classes) {
+                        pair_classes = main_classes[main_bboxes[j].label].filter(pair_class => {
+                            return pair_class.set_class_name == set_bboxes[i].label && pair_class.thresh_min*rectSize < len && len < pair_class.thresh_max*rectSize
+                        })
+                    }
 
                     // 最も近いmain_classを特定
                     if (pair_classes.length && len < thresh_len) {

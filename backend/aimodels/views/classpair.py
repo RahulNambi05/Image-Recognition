@@ -120,7 +120,7 @@ class AiModelClassPairListViewSet(generics.CreateAPIView):
     serializer_class = ClassPairSerializer
     permission_classes = [permissions.IsAuthenticated]
     log_function_name = _("model classpair")
-    
+
     def get_serializer(self, *args, **kwargs):
         if isinstance(kwargs.get("data", {}), list):
             kwargs["many"] = True
