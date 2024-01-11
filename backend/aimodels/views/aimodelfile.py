@@ -47,7 +47,8 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
     # Create New data
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user, created_at=timezone.now())
-        LogViewSet.add_log(self.request, type=1, function=self.log_function_name, detail=self.request.data['file_name'])
+        detail = self.createLogDetailString({"ai_model_name":serializer.instance.ai_model.name, "name":serializer.instance.file_name})
+        LogViewSet.add_log(self.request, type=1, function=self.log_function_name, detail=detail)
 
     # 部分更新を有功にする
     # Enable partial update
@@ -59,7 +60,8 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
     # Update data
     def perform_update(self, serializer):
         serializer.save(updated_by=self.request.user, updated_at=timezone.now())
-        LogViewSet.add_log(self.request, type=2, function=self.log_function_name, detail=serializer.instance.file_name)
+        detail = self.createLogDetailString({"ai_model_name":serializer.instance.ai_model.name, "name":serializer.instance.file_name})
+        LogViewSet.add_log(self.request, type=2, function=self.log_function_name, detail=detail)
 
     def perform_destroy(self, instance):
         # 契約が異なる場合は、405エラー
@@ -71,7 +73,8 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
         instance.deleted_by = self.request.user
         instance.deleted_at = timezone.now()
         instance.save()
-        LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=instance.file_name)
+        detail = self.createLogDetailString({"ai_model_name":instance.ai_model.name, "name":instance.file_name})
+        LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=detail)
 
     def delete_bulk(self, modelFiles):
         query = []
@@ -81,7 +84,10 @@ class AiModelFileViewSet(viewsets.ModelViewSet):
             modelFile.deleted_at = timezone.now()
             # query for bulk request
             query.append(modelFile)
-            log_detail = modelFile.file_name
+            log_detail.append(self.createLogDetailString({"ai_model_name":modelFile.ai_model.name, "name":modelFile.file_name}))
         with transaction.atomic():
             AiModelFile.objects.bulk_update(query, fields=['deleted_by', 'deleted_at'])
             LogViewSet.add_log_bulk(self.request, type=3, function=self.log_function_name,details=log_detail)
+
+    def createLogDetailString(self, data):
+        return data['ai_model_name'] + ":" + data['name']

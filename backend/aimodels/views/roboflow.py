@@ -152,7 +152,7 @@ class RoboflowAPI():
         return xml_text
 
     def createLogDetailString(self, data):
-        return data['ai_model_name'] + ":"  + data['file_name'] + " " + data["status"]
+        return data['ai_model_name'] + ":" + data['file_name'] + " " + data["status"]
 
 # Roboflow view
 class RoboflowAnnotationView(APIView):

@@ -85,7 +85,7 @@ class AiModelClassViewSet(viewsets.ModelViewSet):
             self.delete_class_pair([instance])
 
     def createLogDetailString(self, data):
-        return data['ai_model_name'] + ":"  + data['name']
+        return data['ai_model_name'] + ":" + data['name']
 
     def delete_bulk(self, classes):
         query = []
@@ -95,7 +95,7 @@ class AiModelClassViewSet(viewsets.ModelViewSet):
             modelClass.deleted_at = timezone.now()
             # query for bulk request
             query.append(modelClass)
-            log_detail = self.createLogDetailString({"ai_model_name":modelClass.ai_model.name, "name":modelClass.name})
+            log_detail.append(self.createLogDetailString({"ai_model_name":modelClass.ai_model.name, "name":modelClass.name}))
         with transaction.atomic():
             AiModelClass.objects.bulk_update(query, fields=['deleted_by', 'deleted_at'])
             LogViewSet.add_log_bulk(self.request, type=3, function=self.log_function_name,details=log_detail)
@@ -112,7 +112,7 @@ class AiModelClassListViewSet(generics.CreateAPIView):
     serializer_class = AiModelClassSerializer
     permission_classes = [permissions.IsAuthenticated]
     log_function_name = _("model class")
-    
+
     def get_serializer(self, *args, **kwargs):
         if isinstance(kwargs.get("data", {}), list):
             kwargs["many"] = True

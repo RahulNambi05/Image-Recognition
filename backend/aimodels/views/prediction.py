@@ -91,7 +91,7 @@ class PredictionViewSet(viewsets.ModelViewSet):
 
     def createLogDetailString(self, data):
         time = data['created_at'].strftime('%Y/%m/%d %H:%M:%S')
-        return data['ai_model_name'] + ":" + time + " "  + data['file_name']
+        return data['ai_model_name'] + ":" + time + " " + data['file_name']
 
     def delete_bulk(self, predictions):
         query = []

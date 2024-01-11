@@ -123,7 +123,7 @@ class AnnotationViewSet(viewsets.ModelViewSet):
         LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=detail)
 
     def createLogDetailString(self, data):
-        return data['ai_model_name'] + ":"  + data['file_name']
+        return data['ai_model_name'] + ":" + data['file_name']
 
     def delete_bulk(self, annotations):
         query = []
