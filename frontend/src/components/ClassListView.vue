@@ -501,7 +501,7 @@ export default {
             this.isOverlayView = true
             let classes = this.selected_aimodel.classes
             let csvData = []
-            let header = ["name", "common_name", "remarks1", "remarks2", "color", "ocr_run", "ocr_pre_rotate"]
+            let header = ["name", "common_name", "remarks1", "remarks2", "color", "ocr_run", "ocr_pre_rotate", "learned_class"]
             let row =""
             // add header
             header.forEach(function(data, index) {
