@@ -5,6 +5,7 @@ import _ from "lodash"
 import * as tf from '@tensorflow/tfjs';
 import { loadGraphModel } from '@tensorflow/tfjs-converter';
 import { createWorker } from 'tesseract.js';
+import utils from "./utils";
 
 export class AIModelUtil {
 
@@ -1969,14 +1970,16 @@ export class AIModelUtil {
         if (this.aimodel.classes.length-1 < index) {
             return null
         }
+        // 学習済みクラスからデータを取得する
+        let classes = utils.selectClass(this.aimodel.classes, true)
         return {
-            name: this.aimodel.classes[index].name,
-            common_name: this.aimodel.classes[index].common_name,
-            remarks1: this.aimodel.classes[index].remarks1,
-            remarks2: this.aimodel.classes[index].remarks2,
-            color: this.aimodel.classes[index].color,
-            ocr_run: this.aimodel.classes[index].ocr_run,
-            ocr_pre_rotate: this.aimodel.classes[index].ocr_pre_rotate,
+            name: classes[index].name,
+            common_name: classes[index].common_name,
+            remarks1: classes[index].remarks1,
+            remarks2: classes[index].remarks2,
+            color: classes[index].color,
+            ocr_run: classes[index].ocr_run,
+            ocr_pre_rotate: classes[index].ocr_pre_rotate,
         }
     }
 

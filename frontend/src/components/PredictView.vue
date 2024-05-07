@@ -23,6 +23,17 @@
                 scrollable
                 >
                 <v-card-title>
+
+                    <!-- タブアイテム tab items-->
+                    <v-tabs v-model="class_tabs">
+                        <v-tab key="0">
+                            <v-icon>mdi-checkbox-marked-outline</v-icon>{{ $t('class.learned_class') }}
+                        </v-tab>
+                        <v-tab key="1">
+                            <v-icon>mdi-checkbox-blank-outline</v-icon>{{ $t('class.not_learned_class') }}
+                        </v-tab>
+                    </v-tabs>
+
                     <v-text-field
                         v-model="search"
                         append-icon="mdi-magnify"
@@ -51,7 +62,7 @@
                         single-select
                         :search="search"
                         :headers="headers"
-                        :items="aimodel.classes"
+                        :items="list_classes"
                         @click:row="onSelectClass"
                         :items-per-page="-1">
 
@@ -368,6 +379,14 @@ export default {
             },
 
             current_select_class: null,
+
+            // クラス表示
+            class_tabs: 0,
+            list_classes: [],
+            // 学習済み・未学習クラス
+            learned_classes: [],
+            not_learned_classes: [],
+
         }
     },
     mounted() {
@@ -385,6 +404,11 @@ export default {
         // ラベル表示のON/OFF
         value = localStorage.getItem('show_result')
         this.is_show_label = (value != null && value == 'true') ? true : false
+
+        // クラス一覧の初期化
+        this.initialClassData()
+        // 初期表示は学習済みクラス
+        this.setClassData(0)
     },
     beforeDestroy: function () {
         window.removeEventListener('resize', this.handleResize)
@@ -446,6 +470,8 @@ export default {
 
                     // クラス選択有り
                     if (label != this.aimodelUtil.NO_CLASS_LABEL) {
+                        // 選択クラスのタブを表示する
+                        this.changeSelectBox(this.selected_class[0])
                         // メニューを表示させるため待つ
                         setTimeout(() => {
                             var selected_item = document.querySelector('.v-data-table__selected')
@@ -457,6 +483,8 @@ export default {
                     }
                     // 最後に選択したクラスにスクロール
                     else if (this.current_select_class) {
+                        // 選択クラスのタブを表示する
+                        this.changeSelectBox(this.current_select_class)
                         this.selected_class = [this.current_select_class]
                         setTimeout(() => {
                             var selected_item = document.querySelector('.v-data-table__selected')
@@ -482,7 +510,17 @@ export default {
         is_show_label: function() {
             this.aimodelUtil.showLabel(this.is_show_label)
             localStorage.setItem("show_result", this.is_show_label);
-        }
+        },
+
+        // クラスタブ変更
+        class_tabs: function(newTab) {
+            this.setClassData(newTab)
+        },
+        aimodel: function() {
+            // クラス一覧でクラスの追加・編集・削除があった場合
+            this.initialClassData()
+            this.setClassData(this.class_tabs)
+        },
     },
     methods: {
         canvas_width() {
@@ -753,7 +791,7 @@ export default {
             this.deleted_bbox_pos = {}
 
             document.title = this.file_names[0]
-            
+
             // 既存の要素を削除
             this.resetLayer()
 
@@ -856,7 +894,7 @@ export default {
                         if (this.selectionRect) {
                             this.selectionRect.visible(false)
                         }
-                        
+
                         this.is_exporting = false
                         this.is_predicting = false
 
@@ -1074,6 +1112,8 @@ export default {
 
                     // メニュー表示
                     this.setMenu(e.evt, this.selected_bbox)
+                    // クラスタブの切り替え
+                    this.changeSelectBox(this.selected_class[0])
                     // ラベル取得
                     var label = this.selected_bbox.getAttr('label')
                     // ラベル位置にスクロール
@@ -1494,6 +1534,41 @@ export default {
                 this.aimodelUtil.doRedo(this.tabs)
                 this.aimodelUtil.showLabel(this.is_show_label)
                 this.updateBBoxRestAPI()
+            }
+        },
+
+        // 学習済み・未学習クラスを設定する
+        initialClassData() {
+            this.learned_classes = this.$Utils.selectClass(this.aimodel.classes, true)
+            this.not_learned_classes = this.$Utils.selectClass(this.aimodel.classes, false)
+        },
+
+        // クラス表示の切り替え
+        setClassData(tab) {
+            if (tab == 0) {
+                this.list_classes = this.learned_classes
+            } else {
+                this.list_classes = this.not_learned_classes
+            }
+            setTimeout(() => {
+                var selected_item = document.querySelector('.v-data-table__selected')
+                if (selected_item) {
+                    this.$vuetify.goTo(selected_item.offsetTop, { container: this.$refs.menu_card })
+                }
+            }, 100)
+        },
+
+        // メニュー表示時に選択クラスのタブをアクティブにする
+        changeSelectBox(select_class) {
+            if (select_class != null) {
+                let classIndex = this.learned_classes.findIndex(c => {
+                    return c.id === select_class.id
+                })
+                if ( 0 <= classIndex) {
+                    this.class_tabs = 0
+                } else {
+                    this.class_tabs =1
+                }
             }
         },
     }
