@@ -58,6 +58,16 @@
                     </div>
 
                     <v-card>
+                        <!-- タブアイテム tab items-->
+                        <v-tabs v-model="class_tabs">
+                            <v-tab key="0">
+                                <v-icon>mdi-checkbox-marked-outline</v-icon>{{ $t('class.learned_class') }}
+                            </v-tab>
+                            <v-tab key="1">
+                                <v-icon>mdi-checkbox-blank-outline</v-icon>{{ $t('class.not_learned_class') }}
+                            </v-tab>
+                        </v-tabs>
+
                         <v-card-title>
                             <v-spacer></v-spacer>
                             <v-text-field v-model="class_search" append-icon="mdi-magnify" :label="$t('common.search')">
@@ -74,7 +84,7 @@
                             hide-default-footer
                             :items-per-page="-1"
                             :headers="class_headers"
-                            :items="selected_aimodel.classes"
+                            :items="selected_classes"
                             @click:row="onSelectClass">
 
                             <!-- サムネイル thumbnail -->
@@ -108,7 +118,7 @@
             <!-- クラスペア一覧 -->
             <v-tab-item key="1" transition="false">
                 <v-container fluid>
-                    
+
                     <div class="d-flex mb-6" flat>
                         <!-- 新規作成 -->
                         <div class="align-self-center">
@@ -164,7 +174,7 @@
                             hide-default-footer
                             :headers="classpair_headers"
                             :items="classpairs"
-                            @click:row="onSelectClassPair"                            
+                            @click:row="onSelectClassPair"
                             :items-per-page="-1"
                             >
                             <!-- メインクラス色 color -->
@@ -289,6 +299,10 @@ export default {
             delete_class: {},
             showDeleteClassDialog: false,
             deleteClassMessage: {title: this.$t('class.delete_dialog.title'), message: this.$t('class.delete_dialog.message'),},
+
+            // クラスタブ
+            class_tabs: 0,
+            selected_classes: [],
             class_search: "",
             class_headers: [
                 {
@@ -336,7 +350,7 @@ export default {
             delete_class_pair: {},
             showDeleteModelPairClassDialog: false,
             deleteModelPairClassMessage: {title: this.$t('class.pair_delete_dialog.title'), message: this.$t('class.pair_delete_dialog.message'),},
-            
+
             classpair_page: 1,
             classpair_search: "",
             classpairs: [],
@@ -398,9 +412,18 @@ export default {
                 this.classpair_page = this.classpair_page_count;
             }
         },
+        selected_aimodel: function() {
+            // クラス追加・編集時にリストを更新
+            this.setClassData()
+        },
+        class_tabs: function() {
+            // 表示タブ切り替え時
+            this.setClassData()
+        },
     },
     mounted() {
         this.fetchClassPairs()
+        this.setClassData()
     },
     methods: {
         // 日付文字列取得
@@ -656,7 +679,7 @@ export default {
                 this.$refs.snackView.showError(this.$t('common.failed_export'));
                 return
             }
-            
+
             let classes = res.data.results
             let csvData = []
             let header = ["main_class_name", "set_class_name", "remarks", "thresh_min", "thresh_max"]
@@ -717,7 +740,7 @@ export default {
                 } else {
                     this.$refs.snackView.showError(this.$t('common.failed_import'));
                 }
-                
+
             } finally {
                 this.isOverlayView = false
             }
@@ -775,7 +798,7 @@ export default {
                             } else {
                                 data[header[j]] = dataArr[j]
                             }
-                            
+
                         }
 
                         // 同じクラスペアが存在する場合はスキップ
@@ -852,7 +875,16 @@ export default {
             } else {
                 return "#FFFFFFFF"
             }
-        }
+        },
+        // 表示するクラス（学習済み・未学習）を切り替える
+        setClassData() {
+            if (this.class_tabs == 0) {
+                this.selected_classes = this.$Utils.selectClass(this.selected_aimodel.classes, true)
+            } else {
+                this.selected_classes = this.$Utils.selectClass(this.selected_aimodel.classes, false)
+            }
+        },
+
     }
 
 }

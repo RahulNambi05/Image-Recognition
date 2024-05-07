@@ -142,6 +142,7 @@ export default {
         min_distance: "最小距離",
         max_distance: "最大距離",
         learned_class: "学習済み",
+        not_learned_class: "未学習",
         delete_dialog: {
             title: "クラス削除",
             message: "選択されたクラスを削除してもよろしいですか？"
