@@ -27,10 +27,10 @@
                     <!-- タブアイテム tab items-->
                     <v-tabs v-model="class_tabs">
                         <v-tab key="0">
-                            <v-icon>mdi-checkbox-marked-outline</v-icon>{{ $t('class.learned_class') }}
+                            <v-icon>mdi-database-check</v-icon>{{ $t('class.learned_class') }}
                         </v-tab>
                         <v-tab key="1">
-                            <v-icon>mdi-checkbox-blank-outline</v-icon>{{ $t('class.not_learned_class') }}
+                            <v-icon>mdi-database-off</v-icon>{{ $t('class.not_learned_class') }}
                         </v-tab>
                     </v-tabs>
 
