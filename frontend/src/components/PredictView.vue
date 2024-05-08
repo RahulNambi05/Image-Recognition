@@ -1,11 +1,12 @@
 <template>
-    <v-container fluid>
+    <v-container fluid :style="style">
         <!-- タブ -->
         <v-tabs
             v-model="tabs"
             show-arrows>
             <v-tab
                 v-for="(image, i) in images"
+                :class="{predicted: isPredicted[i], exported: isExported[i]}"
                 :key="i" @click="onTabSelected(i)">
                 {{ $t('common.page')}} {{ i+1 }}
             </v-tab>
@@ -296,6 +297,14 @@ export default {
         isPredictionMode: function() {
             return this.aimodelUtil != null ? this.aimodelUtil.isPredictionMode() && this.images.length != 0 : false
         },
+        style() {
+            return {
+            '--predicted-color': '#c9fffd',
+            '--exported-color': '#ffcbd3',
+            '--blank-color': '#ffffff00',
+            '--separate-tab-deg': '0deg',
+            }
+        }
     },
     data() {
         return {
@@ -387,6 +396,9 @@ export default {
             learned_classes: [],
             not_learned_classes: [],
 
+            // 操作フラグ
+            isPredicted: [],
+            isExported: [],
         }
     },
     mounted() {
@@ -737,6 +749,9 @@ export default {
 
             // 選択タブを1ページ目に設定
             this.tabs = 0
+
+            // 操作状態を初期化
+            this.initialOperationState(this.images.length)
         },
         // 推論情報を設定する
         // 推論一覧選択時
@@ -776,6 +791,8 @@ export default {
             if (typeof menu_card !== "undefined") {
                 this.$vuetify.goTo(0, { container: this.$refs.menu_card })
             }
+            // 操作状態を初期化
+            this.initialOperationState(this.images.length)
         },
         // アノテーション情報を設定する
         // アノテーション一覧選択時
@@ -815,6 +832,8 @@ export default {
             if (typeof menu_card !== "undefined") {
                 this.$vuetify.goTo(0, { container: this.$refs.menu_card })
             }
+            // 操作状態を初期化
+            this.initialOperationState(this.images.length)
         },
         // キーボードイベント設定
         initKeyEvent() {
@@ -985,6 +1004,8 @@ export default {
 
                     this.showProgress(false)
                     this.is_finish_selection = false
+
+                    this.isExported[this.tabs] = true
                 }
                 // 推論実行
                 else if (this.is_predicting && this.aimodel.image_tiling) {
@@ -1018,6 +1039,7 @@ export default {
                     this.is_finish_selection = false
 
                     this.aimodelUtil.resetEditHistory(this.tabs)
+                    this.isPredicted[this.tabs] = true
                 }
                 // BBOX作図
                 else if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
@@ -1571,6 +1593,16 @@ export default {
                 }
             }
         },
+
+        // 認識・エクスポート状態の初期化
+        initialOperationState(image_vol) {
+            this.isPredicted = []
+            this.isExported = []
+            for (var i=0; i<image_vol; i++) {
+                this.isPredicted[i] = false
+                this.isExported[i] = false
+            }
+        }
     }
 }
 
@@ -1579,6 +1611,25 @@ export default {
 <style scoped lnag="sass">
 #container {
     background-color: #cccccc;
+}
+
+.predicted {
+    background: linear-gradient(var(--separate-tab-deg),
+                                var(--predicted-color) 0% 20%,
+                                var(--blank-color) 20% 100%);
+}
+
+.exported {
+    background: linear-gradient(var(--separate-tab-deg),
+                                var(--blank-color) 0% 80%,
+                                var(--exported-color) 80% 100%);
+}
+
+.predicted.exported {
+    background: linear-gradient(var(--separate-tab-deg),
+                                var(--predicted-color) 0% 20%,
+                                var(--blank-color) 20% 80%,
+                                var(--exported-color) 80% 100%);
 }
 
 </style>
