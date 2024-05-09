@@ -67,6 +67,8 @@ export class AIModelUtil {
 
         this.oldBBoxInfo = {}
 
+        this.selectedBboxes = []    // 範囲選択されているバウンディングボックス
+
     }
 
     /**
@@ -1610,6 +1612,51 @@ export class AIModelUtil {
 
         this.predicted_count = this.getBBoxMaxIndex() + 1
         this.preds_to_merge = {}
+    }
+
+    /**
+     * 選択範囲内のバウンディングボックスを削除する
+     * @param {Int} page タブ
+     * @param {node} selectionRect 選択範囲
+     */
+    deleteAreaBboxes(page, selectionRect) {
+        // 範囲選択情報
+        this.selectionRect = selectionRect
+        var selected_rect = null
+        if (this.selectionRect) {
+            selected_rect = {
+                x: this.selectionRect.getAttr('x'),
+                y: this.selectionRect.getAttr('y'),
+                width: this.selectionRect.getAttr('width'),
+                height: this.selectionRect.getAttr('height')
+            }
+        }
+        if (this.selectedBboxes.length == 0) {
+            this.deleteBboxes(page, selected_rect)
+        } else {
+            this.selectedBboxes.forEach((bbox) => {
+                this.deleteBbox(bbox)
+            })
+        }
+    }
+
+    /**
+     * 選択範囲内のバウンディングボックスを集める
+     * @param {node} selectionRect 選択範囲
+     * @return {list} 範囲選択内のバウンディングボックス
+     */
+    collectSelectedBboxes(selectionRect) {
+        // 範囲選択情報
+        this.selectionRect = selectionRect
+        this.selectedBboxes = []
+        let bboxes = this.layer.getChildren(function(node) {
+            return node.hasName('bbox');
+        });
+        this.selectedBboxes = bboxes.filter((bbox) => {
+            const bbox_rect = {x:bbox.x(), y:bbox.y(), width:bbox.width(), height:bbox.height()}
+            return (this.isIntersectionSelectionArea(bbox_rect) || this.isIncludedInSelectionArea(bbox_rect))
+        })
+        return this.selectedBboxes
     }
 
     /**

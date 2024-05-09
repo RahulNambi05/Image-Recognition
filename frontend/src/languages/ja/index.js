@@ -65,8 +65,10 @@ export default {
     },
     inference: {
         bulk_delete: "推論結果の一括削除",
+        area_delete: "推論結果の範囲内削除",
         delete_dialog: {
-            message: "現在の推論結果を一括削除してもよろしいですか？"
+            bulk_message: "現在の推論結果を一括削除してもよろしいですか？",
+            area_message: "選択範囲内の推論結果を削除してもよろしいですか？"
         },
         show_label: "ラベル",
     },
@@ -116,6 +118,8 @@ export default {
         please_select_export_area: "エクスポートする範囲を選択してください。[右ボタンでキャンセル]",
         please_select_predict_area: "推論する範囲を選択してください。[右ボタンでキャンセル]",
         no_export_data: "エクスポートするデータがありません。",
+        please_select_delete_area: "推論結果を削除する範囲を選択してください。[右ボタンでキャンセル]",
+        no_selected_data: "削除するデータがありません。"
     },
     ocr: {
         show: 'OCR結果',

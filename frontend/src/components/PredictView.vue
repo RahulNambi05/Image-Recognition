@@ -149,10 +149,10 @@
                         mandatory
                         class="align-self-center ml-3"
                         v-model="drag_mode">
-                        <v-btn>
+                        <v-btn :disabled="isModeToggleDisabled()">
                             <v-icon>mdi-cursor-move</v-icon>
                         </v-btn>
-                        <v-btn>
+                        <v-btn :disabled="isModeToggleDisabled()">
                             <v-icon>mdi-vector-rectangle</v-icon>
                         </v-btn>
                     </v-btn-toggle>
@@ -233,11 +233,11 @@
 
                         <v-list>
                         <v-list-item
-                            v-for="(item, index) in footer_menu_items"
+                            v-for="(item) in footer_menu_items"
                             :key="item.id"
                             link
-                            @click="selectFooterMenu(index)"
-                            :disabled="!isUndoRedoMenuEnabled(index)"
+                            @click="selectFooterMenu(item.id)"
+                            :disabled="!isUndoRedoMenuEnabled(item.id)"
                             >
                             <v-list-item-icon>
                                 <v-icon :color="item.color" >{{ item.icon }}</v-icon>
@@ -258,13 +258,23 @@
         <!-- SnackView View -->
         <SnackView ref="snackView"></SnackView>
 
-        <!-- delete checked annotations -->
+        <!-- bulk delete checked annotations -->
         <DeleteVerifyDialogView
             :title="deleteAllInferResultsMessage.title"
             :message="deleteAllInferResultsMessage.message"
             :isOpen="showAllInferenceResultsDeleteDialog"
             @deleteItem="deleteAllInferenceResultsDialog"
             @closeDelete="closeAllInferenceResultsDialog"
+        >
+        </DeleteVerifyDialogView>
+
+        <!-- area delete checked annotations -->
+        <DeleteVerifyDialogView
+            :title="deleteAreaInferResultsMessage.title"
+            :message="deleteAreaInferResultsMessage.message"
+            :isOpen="showAreaInferenceResultsDeleteDialog"
+            @deleteItem="deleteAreaInferenceResultsDialog"
+            @closeDelete="closeAreaInferenceResultsDialog"
         >
         </DeleteVerifyDialogView>
 
@@ -374,6 +384,7 @@ export default {
 
             footer_menu_items: [
                 { id: 0, title: this.$t('inference.bulk_delete'), icon: 'mdi-delete', color:"error" },
+                { id: 5, title: this.$t('inference.area_delete'), icon: 'mdi-vector-square-remove', color:"error" },
                 { id: 1, title: this.$t('aimodel.create_annotation'), icon: 'mdi-vector-square', color:"normal" },
                 { id: 2, title: this.$t('common.save_image'), icon: 'mdi-file-image', color:"normal" },
                 { id: 3, title: this.$t('common.undo'), icon: 'mdi-undo', color:"normal" },
@@ -384,7 +395,15 @@ export default {
             showAllInferenceResultsDeleteDialog: false,
             deleteAllInferResultsMessage: {
                 title: this.$t('inference.bulk_delete'),
-                message: this.$t('inference.delete_dialog.message'),
+                message: this.$t('inference.delete_dialog.bulk_message'),
+            },
+
+            // 範囲選択削除
+            is_area_deleting: false,
+            showAreaInferenceResultsDeleteDialog: false,
+            deleteAreaInferResultsMessage: {
+                title: this.$t('inference.area_delete'),
+                message: this.$t('inference.delete_dialog.area_message'),
             },
 
             current_select_class: null,
@@ -541,6 +560,12 @@ export default {
         canvas_height() {
             return document.documentElement.clientHeight*0.85
         },
+
+        // ドラッグモードの変更可否
+        isModeToggleDisabled() {
+            return this.is_predicting || this.is_exporting || this.is_area_deleting
+        },
+
         // キャンバス初期化
         init() {
             // ステージ生成
@@ -693,6 +718,10 @@ export default {
             case 4:
                 // やり直す
                 this.redo()
+                break
+            case 5:
+                // 範囲選択削除
+                this.executeAreaDelete()
                 break
             }
         },
@@ -902,8 +931,8 @@ export default {
                 if (this.is_finish_selection) return
                 if (this.selected_bbox) return
 
-                // 推論・エクスポートの範囲選択
-                if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
+                // 推論・エクスポート・選択範囲削除の範囲選択
+                if (this.is_exporting || this.is_area_deleting || (this.is_predicting && this.aimodel.image_tiling)) {
 
                    // マウスの右ボタン押下時はキャンセル
                    if (e.evt.button == 2) {
@@ -916,6 +945,7 @@ export default {
 
                         this.is_exporting = false
                         this.is_predicting = false
+                        this.is_area_deleting = false
 
                         this.showProgress(false)
 
@@ -955,8 +985,8 @@ export default {
                 if (this.targetImage == null) return
                 if (this.is_finish_selection) return
 
-                // 推論・エクスポートの範囲選択
-                if (this.is_exporting || (this.is_predicting && this.aimodel.image_tiling)) {
+                // 推論・エクスポート・選択範囲削除の範囲選択
+                if (this.is_exporting || this.is_area_deleting || (this.is_predicting && this.aimodel.image_tiling)) {
                     if (this.selectionRect == null) return
                     if (!this.selectionRect.visible()) return
 
@@ -1041,6 +1071,17 @@ export default {
 
                     this.aimodelUtil.resetEditHistory(this.tabs)
                     this.isPredicted[this.tabs] = true
+                }
+                // 選択範囲削除
+                else if (this.is_area_deleting) {
+                    if (e.evt.button == 2) return
+                    let selectedBboxes = this.aimodelUtil.collectSelectedBboxes(this.selectionRect)
+                    if (selectedBboxes.length == 0) {
+                        this.$refs.snackView.showError(this.$t('aimodel.no_selected_data'))
+                        this.closeAreaInferenceResultsDialog()
+                    } else {
+                        this.showAreaInferenceResultsDeleteDialog = true
+                    }
                 }
                 // BBOX作図
                 else if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
@@ -1302,6 +1343,7 @@ export default {
         async execute_prediction() {
             this.showMenu = false
             this.is_exporting = false
+            this.is_area_deleting = false
             if (this.targetImage == null) {
                 return
             }
@@ -1336,6 +1378,7 @@ export default {
         execute_export() {
             this.showMenu = false
             this.is_predicting = false
+            this.is_area_deleting = false
             if (this.targetImage == null) {
                 return
             }
@@ -1487,6 +1530,56 @@ export default {
          */
         closeAllInferenceResultsDialog() {
             this.showAllInferenceResultsDeleteDialog = false
+        },
+
+        executeAreaDelete() {
+            // 他の処理フラグ
+            this.showMenu = false
+            this.is_predicting = false
+            this.is_exporting = false
+
+            if (this.targetImage == null) {
+                return
+            }
+            this.$refs.snackView.showSuccess(this.$t('aimodel.please_select_delete_area'))
+            this.is_area_deleting = true
+            this.stage.container().style.cursor = 'default'
+            this.reflectDraggable(false)
+            // 範囲選択オペレーションへ移行
+        },
+
+        /**
+         * 推論結果の範囲選択削除確認ダイアログ
+         * 削除実行
+         */
+         deleteAreaInferenceResultsDialog() {
+            // 削除を実行
+            this.aimodelUtil.deleteAreaBboxes(this.tab, this.selectionRect)
+            // DB更新
+            this.updateBBoxRestAPI()
+            // 操作履歴のリセット
+            this.aimodelUtil.resetEditHistory(this.tabs)
+            // 後処理
+            this.closeAreaInferenceResultsDialog()
+        },
+
+        /**
+         * 推論結果の範囲選択削除確認ダイアログ
+         * 閉じる（キャンセル）
+         */
+        closeAreaInferenceResultsDialog() {
+            this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
+            this.reflectDraggable()
+            setTimeout(() => {
+                this.selectionRect.visible(false);
+            })
+            this.showProgress(false)
+            // コンテナにフォーカス
+            this.stage.container().focus({ preventScroll: true })
+
+            this.is_finish_selection = false
+            this.is_area_deleting = false
+            this.showAreaInferenceResultsDeleteDialog = false
         },
 
         /**
