@@ -60,6 +60,8 @@ export default {
         export_columns: "クラス,タイトル,備考1,備考2,備考（ペア）,数量",
         undo: "元に戻す",
         redo: "やり直し",
+        all_select: "全選択",
+        all_release: "全解除",
     },
     inference: {
         bulk_delete: "推論結果の一括削除",
