@@ -996,6 +996,8 @@ export default {
                     if (ret == false){
                         // エクスポートするデータがありません
                         this.$refs.snackView.showError(this.$t('aimodel.no_export_data'))
+                    } else {
+                        this.isExported[this.tabs] = true
                     }
 
                     this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
@@ -1005,7 +1007,6 @@ export default {
                     this.showProgress(false)
                     this.is_finish_selection = false
 
-                    this.isExported[this.tabs] = true
                 }
                 // 推論実行
                 else if (this.is_predicting && this.aimodel.image_tiling) {
@@ -1615,21 +1616,21 @@ export default {
 
 .predicted {
     background: linear-gradient(var(--separate-tab-deg),
-                                var(--predicted-color) 0% 20%,
-                                var(--blank-color) 20% 100%);
+                                var(--predicted-color) 0% 15%,
+                                var(--blank-color) 15% 100%);
 }
 
 .exported {
     background: linear-gradient(var(--separate-tab-deg),
-                                var(--blank-color) 0% 80%,
-                                var(--exported-color) 80% 100%);
+                                var(--exported-color) 0% 15%,
+                                var(--blank-color) 15% 100%);
 }
 
 .predicted.exported {
     background: linear-gradient(var(--separate-tab-deg),
-                                var(--predicted-color) 0% 20%,
-                                var(--blank-color) 20% 80%,
-                                var(--exported-color) 80% 100%);
+                                var(--predicted-color) 0% 15%,
+                                var(--exported-color) 15% 30%,
+                                var(--blank-color) 20% 100%);
 }
 
 </style>
