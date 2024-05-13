@@ -46,7 +46,7 @@
                     {{ $t('common.file_preview') }}
                     <v-spacer></v-spacer>
                     <!-- 全選択・解除ボタン -->
-                    <v-card-actions>
+                    <v-card-actions v-show="isShowAllSelectButton()">
                         <v-btn
                             color="primary"
                             @click="onAllSelect()">
@@ -879,6 +879,11 @@ export default {
         onAllRelease() {
             this.use_pages = []
         },
+        // ページ全選択・解除ボタンの表示
+        isShowAllSelectButton()
+        {
+            return this. isPdfSelected && (1 < this.pageCount())
+        }
     },
 }
 </script>
