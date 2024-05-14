@@ -1750,7 +1750,7 @@ export default {
     background: linear-gradient(var(--separate-tab-deg),
                                 var(--predicted-color) 0% 15%,
                                 var(--exported-color) 15% 30%,
-                                var(--blank-color) 20% 100%);
+                                var(--blank-color) 30% 100%);
 }
 
 </style>
