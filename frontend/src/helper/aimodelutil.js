@@ -1635,7 +1635,9 @@ export class AIModelUtil {
             this.deleteBboxes(page, selected_rect)
         } else {
             this.selectedBboxes.forEach((bbox) => {
-                this.deleteBbox(bbox)
+                if (bbox.isVisible()) {
+                    this.deleteBbox(bbox)
+                }
             })
         }
     }
@@ -1654,7 +1656,7 @@ export class AIModelUtil {
         });
         this.selectedBboxes = bboxes.filter((bbox) => {
             const bbox_rect = {x:bbox.x(), y:bbox.y(), width:bbox.width(), height:bbox.height()}
-            return (this.isIntersectionSelectionArea(bbox_rect) || this.isIncludedInSelectionArea(bbox_rect))
+            return (bbox.isVisible() && (this.isIntersectionSelectionArea(bbox_rect) || this.isIncludedInSelectionArea(bbox_rect)))
         })
         return this.selectedBboxes
     }
