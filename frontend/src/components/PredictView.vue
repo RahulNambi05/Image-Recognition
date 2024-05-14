@@ -466,32 +466,28 @@ export default {
         showMenu: function() {
             if (this.showMenu == false) {
                 if (this.selected_bbox) {
-                    this.resetTransformer(this.selected_bbox)
-
                     // クラス未選択の場合は削除
                     var label = this.selected_bbox.getAttr('label')
                     if ( label == this.aimodelUtil.NO_CLASS_LABEL) {
+                        this.resetTransformer(this.selected_bbox)
                         this.aimodelUtil.deleteBbox(this.selected_bbox)
+                        this.selected_bbox = null
+                        this.selected_class = []
+                        // コンテナにフォーカス
+                        this.stage.container().focus({ preventScroll: true })
                     } else {
                         // アノテーションデータ生成用に、editedフラグを設定
                         this.selected_bbox.setAttr('edited', true)
                         // REST APIにてバウンディングボックスを更新
                         this.updateBBoxRestAPI()
-                    }
 
-                    // ラベル非表示モードの場合、クリックされた時にだけ
-                    // ラベルを表示する
-                    if (this.is_show_label == false) {
-                        this.aimodelUtil.showBboxLabel(this.selected_bbox, false)
+                        // ラベル非表示モードの場合、クリックされた時にだけ
+                        // ラベルを表示する
+                        if (this.is_show_label == false) {
+                            this.aimodelUtil.showBboxLabel(this.selected_bbox, false)
+                        }
                     }
-
-                    this.selected_bbox = null
-                    this.selected_class = []
                 }
-
-                // コンテナにフォーカス
-                this.stage.container().focus({ preventScroll: true })
-
             } else {
                 // 既存のバウンディングボックスの選択時に選択されたクラスの位置に
                 // スクロールする
@@ -563,7 +559,7 @@ export default {
 
         // ドラッグモードの変更可否
         isModeToggleDisabled() {
-            return this.is_predicting || this.is_exporting || this.is_area_deleting
+            return this.is_predicting || this.is_exporting || this.is_area_deleting || this.showMenu
         },
 
         // キャンバス初期化
@@ -686,7 +682,7 @@ export default {
          * @param {Int} index メニューインデックス
          */
         selectFooterMenu(index) {
-
+            this.setFocusContainer()
             switch (index) {
             case 0:
                 // 推論結果の一括削除
@@ -1119,6 +1115,8 @@ export default {
                     // バウンディングボックスのドラッグを無効にする
                     if (this.selected_bbox != null) {
                         this.selected_bbox.setAttr('draggable', false)
+                        this.selected_bbox = null
+                        this.selected_class = []
                     }
 
                     if (this.tr == null) {
@@ -1147,10 +1145,12 @@ export default {
                     this.tr.nodes([e.target])
 
                     // メニュー表示
-                    this.setMenu(e.evt, this.selected_bbox)
-                    setTimeout(() => {
-                        this.showMenu = true
-                    })
+                    if (e.evt.button == 2) {
+                        this.setMenu(e.evt, this.selected_bbox)
+                        setTimeout(() => {
+                            this.showMenu = true
+                        })
+                    }
 
                     // ラベル非表示モードの場合、クリックされた時にだけ
                     // ラベルを表示する
@@ -1174,27 +1174,34 @@ export default {
                     this.selected_class = [this.getClass(e.target.getAttr('label'))]
                     this.tr.nodes([e.target])
 
-                    // メニュー表示
-                    this.setMenu(e.evt, this.selected_bbox)
-                    // クラスタブの切り替え
-                    this.changeSelectBox(this.selected_class[0])
-                    // ラベル取得
-                    var label = this.selected_bbox.getAttr('label')
-                    // ラベル位置にスクロール
-                    if (label != this.aimodelUtil.NO_CLASS_LABEL) {
+                    if (e.evt.button == 2) {
+                        // メニュー表示
+                        this.setMenu(e.evt, this.selected_bbox)
                         setTimeout(() => {
-                            var selected_item = document.querySelector('.v-data-table__selected')
-                            if (selected_item) {
-                                this.$vuetify.goTo(selected_item.offsetTop, { container: this.$refs.menu_card })
-                            }
-                        }, 100)
-                    }
-                    // クラス未選択は、一番上にスクロール
-                    else {
-                        var menu_card = this.$refs.menu_card
-                        if (typeof menu_card !== "undefined") {
-                            this.$vuetify.goTo(0, { container: this.$refs.menu_card })
+                            this.showMenu = true
+                        })
+                        // クラスタブの切り替え
+                        this.changeSelectBox(this.selected_class[0])
+                        // ラベル取得
+                        var label = this.selected_bbox.getAttr('label')
+                        // ラベル位置にスクロール
+                        if (label != this.aimodelUtil.NO_CLASS_LABEL) {
+                            setTimeout(() => {
+                                var selected_item = document.querySelector('.v-data-table__selected')
+                                if (selected_item) {
+                                    this.$vuetify.goTo(selected_item.offsetTop, { container: this.$refs.menu_card })
+                                }
+                            }, 100)
                         }
+                        // クラス未選択は、一番上にスクロール
+                        else {
+                            var menu_card = this.$refs.menu_card
+                            if (typeof menu_card !== "undefined") {
+                                this.$vuetify.goTo(0, { container: this.$refs.menu_card })
+                            }
+                        }
+                    } else {
+                        this.showMenu = false
                     }
 
                     // ラベル非表示モードの場合、クリックされた時にだけ
@@ -1207,14 +1214,21 @@ export default {
                 else if (isSelected) {
                     // ラベル非表示モードの場合、クリックされた時にだけ
                     // ラベルを表示する
-                    if (this.is_show_label == false) {
-                        this.aimodelUtil.showBboxLabel(this.selected_bbox, false)
+                    if (e.evt.button == 2 && !this.showMenu) {
+                        this.setMenu(e.evt, this.selected_bbox)
+                        setTimeout(() => {
+                            this.showMenu = true
+                        })
+                    } else {
+                        if (this.is_show_label == false) {
+                            this.aimodelUtil.showBboxLabel(this.selected_bbox, false)
+                        }
+                        this.showMenu = false
+                        this.resetTransformer(e.target)
+                        this.selected_bbox.setAttr('draggable', false)
+                        this.selected_bbox = null
+                        this.selected_class = []
                     }
-                    this.showMenu = false
-                    this.resetTransformer(e.target)
-                    this.selected_bbox.setAttr('draggable', false)
-                    this.selected_bbox = null
-                    this.selected_class = []
                 }
             });
 
@@ -1341,6 +1355,7 @@ export default {
         // 推論実行
         // execute prediction
         async execute_prediction() {
+            this.setFocusContainer()
             this.showMenu = false
             this.is_exporting = false
             this.is_area_deleting = false
@@ -1376,6 +1391,7 @@ export default {
         },
         // エクスポートボタン押下
         execute_export() {
+            this.setFocusContainer()
             this.showMenu = false
             this.is_predicting = false
             this.is_area_deleting = false
@@ -1696,7 +1712,18 @@ export default {
                 this.isPredicted[i] = false
                 this.isExported[i] = false
             }
-        }
+        },
+
+        // コンテナにフォーカスを移す
+        setFocusContainer() {
+            if (this.selected_bbox) {
+                this.resetTransformer(this.selected_bbox)
+                this.selected_bbox = null
+                this.selected_class = []
+            }
+            // コンテナにフォーカス
+            this.stage.container().focus({ preventScroll: true })
+        },
     }
 }
 
