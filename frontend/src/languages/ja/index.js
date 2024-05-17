@@ -60,11 +60,15 @@ export default {
         export_columns: "クラス,タイトル,備考1,備考2,備考（ペア）,数量",
         undo: "元に戻す",
         redo: "やり直し",
+        all_select: "全選択",
+        all_release: "全解除",
     },
     inference: {
         bulk_delete: "推論結果の一括削除",
+        area_delete: "推論結果の範囲内削除",
         delete_dialog: {
-            message: "現在の推論結果を一括削除してもよろしいですか？"
+            bulk_message: "現在の推論結果を一括削除してもよろしいですか？",
+            area_message: "選択範囲内の推論結果を削除してもよろしいですか？"
         },
         show_label: "ラベル",
     },
@@ -114,6 +118,8 @@ export default {
         please_select_export_area: "エクスポートする範囲を選択してください。[右ボタンでキャンセル]",
         please_select_predict_area: "推論する範囲を選択してください。[右ボタンでキャンセル]",
         no_export_data: "エクスポートするデータがありません。",
+        please_select_delete_area: "推論結果を削除する範囲を選択してください。[右ボタンでキャンセル]",
+        no_selected_data: "削除するデータがありません。"
     },
     ocr: {
         show: 'OCR結果',
@@ -141,6 +147,8 @@ export default {
         distance: "距離",
         min_distance: "最小距離",
         max_distance: "最大距離",
+        learned_class: "学習済み",
+        not_learned_class: "未学習",
         delete_dialog: {
             title: "クラス削除",
             message: "選択されたクラスを削除してもよろしいですか？"

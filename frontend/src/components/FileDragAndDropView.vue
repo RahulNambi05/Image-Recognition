@@ -44,6 +44,19 @@
                 :loading=isPdfPageRendering>
                 <v-card-title>
                     {{ $t('common.file_preview') }}
+                    <v-spacer></v-spacer>
+                    <!-- 全選択・解除ボタン -->
+                    <v-card-actions v-show="isShowAllSelectButton()">
+                        <v-btn
+                            color="primary"
+                            @click="onAllSelect()">
+                            {{ $t('common.all_select') }}
+                        </v-btn>
+                        <v-btn
+                            @click="onAllRelease()">
+                            {{ $t('common.all_release') }}
+                        </v-btn>
+                    </v-card-actions>
                 </v-card-title>
                 <v-divider></v-divider>
                 <v-tabs v-model="tabs" show-arrows>
@@ -855,6 +868,22 @@ export default {
                 this.stage.position(newPos);
             });
         },
+        // ページ全選択
+        onAllSelect() {
+            this.use_pages = []
+            for (var i=0; i<this.pageCount(); i++) {
+                this.use_pages.push(i+1)
+            }
+        },
+        // ページ選択解除
+        onAllRelease() {
+            this.use_pages = []
+        },
+        // ページ全選択・解除ボタンの表示
+        isShowAllSelectButton()
+        {
+            return this. isPdfSelected && (1 < this.pageCount())
+        }
     },
 }
 </script>

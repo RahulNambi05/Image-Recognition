@@ -86,6 +86,12 @@ class    AiModelClass(models.Model):
         default=None,
     )
 
+    # 学習済みクラスフラグ（2024/04/26）
+    learned_class = models.BooleanField(
+        verbose_name=_('learned class'),
+        default=True,
+    )
+
     # OCR実行
     ocr_run = models.BooleanField(
         verbose_name=_('ocr run'),

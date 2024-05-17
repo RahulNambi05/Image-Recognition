@@ -108,4 +108,16 @@ export default {
         }
         return chars.join("");
     },
+
+    /**
+     * クラスの一覧から学習済み or 未学習のみを取り出す
+     * @param {object} classes
+     * @param {Boolean} is_learned
+     * @returns {list} class list
+     */
+    selectClass(classes, is_learned=true) {
+        return classes.filter(c => {
+            return c.learned_class === is_learned
+        })
+    }
 }

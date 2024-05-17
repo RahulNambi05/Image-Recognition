@@ -79,6 +79,15 @@
                                 ></v-file-input>
                         </div>
 
+                        <div class="d-flex">
+                            <!-- 学習済みクラス -->
+                            <v-switch
+                                inset
+                                :label="$t('class.learned_class')"
+                                v-model="aimodel_class.learned_class"
+                                ></v-switch>
+                        </div>
+
                     </v-container>
                 </v-tab-item>
 
@@ -233,7 +242,8 @@ export default {
                 remarks2: "",
                 ai_model_name: "",
                 ocr_run: false,
-                ocr_pre_rotate: 0
+                ocr_pre_rotate: 0,
+                learned_class: true
             },
             max_length: {
                 name: 64,
@@ -336,7 +346,8 @@ export default {
                 remarks2: "",
                 ai_model_name: "",
                 ocr_run: false,
-                ocr_pre_rotate: 0
+                ocr_pre_rotate: 0,
+                learned_class: true
             }
         },
         showDialog(show) {
