@@ -268,7 +268,7 @@ export default {
         selectedUsePage(pageNumber) {
             const index = this.use_pages.findIndex(page => page == pageNumber)
             if (index >= 0) {
-                this.use_pages.splice(index)
+                this.use_pages.splice(index, 1)
                 return
             }
             this.use_pages.push(pageNumber)
