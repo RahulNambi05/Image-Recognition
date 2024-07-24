@@ -8,3 +8,4 @@ from . aimodelfile import AiModelFileViewSet
 from . favoriteaimodel import FavoriteAiModelViewSet
 from . log import LogViewSet
 from . predict import PredictView
+from . building import BuildingViewSet

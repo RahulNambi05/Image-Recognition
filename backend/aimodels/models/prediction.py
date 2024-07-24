@@ -4,6 +4,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from users.models import CustomUser
 from .aimodel import AiModel
+from .building import Building
 from PIL import Image
 from io import BytesIO
 from django.core.files.base import ContentFile
@@ -38,6 +39,16 @@ class    Prediction(models.Model):
         to=AiModel,
         related_name="predictions",
         on_delete=models.CASCADE,
+    )
+
+    # 物件
+    building = models.ForeignKey(
+        to=Building,
+        related_name="predictions",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('building'),
     )
 
     # ファイル名
