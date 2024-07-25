@@ -46,6 +46,7 @@ export default {
         import: "インポート",
         export: "エクスポート",
         save_image: "画像保存",
+        save_image_all: "一括画像保存",
         color: "色",
         execute_prediction: "推論実行",
         file_preview: "ファイルプレビュー",
@@ -215,10 +216,22 @@ export default {
     appbar: {
         menus: {
             aimodels: "AIモデル",
+            buildings: "物件",
             users:  "利用者",
             contracts: "契約",
             system_settings: "システム設定",
             profile: "プロフィール",
+        }
+    },
+    building: {
+        building: "物件",
+        name: "物件名",
+        list: "物件一覧",
+        information: "物件情報",
+        tab_basic: "基本情報",
+        error: {
+            enter_name: "物件名を入力してください",
+            not_same_name: "統一名の物件が存在します"
         }
     },
     // login view

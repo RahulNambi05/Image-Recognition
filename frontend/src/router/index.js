@@ -5,7 +5,7 @@ import AIModelsView from '../views/AIModelsView'
 import UsersView from '../views/UsersView'
 import SettingsView from '../views/SettingsView'
 import AIModelDetailView from '../views/AIModelDetailView'
-
+import BuildingsView from '../views/BuildingsView'
 
 Vue.use(VueRouter)
 
@@ -19,6 +19,11 @@ const routes = [
         path:'/aimodels',
         name: 'aimodels',
         component: AIModelsView
+    },
+    {
+        path:'/buildings',
+        name: 'buildings',
+        component: BuildingsView,
     },
     {
         path:'/aimodel',
