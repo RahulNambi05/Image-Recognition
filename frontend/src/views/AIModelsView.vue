@@ -5,125 +5,130 @@
         <HeaderView></HeaderView>
 
         <v-container class="px-16" fluid>
-            <div class="d-flex" flat>
-                <!-- 新規作成ボタン -->
-                <div class="align-self-center">
-                    <v-btn
-                        color="primary"
-                        @click="onCreateAiModelButton()"
-                        :disabled="addModelBtnDisabled "
-                        :loading="is_loading_activities || is_loading_aimodels">
-                        <v-icon>
-                            mdi-new-box
-                        </v-icon>
-                        {{ $t('common.create') }}
-                    </v-btn>
-                </div>
-                <!-- お気に入りのみ -->
-                <div flat class="ml-auto">
-                    <v-switch
-                        inset
-                        v-model="only_favorite"
-                        :label="$t('common.only_favorite')"
-                        :disabled="is_loading_activities || is_loading_aimodels"
-                    ></v-switch>
-                </div>
-            </div>
+
             <div class="mt-5">
                 {{ $t('aimodel.ai_model_list') }}
             </div>
-            <v-card
-                oulined
-                :loading="is_loading_aimodels"
-                :disabled="is_loading_aimodels"
-                class="mt-2 d-flex flex-wrap">
-
-                <!-- AIモデル -->
+            <v-card>
+                <div class="d-flex px-4" flat>
+                    <!-- 新規作成ボタン -->
+                    <div class="align-self-center">
+                        <v-btn
+                            color="primary"
+                            @click="onCreateAiModelButton()"
+                            :disabled="addModelBtnDisabled "
+                            :loading="is_loading_activities || is_loading_aimodels">
+                            <v-icon>
+                                mdi-new-box
+                            </v-icon>
+                            {{ $t('common.create') }}
+                        </v-btn>
+                    </div>
+                    <!-- お気に入りのみ -->
+                    <div flat class="ml-auto">
+                        <v-switch
+                            inset
+                            v-model="only_favorite"
+                            :label="$t('common.only_favorite')"
+                            :disabled="is_loading_activities || is_loading_aimodels"
+                        ></v-switch>
+                    </div>
+                </div>
                 <v-card
-                    class="ma-2 justify-space-between"
-                    v-for="(aimodel, i) in aimodels"
-                    :key="i"
-                    @click="onClickAiModelCard(aimodel)"
-                    v-show="!only_favorite || (isFavoriteAiModel(aimodel) && only_favorite)"
-                    >
-                    <div class="d-flex flex-no-wrap justify-space-between">
+                    oulined
+                    :loading="is_loading_aimodels"
+                    :disabled="is_loading_aimodels"
+                    class="mt-2 d-flex flex-wrap">
 
-                        <div v-if="aimodel.thumbnail">
-                            <v-avatar class="ma-3" size="125">
-                                <v-img :src="aimodel.thumbnail" />
-                            </v-avatar>
-                        </div>
-                        <div v-else>
-                            <v-avatar class="ma-3" size="125">
-                                NO IMAGE
-                            </v-avatar>
-                        </div>
+                    <!-- AIモデル -->
+                    <v-card
+                        class="ma-2 justify-space-between"
+                        v-for="(aimodel, i) in aimodels"
+                        :key="i"
+                        @click="onClickAiModelCard(aimodel)"
+                        v-show="!only_favorite || (isFavoriteAiModel(aimodel) && only_favorite)"
+                        >
+                        <div class="d-flex flex-no-wrap justify-space-between">
 
-                        <div>
-                            <v-card-title v-text="aimodel.name">
-                            </v-card-title>
-                            <v-card-subtitle>
-                                {{ $t('common.updated_at') }} {{ dateTimeString(aimodel.updated_at) }}
-                            </v-card-subtitle>
+                            <div v-if="aimodel.thumbnail">
+                                <v-avatar class="ma-3" size="125">
+                                    <v-img :src="aimodel.thumbnail" />
+                                </v-avatar>
+                            </div>
+                            <div v-else>
+                                <v-avatar class="ma-3" size="125">
+                                    NO IMAGE
+                                </v-avatar>
+                            </div>
 
-                            <v-card-actions>
-                                <v-spacer></v-spacer>
-                                <v-btn icon @click.stop="onFavoriteAiModelButton(aimodel, !isFavoriteAiModel(aimodel))">
-                                    <v-icon color="orange" v-if="isFavoriteAiModel(aimodel)">
-                                        mdi-star
-                                    </v-icon>
-                                    <v-icon v-else>
-                                        mdi-star
-                                    </v-icon>
-                                </v-btn>
-                                <!-- メニュー menu -->
-                                <v-menu offset-y>
-                                    <template v-slot:activator="{ on, attrs }">
-                                        <v-btn icon v-bind="attrs" v-on="on">
-                                            <v-icon>
-                                                mdi-dots-horizontal
-                                            </v-icon>
-                                        </v-btn>
-                                    </template>
-                                    <v-list>
-                                        <!-- AIモデル編集メニュー edit Ai model delete -->
-                                        <v-list-item link @click="onEditAiModelButton(aimodel)">
-                                            <v-list-item-icon>
+                            <div>
+                                <v-card-title v-text="aimodel.name">
+                                </v-card-title>
+                                <v-card-subtitle>
+                                    {{ $t('common.updated_at') }} {{ dateTimeString(aimodel.updated_at) }}
+                                </v-card-subtitle>
+
+                                <v-card-actions>
+                                    <v-spacer></v-spacer>
+                                    <v-btn icon @click.stop="onFavoriteAiModelButton(aimodel, !isFavoriteAiModel(aimodel))">
+                                        <v-icon color="orange" v-if="isFavoriteAiModel(aimodel)">
+                                            mdi-star
+                                        </v-icon>
+                                        <v-icon v-else>
+                                            mdi-star
+                                        </v-icon>
+                                    </v-btn>
+                                    <!-- メニュー menu -->
+                                    <v-menu offset-y>
+                                        <template v-slot:activator="{ on, attrs }">
+                                            <v-btn icon v-bind="attrs" v-on="on">
                                                 <v-icon>
-                                                    mdi-text-box-edit-outline
+                                                    mdi-dots-horizontal
                                                 </v-icon>
-                                            </v-list-item-icon>
-                                            <v-list-item-content>
-                                                <v-list-item-title>{{ $t('common.edit') }}</v-list-item-title>
-                                            </v-list-item-content>
-                                        </v-list-item>
-                                        <!-- AIモデル削除メニュー delete Ai model delete -->
-                                        <v-list-item link @click="onDeleteAiModelButton(aimodel)">
-                                            <v-list-item-icon>
-                                                <v-icon color="error">
-                                                    mdi-delete-outline
-                                                </v-icon>
-                                            </v-list-item-icon>
-                                            <v-list-item-content>
-                                                <v-list-item-title>{{ $t('common.delete') }}</v-list-item-title>
-                                            </v-list-item-content>
-                                        </v-list-item>
-                                    </v-list>
-                                </v-menu>
-                            </v-card-actions>
+                                            </v-btn>
+                                        </template>
+                                        <v-list>
+                                            <!-- AIモデル編集メニュー edit Ai model delete -->
+                                            <v-list-item link @click="onEditAiModelButton(aimodel)">
+                                                <v-list-item-icon>
+                                                    <v-icon>
+                                                        mdi-text-box-edit-outline
+                                                    </v-icon>
+                                                </v-list-item-icon>
+                                                <v-list-item-content>
+                                                    <v-list-item-title>{{ $t('common.edit') }}</v-list-item-title>
+                                                </v-list-item-content>
+                                            </v-list-item>
+                                            <!-- AIモデル削除メニュー delete Ai model delete -->
+                                            <v-list-item link @click="onDeleteAiModelButton(aimodel)">
+                                                <v-list-item-icon>
+                                                    <v-icon color="error">
+                                                        mdi-delete-outline
+                                                    </v-icon>
+                                                </v-list-item-icon>
+                                                <v-list-item-content>
+                                                    <v-list-item-title>{{ $t('common.delete') }}</v-list-item-title>
+                                                </v-list-item-content>
+                                            </v-list-item>
+                                        </v-list>
+                                    </v-menu>
+                                </v-card-actions>
+                            </div>
                         </div>
+                    </v-card>
+                    <div class="col-12">
+                        <v-pagination
+                            v-show="model_page_count > 1"
+                            v-model="model_page"
+                            :length="model_page_count"
+                            :total-visible="10"
+                        >
+                        </v-pagination>
                     </div>
                 </v-card>
-                <div class="col-12">
-                    <v-pagination
-                        v-show="model_page_count > 1"
-                        v-model="model_page"
-                        :length="model_page_count"
-                        :total-visible="10"
-                    >
-                    </v-pagination>
-                </div>
             </v-card>
+
+            <!-- アクティビティ -->
             <div class="mt-10">
                 {{ $t('common.recent_activities') }}
             </div>
