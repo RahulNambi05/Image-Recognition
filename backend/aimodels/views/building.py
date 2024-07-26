@@ -5,6 +5,7 @@ from rest_framework import permissions, viewsets
 from rest_framework.exceptions import NotFound, MethodNotAllowed
 from django.utils import timezone
 from .log import LogViewSet
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from django.db import transaction
 
@@ -29,6 +30,27 @@ class BuildingViewSet(viewsets.ModelViewSet):
                 raise NotFound()
             queryset = queryset.filter(contract__id=self.request.user.contract.id)
 
+        # 検索用クエリ
+        search_string = self.request.query_params.get('search')
+        if search_string:
+            # 日付検索用
+            search_date_string = search_string.replace('/', '-')
+            # ステータス検索
+            statusString = {'未対応': 0, '対応中': 1, '対応済み': 2}
+            if search_string in statusString.keys():
+                statusID = statusString[search_string]
+                queryset = queryset.filter(Q(name__icontains=search_string)| \
+                                            Q(design_company__icontains=search_string)| \
+                                            Q(status=statusID)| \
+                                            Q(created_by__last_name__icontains=search_string)| \
+                                            Q(created_by__first_name__icontains=search_string)| \
+                                            Q(created_at__icontains=search_date_string))
+            else:
+                queryset = queryset.filter(Q(name__icontains=search_string)| \
+                            Q(design_company__icontains=search_string)| \
+                            Q(created_by__last_name__icontains=search_string)| \
+                            Q(created_by__first_name__icontains=search_string)| \
+                            Q(created_at__icontains=search_date_string))
         return queryset
 
     # 新規追加
@@ -61,8 +83,6 @@ class BuildingViewSet(viewsets.ModelViewSet):
             instance.deleted_at = timezone.now()
             instance.save()
             LogViewSet.add_log(self.request, type=3, function=self.log_function_name, detail=instance.name)
-            # 関連データを削除
-            self.destroy_related_data(instance)
 
     def perform_destroy_from_admin(self, instance):
         # 論理削除、削除者、日付を設定しレコードを更新

@@ -43,12 +43,19 @@ class PredictionViewSet(viewsets.ModelViewSet):
                     queryset = queryset.filter(ai_model__id=model_id, ai_model__contract__id=self.request.user.contract.id)
                 else:
                     queryset = queryset.filter(ai_model__contract__id=self.request.user.contract.id)
+                building_id = self.request.query_params.get('building_id')
+                if building_id:
+                    queryset = queryset.filter(building__id=building_id)
         else:
             # スーパーユーザーの場合は、契約情報を無視する
             # if superuser, ignore contract
             model_id = self.request.query_params.get('model_id')
             if model_id:
                 queryset = queryset.filter(ai_model__id=model_id)
+            building_id = self.request.query_params.get('building_id')
+            if building_id:
+                queryset = queryset.filter(building__id=building_id)
+
         # 検索用クエリ
         search_string = self.request.query_params.get('search')
         if search_string:
