@@ -226,13 +226,20 @@ export default {
     building: {
         building: "物件",
         name: "物件名",
+        design_company: "設計会社",
+        status: "ステータス",
         list: "物件一覧",
         information: "物件情報",
+        drawing_list: "図面一覧",
         tab_basic: "基本情報",
         error: {
             enter_name: "物件名を入力してください",
-            not_same_name: "統一名の物件が存在します"
-        }
+            not_same_name: "同一名の物件が存在します"
+        },
+        delete_dialog: {
+            title: "物件削除",
+            message: "選択された物件を削除してもよろしいですか？",
+        },
     },
     // login view
     login: {
