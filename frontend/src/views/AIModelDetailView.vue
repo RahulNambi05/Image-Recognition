@@ -61,16 +61,10 @@
 
                     <v-container class="d-flex justify-center" fluid>
 
-                        <!-- ファイルドラッグ&ドロップ  -->
-                        <FileDragAndDropView v-show="active_status==status.FILE_DRAG_AND_DROP"
-                            ref="fileDragAndDropView"
-                            @onSelectedFiles="onSelectedFiles"
-                        />
-
                         <!-- 推論 predict -->
                         <PredictView v-show="active_status==status.PREDICT"
                             ref="predictView"
-                            />
+                        />
 
                         <!-- アノテーション annotatin list-->
                         <PredictionListView v-show="active_status==status.HISTORY_LIST"
@@ -115,7 +109,6 @@
 import { mapState } from 'vuex'
 import SnackView from '../components/SnackView'
 import HeaderView from '../components/HeaderView'
-import FileDragAndDropView from '../components/FileDragAndDropView'
 import PredictView from '../components/PredictView'
 import PredictionListView from '../components/PredictionListView'
 import AnnotationListView from '../components/AnnotationListView'
@@ -125,7 +118,6 @@ import AIModeInformationView from '../components/AIModeInformationView.vue'
 export default {
     components: {
         HeaderView,
-        FileDragAndDropView,
         PredictView,
         PredictionListView,
         AnnotationListView,
@@ -142,16 +134,14 @@ export default {
     data() {
         return {
             drawer: true,
-            active_status: 0,
+            active_status: 1,
             status: {
-                FILE_DRAG_AND_DROP: 0,
-                PREDICT: 1,
-                HISTORY_LIST: 2,
-                ANNOTATION_LIST: 3,
-                CLASS_LIST: 4,
+                PREDICT: 0,
+                HISTORY_LIST: 1,
+                ANNOTATION_LIST: 2,
+                CLASS_LIST: 3,
             },
             menus: [
-                { text: this.$t('common.file_select'), icon: 'mdi-cloud-upload' },
                 { text: this.$t('aimodel.predict'), icon: 'mdi-image-filter-center-focus-weak' },
                 { text: this.$t('aimodel.history'), icon: 'mdi-clipboard-text-clock-outline' },
                 { text: this.$t('aimodel.annotation'), icon: 'mdi-vector-square' },
