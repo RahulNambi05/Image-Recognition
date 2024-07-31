@@ -7,6 +7,8 @@ from .log import LogViewSet
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from django.db import transaction
+from rest_framework import generics
+from rest_framework.response import Response
 
 # Prediction list
 # 推論一覧
@@ -112,3 +114,36 @@ class PredictionViewSet(viewsets.ModelViewSet):
         with transaction.atomic():
             Prediction.objects.bulk_update(query, fields=['deleted_by', 'deleted_at'])
             LogViewSet.add_log_bulk(self.request, type=3, function=self.log_function_name,details=log_detail)
+
+# Prediction view for bulk request
+# 推論バルクリクエスト用ビュー
+class PredictionListViewSet(generics.UpdateAPIView):
+    serializer_class = PredictionSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    log_function_name = _("prediction")
+    queryset = Prediction.objects.filter(deleted_at__isnull=True).order_by('-created_at')
+
+    def get_serializer(self, *args, **kwargs):
+        if isinstance(kwargs.get("data", {}), list):
+            kwargs["many"] = True
+        return super(PredictionListViewSet, self).get_serializer(*args, **kwargs)
+
+    def get_queryset(self, ids=[]):
+        queryset = super(PredictionListViewSet, self).get_queryset()
+        if ids != []:
+            queryset = queryset.filter(id__in=ids)
+        return queryset
+
+    def update(self, request, *args, **kwargs):
+        # リクエストで受けた推論のIDを取得
+        ids = [d['id'] for d in request.data]
+        instances = self.get_queryset(ids=ids)
+        serializer = self.get_serializer(
+            instances, data=request.data, partial=True, many=True
+        )
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+        return Response(serializer.data)
+
+    def perform_update(self, serializer):
+        serializer.save(updated_by=self.request.user, updated_at=timezone.now())

@@ -171,6 +171,29 @@ const actions = {
             })
     },
 
+    updatePredictionBulk: ({commit}, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/predictions/bulk`
+
+           let postData = []
+            data.forEach(prediction =>{
+                let saveData = {}
+                saveData.id = prediction.id
+                saveData.building = prediction.building
+                postData.push(saveData)
+            })
+            axios.put(url, postData)
+                .then(res => {
+                    commit('updatePrediciton', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
     // 推論の削除
     // delete prediction
     deletePrediction: ({commit}, prediction_id) => {
