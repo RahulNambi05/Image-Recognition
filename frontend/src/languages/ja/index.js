@@ -240,6 +240,10 @@ export default {
             title: "物件削除",
             message: "選択された物件を削除してもよろしいですか？",
         },
+        display_prediction_bulk: "一括推論表示",
+        export_bulk: "一括エクスポート",
+        select: "物件選択",
+
     },
     // login view
     login: {
