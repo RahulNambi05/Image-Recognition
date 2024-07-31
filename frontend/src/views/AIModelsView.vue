@@ -17,7 +17,7 @@
                             color="primary"
                             @click="onCreateAiModelButton()"
                             :disabled="addModelBtnDisabled "
-                            :loading="is_loading_activities || is_loading_aimodels">
+                            :loading="is_loading_aimodels">
                             <v-icon>
                                 mdi-new-box
                             </v-icon>
@@ -30,7 +30,7 @@
                             inset
                             v-model="only_favorite"
                             :label="$t('common.only_favorite')"
-                            :disabled="is_loading_activities || is_loading_aimodels"
+                            :disabled="is_loading_aimodels"
                         ></v-switch>
                     </div>
                 </div>
@@ -128,63 +128,12 @@
                 </v-card>
             </v-card>
 
-            <!-- アクティビティ -->
-            <div class="mt-10">
-                {{ $t('common.recent_activities') }}
-            </div>
-            <v-card class="mt-2">
-                <v-card
-                    :disabled="is_loading_activities"
-                >
-                    <v-card-title>
-                        <v-spacer></v-spacer>
-                        <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('common.search')">
-                        </v-text-field>
-                    </v-card-title>
-                    <v-data-table
-                        style="cursor: pointer"
-                        item-key="id"
-                        :loading="is_loading_activities"
-                        :loading-text="$t('common.please_wait_now_loading')"
-                        single-line
-                        hide-details
-                        :hide-default-footer="true"
-                        :headers="headers"
-                        :items="predictions"
-                        @click:row="onSelectActivity"
-                        :items-per-page="this.$dataTableItemsPerPage">
-                        <!-- サムネイル thumbnail -->
-                        <template v-slot:[`item.thumbnail`]="{ item }">
-                            <v-avatar class="ma-3" size="80">
-                                <v-img :src="item.thumbnail"></v-img>
-                            </v-avatar>
-                        </template>
-                        <!-- 作成日 created_at -->
-                        <template v-slot:[`item.created_at`]="{ item }">
-                            {{ dateTimeString(item.created_at) }}
-                        </template>
-
-                        <!-- 削除ボタン delete button -->
-                        <template v-slot:[`item.action`]="{ item }">
-                            <v-icon class="mr-2" color="error" @click.stop="onDeleteActivityButton(item)">
-                                mdi-delete-outline
-                            </v-icon>
-                        </template>
-
-                        <!-- カスタム ページャー-->
-                        <template v-slot:footer>
-                            <v-pagination
-                                v-show="page_count > 0"
-                                v-model="activity_page"
-                                :length="page_count"
-                                :total-visible="10"
-                            >
-                            </v-pagination>
-                        </template>
-
-                    </v-data-table>
-                </v-card>
-            </v-card>
+            <!-- Activity List -->
+            <ActivityListView
+                ref="ActivityListView"
+                @onSelectActivity="onSelectActivity"
+            >
+            </ActivityListView>
         </v-container>
 
         <!-- AI Model information view-->
@@ -211,15 +160,6 @@
         >
         </DeleteVerifyDialogView>
 
-        <!-- activity delete verify dialog -->
-        <DeleteVerifyDialogView
-            :title="deleteActivityMessage.title"
-            :message="deleteActivityMessage.message"
-            :isOpen="showDeleteActivityDialog"
-            @deleteItem="deleteActivityDialog"
-            @closeDelete="closeDeleteActivityDialog"
-        >
-        </DeleteVerifyDialogView>
     </v-main>
 </template>
 
@@ -230,13 +170,15 @@ import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 import { mapState } from 'vuex'
 import { dateTimeString } from '../helper/datetime'
 import AIModeInformationView from '../components/AIModeInformationView.vue'
+import ActivityListView from '../components/ActivityListView'
 
 export default {
     components: {
         HeaderView,
         AIModeInformationView,
         DeleteVerifyDialogView,
-        SnackView
+        SnackView,
+        ActivityListView,
     },
     computed: {
         ...mapState({
@@ -260,76 +202,21 @@ export default {
     data() {
         return {
             only_favorite: false,
-            is_loading_activities: false,
             is_loading_aimodels: false,
-
-            // delete activity
-            delete_activity: null,
-            showDeleteActivityDialog: false,
-            deleteActivityMessage: {title: this.$t('activity.delete_dialog.title'), message: this.$t('activity.delete_dialog.message'),},
 
             // delete dialog
             delete_ai_model: null,
             showDeleteAimodelDialog: false,
             deleteAimodelMessage: {title: this.$t('aimodel.delete_dialog.title'), message: this.$t('aimodel.delete_dialog.message'),},
 
-            // activity pager
-            activity_page: 1,
             model_page:1,
 
-            search: "",
-            headers: [
-                {
-                    text: this.$t('common.thumbnail'),
-                    align: 'start',
-                    sortable: false,
-                    value: 'thumbnail',
-                },
-                {
-                    text: this.$t('aimodel.ai_model_name'),
-                    value: 'ai_model_name'
-                },
-
-                {
-                    text: this.$t('common.file_name'),
-                    value: 'file_name'
-                },
-                {
-                    text: this.$t('common.datetime'),
-                    value: 'created_at'
-                },
-                {
-                    text: this.$t('common.created_by'),
-                    value: 'created_by_name'
-                },
-                {
-                    text: '',
-                    sortable: false,
-                    value: 'action',
-                    align: 'right'
-                },
-            ],
         }
     },
     watch: {
-        // pager変更時にアクティビティを再取得
-        activity_page: function() {
-            this.fetchPredictions()
-            console.log(this.activity_page)
-        },
         model_page: function() {
             this.fetchAiModels()
             console.log(this.model_page)
-        },
-        // 推論履歴検索
-        search: async function() {
-            this.activity_page = 1;
-            this.fetchPredictions();
-        },
-        page_count: function() {
-            if(0 < this.page_count && this.page_count < this.activity_page) {
-                this.activity_page = this.page_count;
-            }
         },
         model_page_count: function() {
             if(0 < this.model_page_count && this.model_page_count < this.model_page) {
@@ -358,8 +245,6 @@ export default {
                 // AIモデル取得
                 // fetch ai models
                 res = await this.$store.dispatch('fetchAiModels')
-                // 推論（アクティビティー）
-                res = await this.fetchPredictions()
                 console.log(res)
             } catch (err) {
                 console.log(err)
@@ -373,19 +258,6 @@ export default {
             // get ai models
             try {
                 const res = await this.$store.dispatch('fetchAiModels', { page: this.model_page })
-                console.log(res);
-            } catch (err) {
-                console.log(err);
-            } finally {
-                this.setLoading(false)
-            }
-        },
-        // 推論一覧取得
-        async fetchPredictions() {
-            // get predictions
-            this.setLoading(true)
-            try {
-                const res = await this.$store.dispatch('fetchPredictions', { page: this.activity_page, search: this.search })
                 console.log(res);
             } catch (err) {
                 console.log(err);
@@ -476,13 +348,6 @@ export default {
             }
             console.log(aimodel)
         },
-        // 推論削除
-        // Delete AI Model
-        onDeleteActivityButton(activity) {
-            self.delete_activity = activity
-            this.showDeleteActivityDialog = true
-            console.log(activity)
-        },
         // AIモデル編集ダイアログ 更新成功
         onSuccessUpdateAiModel(res) {
             this.$refs.snackView.showSuccess(this.$t('common.success_update'))
@@ -506,40 +371,9 @@ export default {
             console.log(err)
         },
         // アクティビティ選択
-        async onSelectActivity(prediction) {
-            const selected_prediction = this.predictions.indexOf(prediction);
-            console.log(selected_prediction)
-            if (selected_prediction >= 0) {
-                this.setLoading(true)
-                try {
-                    var res = null
-                    var model_id = prediction.ai_model
-
-                    // 推論履歴のモデルIDからAIモデルを取得
-                    // get ai model object from model id in prediction history and set state it as selected ai model
-                    res = await this.$store.dispatch('fetchAiModel', model_id)
-                    // 過去の推論情報を取得
-                    res = await this.$store.dispatch('fetchPredictions', { model_id: model_id, page: 1 })
-                    // アノテーション情報を取得
-                    res = await this.$store.dispatch('fetchAnnotations', {
-                        model_id: model_id,
-                        page: 1,
-                        ordering: '-created_at',
-                        only_no_uploaded: false
-                    })
-                    // クラスペア
-                    res = await this.$store.dispatch('fetchAiModelClassPair', { model_id: model_id })
-
-                    console.log(res)
-                    // AI拾い画面に遷移
-                    this.$router.push({ name: 'aimodel', params: {prediction: prediction} });
-                } catch (err) {
-                    console.log(err)
-                } finally {
-                    this.setLoading(false)
-                }
-            }
-
+        onSelectActivity(prediction) {
+            // AI拾い画面に遷移
+            this.$router.push({ name: 'aimodel', params: {prediction: prediction} });
         },
         // AIモデルカード選択
         // select AI model card
@@ -597,30 +431,9 @@ export default {
         closeDeleteAimodelDialog() {
             this.showDeleteAimodelDialog = false
         },
-        // アクティビティー削除ダイアログ 了解ボタン押下
-        // click ok button
-        async deleteActivityDialog() {
-            try {
-                const res = await this.$store.dispatch('deletePrediction', self.delete_activity.id)
-                this.$refs.snackView.showSuccess(this.$t('common.success_delete'))
-                this.showDeleteActivityDialog = false
-                console.log(res);
-                this.fetchPredictions()
-            } catch (err) {
-                this.$refs.snackView.showError(err.request.response)
-                this.showDeleteActivityDialog = false
-                console.log(err);
-            }
-        },
-        // アクティビティー削除ダイアログ 閉じるボタン押下
-        // click cancel button
-        closeDeleteActivityDialog() {
-            this.showDeleteActivityDialog = false
-        },
         setLoading(is_loading) {
-            this.is_loading_activities = is_loading
             this.is_loading_aimodels = is_loading
-        }
+        },
     }
 }
 </script>

@@ -20,7 +20,7 @@ class PredictionViewSet(viewsets.ModelViewSet):
 
     # 削除されていないもの
     # not deleted records
-    queryset = Prediction.objects.filter(deleted_at__isnull=True).order_by('-created_at')
+    queryset = Prediction.objects.filter(deleted_at__isnull=True).order_by('-created_at').select_related('building')
     serializer_class = PredictionSerializer
     permission_classes = [permissions.IsAuthenticated]
     log_function_name = _('prediction')

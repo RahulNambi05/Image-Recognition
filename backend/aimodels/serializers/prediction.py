@@ -1,9 +1,11 @@
 from rest_framework import serializers
 from ..models.aimodel import AiModel
+from ..models.building import Building
 from ..models.prediction import Prediction
 from users.serializers import UserSerializer
 from . aimodel import AiModelSerializer
 from users.models import CustomUser
+from .building import BuildingSerializer
 
 # Prediction serializer for bulk request
 # 一括処理用
@@ -25,6 +27,7 @@ class PredictionListSerializer(serializers.ListSerializer):
 # Prediction serializer
 # 推論用シリアライザー
 class PredictionSerializer(serializers.ModelSerializer):
+    # バルクリクエスト時のバリデーションでマスクされないようにidを定義
     id = serializers.UUIDField()
 
     class Meta:
@@ -45,6 +48,12 @@ class PredictionSerializer(serializers.ModelSerializer):
         ai_model = AiModel.objects.get(id=instance.ai_model.id)
         if ai_model:
             ret['ai_model_name'] = ai_model.name
+
+        # 物件名
+        ret['building_name'] = ""
+        building = Building.objects.get(id=instance.building.id)
+        if building:
+            ret['building_name'] = building.name
 
         # 登録者
         # created_by

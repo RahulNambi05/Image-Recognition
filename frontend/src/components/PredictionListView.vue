@@ -173,8 +173,8 @@ export default {
                     value: 'thumbnail',
                 },
                 {
-                    text: this.$t('aimodel.ai_model_name'),
-                    value: 'ai_model_name'
+                    text: this.$t('building.name'),
+                    value: 'building_name'
                 },
 
                 {
