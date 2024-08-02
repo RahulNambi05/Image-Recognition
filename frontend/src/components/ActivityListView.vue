@@ -234,6 +234,10 @@ export default {
                     // クラスペア
                     res = await this.$store.dispatch('fetchAiModelClassPair', { model_id: model_id })
 
+                    // 物件情報をstateにセット
+                    let building = prediction.building
+                    await this.$store.dispatch('setSelectedBuilding', building)
+
                     console.log(res)
                     // AI拾い画面に遷移
                     this.$emit('onSelectActivity', prediction)
