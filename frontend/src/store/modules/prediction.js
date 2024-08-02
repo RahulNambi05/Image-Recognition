@@ -119,6 +119,7 @@ const actions = {
             const formData = new FormData()
             formData.append('prediction', data.prediction)
             formData.append('ai_model', data.ai_model)
+            formData.append('building', data.building)
 
             if ('file_name' in data) {
                 formData.append('file_name', data.file_name)
@@ -153,6 +154,7 @@ const actions = {
             const formData = new FormData()
             formData.append('prediction', data.data.prediction)
             formData.append('ai_model', data.data.ai_model)
+            formData.append('building', data.data.building)
 
             if ('file_name' in data.data) {
                 formData.append('file_name', data.data.file_name)

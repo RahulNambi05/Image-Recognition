@@ -398,7 +398,10 @@ export default {
             } else {
                 this.buildinSelectState = true
             }
-        }
+        },
+        building: function() {
+            this.$store.dispatch('fetchPredictions', {building_id: this.building.id, page: 1, search: ''})
+        },
     },
     methods: {
         /**

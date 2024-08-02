@@ -12,12 +12,14 @@ export class AIModelUtil {
     /**
      *
      * @param {Object} aimodel AIモデル
+     * @param {Object} building 物件
      * @param {Stage} stage Konva Stageオブジェクト
      * @param {Layer} layer Konva Layerオブジェクト
      */
-    constructor(aimodel, stage, layer) {
+    constructor(aimodel, building, stage, layer) {
 
         this.aimodel = aimodel          // AIモデルDBオブジェクト
+        this.building = building        // 物件DBオブジェクト
         this.stage = stage              // Konvaステージ
         this.layer = layer              // Konvaレイヤー
         this.tf_model = null            // TensorFlow.jsモデルオブジェクト
@@ -1089,6 +1091,7 @@ export class AIModelUtil {
         var data = {
             prediction: JSON.stringify(preds),
             ai_model: this.aimodel.id,
+            building: this.building.id,
         }
 
         try {
@@ -2360,5 +2363,17 @@ export class AIModelUtil {
             delete this.redo[page]
             this.updateMenuItemFunc()
         }
+    }
+
+    /**
+     * 描画されているバウンディングボックスの数を取得する
+     */
+    getBBoxCount()
+    {
+        // 生成済みのバウンディングボックスを収集する
+        let bboxes = this.layer.getChildren(function(node){
+            return node.hasName('bbox')
+        })
+        return bboxes.length
     }
 }

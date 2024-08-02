@@ -106,20 +106,52 @@
         </v-overlay>
 
         <!-- フッター -->
-        <v-footer fixed>
+        <v-footer fixed class="pl-15">
             <v-row
                 align="center"
                 no-gutters
                 align-self="center"
                 justify="center"
                 >
+                <!-- 物件名 -->
+                <v-col
+                    v-show="!is_annotation"
+                    class="mx-2"
+                    cols="12"
+                    md="1">
+                    <v-text-field
+                        class="building-name"
+                        :label="$t('building.name')"
+                        v-model="selected_building.name"
+                        readonly
+                        dense
+                        hide-details>
+                    </v-text-field>
+                </v-col>
+                <!-- AIモデル AI models -->
+                <v-col
+                    cols="12"
+                    md="1">
+                    <v-select
+                        v-model="selected_model_id"
+                        :disabled="is_annotation || !is_bbox_empty"
+                        :items="aimodels"
+                        :label="$t('aimodel.aimodel')"
+                        item-text="name"
+                        item-value="id"
+                        dense
+                        outlined
+                        hide-details
+                        >
+                    </v-select>
+                </v-col>
+                <!-- しきい値 -->
                 <v-col
                     class="text-right pr-3"
                     cols="12"
-                    md="2">
+                    md="1">
                     {{ $t('common.thresh') }}
                 </v-col>
-
                 <!-- しきい値スライダー -->
                 <v-col
                     class="text-center"
@@ -160,7 +192,7 @@
                 <!-- ラベル表示 スイッチ -->
                 <v-col
                     cols="12"
-                    md="2">
+                    md="1">
                     <v-switch
                         class="ml-4"
                         inset
@@ -184,7 +216,7 @@
                 <!-- ボタン -->
                 <v-col
                     cols="12"
-                    md="3">
+                    md="2">
                     <v-btn
                         :disabled="!is_model_file_exist()"
                         v-if="isPredictionMode"
@@ -298,8 +330,9 @@ export default {
     },
     computed: {
         ...mapState({
+            aimodels: state => state.aimodel.aimodels.results,
             aimodel: state => state.aimodel.selected_aimodel,
-            classpairs: state => state.aimodel.classpairs.results,
+            building: state => state.building.selected_building,
         }),
         /**
          * 推論実行モードかチェック
@@ -418,10 +451,21 @@ export default {
             // 操作フラグ
             isPredicted: [],
             isExported: [],
+
+            /**
+             * 物件管理用に追加
+             */
+            selected_model: {},         // 選択中のモデル
+            selected_model_id: '',      // 選択中のモデルID
+            selected_building: {},      // 選択中の物件
+            is_annotation: false,       // アノテーション表示
+            classpairs: [],
+            is_bbox_empty: true,
         }
     },
     mounted() {
         this.init()
+        this.setSelectedDataInfo({}, false)
         window.addEventListener('resize', this.handleResize)
 
         // フィルタの初期値設定
@@ -548,6 +592,12 @@ export default {
             this.initialClassData()
             this.setClassData(this.class_tabs)
         },
+        building: function() {
+            this.selected_building = this.building
+        },
+        selected_model_id: function() {
+            this.getAiModelInformation(this.selected_model_id)
+        },
     },
     methods: {
         canvas_width() {
@@ -648,7 +698,7 @@ export default {
         },
         // aimodel util生成
         initAIModelUtil() {
-            this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer)
+            this.aimodelUtil = new AIModelUtil(this.aimodel, this.building, this.stage, this.layer)
 
             this.aimodelUtil.image = this.targetImage
             this.aimodelUtil.thresh_score_min = this.thresh_score_min
@@ -782,6 +832,9 @@ export default {
         // 推論一覧選択時
         async setPrediction(prediction) {
 
+            // 推論の物件とAIモデルを設定
+            this.setSelectedDataInfo(prediction, false)
+
             this.images = [prediction.image]
             this.file_names = [prediction.file_name]
 
@@ -802,6 +855,10 @@ export default {
             this.is_predicting = true
 
             this.aimodelUtil.drawPrediction(0, prediction)
+
+            // 描画されているボックスの数からモデル変更可否を設定
+            this.setBBoxState()
+
             // ドラッグモードを反映
             this.reflectDraggable()
 
@@ -822,6 +879,7 @@ export default {
         // アノテーション情報を設定する
         // アノテーション一覧選択時
         async setAnnotation(annotation) {
+            this.setSelectedDataInfo(annotation, true)
 
             this.images = [annotation.image]
             this.file_names = [annotation.file_name]
@@ -843,6 +901,10 @@ export default {
             this.is_predicting = true
 
             this.aimodelUtil.drawAnnotation(0, annotation)
+
+            // 描画されているボックスの数からモデル変更可否を設定
+            this.setBBoxState()
+
             // ドラッグモードを反映
             this.reflectDraggable()
 
@@ -860,6 +922,48 @@ export default {
             // 操作状態を初期化
             this.initialOperationState(this.images.length)
         },
+
+        /**
+         * 表示するデータの情報を取得する
+         * @param {object} data 設定されたデータ
+         * @param {boolean} isAnnotation アノテーションの表示
+         */
+        setSelectedDataInfo(data, isAnnotation) {
+            this.is_annotation = isAnnotation
+            if (data.building) {
+                this.selected_building = data.building
+            } else {
+                this.selected_building = this.building
+            }
+            if (data.ai_model) {
+                this.selected_model_id = data.ai_model
+                this.getAiModelInformation(this.selected_model_id)
+            }
+        },
+
+        /**
+         * AIモデル選択時にモデル情報を再取得する
+         * @param {string} modelId AIモデルのUUID
+         */
+        async getAiModelInformation(modelId) {
+            // 選択したAIモデルをstateにセット
+            await this.$store.dispatch('reloadSelectedAiModel', modelId)
+            let res
+            // クラスペアを取得
+            res = await this.$store.dispatch('fetchAiModelClassPair', {model_id: modelId})
+            this.classpairs = res.data.results
+            this.aimodelUtil.aimodel = this.aimodel
+        },
+
+        /**
+         * キャンバス上のバウンディングボックスの数でモデル変更可否を決める
+         * しきい値で非表示になっているボックスもカウントする
+         */
+        setBBoxState() {
+            let boxCount = this.aimodelUtil.getBBoxCount()
+            this.is_bbox_empty = boxCount === 0
+        },
+
         // キーボードイベント設定
         initKeyEvent() {
 
@@ -1053,6 +1157,9 @@ export default {
 
                     // 推論結果をDBに保存する
                     this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
+
+                    // 描画されているボックスの数からモデル変更可否を設定
+                    this.setBBoxState()
 
                     // トランスフォーマー追加
                     this.createTransformer()
@@ -1382,6 +1489,9 @@ export default {
                 // サーバーに推論結果を送信
                 this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
 
+                // 描画されているボックスの数からモデル変更可否を設定
+                this.setBBoxState()
+
                 // トランスフォーマー追加
                 this.createTransformer()
                 this.reflectDraggable()
@@ -1511,6 +1621,8 @@ export default {
             else {
                 await this.aimodelUtil.createAnnotation(this.tabs, this.file_names[this.tabs])
             }
+            // 描画されているボックスの数からモデル変更可否を設定
+            this.setBBoxState()
         },
 
         // プログレス表示
@@ -1751,6 +1863,11 @@ export default {
                                 var(--predicted-color) 0% 15%,
                                 var(--exported-color) 15% 30%,
                                 var(--blank-color) 30% 100%);
+}
+
+.building-name {
+    font-size: 1.5rem;
+    font-weight: 150;
 }
 
 </style>

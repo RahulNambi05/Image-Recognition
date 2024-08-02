@@ -86,6 +86,7 @@ export default {
         before_hours: "時間前"
     },
     aimodel: {
+        aimodel: "AIモデル",
         settings: "AIモデル設定",
         ai_model_list: "AIモデル一覧",
         ai_model_name: "AIモデル名",
