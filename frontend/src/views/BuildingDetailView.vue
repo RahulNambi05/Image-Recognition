@@ -69,6 +69,7 @@
                         <!-- 推論 predict -->
                         <PredictView v-show="active_status==status.PREDICT"
                             ref="predictView"
+                            @importFileError="importFileError"
                         />
 
                         <!-- 物件 building -->
@@ -235,6 +236,12 @@ export default {
             this.$refs.predictView.setImages(this.images, this.file_names)
 
             this.active_status = this.status.PREDICT
+        },
+
+        // 選択したファイルのDB保存失敗
+        importFileError() {
+            this.$refs.snackView.showError(this.$t('prediction.error.import'))
+            this.active_status = this.status.FILE_DRAG_AND_DROP
         },
     }
 }

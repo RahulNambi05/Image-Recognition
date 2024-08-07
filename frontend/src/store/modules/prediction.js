@@ -138,6 +138,42 @@ const actions = {
             })
     },
 
+    createPredictionBulk: ({commit}, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/predictions/bulk`
+
+            let config = {
+                headers: {
+                    'content-type': 'multipart/form-data'
+                }
+            }
+            let postData = new FormData()
+            let postDataArray = []
+            data.map((prediction, index) => {
+                // formデータ生成
+                const formData = new FormData()
+                formData.append('ai_model', prediction.ai_model)
+                formData.append('building', prediction.building)
+                if ('file_name' in prediction) {
+                    formData.append('file_name', prediction.file_name)
+                    postData.append(`image${index}`, prediction.image, 'prediction.png')
+                }
+                postData.append(index, JSON.stringify(prediction))
+                postDataArray.push(formData)
+            })
+
+            axios.post(url, postData, config)
+                .then(res => {
+                    commit('addPrediction', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
     // 推論の更新
     // update prediction
     updatePrediction: ({commit}, data) => {

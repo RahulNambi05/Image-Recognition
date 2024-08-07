@@ -2,33 +2,25 @@ from rest_framework import serializers
 from ..models.aimodel import AiModel
 from ..models.building import Building
 from ..models.prediction import Prediction
-from users.serializers import UserSerializer
-from . aimodel import AiModelSerializer
 from users.models import CustomUser
-from .building import BuildingSerializer
 
 # Prediction serializer for bulk request
 # 一括処理用
 class PredictionListSerializer(serializers.ListSerializer):
+    def create(self, validated_data):
+        result = [Prediction(**attrs) for attrs in validated_data]
+        return Prediction.objects.bulk_create(result)
 
-    def update(self, instance, validated_data):
-        predict_mapping = {predict.id: predict for predict in instance}
-        data_mapping = {item['id']: item for item in validated_data}
-
-        # Perform creations and updates.
+    def update(self, instances, validated_data):
         ret = []
-        for predict_id, data in data_mapping.items():
-            predict = predict_mapping.get(predict_id, None)
-            if predict is not None:
-                ret.append(self.child.update(predict, data))
-
+        for instance, data in zip(instances, validated_data):
+            ret.append(self.child.update(instance, data))
         return ret
 
 # Prediction serializer
 # 推論用シリアライザー
 class PredictionSerializer(serializers.ModelSerializer):
-    # バルクリクエスト時のバリデーションでマスクされないようにidを定義
-    id = serializers.UUIDField()
+    thumbnail = serializers.ImageField(allow_empty_file=True, required=False)
 
     class Meta:
         model = Prediction
@@ -37,7 +29,6 @@ class PredictionSerializer(serializers.ModelSerializer):
                 'updated_at', 'created_at', \
                 'updated_by', 'created_by']
 
-        read_only_fields = ('thumbnail',)
         list_serializer_class = PredictionListSerializer
 
     def to_representation(self, instance):

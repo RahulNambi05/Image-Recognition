@@ -1,3 +1,6 @@
+import os, json, uuid, copy
+from PIL import Image
+from io import BytesIO
 from ..models.prediction  import Prediction
 from ..serializers.prediction import PredictionSerializer
 from rest_framework import permissions, viewsets
@@ -9,6 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from django.db import transaction
 from rest_framework import generics
 from rest_framework.response import Response
+from django.core.files.base import ContentFile
 
 # Prediction list
 # 推論一覧
@@ -117,7 +121,7 @@ class PredictionViewSet(viewsets.ModelViewSet):
 
 # Prediction view for bulk request
 # 推論バルクリクエスト用ビュー
-class PredictionListViewSet(generics.UpdateAPIView):
+class PredictionListViewSet(generics.CreateAPIView, generics.UpdateAPIView):
     serializer_class = PredictionSerializer
     permission_classes = [permissions.IsAuthenticated]
     log_function_name = _("prediction")
@@ -134,6 +138,28 @@ class PredictionListViewSet(generics.UpdateAPIView):
             queryset = queryset.filter(id__in=ids)
         return queryset
 
+    def create(self, request, *args, **kwargs):
+        data = request.data
+        predictions = []
+        for index in range(int(len(data)/2)):
+            # レコード情報
+            obj = json.loads(data.get(str(index)))
+            # 画像データ
+            image = data['image{}'.format(index)]
+
+            #obj['prediction'] = []
+            obj['image'] = image
+            obj['thumbnail'] = self.make_thumbnail(obj)
+            predictions.append(obj)
+
+        serializer = self.get_serializer(data=predictions, many=True)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        return Response(serializer.data)
+
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user, created_at=timezone.now())
+
     def update(self, request, *args, **kwargs):
         # リクエストで受けた推論のIDを取得
         ids = [d['id'] for d in request.data]
@@ -147,3 +173,38 @@ class PredictionListViewSet(generics.UpdateAPIView):
 
     def perform_update(self, serializer):
         serializer.save(updated_by=self.request.user, updated_at=timezone.now())
+
+    def make_thumbnail(self, data):
+        """推論レコードのサムネイルデータを作成する
+        data: thumbnail以外のデータを持つオブジェクト
+
+        modelのbulk_createメソッド実行時はオーバーライドしたsaveメソッドが
+        呼ばれないため、サムネイルを個別で作って登録する必要がある
+        """
+
+        # data['image]をそのまま使うとimageのバリデーションでエラーになるためコピーを使用する
+        tmp = copy.deepcopy(data['image'])
+        thumbnail_image = Image.open(tmp)
+        thumbnail_image.thumbnail((400,400), Image.ANTIALIAS)
+
+        thumb_name, thumb_extension = os.path.splitext(data['image'].name)
+        thumb_extension = thumb_extension.lower()
+
+        name = str(uuid.uuid4()).replace('-', '')
+        thumb_filename = 'ai_models/{0}/predictions/thumbnail/{1}{2}'.format(data['ai_model'], name, thumb_extension)
+
+        if thumb_extension in ['.jpg', '.jpeg']:
+            FTYPE = 'JPEG'
+        elif thumb_extension == '.gif':
+            FTYPE = 'GIF'
+        elif thumb_extension == '.png':
+            FTYPE = 'PNG'
+        else:
+            return ""    # Unrecognized file type
+
+        # Save thumbnail to in-memory file as StringIO
+        temp_thumb = BytesIO()
+        thumbnail_image.save(temp_thumb, FTYPE)
+        temp_thumb.seek(0)
+
+        return ContentFile(temp_thumb.read(), thumb_filename)

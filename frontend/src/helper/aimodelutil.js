@@ -1127,6 +1127,40 @@ export class AIModelUtil {
     }
 
     /**
+     * 図面読込み時に推論データを作成する
+     */
+    async createInitialPredictionBulk(data) {
+        let postData = []
+        let initData = {
+            prediction: [],
+            ai_model: this.aimodel.id,
+            building: this.building.id,
+        }
+        const keys = Object.keys(data);
+        keys.map(key => {
+            let prediction = _.cloneDeep(initData)
+            prediction["file_name"] = key,
+            prediction["image"] = this.imageToBlob(data[key], 'image/png')
+            postData.push(prediction)
+        })
+        try {
+            let res = null
+            res = await store.dispatch('createPredictionBulk', postData)
+            res.data.map((data, index) => {
+                this.predictions[index] = {
+                    id: data.id,
+                    data: {}
+                }
+            })
+            console.log(res)
+            return res
+        } catch(err) {
+            console.log(err)
+            return err
+        }
+    }
+
+    /**
      * アノテーションデータを生成しサーバーに送信する
      * 1. 手動で追加されたバウンディングボックスにてデータ生成
      * 2. 削除されたバウンディングボックスの位置でデータ生成

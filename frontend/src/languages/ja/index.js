@@ -186,6 +186,9 @@ export default {
         }
     },
     prediction: {
+        error: {
+            import: "指定したファイルをデータベースに保存できませんでした",
+        },
         delete_dialog: {
             title: "推論削除",
             message: "選択された推論を削除してもよろしいですか？"

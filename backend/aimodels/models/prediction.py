@@ -71,6 +71,7 @@ class    Prediction(models.Model):
     # 画像サムネイル
     thumbnail = models.ImageField(
         verbose_name=_('thumbnail'),
+        max_length=200,
     )
 
     # 更新日時

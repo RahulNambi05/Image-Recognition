@@ -66,7 +66,7 @@
                             ref="predictView"
                         />
 
-                        <!-- アノテーション annotatin list-->
+                        <!-- 履歴 prediction list-->
                         <PredictionListView v-show="active_status==status.HISTORY_LIST"
                             ref="predictionListView"
                             @onSelectedPrediction="onSelectedPrediction"

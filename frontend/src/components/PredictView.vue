@@ -461,6 +461,7 @@ export default {
             is_annotation: false,       // アノテーション表示
             classpairs: [],
             is_bbox_empty: true,
+            saveImages: {},             // 保存する画像データ
         }
     },
     mounted() {
@@ -804,11 +805,16 @@ export default {
          * @param {HtmlImageElement} images 選択された画像
          * @param {String} file_names 選択された画像ファイル名
          */
-         async setImages(images, file_names) {
+        async setImages(images, file_names) {
             this.images = images
             this.file_names = file_names
 
-            this.aimodelUtil.predictions = {}
+            if (!await this.createInitialPredictionRecord()) {
+                // DB登録エラーを通知
+                this.$emit('importFileError')
+                return
+            }
+            //this.aimodelUtil.predictions = {}
             this.aimodelUtil.annotations = null
             this.aimodelUtil.undo = {}
             this.aimodelUtil.redo = {}
@@ -924,6 +930,40 @@ export default {
         },
 
         /**
+         * ファイル選択時に推論データを作成する
+         */
+        async createInitialPredictionRecord() {
+            // レコードに登録する画像をクリア
+            this.saveImages = {}
+            try {
+                // ページごとの画像を生成する
+                for (let i=0; i<this.images.length; i++){
+                    await this.drawImage(i)
+                }
+                // 取り込んだ図面の推論レコードを作成する
+                const res = await this.aimodelUtil.createInitialPredictionBulk(this.saveImages)
+                if ('response' in res && res.response.status != 200) {
+                    // ファイル情報・キャンバスを初期化
+                    this.images = []
+                    this.file_names = []
+                    this.init()
+                    return false
+                } else if (res.status == 200){
+                    // 読込んだファイルを図面一覧に表示するために更新
+                    await this.$store.dispatch('fetchPredictions', {building_id: this.building.id, page: 1, search: '' })
+                    return true
+                }
+            }
+            catch(err) {
+                return false
+            }
+            finally {
+                this.saveImages = {}
+            }
+            return true
+        },
+
+        /**
          * 表示するデータの情報を取得する
          * @param {object} data 設定されたデータ
          * @param {boolean} isAnnotation アノテーションの表示
@@ -937,8 +977,10 @@ export default {
             }
             if (data.ai_model) {
                 this.selected_model_id = data.ai_model
-                this.getAiModelInformation(this.selected_model_id)
+            } else {
+                this.selected_model_id = this.aimodel.id
             }
+            this.getAiModelInformation(this.selected_model_id)
         },
 
         /**
@@ -1413,7 +1455,8 @@ export default {
                     this.layer.add(backgroundImage);
 
                     this.aimodelUtil.image = this.targetImage
-
+                    // レコード登録用に保持
+                    this.saveImages[this.file_names[index]] = this.targetImage
                     // 画像サイズにでStageのスケールを調整
                     this.setStageScale()
 
