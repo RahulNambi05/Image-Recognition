@@ -13,6 +13,14 @@ from django.db import transaction
 from rest_framework import generics
 from rest_framework.response import Response
 from django.core.files.base import ContentFile
+from rest_framework import pagination
+from django.conf import settings
+
+# 推論の一括取得用のページネーションクラス
+class PredictionPagination(pagination.PageNumberPagination):
+    page_size = settings.REST_FRAMEWORK["PAGE_SIZE"]
+    page_size_query_param = 'page_size'
+    max_page_size = 100
 
 # Prediction list
 # 推論一覧
@@ -28,6 +36,7 @@ class PredictionViewSet(viewsets.ModelViewSet):
     serializer_class = PredictionSerializer
     permission_classes = [permissions.IsAuthenticated]
     log_function_name = _('prediction')
+    pagination_class = PredictionPagination
 
     def get_queryset(self):
         queryset = super(PredictionViewSet, self).get_queryset()

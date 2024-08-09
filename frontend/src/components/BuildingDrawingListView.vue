@@ -12,7 +12,6 @@
                     color="primary"
                     @click="onDisplayPredictionBulkButton()"
                     :loading="is_loading_preditions"
-                    v-show="false"
                 >
                     <v-icon>
                         mdi-image-filter-center-focus-weak
@@ -496,8 +495,18 @@ export default {
         /**
          * 一括推論表示ボタン押下
          */
-        onDisplayPredictionBulkButton() {
-
+        async onDisplayPredictionBulkButton() {
+            let selectPredictions = []
+            if (this.selectItem.length == 0) {
+                // リスト未選択の場合は物件内の図面全て
+                await this.$store.dispatch('fetchPredictions', {building_id: this.building.id, page_size: 100, page: 1})
+                selectPredictions = this.predictions
+            } else {
+                selectPredictions = this.selectItem
+            }
+            this.selectItem = []
+            // AI拾い画面に遷移
+            this.$emit('onDrawPredictions', selectPredictions)
         },
         /**
          * 一括エクスポートボタン押下

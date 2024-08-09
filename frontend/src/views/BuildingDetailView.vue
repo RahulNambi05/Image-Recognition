@@ -76,6 +76,7 @@
                         <BuildingDrawingListView v-show="active_status==status.BUILDING_LIST"
                             ref="buildingDrawingListView"
                             @onSelectedPrediction="onSelectedPrediction"
+                            @onDrawPredictions="onDrawPredictions"
                         />
                     </v-container>
                 </v-sheet>
@@ -243,6 +244,14 @@ export default {
             this.$refs.snackView.showError(this.$t('prediction.error.import'))
             this.active_status = this.status.FILE_DRAG_AND_DROP
         },
+
+        // 図面の一括表示
+        onDrawPredictions(predictions) {
+            this.images = predictions.map(prediction => prediction.image)
+            this.file_names = predictions.map(prediction => prediction.file_name)
+            this.$refs.predictView.setPredictions(predictions)
+            this.active_status = this.status.PREDICT
+        }
     }
 }
 </script>
