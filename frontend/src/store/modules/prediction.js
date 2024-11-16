@@ -119,6 +119,7 @@ const actions = {
             const formData = new FormData()
             formData.append('prediction', data.prediction)
             formData.append('ai_model', data.ai_model)
+            formData.append('building', data.building)
 
             if ('file_name' in data) {
                 formData.append('file_name', data.file_name)
@@ -126,6 +127,42 @@ const actions = {
             }
 
             axios.post(url, formData, config)
+                .then(res => {
+                    commit('addPrediction', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
+    createPredictionBulk: ({commit}, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/predictions/bulk`
+
+            let config = {
+                headers: {
+                    'content-type': 'multipart/form-data'
+                }
+            }
+            let postData = new FormData()
+            let postDataArray = []
+            data.map((prediction, index) => {
+                // formデータ生成
+                const formData = new FormData()
+                formData.append('ai_model', prediction.ai_model)
+                formData.append('building', prediction.building)
+                if ('file_name' in prediction) {
+                    formData.append('file_name', prediction.file_name)
+                    postData.append(`image${index}`, prediction.image, 'prediction.png')
+                }
+                postData.append(index, JSON.stringify(prediction))
+                postDataArray.push(formData)
+            })
+
+            axios.post(url, postData, config)
                 .then(res => {
                     commit('addPrediction', res.data)
                     resolve(res)
@@ -153,6 +190,7 @@ const actions = {
             const formData = new FormData()
             formData.append('prediction', data.data.prediction)
             formData.append('ai_model', data.data.ai_model)
+            formData.append('building', data.data.building)
 
             if ('file_name' in data.data) {
                 formData.append('file_name', data.data.file_name)
@@ -160,6 +198,29 @@ const actions = {
             }
 
             axios.put(url, formData, config)
+                .then(res => {
+                    commit('updatePrediciton', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+            })
+    },
+
+    updatePredictionBulk: ({commit}, data) => {
+        return new Promise((resolve, reject) => {
+            const url = `/api/predictions/bulk`
+
+           let postData = []
+            data.forEach(prediction =>{
+                let saveData = {}
+                saveData.id = prediction.id
+                saveData.building = prediction.building
+                postData.push(saveData)
+            })
+            axios.put(url, postData)
                 .then(res => {
                     commit('updatePrediciton', res.data)
                     resolve(res)

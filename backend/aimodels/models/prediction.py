@@ -4,6 +4,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from users.models import CustomUser
 from .aimodel import AiModel
+from .building import Building
 from PIL import Image
 from io import BytesIO
 from django.core.files.base import ContentFile
@@ -40,6 +41,16 @@ class    Prediction(models.Model):
         on_delete=models.CASCADE,
     )
 
+    # 物件
+    building = models.ForeignKey(
+        to=Building,
+        related_name="predictions",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('building'),
+    )
+
     # ファイル名
     file_name = models.CharField(
         verbose_name=_('file name'),
@@ -60,6 +71,7 @@ class    Prediction(models.Model):
     # 画像サムネイル
     thumbnail = models.ImageField(
         verbose_name=_('thumbnail'),
+        max_length=200,
     )
 
     # 更新日時
