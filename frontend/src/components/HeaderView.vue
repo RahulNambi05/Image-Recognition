@@ -22,6 +22,23 @@
             </v-toolbar-title>
 
             <v-divider vertical class="mx-4"></v-divider>
+            <!-- 物件 -->
+            <v-btn
+                to="/buildings"
+                text
+                width="150"
+                >
+                <v-icon left>
+                    mdi-office-building-outline
+                </v-icon>
+                {{ $t('appbar.menus.buildings')}}
+            </v-btn>
+
+            <v-divider
+                v-show="this.user.is_staff"
+                vertical
+                class="mx-4">
+            </v-divider>
 
             <!--AIモデル -->
             <v-btn
@@ -33,24 +50,6 @@
                     mdi-image-filter-center-focus-weak
                 </v-icon>
                 {{ $t('appbar.menus.aimodels')}}
-            </v-btn>
-
-            <v-divider
-                v-show="this.user.is_staff"
-                vertical
-                class="mx-4">
-            </v-divider>
-
-            <!-- 物件 -->
-            <v-btn
-                to="/buildings"
-                text
-                width="150"
-                >
-                <v-icon left>
-                    mdi-office-building-outline
-                </v-icon>
-                {{ $t('appbar.menus.buildings')}}
             </v-btn>
 
             <v-divider

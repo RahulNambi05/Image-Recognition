@@ -125,7 +125,9 @@
                         v-model="selected_building.name"
                         readonly
                         dense
-                        hide-details>
+                        hide-details
+                        style="font-size: 16px;"
+                        >
                     </v-text-field>
                 </v-col>
                 <!-- AIモデル AI models -->
