@@ -10,7 +10,7 @@
             <!-- アイコン -->
             <v-toolbar-title>
                 <router-link
-                    to="/aimodels">
+                    to="/buildings">
                     <v-img
                         class="mr-2"
                         contain

@@ -108,10 +108,10 @@ export default {
                         return
                     }
                 }
-                // AIモデル一覧へ
+                // 物件覧へ
                 this.isLoading = false;
                 console.log(res);
-                this.$router.push({ name: 'aimodels' });
+                this.$router.push({ name: 'buildings' });
             } catch(err) {
                 this.message = this.$t('login.error.no_email_or_password'),
                 this.isLoginError = true;
