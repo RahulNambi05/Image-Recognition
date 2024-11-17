@@ -146,7 +146,7 @@ http://127.0.0.1:8000/admin/
 ## Recreate data base and add django superuser
 `mysql -u root -p`  
 `mysql> DROP DATABASE ai_prediction;`  
-`mysql> DROP CREATE DATABASE ai_prediction DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci;`  
+`mysql> CREATE DATABASE ai_prediction DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci;`  
 `python3 manage.py makemigrations`  
 `python3 manage.py migrate`  
 `python3 manage.py createsuperuser`  
@@ -155,6 +155,3 @@ http://127.0.0.1:8000/admin/
 
 1. create .env file in `ai_prediction/backend/.env`  
 rename .env.example to .env and change config parameters
-
-1. export DJANGO_SETTINGS_MODULE  
-write `export DJANGO_SETTINGS_MODULE = backend.settings.production` in ~/.bash_profile
