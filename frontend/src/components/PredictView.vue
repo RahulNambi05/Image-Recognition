@@ -1017,6 +1017,7 @@ export default {
                 } else if (res.status == 200){
                     // 読込んだファイルを図面一覧に表示するために更新
                     await this.$store.dispatch('fetchPredictions', {building_id: this.building.id, page: 1, search: '' })
+                    this.predictions = res.data
                     return true
                 }
             }
