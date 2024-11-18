@@ -867,6 +867,9 @@ export default {
             // 図面イメージ描画
             await this.drawImage(0)
 
+            // 選択タブを1ページ目に設定
+            this.tabs = 0
+
             this.is_predicting = true
 
             this.aimodelUtil.drawPrediction(0, prediction)
