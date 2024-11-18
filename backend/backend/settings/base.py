@@ -186,4 +186,4 @@ STATIC_ROOT = os.getenv('STATIC_ROOT')
 # https://github.com/adamchainz/django-cors-headers
 CORS_ALLOWED_ORIGINS = str(os.getenv('CORS_ALLOWED_ORIGINS')).split(",")
 
-FILE_UPLOAD_MAX_MEMORY_SIZE = 100 * 1024 * 1024  # 100 MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 500 * 1024 * 1024  # 500 MB
