@@ -254,6 +254,8 @@ export default {
                 // 物件
                 res = await this.fetchBuildings()
                 console.log(res)
+                res = await this.$store.dispatch('fetchAiModels')
+                console.log(res)
             } catch (err) {
                 console.log(err)
             } finally {

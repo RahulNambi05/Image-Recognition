@@ -200,7 +200,7 @@ class PredictionListViewSet(generics.CreateAPIView, generics.UpdateAPIView):
         thumb_extension = thumb_extension.lower()
 
         name = str(uuid.uuid4()).replace('-', '')
-        thumb_filename = 'ai_models/{0}/predictions/thumbnail/{1}{2}'.format(data['ai_model'], name, thumb_extension)
+        thumb_filename = 'predictions/thumbnail/{0}{1}'.format(name, thumb_extension)
 
         if thumb_extension in ['.jpg', '.jpeg']:
             FTYPE = 'JPEG'

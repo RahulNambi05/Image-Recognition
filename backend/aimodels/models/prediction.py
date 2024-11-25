@@ -13,7 +13,7 @@ from django.core.files.base import ContentFile
 def get_image_path(instance, filename):
     name = str(uuid.uuid4()).replace('-', '')
     extension = os.path.splitext(filename)[-1]
-    return 'ai_models/{0}/predictions/{1}{2}'.format(instance.ai_model.id, name, extension)
+    return 'predictions/{0}{1}'.format(name, extension)
 
 # T204. 推論
 class    Prediction(models.Model):
@@ -143,7 +143,7 @@ class    Prediction(models.Model):
         thumb_extension = thumb_extension.lower()
 
         name = str(uuid.uuid4()).replace('-', '')
-        thumb_filename = 'ai_models/{0}/predictions/thumbnail/{1}{2}'.format(self.ai_model.id, name, thumb_extension)
+        thumb_filename = 'predictions/thumbnail/{0}{1}'.format(name, thumb_extension)
 
         if thumb_extension in ['.jpg', '.jpeg']:
             FTYPE = 'JPEG'

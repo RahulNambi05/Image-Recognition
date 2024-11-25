@@ -703,7 +703,12 @@ export default {
             }
         },
         // aimodel util生成
-        initAIModelUtil() {
+        async initAIModelUtil() {
+            // AIモデルが選択されていない場合は、最初のモデルを選択
+            if (this.aimodels.length != 0) {
+                await this.$store.dispatch('setSelectedAiModel', this.aimodels[0])
+            }
+            
             this.aimodelUtil = new AIModelUtil(this.aimodel, this.building, this.stage, this.layer)
 
             this.aimodelUtil.image = this.targetImage
@@ -850,6 +855,9 @@ export default {
             // 推論の物件とAIモデルを設定
             await this.setSelectedDataInfo(prediction, false)
 
+            this.images = []
+            this.file_names = []
+
             this.images = [prediction.image]
             this.file_names = [prediction.file_name]
 
@@ -893,6 +901,11 @@ export default {
             }
             // 操作状態を初期化
             this.initialOperationState(this.images.length)
+
+            if (this.predictions[0].prediction.length != 0) {
+                this.isPredicted[0] = true
+            }
+
         },
         // アノテーション情報を設定する
         // アノテーション一覧選択時
