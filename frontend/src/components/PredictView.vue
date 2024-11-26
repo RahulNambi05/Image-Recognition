@@ -857,7 +857,7 @@ export default {
             
             // 推論の物件とAIモデルを設定
             await this.setSelectedDataInfo(prediction, false)
-            
+
             this.images = [prediction.image]
             this.file_names = [prediction.file_name]
 
@@ -1008,6 +1008,13 @@ export default {
             }
             // 操作状態を初期化
             this.initialOperationState(this.images.length)
+
+            // 推論済みのタブを設定
+            for (let i=0; i<this.predictions.length; i++) {
+                if (this.predictions[i].prediction.length != 0) {
+                    this.isPredicted[i] = true
+                }
+            }
         },
 
         /**
