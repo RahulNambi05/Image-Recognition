@@ -5,10 +5,10 @@
             v-model="tabs"
             show-arrows>
             <v-tab
-                v-for="(image, i) in images"
+                v-for="(file_name, i) in file_names"
                 :class="{predicted: isPredicted[i], exported: isExported[i]}"
                 :key="i" @click="onTabSelected(i)">
-                {{ $t('common.page')}} {{ i+1 }}
+                {{ file_name }}
             </v-tab>
         </v-tabs>
 
@@ -851,13 +851,13 @@ export default {
         // 推論一覧選択時
         async setPrediction(prediction) {
 
+            // 選択タブを1ページ目に設定
+            this.tabs = 0
             this.predictions = [prediction]
+            
             // 推論の物件とAIモデルを設定
             await this.setSelectedDataInfo(prediction, false)
-
-            this.images = []
-            this.file_names = []
-
+            
             this.images = [prediction.image]
             this.file_names = [prediction.file_name]
 
@@ -874,9 +874,6 @@ export default {
 
             // 図面イメージ描画
             await this.drawImage(0)
-
-            // 選択タブを1ページ目に設定
-            this.tabs = 0
 
             this.is_predicting = true
 

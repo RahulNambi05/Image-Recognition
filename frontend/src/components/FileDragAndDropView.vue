@@ -650,7 +650,7 @@ export default {
                     var file_name = ""
                     if (this.isPdfSelected) {
                         file_name = this.files[0].name
-                        file_names.push(file_name + " " + String(pageNumber) + this.$t('common.page'))
+                        file_names.push(file_name + " (" + String(pageNumber) + ")")
                     } else {
                         file_name = this.files[pageNumber-1].name
                         file_names.push(file_name)
