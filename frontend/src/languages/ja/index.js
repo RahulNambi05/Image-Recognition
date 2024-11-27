@@ -49,6 +49,7 @@ export default {
         save_image_all: "一括画像保存",
         color: "色",
         execute_prediction: "推論実行",
+        finish_prediction: "済み",
         file_preview: "ファイルプレビュー",
         page: "ページ",
         selected: "選択済み",

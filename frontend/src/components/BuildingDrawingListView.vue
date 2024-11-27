@@ -124,6 +124,13 @@
                 :hide-default-footer="true"
                 :items-per-page="this.$dataTableItemsPerPage"
             >
+                <!-- 推論済み prediction -->
+                <template v-slot:[`item.prediction`]="{ item }">
+                    <v-chip v-if="item.prediction.length != 0" size="small">
+                        {{ $t('common.finish_prediction') }}
+                    </v-chip>
+                </template>
+
                 <!-- サムネイル thumbnail -->
                 <template v-slot:[`item.thumbnail`]="{ item }">
                     <v-avatar class="ma-3" size="80">
@@ -333,6 +340,11 @@ export default {
                     align: 'start',
                     sortable: false,
                     value: 'thumbnail',
+                },
+                {
+                    text:this.$t('common.execute_prediction'),
+                    sortable: false,
+                    value: 'prediction'
                 },
                 {
                     text: this.$t('aimodel.ai_model_name'),
