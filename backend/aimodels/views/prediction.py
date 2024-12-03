@@ -192,7 +192,7 @@ class PredictionListViewSet(generics.CreateAPIView, generics.UpdateAPIView):
         """
 
         # data['image]をそのまま使うとimageのバリデーションでエラーになるためコピーを使用する
-        tmp = copy.deepcopy(data['image'])
+        tmp = copy.copy(data['image'])
         thumbnail_image = Image.open(tmp)
         thumbnail_image.thumbnail((400,400), Image.ANTIALIAS)
 
