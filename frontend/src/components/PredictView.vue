@@ -5,10 +5,10 @@
             v-model="tabs"
             show-arrows>
             <v-tab
-                v-for="(image, i) in images"
+                v-for="(file_name, i) in file_names"
                 :class="{predicted: isPredicted[i], exported: isExported[i]}"
                 :key="i" @click="onTabSelected(i)">
-                {{ $t('common.page')}} {{ i+1 }}
+                {{ file_name }}
             </v-tab>
         </v-tabs>
 
@@ -106,20 +106,54 @@
         </v-overlay>
 
         <!-- フッター -->
-        <v-footer fixed>
+        <v-footer fixed class="pl-15">
             <v-row
                 align="center"
                 no-gutters
                 align-self="center"
                 justify="center"
                 >
+                <!-- 物件名 -->
+                <v-col
+                    v-show="!is_annotation"
+                    class="mx-2"
+                    cols="12"
+                    md="1">
+                    <v-text-field
+                        class="building-name"
+                        :label="$t('building.name')"
+                        v-model="selected_building.name"
+                        readonly
+                        dense
+                        hide-details
+                        style="font-size: 16px;"
+                        >
+                    </v-text-field>
+                </v-col>
+                <!-- AIモデル AI models -->
+                <v-col
+                    cols="12"
+                    md="1">
+                    <v-select
+                        v-model="selected_model_id"
+                        :disabled="is_annotation || !is_bbox_empty"
+                        :items="aimodels"
+                        :label="$t('aimodel.aimodel')"
+                        item-text="name"
+                        item-value="id"
+                        dense
+                        outlined
+                        hide-details
+                        >
+                    </v-select>
+                </v-col>
+                <!-- しきい値 -->
                 <v-col
                     class="text-right pr-3"
                     cols="12"
-                    md="2">
+                    md="1">
                     {{ $t('common.thresh') }}
                 </v-col>
-
                 <!-- しきい値スライダー -->
                 <v-col
                     class="text-center"
@@ -160,7 +194,7 @@
                 <!-- ラベル表示 スイッチ -->
                 <v-col
                     cols="12"
-                    md="2">
+                    md="1">
                     <v-switch
                         class="ml-4"
                         inset
@@ -184,7 +218,7 @@
                 <!-- ボタン -->
                 <v-col
                     cols="12"
-                    md="3">
+                    md="2">
                     <v-btn
                         :disabled="!is_model_file_exist()"
                         v-if="isPredictionMode"
@@ -298,8 +332,11 @@ export default {
     },
     computed: {
         ...mapState({
+            aimodels: state => state.aimodel.aimodels.results,
             aimodel: state => state.aimodel.selected_aimodel,
             classpairs: state => state.aimodel.classpairs.results,
+            buildings: state => state.building.buildings.results,
+            building: state => state.building.selected_building,
         }),
         /**
          * 推論実行モードかチェック
@@ -321,6 +358,7 @@ export default {
             tabs: 0,
             stage: null,
             container: null,
+            layer: null,
             tr: null,
             targetImage: null,
             is_predicting: false,
@@ -418,10 +456,22 @@ export default {
             // 操作フラグ
             isPredicted: [],
             isExported: [],
+
+            /**
+             * 物件管理用に追加
+             */
+            selected_model: {},         // 選択中のモデル
+            selected_model_id: '',      // 選択中のモデルID
+            selected_building: {},      // 選択中の物件
+            is_annotation: false,       // アノテーション表示
+            is_bbox_empty: true,
+            saveImages: {},             // 保存する画像データ
+            predictions: [],            // 表示中の推論データ一覧
         }
     },
     mounted() {
         this.init()
+        this.setSelectedDataInfo({}, false)
         window.addEventListener('resize', this.handleResize)
 
         // フィルタの初期値設定
@@ -548,6 +598,12 @@ export default {
             this.initialClassData()
             this.setClassData(this.class_tabs)
         },
+        building: function() {
+            this.selected_building = this.building
+        },
+        selected_model_id: function(newId) {
+            this.getAiModelInformation(newId)
+        },
     },
     methods: {
         canvas_width() {
@@ -647,8 +703,13 @@ export default {
             }
         },
         // aimodel util生成
-        initAIModelUtil() {
-            this.aimodelUtil = new AIModelUtil(this.aimodel, this.stage, this.layer)
+        async initAIModelUtil() {
+            // AIモデルが選択されていない場合は、最初のモデルを選択
+            if (this.aimodels.length != 0) {
+                await this.$store.dispatch('setSelectedAiModel', this.aimodels[0])
+            }
+            
+            this.aimodelUtil = new AIModelUtil(this.aimodel, this.building, this.stage, this.layer)
 
             this.aimodelUtil.image = this.targetImage
             this.aimodelUtil.thresh_score_min = this.thresh_score_min
@@ -754,11 +815,16 @@ export default {
          * @param {HtmlImageElement} images 選択された画像
          * @param {String} file_names 選択された画像ファイル名
          */
-         async setImages(images, file_names) {
+        async setImages(images, file_names) {
             this.images = images
             this.file_names = file_names
 
-            this.aimodelUtil.predictions = {}
+            if (!await this.createInitialPredictionRecord()) {
+                // DB登録エラーを通知
+                this.$emit('importFileError')
+                return
+            }
+            //this.aimodelUtil.predictions = {}
             this.aimodelUtil.annotations = null
             this.aimodelUtil.undo = {}
             this.aimodelUtil.redo = {}
@@ -775,12 +841,22 @@ export default {
             // 選択タブを1ページ目に設定
             this.tabs = 0
 
+            // 描画されているボックスの数からモデル変更可否を設定
+            this.setBBoxState()
+
             // 操作状態を初期化
             this.initialOperationState(this.images.length)
         },
         // 推論情報を設定する
         // 推論一覧選択時
         async setPrediction(prediction) {
+
+            // 選択タブを1ページ目に設定
+            this.tabs = 0
+            this.predictions = [prediction]
+            
+            // 推論の物件とAIモデルを設定
+            await this.setSelectedDataInfo(prediction, false)
 
             this.images = [prediction.image]
             this.file_names = [prediction.file_name]
@@ -802,6 +878,10 @@ export default {
             this.is_predicting = true
 
             this.aimodelUtil.drawPrediction(0, prediction)
+
+            // 描画されているボックスの数からモデル変更可否を設定
+            this.setBBoxState()
+
             // ドラッグモードを反映
             this.reflectDraggable()
 
@@ -818,10 +898,17 @@ export default {
             }
             // 操作状態を初期化
             this.initialOperationState(this.images.length)
+
+            if (this.predictions[0].prediction.length != 0) {
+                this.isPredicted[0] = true
+            }
+
         },
         // アノテーション情報を設定する
         // アノテーション一覧選択時
         async setAnnotation(annotation) {
+            this.predictions = [annotation]
+            await this.setSelectedDataInfo(annotation, true)
 
             this.images = [annotation.image]
             this.file_names = [annotation.file_name]
@@ -843,6 +930,10 @@ export default {
             this.is_predicting = true
 
             this.aimodelUtil.drawAnnotation(0, annotation)
+
+            // 描画されているボックスの数からモデル変更可否を設定
+            this.setBBoxState()
+
             // ドラッグモードを反映
             this.reflectDraggable()
 
@@ -860,6 +951,149 @@ export default {
             // 操作状態を初期化
             this.initialOperationState(this.images.length)
         },
+        // 推論情報を設定する
+        // 一括推論表示
+        async setPredictions(predictions) {
+            this.tabs = 0
+            this.predictions = predictions
+            // 推論の物件とAIモデルを設定
+            await this.setSelectedDataInfo(predictions[0], false)
+
+            this.images = []
+            this.file_names = []
+            this.aimodelUtil.predictions = {}
+            // aimodelUtilに設定する情報を作成
+            let setUtilData = [];
+            predictions.map((prediction) => (
+                this.images.push(prediction.image),
+                this.file_names.push(prediction.file_name),
+                setUtilData.push({id: prediction.id, data: prediction.prediction})
+            ))
+
+            this.aimodelUtil.predictions = setUtilData
+
+            this.aimodelUtil.annotations = null
+            this.aimodelUtil.undo = {}
+            this.aimodelUtil.redo = {}
+            this.deleted_bbox_pos = {}
+
+            document.title = this.file_names[0]
+
+            // 既存の要素を削除
+            this.resetLayer()
+
+            // 図面イメージ描画
+            await this.drawImage(0)
+
+            this.is_predicting = true
+
+            this.aimodelUtil.drawPrediction(0)
+
+            // 描画されているボックスの数からモデル変更可否を設定
+            this.setBBoxState()
+
+            // ドラッグモードを反映
+            this.reflectDraggable()
+
+            // トランスフォーマー追加
+            this.createTransformer()
+
+            this.is_predicting = false
+
+            // クラスリスト初期化
+            this.current_select_class = null
+            var menu_card = this.$refs.menu_card
+            if (typeof menu_card !== "undefined") {
+                this.$vuetify.goTo(0, { container: this.$refs.menu_card })
+            }
+            // 操作状態を初期化
+            this.initialOperationState(this.images.length)
+
+            // 推論済みのタブを設定
+            for (let i=0; i<this.predictions.length; i++) {
+                if (this.predictions[i].prediction.length != 0) {
+                    this.isPredicted[i] = true
+                }
+            }
+        },
+
+        /**
+         * ファイル選択時に推論データを作成する
+         */
+        async createInitialPredictionRecord() {
+            // レコードに登録する画像をクリア
+            this.saveImages = {}
+            try {
+                // ページごとの画像を生成する
+                for (let i=0; i<this.images.length; i++){
+                    await this.drawImage(i)
+                }
+                // 取り込んだ図面の推論レコードを作成する
+                const res = await this.aimodelUtil.createInitialPredictionBulk(this.saveImages)
+                if ('response' in res && res.response.status != 200) {
+                    // ファイル情報・キャンバスを初期化
+                    this.images = []
+                    this.file_names = []
+                    this.init()
+                    return false
+                } else if (res.status == 200){
+                    // 読込んだファイルを図面一覧に表示するために更新
+                    await this.$store.dispatch('fetchPredictions', {building_id: this.building.id, page: 1, search: '' })
+                    this.predictions = res.data
+                    return true
+                }
+            }
+            catch(err) {
+                return false
+            }
+            finally {
+                this.saveImages = {}
+            }
+            return true
+        },
+
+        /**
+         * 表示するデータの情報を取得する
+         * @param {object} data 設定されたデータ
+         * @param {boolean} isAnnotation アノテーションの表示
+         */
+        async setSelectedDataInfo(data, isAnnotation) {
+            this.is_annotation = isAnnotation
+            if (data.building) {
+                this.selected_building = this.buildings.find(building => building.id == data.building)
+            } else {
+                this.selected_building = this.building
+            }
+            if (data.ai_model) {
+                this.selected_model_id = data.ai_model
+            } else {
+                this.selected_model_id = this.aimodel.id
+            }
+            await this.getAiModelInformation(this.selected_model_id)
+        },
+
+        /**
+         * AIモデル選択時にモデル情報を再取得する
+         * @param {string} modelId AIモデルのUUID
+         */
+        async getAiModelInformation(modelId) {
+            // 選択したAIモデルをstateにセット
+            await this.$store.dispatch('reloadSelectedAiModel', modelId)
+            this.aimodelUtil.aimodel = this.aimodel
+            if (this.predictions.length != 0) {
+                this.predictions[this.tabs].ai_model = modelId
+            }
+        },
+
+        /**
+         * キャンバス上のバウンディングボックスの数でモデル変更可否を決める
+         * しきい値で非表示になっているボックスもカウントする
+         */
+        setBBoxState() {
+            let boxCount = this.aimodelUtil.getBBoxCount()
+            this.is_bbox_empty = boxCount === 0
+        },
+
         // キーボードイベント設定
         initKeyEvent() {
 
@@ -1018,6 +1252,7 @@ export default {
                         this.selectionRect.visible(false);
                     })
 
+                    await this.$store.dispatch('fetchAiModelClassPair', {model_id: this.selected_model_id})
                     const ret = this.aimodelUtil.exportCSV(this.selectionRect, this.classpairs)
                     if (ret == false){
                         // エクスポートするデータがありません
@@ -1053,6 +1288,9 @@ export default {
 
                     // 推論結果をDBに保存する
                     this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
+
+                    // 描画されているボックスの数からモデル変更可否を設定
+                    this.setBBoxState()
 
                     // トランスフォーマー追加
                     this.createTransformer()
@@ -1150,6 +1388,19 @@ export default {
                         setTimeout(() => {
                             this.showMenu = true
                         })
+                        // クラスタブの切り替え
+                        this.changeSelectBox(this.selected_class[0])
+                        // ラベル取得
+                        var label = this.selected_bbox.getAttr('label')
+                        // ラベル位置にスクロール
+                        if (label != this.aimodelUtil.NO_CLASS_LABEL) {
+                            setTimeout(() => {
+                                var selected_item = document.querySelector('.v-data-table__selected')
+                                if (selected_item) {
+                                    this.$vuetify.goTo(selected_item.offsetTop, { container: this.$refs.menu_card })
+                                }
+                            }, 100)
+                        }
                     }
 
                     // ラベル非表示モードの場合、クリックされた時にだけ
@@ -1183,7 +1434,7 @@ export default {
                         // クラスタブの切り替え
                         this.changeSelectBox(this.selected_class[0])
                         // ラベル取得
-                        var label = this.selected_bbox.getAttr('label')
+                        label = this.selected_bbox.getAttr('label')
                         // ラベル位置にスクロール
                         if (label != this.aimodelUtil.NO_CLASS_LABEL) {
                             setTimeout(() => {
@@ -1279,6 +1530,17 @@ export default {
         },
         // タブ選択
         async onTabSelected(index) {
+            // ボックスの選択状態を初期化
+            if (this.selected_bbox != null) {
+                this.selected_bbox.setAttr('draggable', false)
+            }
+            this.selected_bbox = null
+            // クラス選択情報を初期化
+            this.selected_class = []
+            this.current_select_class = null
+
+            // 選択された推論のモデル情報を設定
+            this.selected_model_id = this.predictions[index].ai_model
 
             document.title = this.file_names[index]
 
@@ -1288,6 +1550,13 @@ export default {
             await this.drawImage(index)
 
             this.aimodelUtil.drawPrediction(index)
+
+            // モデル変更可否を設定
+            this.setBBoxState()
+            // ドラッグモードを反映
+            this.reflectDraggable()
+            // トランスフォーマー追加
+            this.createTransformer()
         },
         // 図面イメージ描画
         drawImage(index) {
@@ -1306,7 +1575,8 @@ export default {
                     this.layer.add(backgroundImage);
 
                     this.aimodelUtil.image = this.targetImage
-
+                    // レコード登録用に保持
+                    this.saveImages[this.file_names[index]] = this.targetImage
                     // 画像サイズにでStageのスケールを調整
                     this.setStageScale()
 
@@ -1381,6 +1651,9 @@ export default {
 
                 // サーバーに推論結果を送信
                 this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
+
+                // 描画されているボックスの数からモデル変更可否を設定
+                this.setBBoxState()
 
                 // トランスフォーマー追加
                 this.createTransformer()
@@ -1511,6 +1784,8 @@ export default {
             else {
                 await this.aimodelUtil.createAnnotation(this.tabs, this.file_names[this.tabs])
             }
+            // 描画されているボックスの数からモデル変更可否を設定
+            this.setBBoxState()
         },
 
         // プログレス表示
@@ -1751,6 +2026,11 @@ export default {
                                 var(--predicted-color) 0% 15%,
                                 var(--exported-color) 15% 30%,
                                 var(--blank-color) 30% 100%);
+}
+
+.building-name {
+    font-size: 1.5rem;
+    font-weight: 150;
 }
 
 </style>

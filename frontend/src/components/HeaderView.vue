@@ -1,15 +1,16 @@
 <template>
     <div>
         <v-app-bar app clipped-left>
-            
+
             <v-app-bar-nav-icon
                 v-show="showMenuButton"
                 @click="onNavigationMenuButton">
             </v-app-bar-nav-icon>
 
+            <!-- アイコン -->
             <v-toolbar-title>
                 <router-link
-                    to="/aimodels">
+                    to="/buildings">
                     <v-img
                         class="mr-2"
                         contain
@@ -21,7 +22,25 @@
             </v-toolbar-title>
 
             <v-divider vertical class="mx-4"></v-divider>
+            <!-- 物件 -->
+            <v-btn
+                to="/buildings"
+                text
+                width="150"
+                >
+                <v-icon left>
+                    mdi-office-building-outline
+                </v-icon>
+                {{ $t('appbar.menus.buildings')}}
+            </v-btn>
 
+            <v-divider
+                v-show="this.user.is_staff"
+                vertical
+                class="mx-4">
+            </v-divider>
+
+            <!--AIモデル -->
             <v-btn
                 to="/aimodels"
                 text
@@ -39,6 +58,7 @@
                 class="mx-4">
             </v-divider>
 
+            <!-- 利用者 -->
             <v-btn
                 to="/users"
                 text
@@ -57,6 +77,7 @@
                 class="mx-4">
             </v-divider>
 
+            <!-- 設定 -->
             <v-btn
                 to="/settings"
                 text
@@ -71,6 +92,7 @@
 
             <v-spacer></v-spacer>
 
+            <!-- ユーザー情報 -->
             <div class="align-self-center">
                 <v-btn
                     icon

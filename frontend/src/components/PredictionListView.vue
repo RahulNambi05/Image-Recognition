@@ -1,5 +1,10 @@
 <template>
     <v-container fluid>
+        <!-- モデル名表示 -->
+        <div class="d-flex ma-2 aimodel-name" flat>
+                {{ selected_aimodel.name }}
+        </div>
+
         <v-card
             :disabled="is_loading_preditions"
             :loading="displayType == 1 && is_loading_preditions"
@@ -36,6 +41,14 @@
                 @click:row="onSelectPrediction"
                 v-if="displayType == 0"
                 :items-per-page="this.$dataTableItemsPerPage">
+
+                <!-- 推論済み prediction -->
+                <template v-slot:[`item.prediction`]="{ item }">
+                    <v-chip v-if="item.prediction.length != 0" size="small">
+                        {{ $t('common.finish_prediction') }}
+                    </v-chip>
+                </template>
+
                 <!-- サムネイル thumbnail -->
                 <template v-slot:[`item.thumbnail`]="{ item }">
                     <v-avatar class="ma-3" size="80">
@@ -173,10 +186,14 @@ export default {
                     value: 'thumbnail',
                 },
                 {
-                    text: this.$t('aimodel.ai_model_name'),
-                    value: 'ai_model_name'
+                    text:this.$t('common.execute_prediction'),
+                    sortable: false,
+                    value: 'prediction'
                 },
-
+                {
+                    text: this.$t('building.name'),
+                    value: 'building_name'
+                },
                 {
                     text: this.$t('common.file_name'),
                     value: 'file_name'
@@ -277,5 +294,8 @@ export default {
 </script>
 
 <style scoped lnag="sass">
-
+.aimodel-name {
+    font-size: 1.5rem;
+    font-weight: 200;
+}
 </style>

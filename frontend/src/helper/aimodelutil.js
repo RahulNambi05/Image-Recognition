@@ -12,12 +12,14 @@ export class AIModelUtil {
     /**
      *
      * @param {Object} aimodel AIモデル
+     * @param {Object} building 物件
      * @param {Stage} stage Konva Stageオブジェクト
      * @param {Layer} layer Konva Layerオブジェクト
      */
-    constructor(aimodel, stage, layer) {
+    constructor(aimodel, building, stage, layer) {
 
         this.aimodel = aimodel          // AIモデルDBオブジェクト
+        this.building = building        // 物件DBオブジェクト
         this.stage = stage              // Konvaステージ
         this.layer = layer              // Konvaレイヤー
         this.tf_model = null            // TensorFlow.jsモデルオブジェクト
@@ -1089,6 +1091,7 @@ export class AIModelUtil {
         var data = {
             prediction: JSON.stringify(preds),
             ai_model: this.aimodel.id,
+            building: this.building.id,
         }
 
         try {
@@ -1120,6 +1123,40 @@ export class AIModelUtil {
             console.log(res)
         } catch(err) {
             console.log(err)
+        }
+    }
+
+    /**
+     * 図面読込み時に推論データを作成する
+     */
+    async createInitialPredictionBulk(data) {
+        let postData = []
+        let initData = {
+            prediction: [],
+            ai_model: this.aimodel.id,
+            building: this.building.id,
+        }
+        const keys = Object.keys(data);
+        keys.map(key => {
+            let prediction = _.cloneDeep(initData)
+            prediction["file_name"] = key,
+            prediction["image"] = this.imageToBlob(data[key], 'image/png')
+            postData.push(prediction)
+        })
+        try {
+            let res = null
+            res = await store.dispatch('createPredictionBulk', postData)
+            res.data.map((data, index) => {
+                this.predictions[index] = {
+                    id: data.id,
+                    data: {}
+                }
+            })
+            console.log(res)
+            return res
+        } catch(err) {
+            console.log(err)
+            return err
         }
     }
 
@@ -2360,5 +2397,17 @@ export class AIModelUtil {
             delete this.redo[page]
             this.updateMenuItemFunc()
         }
+    }
+
+    /**
+     * 描画されているバウンディングボックスの数を取得する
+     */
+    getBBoxCount()
+    {
+        // 生成済みのバウンディングボックスを収集する
+        let bboxes = this.layer.getChildren(function(node){
+            return node.hasName('bbox')
+        })
+        return bboxes.length
     }
 }

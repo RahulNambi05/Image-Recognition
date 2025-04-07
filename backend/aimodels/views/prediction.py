@@ -1,3 +1,6 @@
+import os, json, uuid, copy
+from PIL import Image
+from io import BytesIO
 from ..models.prediction  import Prediction
 from ..serializers.prediction import PredictionSerializer
 from rest_framework import permissions, viewsets
@@ -7,6 +10,17 @@ from .log import LogViewSet
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from django.db import transaction
+from rest_framework import generics
+from rest_framework.response import Response
+from django.core.files.base import ContentFile
+from rest_framework import pagination
+from django.conf import settings
+
+# 推論の一括取得用のページネーションクラス
+class PredictionPagination(pagination.PageNumberPagination):
+    page_size = settings.REST_FRAMEWORK["PAGE_SIZE"]
+    page_size_query_param = 'page_size'
+    max_page_size = 100
 
 # Prediction list
 # 推論一覧
@@ -18,10 +32,11 @@ class PredictionViewSet(viewsets.ModelViewSet):
 
     # 削除されていないもの
     # not deleted records
-    queryset = Prediction.objects.filter(deleted_at__isnull=True).order_by('-created_at')
+    queryset = Prediction.objects.filter(deleted_at__isnull=True).order_by('-created_at').select_related('building')
     serializer_class = PredictionSerializer
     permission_classes = [permissions.IsAuthenticated]
     log_function_name = _('prediction')
+    pagination_class = PredictionPagination
 
     def get_queryset(self):
         queryset = super(PredictionViewSet, self).get_queryset()
@@ -43,12 +58,19 @@ class PredictionViewSet(viewsets.ModelViewSet):
                     queryset = queryset.filter(ai_model__id=model_id, ai_model__contract__id=self.request.user.contract.id)
                 else:
                     queryset = queryset.filter(ai_model__contract__id=self.request.user.contract.id)
+                building_id = self.request.query_params.get('building_id')
+                if building_id:
+                    queryset = queryset.filter(building__id=building_id)
         else:
             # スーパーユーザーの場合は、契約情報を無視する
             # if superuser, ignore contract
             model_id = self.request.query_params.get('model_id')
             if model_id:
                 queryset = queryset.filter(ai_model__id=model_id)
+            building_id = self.request.query_params.get('building_id')
+            if building_id:
+                queryset = queryset.filter(building__id=building_id)
+
         # 検索用クエリ
         search_string = self.request.query_params.get('search')
         if search_string:
@@ -105,3 +127,93 @@ class PredictionViewSet(viewsets.ModelViewSet):
         with transaction.atomic():
             Prediction.objects.bulk_update(query, fields=['deleted_by', 'deleted_at'])
             LogViewSet.add_log_bulk(self.request, type=3, function=self.log_function_name,details=log_detail)
+
+# Prediction view for bulk request
+# 推論バルクリクエスト用ビュー
+class PredictionListViewSet(generics.CreateAPIView, generics.UpdateAPIView):
+    serializer_class = PredictionSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    log_function_name = _("prediction")
+    queryset = Prediction.objects.filter(deleted_at__isnull=True).order_by('-created_at')
+
+    def get_serializer(self, *args, **kwargs):
+        if isinstance(kwargs.get("data", {}), list):
+            kwargs["many"] = True
+        return super(PredictionListViewSet, self).get_serializer(*args, **kwargs)
+
+    def get_queryset(self, ids=[]):
+        queryset = super(PredictionListViewSet, self).get_queryset()
+        if ids != []:
+            queryset = queryset.filter(id__in=ids)
+        return queryset
+
+    def create(self, request, *args, **kwargs):
+        data = request.data
+        predictions = []
+        for index in range(int(len(data)/2)):
+            # レコード情報
+            obj = json.loads(data.get(str(index)))
+            # 画像データ
+            image = data['image{}'.format(index)]
+
+            #obj['prediction'] = []
+            obj['image'] = image
+            obj['thumbnail'] = self.make_thumbnail(obj)
+            predictions.append(obj)
+
+        serializer = self.get_serializer(data=predictions, many=True)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        return Response(serializer.data)
+
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user, created_at=timezone.now())
+
+    def update(self, request, *args, **kwargs):
+        # リクエストで受けた推論のIDを取得
+        ids = [d['id'] for d in request.data]
+        instances = self.get_queryset(ids=ids)
+        serializer = self.get_serializer(
+            instances, data=request.data, partial=True, many=True
+        )
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+        return Response(serializer.data)
+
+    def perform_update(self, serializer):
+        serializer.save(updated_by=self.request.user, updated_at=timezone.now())
+
+    def make_thumbnail(self, data):
+        """推論レコードのサムネイルデータを作成する
+        data: thumbnail以外のデータを持つオブジェクト
+
+        modelのbulk_createメソッド実行時はオーバーライドしたsaveメソッドが
+        呼ばれないため、サムネイルを個別で作って登録する必要がある
+        """
+
+        # data['image]をそのまま使うとimageのバリデーションでエラーになるためコピーを使用する
+        tmp = copy.deepcopy(data['image'])
+        thumbnail_image = Image.open(tmp)
+        thumbnail_image.thumbnail((400,400), Image.ANTIALIAS)
+
+        thumb_name, thumb_extension = os.path.splitext(data['image'].name)
+        thumb_extension = thumb_extension.lower()
+
+        name = str(uuid.uuid4()).replace('-', '')
+        thumb_filename = 'predictions/thumbnail/{0}{1}'.format(name, thumb_extension)
+
+        if thumb_extension in ['.jpg', '.jpeg']:
+            FTYPE = 'JPEG'
+        elif thumb_extension == '.gif':
+            FTYPE = 'GIF'
+        elif thumb_extension == '.png':
+            FTYPE = 'PNG'
+        else:
+            return ""    # Unrecognized file type
+
+        # Save thumbnail to in-memory file as StringIO
+        temp_thumb = BytesIO()
+        thumbnail_image.save(temp_thumb, FTYPE)
+        temp_thumb.seek(0)
+
+        return ContentFile(temp_thumb.read(), thumb_filename)

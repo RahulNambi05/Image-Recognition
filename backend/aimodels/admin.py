@@ -8,6 +8,7 @@ from .models.annotation import Annotation
 from .models.classpair import ClassPair
 from .models.prediction import Prediction
 from .models.log import Log
+from .models.building import Building
 from django.utils.translation import gettext_lazy as _
 from django.utils.html import format_html
 
@@ -147,7 +148,7 @@ class PredictionAdmin(admin.ModelAdmin):
 
     # list items
     # 一覧に表示する項目
-    list_display = ('id', 'ai_model', 'preview', 'file_name', 'image', 'thumbnail', \
+    list_display = ('id', 'ai_model', 'building', 'preview', 'file_name', 'image', 'thumbnail', \
         'created_at', 'updated_by', 'updated_at', 'created_by', 'created_at', 'deleted_by', 'deleted_at')
 
     # search fields
@@ -175,6 +176,18 @@ class LogAdmin(admin.ModelAdmin):
     # 検索に利用する項目
     search_fields = ['user_name', 'company_name', 'date', 'type']
 
+# 物件クラス
+# Building
+class BuildingAdmin(admin.ModelAdmin):
+    # list items
+    # 一覧に表示する項目
+    list_display = ('id', 'contract', 'name', 'design_company', 'status', \
+        'created_at', 'updated_by', 'updated_at', 'created_by', 'created_at', 'deleted_by', 'deleted_at')
+
+    # search fields
+    # 検索に利用する項目
+    search_fields = ['contract', 'name', 'design_company']
+
 admin.site.register(Contract, ContractAdmin)
 admin.site.register(AiModel, AiModelAdmin)
 admin.site.register(AiModelClass, AiModelClassAdmin)
@@ -184,3 +197,4 @@ admin.site.register(Prediction, PredictionAdmin)
 admin.site.register(AiModelFile, AiModelFileAdmin)
 admin.site.register(FavoriteAiModel, FavoriteAiModelAdmin)
 admin.site.register(Log, LogAdmin)
+admin.site.register(Building, BuildingAdmin)

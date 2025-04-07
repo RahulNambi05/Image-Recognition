@@ -22,6 +22,8 @@ from aimodels.views import *
 from aimodels.views.roboflow import RoboflowAnnotationView
 from aimodels.views.aimodelclass import AiModelClassListViewSet
 from aimodels.views.classpair import AiModelClassPairListViewSet
+from aimodels.views.building import BuildingViewSet
+from aimodels.views.prediction import PredictionListViewSet
 from django.conf import settings
 from django.conf.urls.static import static
 
@@ -40,6 +42,7 @@ router.register('predictions', PredictionViewSet)
 router.register('aimodelfiles', AiModelFileViewSet)
 router.register('favoriteaimodels', FavoriteAiModelViewSet)
 router.register('logs', LogViewSet)
+router.register('buildings', BuildingViewSet)
 
 urlpatterns = [
     path('', TemplateView.as_view(template_name='index.html')),
@@ -61,6 +64,8 @@ urlpatterns = [
     path('api/aimodelclasses/bulk', AiModelClassListViewSet.as_view()),
     # AIモデルクラスペアインポート
     path('api/aimodelclasspairs/bulk', AiModelClassPairListViewSet.as_view()),
+    # 推論一括処理
+    path('api/predictions/bulk', PredictionListViewSet.as_view())
 ]
 
 if settings.DEBUG:

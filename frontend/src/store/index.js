@@ -7,6 +7,7 @@ import annotation from './modules/annotation'
 import log from './modules/log'
 import createPersistedState from 'vuex-persistedstate'
 import roboflow from './modules/roboflow'
+import building from './modules/building'
 
 Vue.use(Vuex)
 
@@ -27,5 +28,6 @@ export default new Vuex.Store({
         annotation,
         log,
         roboflow,
+        building,
     }
 })

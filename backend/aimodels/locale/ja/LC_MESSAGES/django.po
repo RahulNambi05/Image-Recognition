@@ -2,13 +2,13 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-#
+# 
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-04-26 17:23+0900\n"
+"POT-Creation-Date: 2024-07-24 17:43+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: .\aimodels\admin.py:75 .\aimodels\admin.py:141 .\aimodels\admin.py:162
+#: .\aimodels\admin.py:76 .\aimodels\admin.py:142 .\aimodels\admin.py:163
 msgid "preview"
 msgstr "プレビュー"
 
@@ -32,12 +32,14 @@ msgstr "AIモデル"
 
 #: .\aimodels\models\aimodel.py:20 .\aimodels\models\aimodelclass.py:28
 #: .\aimodels\models\aimodelfile.py:30 .\aimodels\models\annotation.py:30
-#: .\aimodels\models\classpair.py:25 .\aimodels\models\contract.py:19
-#: .\aimodels\models\favoriteaimodel.py:19 .\aimodels\models\prediction.py:30
+#: .\aimodels\models\building.py:21 .\aimodels\models\classpair.py:25
+#: .\aimodels\models\contract.py:19 .\aimodels\models\favoriteaimodel.py:19
+#: .\aimodels\models\prediction.py:31
 msgid "id"
 msgstr "ID"
 
 #: .\aimodels\models\aimodel.py:35 .\aimodels\models\aimodelclass.py:43
+#: .\aimodels\models\building.py:37
 msgid "name"
 msgstr "名前"
 
@@ -79,22 +81,25 @@ msgstr "OCR実行言語"
 
 #: .\aimodels\models\aimodel.py:106 .\aimodels\models\aimodelclass.py:109
 #: .\aimodels\models\aimodelfile.py:70 .\aimodels\models\annotation.py:73
-#: .\aimodels\models\classpair.py:70 .\aimodels\models\contract.py:75
-#: .\aimodels\models\favoriteaimodel.py:40 .\aimodels\models\prediction.py:67
+#: .\aimodels\models\building.py:63 .\aimodels\models\classpair.py:70
+#: .\aimodels\models\contract.py:75 .\aimodels\models\favoriteaimodel.py:40
+#: .\aimodels\models\prediction.py:78
 msgid "updated at"
 msgstr "更新日時"
 
 #: .\aimodels\models\aimodel.py:113 .\aimodels\models\aimodelclass.py:117
 #: .\aimodels\models\aimodelfile.py:78 .\aimodels\models\annotation.py:81
-#: .\aimodels\models\classpair.py:78 .\aimodels\models\contract.py:82
-#: .\aimodels\models\favoriteaimodel.py:48 .\aimodels\models\prediction.py:75
+#: .\aimodels\models\building.py:57 .\aimodels\models\classpair.py:78
+#: .\aimodels\models\contract.py:82 .\aimodels\models\favoriteaimodel.py:48
+#: .\aimodels\models\prediction.py:86
 msgid "created at"
 msgstr "作成日時"
 
 #: .\aimodels\models\aimodel.py:119 .\aimodels\models\aimodelclass.py:123
 #: .\aimodels\models\aimodelfile.py:84 .\aimodels\models\annotation.py:87
-#: .\aimodels\models\classpair.py:84 .\aimodels\models\contract.py:88
-#: .\aimodels\models\favoriteaimodel.py:54 .\aimodels\models\prediction.py:81
+#: .\aimodels\models\building.py:70 .\aimodels\models\classpair.py:84
+#: .\aimodels\models\contract.py:88 .\aimodels\models\favoriteaimodel.py:54
+#: .\aimodels\models\prediction.py:92
 msgid "deleted at"
 msgstr "削除日時"
 
@@ -115,7 +120,7 @@ msgid "color"
 msgstr "色"
 
 #: .\aimodels\models\aimodelclass.py:64 .\aimodels\models\annotation.py:62
-#: .\aimodels\models\prediction.py:62
+#: .\aimodels\models\prediction.py:73
 msgid "thumbnail"
 msgstr "サムネイル"
 
@@ -152,7 +157,7 @@ msgid "sub folder name"
 msgstr "サブフォルダ名"
 
 #: .\aimodels\models\aimodelfile.py:57 .\aimodels\models\annotation.py:45
-#: .\aimodels\models\prediction.py:45
+#: .\aimodels\models\prediction.py:56
 msgid "file name"
 msgstr "ファイル名"
 
@@ -168,18 +173,46 @@ msgstr "アノテーション"
 msgid "Annotations"
 msgstr "アノテーション"
 
-#: .\aimodels\models\annotation.py:51 .\aimodels\models\prediction.py:51
+#: .\aimodels\models\annotation.py:51 .\aimodels\models\prediction.py:62
 #: .\aimodels\views\annotation.py:25
 msgid "annotation"
 msgstr "アノテーション"
 
-#: .\aimodels\models\annotation.py:56 .\aimodels\models\prediction.py:56
+#: .\aimodels\models\annotation.py:56 .\aimodels\models\prediction.py:67
 msgid "image"
 msgstr "画像"
 
 #: .\aimodels\models\annotation.py:67
 msgid "rf uploaded"
 msgstr "Roboflowアップロード済み"
+
+#: .\aimodels\models\building.py:13 .\aimodels\models\building.py:14
+msgid "Building"
+msgstr "物件"
+
+#: .\aimodels\models\building.py:32 .\aimodels\views\contract.py:25
+msgid "contract"
+msgstr "契約"
+
+#: .\aimodels\models\building.py:43
+msgid "design_company"
+msgstr "設計会社"
+
+#: .\aimodels\models\building.py:51
+msgid "status"
+msgstr "ステータス"
+
+#: .\aimodels\models\building.py:79
+msgid "created by"
+msgstr "作成者"
+
+#: .\aimodels\models\building.py:90
+msgid "updated by"
+msgstr "更新者"
+
+#: .\aimodels\models\building.py:101
+msgid "deleted by"
+msgstr "削除者"
 
 #: .\aimodels\models\classpair.py:12
 msgid "Class pair"
@@ -285,13 +318,17 @@ msgstr "画面"
 msgid "detail"
 msgstr "詳細"
 
-#: .\aimodels\models\prediction.py:22
+#: .\aimodels\models\prediction.py:23
 msgid "Prediction"
 msgstr "推論"
 
-#: .\aimodels\models\prediction.py:23
+#: .\aimodels\models\prediction.py:24
 msgid "Predictions"
 msgstr "推論"
+
+#: .\aimodels\models\prediction.py:51 .\aimodels\views\building.py:20
+msgid "building"
+msgstr "物件"
 
 #: .\aimodels\views\aimodel.py:24
 msgid "ai model"
@@ -316,10 +353,6 @@ msgstr "アノテーションデータを削除できませんでした"
 #: .\aimodels\views\classpair.py:122
 msgid "model classpair"
 msgstr "クラスペア"
-
-#: .\aimodels\views\contract.py:25
-msgid "contract"
-msgstr "契約"
 
 #: .\aimodels\views\log.py:52
 msgid "failed to delete log data"

@@ -46,8 +46,10 @@ export default {
         import: "インポート",
         export: "エクスポート",
         save_image: "画像保存",
+        save_image_all: "一括画像保存",
         color: "色",
         execute_prediction: "推論実行",
+        finish_prediction: "済み",
         file_preview: "ファイルプレビュー",
         page: "ページ",
         selected: "選択済み",
@@ -85,6 +87,7 @@ export default {
         before_hours: "時間前"
     },
     aimodel: {
+        aimodel: "AIモデル",
         settings: "AIモデル設定",
         ai_model_list: "AIモデル一覧",
         ai_model_name: "AIモデル名",
@@ -184,6 +187,9 @@ export default {
         }
     },
     prediction: {
+        error: {
+            import: "指定したファイルをデータベースに保存できませんでした",
+        },
         delete_dialog: {
             title: "推論削除",
             message: "選択された推論を削除してもよろしいですか？"
@@ -215,11 +221,34 @@ export default {
     appbar: {
         menus: {
             aimodels: "AIモデル",
+            buildings: "物件",
             users:  "利用者",
             contracts: "契約",
             system_settings: "システム設定",
             profile: "プロフィール",
         }
+    },
+    building: {
+        building: "物件",
+        name: "物件名",
+        design_company: "設計会社",
+        status: "ステータス",
+        list: "物件一覧",
+        information: "物件情報",
+        drawing_list: "図面一覧",
+        tab_basic: "基本情報",
+        error: {
+            enter_name: "物件名を入力してください",
+            not_same_name: "同一名の物件が存在します"
+        },
+        delete_dialog: {
+            title: "物件削除",
+            message: "選択された物件を削除してもよろしいですか？",
+        },
+        display_prediction_bulk: "一括推論表示",
+        export_bulk: "一括エクスポート",
+        select: "物件選択",
+
     },
     // login view
     login: {

@@ -6,6 +6,9 @@ import os
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
+# Media settings
+MEDIA_ROOT = os.getenv('MEDIA_ROOT')
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
