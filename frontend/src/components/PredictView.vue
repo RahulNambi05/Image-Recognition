@@ -704,11 +704,7 @@ export default {
         },
         // aimodel util生成
         async initAIModelUtil() {
-            // AIモデルが選択されていない場合は、最初のモデルを選択
-            if (this.aimodels.length != 0) {
-                await this.$store.dispatch('setSelectedAiModel', this.aimodels[0])
-            }
-            
+
             this.aimodelUtil = new AIModelUtil(this.aimodel, this.building, this.stage, this.layer)
 
             this.aimodelUtil.image = this.targetImage
@@ -854,7 +850,7 @@ export default {
             // 選択タブを1ページ目に設定
             this.tabs = 0
             this.predictions = [prediction]
-            
+
             // 推論の物件とAIモデルを設定
             await this.setSelectedDataInfo(prediction, false)
 
