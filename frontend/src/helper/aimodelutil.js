@@ -9,6 +9,10 @@ import utils from "./utils";
 
 export class AIModelUtil {
 
+    // type of prediction label
+    // 0: class.name, 1: class.common_name
+    DISPLAY_LABEL_TYPE = 1
+
     /**
      *
      * @param {Object} aimodel AIモデル
@@ -588,6 +592,9 @@ export class AIModelUtil {
             visible: this.isScoreBetweenMinMax(score) && this.is_show_label
             })
 
+        // 表示するラベルを取得
+        let display_label = this.getDisplayLabel(label)
+
         // id
         lbl.setAttrs({
             id: 'label-'+index,
@@ -610,7 +617,7 @@ export class AIModelUtil {
         // テキスト
         lbl.add(
             new Konva.Text({
-                text: "[" + index + "]" + label + ":" + score,
+                text: "[" + index + "]" + display_label + ":" + score,
                 fontFamily: 'Calibri',
                 fontSize: 18,
                 padding: 5,
@@ -1557,6 +1564,9 @@ export class AIModelUtil {
             return
         }
 
+        // 表示するラベルを取得
+        let display_label = this.getDisplayLabel(label)
+
         lbl.removeChildren()
 
         lbl.setAttrs({
@@ -1580,7 +1590,7 @@ export class AIModelUtil {
         // テキスト
         lbl.add(
             new Konva.Text({
-                text: "[" + id + "]" + label + ":" + score,
+                text: "[" + id + "]" + display_label + ":" + score,
                 fontFamily: 'Calibri',
                 fontSize: 18,
                 padding: 5,
@@ -2409,5 +2419,24 @@ export class AIModelUtil {
             return node.hasName('bbox')
         })
         return bboxes.length
+    }
+
+    /**
+     * バウンディングボックスに表示するラベルを取得する
+     * @param {String} label クラスラベル
+     */
+    getDisplayLabel(label)
+    {
+        let display_label = ""
+        if (this.DISPLAY_LABEL_TYPE == 0) {
+            display_label = label
+        } else if (this.DISPLAY_LABEL_TYPE == 1) {
+            const classInfo = this.getClassInfoByLabel(label)
+            display_label = classInfo != null ? classInfo.common_name : label
+            if (display_label == "") {
+                display_label = label
+            }
+        }
+        return display_label
     }
 }
