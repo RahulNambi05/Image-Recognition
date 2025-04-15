@@ -87,6 +87,7 @@ import { mapState } from 'vuex'
 import { dateTimeString } from '../helper/datetime'
 
 export default {
+    props: ['activity_type'],
     components: {
         SnackView,
         DeleteVerifyDialogView,
@@ -103,6 +104,10 @@ export default {
     },
     data() {
         return {
+            on_select_activity: false,
+            ACTIVITY_TYPE_MODEL: 0,
+            ACTIVITY_TYPE_BUILDING: 1,
+
             is_loading_activities: false,
 
             // delete activity
@@ -201,6 +206,9 @@ export default {
         },
         // 推論一覧取得
         async fetchPredictions() {
+            if (this.on_select_activity) {
+                return
+            }
             // get predictions
             this.is_loading_activities = true
             try {
@@ -226,29 +234,34 @@ export default {
             const selected_prediction = this.predictions.indexOf(prediction);
             console.log(selected_prediction)
             if (selected_prediction >= 0) {
+                this.on_select_activity = true
                 this.is_loading_activities = true
                 try {
                     var res = null
                     var model_id = prediction.ai_model
+                    let building_id = prediction.building
 
                     // 推論履歴のモデルIDからAIモデルを取得
                     // get ai model object from model id in prediction history and set state it as selected ai model
                     res = await this.$store.dispatch('fetchAiModel', model_id)
-                    // 過去の推論情報を取得
-                    res = await this.$store.dispatch('fetchPredictions', { model_id: model_id, page: 1 })
-                    // アノテーション情報を取得
-                    res = await this.$store.dispatch('fetchAnnotations', {
-                        model_id: model_id,
-                        page: 1,
-                        ordering: '-created_at',
-                        only_no_uploaded: false
-                    })
-                    // クラスペア
-                    res = await this.$store.dispatch('fetchAiModelClassPair', { model_id: model_id })
-
-                    // 物件情報をstateにセット
-                    let building = prediction.building
-                    await this.$store.dispatch('setSelectedBuilding', building)
+                    // 物件情報を取得
+                    res = await this.$store.dispatch('fetchBuilding', building_id)
+                    if (this.activity_type == this.ACTIVITY_TYPE_MODEL) {
+                        // 過去の推論情報を取得
+                        res = await this.$store.dispatch('fetchPredictions', { model_id: model_id, page: 1 })
+                        // アノテーション情報を取得
+                        res = await this.$store.dispatch('fetchAnnotations', {
+                            model_id: model_id,
+                            page: 1,
+                            ordering: '-created_at',
+                            only_no_uploaded: false
+                        })
+                        // クラスペア
+                        res = await this.$store.dispatch('fetchAiModelClassPair', { model_id: model_id })
+                    } else if (this.activity_type == this.ACTIVITY_TYPE_BUILDING) {
+                        // 過去の推論情報を取得
+                        res = await this.$store.dispatch('fetchPredictions', { building_id: building_id, page: 1 })
+                    }
 
                     console.log(res)
                     // AI拾い画面に遷移
