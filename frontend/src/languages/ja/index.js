@@ -73,6 +73,7 @@ export default {
             area_message: "選択範囲内の推論結果を削除してもよろしいですか？"
         },
         show_label: "ラベル",
+        display_setting: "表示設定",
     },
     file: {
         invalid_format: "未対応なPDFフォーマットです。",

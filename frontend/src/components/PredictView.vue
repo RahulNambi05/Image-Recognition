@@ -191,30 +191,45 @@
                         </v-btn>
                     </v-btn-toggle>
                 </v-col>
-                <!-- ラベル表示 スイッチ -->
+
+                <!-- 表示設定メニュー -->
                 <v-col
                     cols="12"
                     md="1">
-                    <v-switch
-                        class="ml-4"
-                        inset
-                        :label="$t('inference.show_label')"
-                        v-model="is_show_label"
-                    ></v-switch>
+                    {{ $t('inference.display_setting') }}
+                    <v-menu
+                        :close-on-content-click="false"
+                        top
+                        offset-y
+                    >
+                        <template v-slot:activator="{ on, attrs }">
+                        <v-btn
+                            icon
+                            :loading="is_image_saving"
+                            v-bind="attrs"
+                            v-on="on"
+                            >
+                            <v-icon>
+                                mdi-menu
+                            </v-icon>
+                        </v-btn>
+                        </template>
+
+                        <v-list>
+                        <v-list-item
+                            v-for="(item) in display_menu_item"
+                            :key="item.id"
+                            >
+                            <v-switch
+                                inset
+                                v-model="$data[item.state]"
+                                :label="item.title"
+                            ></v-switch>
+                        </v-list-item>
+                        </v-list>
+                    </v-menu>
                 </v-col>
-                <!-- OCR スイッチ -->
-                <v-col
-                    cols="12"
-                    md="1">
-                    <v-switch
-                        class="ml-1"
-                        v-if="aimodel.ocr_run"
-                        inset
-                        :label="$t('ocr.show')"
-                        v-model="is_show_ocr_label"
-                    ></v-switch>
-                </v-col>
-                <v-spacer />
+
                 <!-- ボタン -->
                 <v-col
                     cols="12"
@@ -385,6 +400,7 @@ export default {
             selection_y2: 0,
 
             is_show_label: true,
+            is_show_pair: false,
             is_show_ocr_label: false,
 
             selected_bbox: null,
@@ -427,6 +443,12 @@ export default {
                 { id: 2, title: this.$t('common.save_image'), icon: 'mdi-file-image', color:"normal" },
                 { id: 3, title: this.$t('common.undo'), icon: 'mdi-undo', color:"normal" },
                 { id: 4, title: this.$t('common.redo'), icon: 'mdi-redo', color:"normal" },
+            ],
+
+            display_menu_item: [
+                { id: 0, title: this.$t('inference.show_label'), state: "is_show_label"},
+                { id: 1, title: this.$t('class.pair'), state: "is_show_pair"},
+                { id: 2, title: this.$t('ocr.show'), state: "is_show_ocr_label"},
             ],
 
             // 選択一括削除
@@ -485,6 +507,10 @@ export default {
         // ラベル表示のON/OFF
         value = localStorage.getItem('show_result')
         this.is_show_label = (value != null && value == 'true') ? true : false
+
+        // クラスペア表示のON/OFF
+        value = localStorage.getItem('show_pair')
+        this.is_show_pair = (value != null && value == 'true') ? true : false
 
         // クラス一覧の初期化
         this.initialClassData()
@@ -587,6 +613,10 @@ export default {
         is_show_label: function() {
             this.aimodelUtil.showLabel(this.is_show_label)
             localStorage.setItem("show_result", this.is_show_label);
+        },
+        is_show_pair: function() {
+            this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
+            localStorage.setItem("show_pair", this.is_show_pair);
         },
 
         // クラスタブ変更
@@ -711,6 +741,7 @@ export default {
             this.aimodelUtil.thresh_score_min = this.thresh_score_min
             this.aimodelUtil.thresh_score_max = this.thresh_score_max
             this.aimodelUtil.is_show_label = this.is_show_label
+            this.aimodelUtil.is_show_pair = this.is_show_pair
             this.aimodelUtil.is_show_ocr_label = this.is_show_ocr_label
 
             // プログレス表示非表示ファンクション
@@ -874,6 +905,7 @@ export default {
             this.is_predicting = true
 
             this.aimodelUtil.drawPrediction(0, prediction)
+            this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
 
             // 描画されているボックスの数からモデル変更可否を設定
             this.setBBoxState()
@@ -926,6 +958,7 @@ export default {
             this.is_predicting = true
 
             this.aimodelUtil.drawAnnotation(0, annotation)
+            this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
 
             // 描画されているボックスの数からモデル変更可否を設定
             this.setBBoxState()
@@ -984,6 +1017,7 @@ export default {
             this.is_predicting = true
 
             this.aimodelUtil.drawPrediction(0)
+            this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
 
             // 描画されているボックスの数からモデル変更可否を設定
             this.setBBoxState()
@@ -1114,6 +1148,7 @@ export default {
                         this.aimodelUtil.addDeletedBboxForAnnotation(this.tabs, this.selected_bbox)
                         this.resetTransformer(this.selected_bbox)
                         this.aimodelUtil.deleteBbox(this.selected_bbox)
+                        this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
 
                         // UNDO登録
                         this.aimodelUtil.addUndo(this.tabs, {type:this.aimodelUtil.UNDO_DELETE, data:_.cloneDeep(this.selected_bbox)})
@@ -1235,8 +1270,10 @@ export default {
             this.stage.on('mouseup', async (e) => {
                 if (this.targetImage == null) return
                 if (this.is_finish_selection) return
-                if (this.selected_bbox) return
-
+                if (this.selected_bbox) {
+                    this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
+                    return
+                }
                 // エクスポートの範囲選択
                 if (this.is_exporting) {
                     this.showProgress(true)
@@ -1281,6 +1318,7 @@ export default {
                     })
 
                     await this.aimodelUtil.predict(this.tabs, this.selectionRect, this.targetImage)
+                    this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
 
                     // 推論結果をDBに保存する
                     this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
@@ -1546,6 +1584,7 @@ export default {
             await this.drawImage(index)
 
             this.aimodelUtil.drawPrediction(index)
+            this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
 
             // モデル変更可否を設定
             this.setBBoxState()
@@ -1757,6 +1796,8 @@ export default {
                 await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color, 1.0)
             }
 
+            this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
+
             // DB更新
             this.updateBBoxRestAPI()
             if (this.is_show_label == false) {
@@ -1925,6 +1966,7 @@ export default {
             if (this.isUndoRedoMenuEnabled(3)) {
                 this.aimodelUtil.doUndo(this.tabs)
                 this.aimodelUtil.showLabel(this.is_show_label)
+                this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
                 this.updateBBoxRestAPI()
             }
         },
@@ -1936,6 +1978,7 @@ export default {
             if (this.isUndoRedoMenuEnabled(4)) {
                 this.aimodelUtil.doRedo(this.tabs)
                 this.aimodelUtil.showLabel(this.is_show_label)
+                this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
                 this.updateBBoxRestAPI()
             }
         },
