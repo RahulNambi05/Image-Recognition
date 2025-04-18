@@ -253,7 +253,6 @@
                             </v-btn>
                             <!-- 推論メニュー -->
                             <v-menu
-                                v-if="false"
                                 top
                                 offset-y
                                 >
@@ -908,6 +907,51 @@ export default {
                 break
             }
         },
+
+        /**
+         * 推論メニュー選択
+         * @param {Int} index メニューインデックス
+         */
+         selectPredictMenu(index) {
+            this.setFocusContainer()
+            switch (index) {
+            case 0:
+                // 現在の図面全体を推論
+                this.execute_prediction_whole()
+                break
+            case 1:
+                // 現在の図面を範囲選択して推論
+                this.execute_prediction()
+                break
+            case 2:
+                // 開いている図面全てで推論
+                this.execute_predict_all()
+                break
+            }
+         },
+
+        /**
+         * エクスポートメニュー選択
+         * @param {Int} index メニューインデックス
+         */
+         selectExportMenu(index) {
+            this.setFocusContainer()
+            switch (index) {
+                case 0:
+                // 現在の図面全体をエクスポート
+                this.execute_export_whole()
+                break
+            case 1:
+                // 現在の図面を範囲選択してエクスポート
+                this.execute_export()
+                break
+            case 2:
+                // 開いている図面全てをエクスポート
+                this.execute_export_all()
+                break
+            }
+        },
+
         /**
          *
          * @param {Int} index
@@ -1782,6 +1826,7 @@ export default {
                 this.is_predicting = true
 
                 await this.aimodelUtil.predict(this.tabs, null, this.targetImage)
+                this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
 
                 // サーバーに推論結果を送信
                 this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
@@ -1796,6 +1841,82 @@ export default {
                 this.showProgress(false)
             }
         },
+        // 図面全体で推論を実行
+        async execute_prediction_whole() {
+            // 推論オペレーションの開始
+            this.is_finish_selection = true // 範囲選択完了フラグ
+            if (this.selectionRect == null) {
+                this.selectionRect = new Konva.Rect({
+                    fill: 'rgba(0,0,255,0.5)',
+                    visible: false,
+                })
+                this.layer.add(this.selectionRect)
+            }
+            // ステージ全体の矩形座標を設定
+            this.selectionRect.setAttrs({
+                x: 0,
+                y: 0,
+                width: this.stage.size.width * this.stage.scaleX() ,
+                height: this.stage.size.height * this.stage.scaleY() ,
+            });
+
+            // 推論状況が確認できるようにステージのドラッグを許可
+            this.stage.setAttr('draggable', true)
+            await this.execute_prediction_main()
+        },
+
+        // 全てのタブの図面で推論を実行する
+        async execute_predict_all() {
+            this.is_finish_selection = true // 範囲選択完了フラグ
+            let current_model = this.aimodel
+            for (let i=0;i < this.file_names.length; i++) {
+                // 表示するタブの切り替え
+                this.tabs = i
+                await this.onTabSelected(i)
+                if (this.aimodelUtil.predictions[i].data.length == 0) {
+                    // 推論結果が0の時は最初に選んだ図面のモデルで推論を行う
+                    await this.$store.dispatch('setSelectedAiModel', current_model)
+                    this.aimodelUtil.aimodel = current_model
+                    this.selected_model_id = current_model.id
+                }
+                await this.execute_prediction_whole()
+            }
+        },
+
+        async execute_prediction_main() {
+            // 事前制御
+            this.is_predicting = true   // 推論実行中フラグ
+            this.setFocusContainer()    // フォーカスをコンテナに移す
+            this.showProgress(true)     // プログレス表示
+            this.showMenu = false       // クラスメニューを非表示
+            this.is_exporting = false   // エクスポートオペレーションを中止
+            this.is_area_deleting = false   // 範囲選択削除オペレーションを中止
+            if (this.targetImage == null) {
+                return
+            }
+
+            // 推論実行
+            await this.aimodelUtil.predict(this.tabs, this.selectionRect, this.targetImage)
+            // クラスペアの表示
+            this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
+            // 推論結果をDBに保存する
+            this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
+            // 描画されているボックスの数からモデル変更可否を設定
+            this.setBBoxState()
+
+            // トランスフォーマー追加
+            this.createTransformer()
+            this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
+            this.reflectDraggable()
+
+            // 事後制御
+            this.is_predicting = false      // 推論処理を完了
+            this.showProgress(false)        // プログレスを非表示
+            this.aimodelUtil.resetEditHistory(this.tabs)    // UNDO, REDO情報を初期化
+            this.is_finish_selection = false
+            this.isPredicted[this.tabs] = true  // 推論完了フラグを設定
+        },
+
         // エクスポートボタン押下
         execute_export() {
             this.setFocusContainer()
@@ -1811,6 +1932,14 @@ export default {
             this.stage.container().style.cursor = 'default'
             this.reflectDraggable(false)
             // 範囲選択オペレーションへ移行
+        },
+        // 図面全体でエクスポート
+        execute_export_whole() {
+
+        },
+        // 全てのタブの図面をエクスポート
+        execute_export_all() {
+
         },
         // 拾い結果を画像に保存する
         async save_image() {
