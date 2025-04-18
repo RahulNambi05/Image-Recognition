@@ -201,7 +201,7 @@
                         :close-on-content-click="false"
                         top
                         offset-y
-                    >
+                        >
                         <template v-slot:activator="{ on, attrs }">
                         <v-btn
                             icon
@@ -230,34 +230,121 @@
                     </v-menu>
                 </v-col>
 
-                <!-- ボタン -->
+                <!-- 推論・エクスポート -->
                 <v-col
+                    v-if="isPredictionMode"
                     cols="12"
-                    md="2">
-                    <v-btn
-                        :disabled="!is_model_file_exist()"
-                        v-if="isPredictionMode"
-                        :loading="is_predicting"
-                        color="primary"
-                        @click="execute_prediction">
-                        <v-icon>
-                            mdi-crop-free
-                        </v-icon>
-                        {{ $t('common.execute_prediction') }}
-                    </v-btn>
-                    <v-btn
-                        class="ml-1"
-                        v-if="isPredictionMode"
-                        color="secondary"
-                        :loading="is_exporting"
-                        @click="execute_export">
-                        <v-icon>
-                            mdi-file-excel
-                        </v-icon>
-                        {{ $t('common.export') }}
-                    </v-btn>
+                    md="3"
+                    >
+                    <v-row>
+                        <v-col>
+                            <!-- 推論実行ボタン（図面全体） -->
+                            <v-btn
+                                :loading="is_image_saving"
+                                v-bind="attrs"
+                                v-on="on"
+                                color="primary"
+                                @click="execute_prediction"
+                                >
+                                <v-icon>
+                                    mdi-crop-free
+                                </v-icon>
+                                    {{ $t('common.execute_prediction') }}
+                            </v-btn>
+                            <!-- 推論メニュー -->
+                            <v-menu
+                                v-if="false"
+                                top
+                                offset-y
+                                >
+                                <template v-slot:activator="{ on, attrs }">
+                                    <v-btn
+                                        icon
+                                        :loading="is_image_saving"
+                                        v-bind="attrs"
+                                        v-on="on"
+                                        color="primary"
+                                        >
+                                        <v-icon>
+                                            mdi-menu
+                                        </v-icon>
+                                    </v-btn>
+                                </template>
+                                <v-list>
+                                    <v-list-item
+                                        v-for="(item) in predict_menu_items"
+                                        :key="item.id"
+                                        link
+                                        @click="selectPredictMenu(item.id)"
+                                        >
+                                        <v-list-item-icon>
+                                            <v-icon :color="item.color" >{{ item.icon }}</v-icon>
+                                        </v-list-item-icon>
+                                        <v-list-item-content>
+                                            <v-list-item-title>
+                                                {{ item.title }}
+                                            </v-list-item-title>
+                                        </v-list-item-content>
+                                    </v-list-item>
+                                </v-list>
+                            </v-menu>
+                        </v-col>
+                        <v-col>
+                            <!-- エクスポートボタン（図面全体） -->
+                            <v-btn
+                                :loading="is_image_saving"
+                                v-bind="attrs"
+                                v-on="on"
+                                color="secondary"
+                                @click="execute_export"
+                                >
+                                <v-icon>
+                                    mdi-crop-free
+                                </v-icon>
+                                    {{ $t('common.export') }}
+                            </v-btn>
+                            <!-- エクスポートメニュー -->
+                            <v-menu
+                                v-if="false"
+                                top
+                                offset-y
+                                >
+                                <template v-slot:activator="{ on, attrs }">
+                                    <v-btn
+                                        icon
+                                        :loading="is_image_saving"
+                                        v-bind="attrs"
+                                        v-on="on"
+                                        color="secondary"
+                                        >
+                                        <v-icon>
+                                            mdi-menu
+                                        </v-icon>
+                                    </v-btn>
+                                </template>
+                                <v-list>
+                                    <v-list-item
+                                        v-for="(item) in export_menu_items"
+                                        :key="item.id"
+                                        link
+                                        @click="selectExportMenu(item.id)"
+                                        >
+                                        <v-list-item-icon>
+                                            <v-icon :color="item.color" >{{ item.icon }}</v-icon>
+                                        </v-list-item-icon>
+                                        <v-list-item-content>
+                                            <v-list-item-title>
+                                                {{ item.title }}
+                                            </v-list-item-title>
+                                        </v-list-item-content>
+                                    </v-list-item>
+                                </v-list>
+                            </v-menu>
+                        </v-col>
+                    </v-row>
                 </v-col>
-                <v-spacer />
+
+                <!-- その他メニュー -->
                 <v-col
                     cols="12"
                     md="1">
@@ -451,7 +538,19 @@ export default {
                 { id: 2, title: this.$t('ocr.show'), state: "is_show_ocr_label"},
             ],
 
-            // 選択一括削除
+            predict_menu_items: [
+                { id: 0, title: this.$t('inference.predict_menu.single_page_all'), icon: 'mdi-file-outline', color:"normal" },
+                { id: 1, title: this.$t('inference.predict_menu.single_page_rect'), icon: 'mdi-vector-square', color:"normal" },
+                { id: 2, title: this.$t('inference.predict_menu.multi_page'), icon: 'mdi-file-multiple-outline', color:"normal" },
+            ],
+
+            export_menu_items: [
+                { id: 0, title: this.$t('inference.export_menu.single_page_all'), icon: 'mdi-file-outline', color:"normal" },
+                { id: 1, title: this.$t('inference.export_menu.single_page_rect'), icon: 'mdi-vector-square', color:"normal" },
+                { id: 2, title: this.$t('inference.export_menu.multi_page'), icon: 'mdi-file-multiple-outline', color:"normal" },
+            ],
+
+            // 一括削除
             showAllInferenceResultsDeleteDialog: false,
             deleteAllInferResultsMessage: {
                 title: this.$t('inference.bulk_delete'),
