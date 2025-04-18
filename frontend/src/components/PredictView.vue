@@ -1030,49 +1030,9 @@ export default {
 
             this.images = [prediction.image]
             this.file_names = [prediction.file_name]
+            // 推論情報を描画
+            await this.drawInitData(prediction, true)
 
-            this.aimodelUtil.predictions = {}
-            this.aimodelUtil.annotations = null
-            this.aimodelUtil.undo = {}
-            this.aimodelUtil.redo = {}
-            this.deleted_bbox_pos = {}
-
-            document.title = this.file_names[0]
-
-            // 既存の要素を削除
-            this.resetLayer()
-
-            // 図面イメージ描画
-            await this.drawImage(0)
-
-            this.is_predicting = true
-
-            this.aimodelUtil.drawPrediction(0, prediction)
-            this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
-
-            // 描画されているボックスの数からモデル変更可否を設定
-            this.setBBoxState()
-
-            // ドラッグモードを反映
-            this.reflectDraggable()
-
-            // トランスフォーマー追加
-            this.createTransformer()
-
-            this.is_predicting = false
-
-            // クラスリスト初期化
-            this.current_select_class = null
-            var menu_card = this.$refs.menu_card
-            if (typeof menu_card !== "undefined") {
-                this.$vuetify.goTo(0, { container: this.$refs.menu_card })
-            }
-            // 操作状態を初期化
-            this.initialOperationState(this.images.length)
-
-            if (this.predictions[0].prediction.length != 0) {
-                this.isPredicted[0] = true
-            }
 
         },
         // アノテーション情報を設定する
@@ -1083,45 +1043,8 @@ export default {
 
             this.images = [annotation.image]
             this.file_names = [annotation.file_name]
-
-            this.aimodelUtil.predictions = null
-            this.aimodelUtil.annotations = {}
-            this.aimodelUtil.undo = {}
-            this.aimodelUtil.redo = {}
-            this.deleted_bbox_pos = {}
-
-            document.title = this.file_names[0]
-
-            // 既存の要素を削除
-            this.resetLayer()
-
-            // 図面イメージ描画
-            await this.drawImage(0)
-
-            this.is_predicting = true
-
-            this.aimodelUtil.drawAnnotation(0, annotation)
-            this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
-
-            // 描画されているボックスの数からモデル変更可否を設定
-            this.setBBoxState()
-
-            // ドラッグモードを反映
-            this.reflectDraggable()
-
-            // トランスフォーマー追加
-            this.createTransformer()
-
-            this.is_predicting = false
-
-            // クラスリスト初期化
-            this.current_select_class = null
-            var menu_card = this.$refs.menu_card
-            if (typeof menu_card !== "undefined") {
-                this.$vuetify.goTo(0, { container: this.$refs.menu_card })
-            }
-            // 操作状態を初期化
-            this.initialOperationState(this.images.length)
+            // アノテーション情報を描画
+            await this.drawInitData(annotation, false)
         },
         // 推論情報を設定する
         // 一括推論表示
@@ -1141,36 +1064,57 @@ export default {
                 this.file_names.push(prediction.file_name),
                 setUtilData.push({id: prediction.id, data: prediction.prediction})
             ))
+            await this.drawInitData(setUtilData, true)
+        },
 
-            this.aimodelUtil.predictions = setUtilData
+        /**
+         * 取得した情報を描画する
+         */
+        async drawInitData(data, is_prediction) {
+            let toString = Object.prototype.toString
 
-            this.aimodelUtil.annotations = null
+            if (is_prediction) {
+                if (toString.call(data) === toString.call({})) {
+                    data = [{id: data.id, data: data.prediction}]
+                }
+                this.aimodelUtil.predictions = data
+                this.aimodelUtil.annotations = null
+            } else {
+                if (toString.call(data) === toString.call({})) {
+                    data = [{id: data.id, data: data.annotation}]
+                }
+                this.aimodelUtil.predictions = null
+                this.aimodelUtil.annotations = data
+            }
+            // aimodelUtilの設定
             this.aimodelUtil.undo = {}
             this.aimodelUtil.redo = {}
             this.deleted_bbox_pos = {}
 
+            // タブ名
             document.title = this.file_names[0]
 
             // 既存の要素を削除
             this.resetLayer()
-
             // 図面イメージ描画
             await this.drawImage(0)
-
+            // 描画中制御
             this.is_predicting = true
+            // バウンディングボックスを描画
+            if (is_prediction) {
+                this.aimodelUtil.drawPrediction(0)
+            } else {
+                this.aimodelUtil.drawAnnotation(0)
 
-            this.aimodelUtil.drawPrediction(0)
+            }
             this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
-
             // 描画されているボックスの数からモデル変更可否を設定
             this.setBBoxState()
-
             // ドラッグモードを反映
             this.reflectDraggable()
-
             // トランスフォーマー追加
             this.createTransformer()
-
+            // 描画完了
             this.is_predicting = false
 
             // クラスリスト初期化
@@ -1179,13 +1123,15 @@ export default {
             if (typeof menu_card !== "undefined") {
                 this.$vuetify.goTo(0, { container: this.$refs.menu_card })
             }
+
             // 操作状態を初期化
             this.initialOperationState(this.images.length)
-
             // 推論済みのタブを設定
-            for (let i=0; i<this.predictions.length; i++) {
-                if (this.predictions[i].prediction.length != 0) {
-                    this.isPredicted[i] = true
+            if (is_prediction) {
+                for (let i=0; i<this.predictions.length; i++) {
+                    if (this.predictions[i].prediction.length != 0) {
+                        this.isPredicted[i] = true
+                    }
                 }
             }
         },
@@ -1447,9 +1393,7 @@ export default {
                 }
                 // 推論実行
                 else if (this.is_predicting && this.aimodel.image_tiling) {
-                    // プログレスの非表示は、aimodelUtil内でモデルロード完了後
-                    // に実施する
-                    this.showProgress(true)
+                    // 範囲選択完了フラグ
                     this.is_finish_selection = true
                     // 推論状況が確認できるようにステージのドラッグを許可
                     this.stage.setAttr('draggable', true)
@@ -1459,29 +1403,8 @@ export default {
                     setTimeout(() => {
                         this.selectionRect.visible(false);
                     })
-
-                    await this.aimodelUtil.predict(this.tabs, this.selectionRect, this.targetImage)
-                    this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
-
-                    // 推論結果をDBに保存する
-                    this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
-
-                    // 描画されているボックスの数からモデル変更可否を設定
-                    this.setBBoxState()
-
-                    // トランスフォーマー追加
-                    this.createTransformer()
-
-                    this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
-                    this.reflectDraggable()
-                    this.is_predicting = false
-
-                    this.showProgress(false)
-
-                    this.is_finish_selection = false
-
-                    this.aimodelUtil.resetEditHistory(this.tabs)
-                    this.isPredicted[this.tabs] = true
+                    // 推論処理
+                    await this.execute_prediction_main()
                 }
                 // 選択範囲削除
                 else if (this.is_area_deleting) {
