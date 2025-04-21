@@ -244,7 +244,7 @@
                                 v-bind="attrs"
                                 v-on="on"
                                 color="primary"
-                                @click="execute_prediction"
+                                @click="execute_prediction_whole"
                                 >
                                 <v-icon>
                                     mdi-crop-free
@@ -295,7 +295,7 @@
                                 v-bind="attrs"
                                 v-on="on"
                                 color="secondary"
-                                @click="execute_export"
+                                @click="execute_export_whole"
                                 >
                                 <v-icon>
                                     mdi-crop-free
@@ -304,7 +304,6 @@
                             </v-btn>
                             <!-- エクスポートメニュー -->
                             <v-menu
-                                v-if="false"
                                 top
                                 offset-y
                                 >
@@ -342,7 +341,7 @@
                         </v-col>
                     </v-row>
                 </v-col>
-
+                <v-spacer />
                 <!-- その他メニュー -->
                 <v-col
                     cols="12"
@@ -947,7 +946,7 @@ export default {
                 this.execute_export()
                 break
             case 2:
-                // 開いている図面全てをエクスポート
+                // 開いている図面全てを合算してエクスポート
                 this.execute_export_all()
                 break
             }
@@ -1366,31 +1365,14 @@ export default {
                 }
                 // エクスポートの範囲選択
                 if (this.is_exporting) {
-                    this.showProgress(true)
                     this.is_finish_selection = true
-
                     e.evt.preventDefault();
                     // update visibility in timeout, so we can check it in click event
                     setTimeout(() => {
                         this.selectionRect.visible(false);
                     })
-
-                    await this.$store.dispatch('fetchAiModelClassPair', {model_id: this.selected_model_id})
-                    const ret = this.aimodelUtil.exportCSV(this.selectionRect, this.classpairs)
-                    if (ret == false){
-                        // エクスポートするデータがありません
-                        this.$refs.snackView.showError(this.$t('aimodel.no_export_data'))
-                    } else {
-                        this.isExported[this.tabs] = true
-                    }
-
-                    this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
-                    this.reflectDraggable()
-                    this.is_exporting = false
-
-                    this.showProgress(false)
-                    this.is_finish_selection = false
-
+                    // エクスポート処理
+                    this.excecute_export_main(1)
                 }
                 // 推論実行
                 else if (this.is_predicting && this.aimodel.image_tiling) {
@@ -1724,7 +1706,7 @@ export default {
 
             this.stage.position({ x:offset_x, y:offset_y })
         },
-        // 推論実行
+        // 選択範囲を推論実行
         // execute prediction
         async execute_prediction() {
             this.setFocusContainer()
@@ -1769,26 +1751,12 @@ export default {
         async execute_prediction_whole() {
             // 推論オペレーションの開始
             this.is_finish_selection = true // 範囲選択完了フラグ
-            if (this.selectionRect == null) {
-                this.selectionRect = new Konva.Rect({
-                    fill: 'rgba(0,0,255,0.5)',
-                    visible: false,
-                })
-                this.layer.add(this.selectionRect)
-            }
-            // ステージ全体の矩形座標を設定
-            this.selectionRect.setAttrs({
-                x: 0,
-                y: 0,
-                width: this.stage.size.width * this.stage.scaleX() ,
-                height: this.stage.size.height * this.stage.scaleY() ,
-            });
+            this.setSelectStageAll()
 
             // 推論状況が確認できるようにステージのドラッグを許可
             this.stage.setAttr('draggable', true)
             await this.execute_prediction_main()
         },
-
         // 全てのタブの図面で推論を実行する
         async execute_predict_all() {
             this.is_finish_selection = true // 範囲選択完了フラグ
@@ -1806,7 +1774,7 @@ export default {
                 await this.execute_prediction_whole()
             }
         },
-
+        // 推論実行メイン
         async execute_prediction_main() {
             // 事前制御
             this.is_predicting = true   // 推論実行中フラグ
@@ -1841,7 +1809,7 @@ export default {
             this.isPredicted[this.tabs] = true  // 推論完了フラグを設定
         },
 
-        // エクスポートボタン押下
+        // 選択範囲をエクスポート
         execute_export() {
             this.setFocusContainer()
             this.showMenu = false
@@ -1857,14 +1825,137 @@ export default {
             this.reflectDraggable(false)
             // 範囲選択オペレーションへ移行
         },
-        // 図面全体でエクスポート
-        execute_export_whole() {
-
+        // 図面全体をエクスポート
+        async execute_export_whole() {
+            this.setSelectStageAll()
+            await this.excecute_export_main(1)
         },
         // 全てのタブの図面をエクスポート
-        execute_export_all() {
+        async execute_export_all() {
+            // 事前制御
+            this.is_exporting = true    // エクスポート開始
+            this.setFocusContainer()    // フォーカスをコンテナに移す
+            this.showMenu = false       // クラスメニューを非表示
+            this.is_predicting = false  // 推論オペレーションを中止
+            this.is_area_deleting = false   // 範囲選択オペレーションを中止
+            this.stage.container().style.cursor = 'default'
+            this.reflectDraggable(false)
+            this.showProgress(true)
 
+            this.setSelectStageAll()
+            let sheets = {}
+            for (let i=0;i < this.file_names.length; i++) {
+                // 表示するタブの切り替え
+                this.tabs = i
+                await this.onTabSelected(i)
+                await this.$store.dispatch('fetchAiModelClassPair', {model_id: this.selected_model_id})
+                // 表示しているバウンディングボックスの数量を取得
+                let items = await this.aimodelUtil.collectBBox(this.selectionRect, this.classpairs)
+                if (0 < Object.keys(items).length) {
+                    this.isExported[this.tabs] = true
+                }
+                // Excelのシート名は図面ファイル名にする
+                let sheet_name = this.file_names[i]
+                if (sheet_name in sheets) {
+                    // 重複する名称は数字を付ける
+                    sheet_name = sheet_name + `(${i+1})`
+                }
+                if (31 < [...sheet_name].length) {
+                    // 31文字を超える場合あhシート名を変更
+                    sheet_name = `図面${i+1}`
+                }
+                sheets[sheet_name] = items
+            }
+            // 表示している図面の数量の合計を計算
+            let total = {}
+            for (let sheet in sheets) {
+                for (let key in sheets[sheet]) {
+                    let item = _.cloneDeep(sheets[sheet][key])
+                    if (key in total) {
+                        total[key].count = total[key].count + item.count
+                    } else {
+                        total[key] = item
+                    }
+                }
+            }
+            sheets["合計数量"] = total
+            await this.aimodelUtil.exportExcel(sheets)
+
+            this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
+            this.reflectDraggable()
+            this.showProgress(false)
+            this.is_finish_selection = false
+            this.is_exporting = false   // エクスポートオペレーション終了
         },
+
+        async excecute_export_main(type=0) {
+            // 事前制御
+            this.is_exporting = true    // エクスポート開始
+            this.setFocusContainer()    // フォーカスをコンテナに移す
+            this.showMenu = false       // クラスメニューを非表示
+            this.is_predicting = false  // 推論オペレーションを中止
+            this.is_area_deleting = false   // 範囲選択オペレーションを中止
+            if (this.targetImage == null) {
+                return
+            }
+
+            this.stage.container().style.cursor = 'default'
+            this.reflectDraggable(false)
+            this.showProgress(true)
+            await this.$store.dispatch('fetchAiModelClassPair', {model_id: this.selected_model_id})
+            let ret = false
+            if (type == 0) {
+                // CSV
+                ret = this.aimodelUtil.exportCSV(this.selectionRect, this.classpairs)
+            } else {
+                // Excel
+                let items = await this.aimodelUtil.collectBBox(this.selectionRect, this.classpairs)
+                if (0 < Object.keys(items).length) {
+                    let sheets = {}
+                    let sheet_name = this.file_names[this.tabs]
+                    if (31 < [...sheet_name].length) {
+                        // 31文字を超える場合あhシート名を変更
+                        sheet_name = `図面`
+                    }
+                    sheets[sheet_name] = items
+                    await this.aimodelUtil.exportExcel(sheets)
+                    ret = true
+                }
+            }
+            if (ret == false){
+                // エクスポートするデータがありません
+                this.$refs.snackView.showError(this.$t('aimodel.no_export_data'))
+            } else {
+                this.isExported[this.tabs] = true
+            }
+
+            this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
+            this.reflectDraggable()
+            this.showProgress(false)
+            this.is_finish_selection = false
+            this.is_exporting = false   // エクスポートオペレーション終了
+        },
+
+        /**
+         * 表示している図面全体の選択矩形を設定する
+         */
+        setSelectStageAll() {
+            if (this.selectionRect == null) {
+                this.selectionRect = new Konva.Rect({
+                    fill: 'rgba(0,0,255,0.5)',
+                    visible: false,
+                })
+                this.layer.add(this.selectionRect)
+            }
+            // ステージ全体の矩形座標を設定
+            this.selectionRect.setAttrs({
+                x: 0,
+                y: 0,
+                width: this.stage.size.width * this.stage.scaleX() ,
+                height: this.stage.size.height * this.stage.scaleY() ,
+            })
+        },
+
         // 拾い結果を画像に保存する
         async save_image() {
             if (this.targetImage == null) {

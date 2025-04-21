@@ -2120,6 +2120,234 @@ export class AIModelUtil {
     }
 
     /**
+     * @param {node} selectionRect 選択領域矩形オブジェクト
+     * @param {object} classpairs クラスペア
+     */
+    collectBBox(selectionRect, classpairs) {
+        let items = {}
+        let main_classes = {}
+        let set_classes = {}
+
+        this.selectionRect = selectionRect
+
+        // 集計用にメイン・サブクラスを整備する
+        // メインクラス名をキーにするDictionaryを生成し、ペアクラス
+        // を管理する
+        classpairs.forEach(classPair => {
+            // すでにキーがあれば追加
+            if (classPair.main_class_name in main_classes) {
+                main_classes[classPair.main_class_name].push({
+                    set_class_name: classPair.set_class_name,
+                    remarks: classPair.remarks,
+                    thresh_min: classPair.thresh_min,
+                    thresh_max: classPair.thresh_max
+                })
+            }
+            // 新規の場合配列を設定
+            else {
+                // メインクラスのラベルをキーにペアのクラスを管理
+                main_classes[classPair.main_class_name] = [{
+                    set_class_name: classPair.set_class_name,
+                    remarks: classPair.remarks,
+                    thresh_min: classPair.thresh_min,
+                    thresh_max: classPair.thresh_max
+                }]
+            }
+
+            // ペアクラスに設定されてるか
+            if (!(classPair.set_class_name in set_classes)) {
+                set_classes[classPair.set_class_name] = 1
+            }
+        })
+
+        // 選択範囲にあるバウンディングボックスを収集する
+        var bboxes = this.collectBBoxes()
+        var selected_bboxes = bboxes.filter((bbox) => {
+                // 選択範囲と交差または、含まれる
+                const bbox_rect = {x:bbox.x, y:bbox.y, width:bbox.width, height:bbox.height}
+                return (this.isIntersectionSelectionArea(bbox_rect) || this.isIncludedInSelectionArea(bbox_rect)) && bbox.visible
+            }
+        );
+        if (selected_bboxes.length == 0) {
+            return false
+        }
+
+        // クラスペアの処理
+        if (Object.keys(main_classes).length != 0) {
+
+            var class_paired = {}
+            var class_none_paired = []
+
+            // ペアクラス（set_class）とメインクラス（main_class）を分ける
+            var set_bboxes = []
+            var main_bboxes = []
+
+            selected_bboxes.forEach(bbox => {
+                // ペアクラスに設定されている
+                if (bbox.label in set_classes) {
+                    set_bboxes.push(bbox)
+                } else {
+                    main_bboxes.push(bbox)
+                }
+            })
+
+            // set_classesに対して最も近いmain_classを特定する
+            for (var i=0; i<set_bboxes.length; i++) {
+
+                // 距離判定用の矩形基準サイズ、矩形の高さ・幅で小さい方を取得
+                var rectSize = Math.min(set_bboxes[i].width, set_bboxes[i].height)
+
+                // クラスペアの設定がある
+                var thresh_len = Number.MAX_SAFE_INTEGER
+                var closest_main_class_index = -1
+
+                for (var j=0; j<main_bboxes.length; j++) {
+
+                    // 2つのバウンディングボックスの最小距離を計算する
+                    var len = this.closestLength2p(set_bboxes[i], main_bboxes[j])
+
+                    // しきい値範囲に含まれるか
+                    var pair_classes = []
+                    if (main_bboxes[j].label in main_classes) {
+                        pair_classes = main_classes[main_bboxes[j].label].filter(pair_class => {
+                            return pair_class.set_class_name == set_bboxes[i].label && pair_class.thresh_min*rectSize <= len && len <= pair_class.thresh_max*rectSize
+                        })
+                    }
+
+                    // 最も近いmain_classを特定
+                    if (pair_classes.length && len < thresh_len) {
+                        closest_main_class_index = j
+                        thresh_len = len
+                    }
+                }
+
+                if (closest_main_class_index > -1) {
+                    if (closest_main_class_index in class_paired) {
+                        class_paired[closest_main_class_index].push(set_bboxes[i])
+                    } else {
+                        class_paired[closest_main_class_index] = [set_bboxes[i]]
+                    }
+                }
+                // どのmain_classともペアにならなかったもの
+                else {
+                    class_none_paired.push(set_bboxes[i])
+                }
+            }
+
+            // ペアになったmain_classとset_class
+            for (var key in class_paired) {
+
+                var remarks_pairs = []
+                class_paired[key].sort((first, second) => {
+                    if (first.label < second.label) return -1
+                    if (first.label > second.label) return 1
+                    return 0
+                })
+
+                var label = main_bboxes[key].label
+                var classInfo = this.getClassInfoByLabel(label)
+
+                class_paired[key].forEach(set_class =>{
+                    label += "-" + set_class.label
+                    var pair_classes = main_classes[main_bboxes[key].label].filter(pair_class => {
+                        return pair_class.set_class_name == set_class.label
+                    })
+                    if (pair_classes.length >= 1) {
+                        remarks_pairs.push(pair_classes[0].remarks)
+                    }
+                })
+
+                this.addNewCSVItem(items, label, classInfo, remarks_pairs.join(" "))
+            }
+
+            // ペアにならなかったmain_class
+            for (j=0; j<main_bboxes.length; j++) {
+                if (!(j in class_paired)) {
+                    label = main_bboxes[j].label
+                    classInfo = this.getClassInfoByLabel(label)
+                    this.addNewCSVItem(items, label, classInfo)
+                }
+            }
+
+            // ペアにならなかったset_class
+            class_none_paired.forEach(set_bbox => {
+                var label = set_bbox.label
+                var classInfo = this.getClassInfoByLabel(label)
+                this.addNewCSVItem(items, label, classInfo)
+            })
+
+        }
+        // クラスペアの処理無し
+        else {
+            selected_bboxes.forEach(bbox => {
+                var label = bbox.label
+                var classInfo = this.getClassInfoByLabel(label)
+                this.addNewCSVItem(items, label, classInfo)
+            })
+        }
+
+        return items
+    }
+
+    /**
+     * Excelエクスポート
+     * @param {object} sheets 出力するシートのデータ
+     */
+    async exportExcel(sheets) {
+        const ExcelJS = require('exceljs');
+
+        // ヘッダー情報
+        let headers = Vue.i18n.t('common.export_columns').split(",")
+        // Workbookの作成
+        const workbook = new ExcelJS.Workbook();
+        for (let key in sheets) {
+            let worksheet = workbook.getWorksheet(key)
+            // Workbookに新しいWorksheetを追加
+            workbook.addWorksheet(key)
+            // 追加したWorksheetを参照し変数に代入
+            worksheet = workbook.getWorksheet(key)
+            // 列を定義
+            worksheet.columns = [
+                { header: headers[0], key: 'class' },
+                { header: headers[1], key: 'name' },
+                { header: headers[2], key: 'remarks1' },
+                { header: headers[3], key: 'remarks2' },
+                { header: headers[4], key: 'remarks_pair' },
+                { header: headers[5], key: 'count' },
+            ]
+            let items = sheets[key]
+            // キー順にソート
+            const sorted_object = Object.keys(items).sort().reduce((object, key) => {
+                object[key] = items[key]
+                return object
+              }, {})
+            for (let class_id in sorted_object) {
+                let item = items[class_id]
+                // 行を追加
+                worksheet.addRow({class: class_id, name: item.name, remarks1: item.remaks1, remarks2: item.remaks2,
+                                    remarks_pair: item.remarks_pair, count: item.count})
+            }
+        }
+
+        // UInt8Arrayを生成
+        const uint8Array = await workbook.xlsx.writeBuffer()
+        // Blobを生成
+        const blob = new Blob([uint8Array], {type: 'application/octet-binary'})
+        // DL用URLを生成し、aタグからダウンロードを実行
+        const url = window.URL.createObjectURL(blob)
+        // aタグを生成
+        const a = document.createElement('a')
+        // aタグのURLを設定
+        a.href = url
+        // aタグにdownload属性を付け、URLがダウンロード対象になるようにします
+        a.download = `数量表.xlsx`
+        // aタグをクリックさせます
+        a.click()
+        // ダウンロード後は不要なのでaタグを除去
+        a.remove()
+    }
+
+    /**
      * CSV用データを新規追加または数量カウントアップ
      * @param {Array} items CSV用データ配列
      * @param {string} label ラベル名
