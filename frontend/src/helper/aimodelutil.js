@@ -2300,6 +2300,7 @@ export class AIModelUtil {
         let headers = Vue.i18n.t('common.export_columns').split(",")
         // Workbookの作成
         const workbook = new ExcelJS.Workbook();
+        workbook.model = Object.assign({}, workbook.model, {themes: { theme1: require('./excel-theme')}})
         for (let key in sheets) {
             let worksheet = workbook.getWorksheet(key)
             // Workbookに新しいWorksheetを追加
