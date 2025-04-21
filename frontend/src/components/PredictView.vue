@@ -624,12 +624,13 @@ export default {
             this.aimodelUtil.thresh_score_min = this.thresh_score_min
             this.aimodelUtil.filterByThreshScore()
             localStorage.setItem("score_thresh_min", this.thresh_score_min)
-
+            this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
         },
         thresh_score_max: function () {
             this.aimodelUtil.thresh_score_max = this.thresh_score_max
             this.aimodelUtil.filterByThreshScore()
             localStorage.setItem("score_thresh_max", this.thresh_score_max)
+            this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
         },
         // ドラッグモード変更
         drag_mode: function () {

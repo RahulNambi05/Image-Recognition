@@ -668,7 +668,12 @@ export class AIModelUtil {
         // 表示
         // 選択範囲にあるバウンディングボックスを収集する
         let bboxes = this.collectBBoxes()
-        if (bboxes.length == 0) {
+        let visible_bboxes = bboxes.filter((bbox) => {
+                // 選択範囲と交差または、含まれる
+                return bbox.visible
+            }
+        )
+        if (visible_bboxes.length == 0) {
             return
         }
 
@@ -714,7 +719,7 @@ export class AIModelUtil {
             let set_bboxes = []
             let main_bboxes = []
 
-            bboxes.forEach(bbox => {
+            visible_bboxes.forEach(bbox => {
                 // ペアクラスに設定されている
                 if (bbox.label in set_classes) {
                     set_bboxes.push(bbox)
