@@ -76,6 +76,7 @@ export class AIModelUtil {
 
         this.selectedBboxes = []    // 範囲選択されているバウンディングボックス
 
+        this.process_stop = false   // 推論中止フラグ
     }
 
     /**
@@ -248,6 +249,12 @@ export class AIModelUtil {
         // イメージ数分、推論を実行
         // タイリング処理が有効の場合、その分繰り返し推論を実行
         for (let index=0; index<this.images.length; ) {
+
+            // 推論中止フラグのチェック
+            if (this.process_stop) {
+                this.process_stop = false
+                break
+            }
 
             // 処理中のインデックス
             var x_index = index % this.col_pts.length

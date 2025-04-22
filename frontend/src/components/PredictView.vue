@@ -275,6 +275,7 @@
                                         :key="item.id"
                                         link
                                         @click="selectPredictMenu(item.id)"
+                                        :disabled="!isPredictMenuEnabled(item.id)"
                                         >
                                         <v-list-item-icon>
                                             <v-icon :color="item.color" >{{ item.icon }}</v-icon>
@@ -540,6 +541,7 @@ export default {
                 { id: 0, title: this.$t('inference.predict_menu.single_page_all'), icon: 'mdi-file-outline', color:"normal" },
                 { id: 1, title: this.$t('inference.predict_menu.single_page_rect'), icon: 'mdi-vector-square', color:"normal" },
                 { id: 2, title: this.$t('inference.predict_menu.multi_page'), icon: 'mdi-file-multiple-outline', color:"normal" },
+                { id: 3, title: this.$t('inference.predict_menu.cancel'), icon: 'mdi-cancel', color:"error" },
             ],
 
             export_menu_items: [
@@ -586,6 +588,8 @@ export default {
             is_bbox_empty: true,
             saveImages: {},             // 保存する画像データ
             predictions: [],            // 表示中の推論データ一覧
+
+            process_stop_flag: false,   // 推論中止フラグ
         }
     },
     mounted() {
@@ -731,6 +735,10 @@ export default {
         },
         selected_model_id: function(newId) {
             this.getAiModelInformation(newId)
+        },
+        process_stop_flag: function(flag) {
+            // aimode;Utilにフラグを設定
+            this.aimodelUtil.process_stop = flag
         },
     },
     methods: {
@@ -927,6 +935,10 @@ export default {
                 // 開いている図面全てで推論
                 this.execute_predict_all()
                 break
+            case 3:
+                // 中止
+                this.process_stop()
+                break
             }
          },
 
@@ -971,6 +983,29 @@ export default {
             }
             return true
         },
+
+        /**
+         * 推論メニューの有効化
+         * @param {Int} index
+         */
+        isPredictMenuEnabled: function(index) {
+            let state = true
+            switch (index) {
+            case 3:
+                // 中止
+                if (this.is_predicting) {
+                    // 推論実行中のみ有効
+                    state = true
+                } else {
+                    state = false
+                }
+                break
+            default:
+                state = true
+            }
+            return state
+        },
+
         // レイヤをリセット
         resetLayer() {
             // 既存の要素を削除
@@ -1387,6 +1422,7 @@ export default {
                         this.selectionRect.visible(false);
                     })
                     // 推論処理
+                    this.process_stop_flag = false
                     await this.execute_prediction_main()
                 }
                 // 選択範囲削除
@@ -1713,6 +1749,7 @@ export default {
             this.showMenu = false
             this.is_exporting = false
             this.is_area_deleting = false
+            this.process_stop_flag = false
             if (this.targetImage == null) {
                 return
             }
@@ -1755,13 +1792,18 @@ export default {
 
             // 推論状況が確認できるようにステージのドラッグを許可
             this.stage.setAttr('draggable', true)
+            this.process_stop_flag = false
             await this.execute_prediction_main()
         },
         // 全てのタブの図面で推論を実行する
         async execute_predict_all() {
             this.is_finish_selection = true // 範囲選択完了フラグ
             let current_model = this.aimodel
+            this.process_stop_flag = false
             for (let i=0;i < this.file_names.length; i++) {
+                if (this.process_stop_flag) {
+                    return
+                }
                 // 表示するタブの切り替え
                 this.tabs = i
                 await this.onTabSelected(i)
@@ -1786,7 +1828,9 @@ export default {
             if (this.targetImage == null) {
                 return
             }
-
+            if (this.process_stop_flag) {
+                return
+            }
             // 推論実行
             await this.aimodelUtil.predict(this.tabs, this.selectionRect, this.targetImage)
             // クラスペアの表示
@@ -1934,6 +1978,10 @@ export default {
             this.showProgress(false)
             this.is_finish_selection = false
             this.is_exporting = false   // エクスポートオペレーション終了
+        },
+
+        process_stop() {
+            this.process_stop_flag = true
         },
 
         /**

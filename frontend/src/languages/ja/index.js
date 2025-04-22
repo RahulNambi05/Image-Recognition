@@ -78,6 +78,7 @@ export default {
             single_page_all: "現在の図面【全体】",
             single_page_rect: "現在の図面【範囲選択】",
             multi_page: "全ての図面",
+            cancel: "中止",
         },
         export_menu: {
             single_page_all: "現在の図面【全体】",
