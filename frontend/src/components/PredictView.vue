@@ -346,9 +346,10 @@
                 <!-- その他メニュー -->
                 <v-col
                     cols="12"
-                    md="1">
+                    md="1"
+                    v-if="isPredictionMode">
+                    {{ $t('common.others') }}
                     <v-menu
-                        v-if="isPredictionMode"
                         top
                         offset-y
                     >
@@ -526,6 +527,7 @@ export default {
                 { id: 0, title: this.$t('inference.bulk_delete'), icon: 'mdi-delete', color:"error" },
                 { id: 5, title: this.$t('inference.area_delete'), icon: 'mdi-vector-square-remove', color:"error" },
                 { id: 1, title: this.$t('aimodel.create_annotation'), icon: 'mdi-vector-square', color:"normal" },
+                { id: 6, title: this.$t('common.save_image_all'), icon: 'mdi-image-multiple', color:"normal" },
                 { id: 2, title: this.$t('common.save_image'), icon: 'mdi-file-image', color:"normal" },
                 { id: 3, title: this.$t('common.undo'), icon: 'mdi-undo', color:"normal" },
                 { id: 4, title: this.$t('common.redo'), icon: 'mdi-redo', color:"normal" },
@@ -912,6 +914,10 @@ export default {
             case 5:
                 // 範囲選択削除
                 this.executeAreaDelete()
+                break
+            case 6:
+                // 一括画像保存
+                this.saveImageAll()
                 break
             }
         },
@@ -1999,8 +2005,8 @@ export default {
             this.selectionRect.setAttrs({
                 x: 0,
                 y: 0,
-                width: this.stage.size.width * this.stage.scaleX() ,
-                height: this.stage.size.height * this.stage.scaleY() ,
+                width: this.targetImage.width,
+                height: this.targetImage.height,
             })
         },
 
@@ -2031,6 +2037,71 @@ export default {
 
             this.is_image_saving = false
         },
+
+        /**
+         * タブのすべての画像をPDFに保存する
+         */
+        async saveImageAll() {
+            // 保存オペレーション開始
+            this.is_image_saving = true
+            this.showProgress(true)
+
+            const jsPDF = require('jspdf');
+            // pdfインスタンス
+            let pdf = new jsPDF.jsPDF({
+                orientation: "l",
+                unit: "px",
+                compress: true,
+            })
+
+            // 表示中の図面
+            for (let i=0; i<this.file_names.length; i++) {
+                // 表示を切り替える
+                this.tabs = i
+                await this.onTabSelected(i)
+                if (this.targetImage == null) {
+                   continue
+                }
+                // 画像サイズでStageのスケールを調整
+                this.setStageScale()
+
+                // ステージのサイズ
+                let stageWidth = this.stage.attrs.width
+                let stageHeight = this.stage.attrs.height
+                let stageScale = this.stage.attrs.scaleX
+                // 画像単体のサイズ
+                let targetImageWidth = this.targetImage.width
+                let targetImageHeight = this.targetImage.height
+                // ステージ上の座標へ変換
+                let targetImageWidthScale = targetImageWidth * stageScale
+                let targetImageHeightScale = targetImageHeight * stageScale
+                // ステージ上から画像部分を切り出すためのオフセット
+                let offset_x = this.stage.attrs.x
+                let offset_y = this.stage.attrs.y
+                // ステージを画像化してPDFに追加
+                await this.stage.toImage({
+                    callback(img) {
+                        // 画像のサイズでページを追加
+                        pdf.addPage([targetImageWidthScale, targetImageHeightScale])
+                        pdf.addImage(img, "image/jpeg", 0, 0, stageWidth, stageHeight)
+                    },
+                    mimeType: "image/jpeg",
+                    pixelRatio: 7,
+                    x: offset_x,
+                    y: offset_y,
+                    widht: stageWidth,
+                    height: stageHeight,
+                    quality: 1.0,
+                })
+            }
+            // 自動で追加される最初のページを削除
+            pdf.deletePage(1)
+            pdf.save("results.pdf")
+            // 保存オペレーション終了
+            this.showProgress(false)
+            this.is_image_saving = false
+        },
+
         // アノテーションデータ生成
         async createAnnotations() {
             this.showProgress(true)
