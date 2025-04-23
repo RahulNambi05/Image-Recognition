@@ -2300,7 +2300,7 @@ export class AIModelUtil {
      * Excelエクスポート
      * @param {object} sheets 出力するシートのデータ
      */
-    async exportExcel(sheets) {
+    async exportExcel(sheets, file_name) {
         const ExcelJS = require('exceljs');
 
         // ヘッダー情報
@@ -2348,7 +2348,7 @@ export class AIModelUtil {
         // aタグのURLを設定
         a.href = url
         // aタグにdownload属性を付け、URLがダウンロード対象になるようにします
-        a.download = `数量表.xlsx`
+        a.download = `${file_name}.xlsx`
         // aタグをクリックさせます
         a.click()
         // ダウンロード後は不要なのでaタグを除去

@@ -296,7 +296,7 @@
                                 v-bind="attrs"
                                 v-on="on"
                                 color="secondary"
-                                @click="execute_export_whole"
+                                @click="selectExportMenu(0)"
                                 >
                                 <v-icon>
                                     mdi-crop-free
@@ -414,6 +414,15 @@
         >
         </DeleteVerifyDialogView>
 
+        <!-- output file name -->
+        <InputFileNameDialogView
+            :isOpen="showInputFileNameDialog"
+            :title="this.$t('common.export')"
+            extension=".xlsx"
+            @enterFileName="enterFileName"
+        >
+        </InputFileNameDialogView>
+
     </v-container>
 </template>
 
@@ -424,13 +433,15 @@ import _ from "lodash"
 import { AIModelUtil } from '../helper/aimodelutil'
 import { mapState } from 'vuex'
 import SnackView from './SnackView'
-import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
+import DeleteVerifyDialogView from './DeleteVerifyDialogView'
+import InputFileNameDialogView from './InputFileNameDialogView'
 
 export default {
 
     components: {
         SnackView,
-        DeleteVerifyDialogView
+        DeleteVerifyDialogView,
+        InputFileNameDialogView,
     },
     computed: {
         ...mapState({
@@ -566,6 +577,11 @@ export default {
                 title: this.$t('inference.area_delete'),
                 message: this.$t('inference.delete_dialog.area_message'),
             },
+
+            // ファイル名入力
+            showInputFileNameDialog: false,
+            export_type: 0,
+            export_file_name: "",
 
             current_select_class: null,
 
@@ -954,20 +970,8 @@ export default {
          */
          selectExportMenu(index) {
             this.setFocusContainer()
-            switch (index) {
-                case 0:
-                // 現在の図面全体をエクスポート
-                this.execute_export_whole()
-                break
-            case 1:
-                // 現在の図面を範囲選択してエクスポート
-                this.execute_export()
-                break
-            case 2:
-                // 開いている図面全てを合算してエクスポート
-                this.execute_export_all()
-                break
-            }
+            this.export_type = index
+            this.showInputFileNameDialog = true
         },
 
         /**
@@ -1929,7 +1933,7 @@ export default {
                 }
             }
             sheets["合計数量"] = total
-            await this.aimodelUtil.exportExcel(sheets)
+            await this.aimodelUtil.exportExcel(sheets, this.export_file_name)
 
             this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
             this.reflectDraggable()
@@ -1968,7 +1972,7 @@ export default {
                         sheet_name = `図面`
                     }
                     sheets[sheet_name] = items
-                    await this.aimodelUtil.exportExcel(sheets)
+                    await this.aimodelUtil.exportExcel(sheets, this.export_file_name)
                     ret = true
                 }
             }
@@ -2399,6 +2403,29 @@ export default {
             }
             // コンテナにフォーカス
             this.stage.container().focus({ preventScroll: true })
+        },
+
+        // ファイル名入力ダイアログからのイベント
+        enterFileName(result, file_name) {
+            this.showInputFileNameDialog = false
+            this.export_file_name = file_name
+            if (result) {
+                // 了解ボタン押下時にエクスポート処理を実行
+                switch (this.export_type) {
+                case 0:
+                    // 現在の図面全体をエクスポート
+                    this.execute_export_whole()
+                    break
+                case 1:
+                    // 現在の図面を範囲選択してエクスポート
+                    this.execute_export()
+                    break
+                case 2:
+                    // 開いている図面全てを合算してエクスポート
+                    this.execute_export_all()
+                    break
+                }
+            }
         },
     }
 }

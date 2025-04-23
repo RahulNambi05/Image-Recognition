@@ -64,6 +64,9 @@ export default {
         redo: "やり直し",
         all_select: "全選択",
         all_release: "全解除",
+        enter_file_name: "ファイル名を入力してください",
+        forbidden_characters: "[\\\\/:*?\"<>|]",
+        forbidden_characters_error: "\\ / : * ? \" < > | はファイル名に使用できません",
     },
     inference: {
         bulk_delete: "推論結果の一括削除",
