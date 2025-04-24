@@ -1915,7 +1915,7 @@ export default {
                     sheet_name = sheet_name + `(${i+1})`
                 }
                 if (31 < [...sheet_name].length) {
-                    // 31文字を超える場合あhシート名を変更
+                    // 31文字を超える場合はシート名を変更
                     sheet_name = `図面${i+1}`
                 }
                 sheets[sheet_name] = items
