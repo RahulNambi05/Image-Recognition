@@ -241,8 +241,6 @@
                             <!-- 推論実行ボタン（図面全体） -->
                             <v-btn
                                 :loading="is_image_saving"
-                                v-bind="attrs"
-                                v-on="on"
                                 color="primary"
                                 @click="execute_prediction_whole"
                                 >
@@ -293,8 +291,6 @@
                             <!-- エクスポートボタン（図面全体） -->
                             <v-btn
                                 :loading="is_image_saving"
-                                v-bind="attrs"
-                                v-on="on"
                                 color="secondary"
                                 @click="selectExportMenu(0)"
                                 >
