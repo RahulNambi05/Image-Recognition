@@ -540,6 +540,7 @@ export default {
                 { id: 1, title: this.$t('aimodel.create_annotation'), icon: 'mdi-vector-square', color:"normal" },
                 { id: 6, title: this.$t('common.save_image_all'), icon: 'mdi-image-multiple', color:"normal" },
                 { id: 2, title: this.$t('common.save_image'), icon: 'mdi-file-image', color:"normal" },
+                { id: 7, title: this.$t('common.duplication'), icon: 'mdi-content-duplicate', color:"normal" },
                 { id: 3, title: this.$t('common.undo'), icon: 'mdi-undo', color:"normal" },
                 { id: 4, title: this.$t('common.redo'), icon: 'mdi-redo', color:"normal" },
             ],
@@ -934,6 +935,10 @@ export default {
             case 6:
                 // 一括画像保存
                 this.saveImageAll()
+                break
+            case 7:
+                // 複製
+                this.duplicatePrediction()
                 break
             }
         },
@@ -2424,6 +2429,37 @@ export default {
                     // 開いている図面全てを合算してエクスポート
                     this.execute_export_all()
                     break
+                }
+            }
+        },
+
+        /**
+         * 推論情報の複製
+         */
+        duplicatePrediction() {
+            // 新規登録用にデータを複製
+            let save_data = _.cloneDeep(this.predictions[this.tabs])
+            // 複製元の画像を取得
+            let image = new Image()
+            image.crossOrigin = 'anonymous'
+            image.src = save_data.image
+            image.onload = async () => {
+                // POST用にデータを変換
+                let aimodelUtil = new AIModelUtil(save_data.aimodel, save_data.building, null, null)
+                save_data.image = aimodelUtil.imageToBlob(image, 'image/png')
+                save_data.prediction = JSON.stringify(save_data.prediction)
+                let res = await this.$store.dispatch('createPrediction', save_data)
+                let addData = res.data
+                // 複製した情報を設定
+                let addIndex = this.tabs + 1
+                this.predictions.splice(addIndex, 0, addData)
+                this.images.splice(addIndex, 0, addData.image)
+                this.file_names.splice(addIndex, 0, addData.file_name)
+                this.aimodelUtil.predictions.splice(this.tabs+1, 0, {id: addData.id, data: addData.prediction})
+                if (0 < addData.prediction.length) {
+                    this.isPredicted.splice(addIndex, 0, true)
+                } else {
+                    this.isPredicted.splice(addIndex, 0, false)
                 }
             }
         },
