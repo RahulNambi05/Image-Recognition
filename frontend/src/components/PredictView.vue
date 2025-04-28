@@ -295,7 +295,7 @@
                                 @click="selectExportMenu(0)"
                                 >
                                 <v-icon>
-                                    mdi-crop-free
+                                    mdi-file-excel
                                 </v-icon>
                                     {{ $t('common.export') }}
                             </v-btn>
