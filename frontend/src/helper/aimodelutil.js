@@ -1643,20 +1643,22 @@ export class AIModelUtil {
     /**
      * 新規にバウンディングボックス追加（ドラッギング開始時）
      */
-    createNewBbox() {
+    createNewBbox(offset={x: 0, y: 0}) {
 
         // ステージ上のマウス座標
         var pos = this.stage.getRelativePointerPosition()
 
-        this.drawing_x = pos.x
-        this.drawing_y = pos.y
+        let pos_x = pos.x - offset.x * 0.5
+        let pos_y = pos.y - offset.y * 0.5
+        this.drawing_x = pos_x
+        this.drawing_y = pos_y
 
         var maxIndex = this.getBBoxMaxIndex()
         if (maxIndex < 0) {
             return
         }
 
-        this.drawing_bbox = this.drawBoundingBox(maxIndex+1, pos.x, pos.y, 0, 0, "#FF0000FF", this.NO_CLASS_LABEL, 1.0, false, '')
+        this.drawing_bbox = this.drawBoundingBox(maxIndex+1, pos_x, pos_y, 0, 0, "#FF0000FF", this.NO_CLASS_LABEL, 1.0, false, '')
         this.drawing_bbox.setAttr('edited', true)
 
         this.is_new_bbox_drawing = true

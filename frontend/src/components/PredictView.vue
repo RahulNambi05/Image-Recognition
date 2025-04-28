@@ -215,17 +215,34 @@
                         </v-btn>
                         </template>
 
-                        <v-list>
-                        <v-list-item
-                            v-for="(item) in display_menu_item"
-                            :key="item.id"
+                        <v-list
+                            width="220"
+                        >
+                            <!-- 表示切替スイッチ -->
+                            <v-list-item
+                                v-for="(item) in display_menu_item"
+                                :key="item.id"
                             >
-                            <v-switch
-                                inset
-                                v-model="$data[item.state]"
-                                :label="item.title"
-                            ></v-switch>
-                        </v-list-item>
+                                <v-switch
+                                    inset
+                                    v-model="$data[item.state]"
+                                    :label="item.title"
+                                ></v-switch>
+                            </v-list-item>
+                            <!-- バウンディングボックス既定サイズ -->
+                            <v-list-item>
+                                <v-text-field
+                                    v-model.number="default_box_width"
+                                    :label="$t('prediction.default_box_width')"
+                                    type="number"
+                                ></v-text-field>
+                                <div class="pa-3">{{ $t('common.times_symbol') }}</div>
+                                <v-text-field
+                                    v-model.number="default_box_height"
+                                    :label="$t('prediction.default_box_height')"
+                                    type="number"
+                                ></v-text-field>
+                            </v-list-item>
                         </v-list>
                     </v-menu>
                 </v-col>
@@ -605,6 +622,10 @@ export default {
             predictions: [],            // 表示中の推論データ一覧
 
             process_stop_flag: false,   // 推論中止フラグ
+
+            // バウンディングボックスの規定サイズ
+            default_box_width: 20,
+            default_box_height: 20,
         }
     },
     mounted() {
@@ -627,6 +648,10 @@ export default {
         // クラスペア表示のON/OFF
         value = localStorage.getItem('show_pair')
         this.is_show_pair = (value != null && value == 'true') ? true : false
+
+        // ボックスサイズ
+        this.default_box_width = localStorage.getItem('default_box_width') != null ? Number(localStorage.getItem('default_box_width')) : 20
+        this.default_box_height = localStorage.getItem('default_box_height') != null ? Number(localStorage.getItem('default_box_height')) : 20
 
         // クラス一覧の初期化
         this.initialClassData()
@@ -734,6 +759,12 @@ export default {
         is_show_pair: function() {
             this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
             localStorage.setItem("show_pair", this.is_show_pair);
+        },
+        default_box_height: function() {
+            localStorage.setItem("default_box_height", this.default_box_height)
+        },
+        default_box_width: function() {
+            localStorage.setItem("default_box_width", this.default_box_width)
         },
 
         // クラスタブ変更
@@ -1330,27 +1361,6 @@ export default {
                 // 推論・エクスポート・選択範囲削除の範囲選択
                 if (this.is_exporting || this.is_area_deleting || (this.is_predicting && this.aimodel.image_tiling)) {
 
-                   // マウスの右ボタン押下時はキャンセル
-                   if (e.evt.button == 2) {
-                        this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
-                        this.reflectDraggable()
-
-                        if (this.selectionRect) {
-                            this.selectionRect.visible(false)
-                        }
-
-                        this.is_exporting = false
-                        this.is_predicting = false
-                        this.is_area_deleting = false
-
-                        this.showProgress(false)
-
-                        this.is_finish_selection = false
-                        e.evt.preventDefault()
-
-                        return
-                    }
-
                     // 選択用矩形
                     if (this.selectionRect == null) {
                         this.selectionRect = new Konva.Rect({
@@ -1411,6 +1421,7 @@ export default {
                 }
                 // エクスポートの範囲選択
                 if (this.is_exporting) {
+                    if (e.evt.button == 2) return
                     this.is_finish_selection = true
                     e.evt.preventDefault();
                     // update visibility in timeout, so we can check it in click event
@@ -1422,6 +1433,7 @@ export default {
                 }
                 // 推論実行
                 else if (this.is_predicting && this.aimodel.image_tiling) {
+                    if (e.evt.button == 2) return
                     // 範囲選択完了フラグ
                     this.is_finish_selection = true
                     // 推論状況が確認できるようにステージのドラッグを許可
@@ -1463,17 +1475,38 @@ export default {
             })
             // ステージクリック
             this.stage.on('click tap', (e) => {
-                if (this.is_predicting) return
+                if (this.is_exporting || this.is_area_deleting || (this.is_predicting && this.aimodel.image_tiling)) {
+                    // 推論・エクスポート・選択範囲削除の範囲選択中
+                    // マウスの右ボタン押下時はキャンセル
+                    if (e.evt.button == 2) {
+                        this.stage.container().style.cursor = this.drag_mode == this.DRAG_TYPE.NORMAL ? 'move': 'crosshair';
+                        this.reflectDraggable()
+
+                        if (this.selectionRect) {
+                            this.selectionRect.visible(false)
+                        }
+
+                        this.is_exporting = false
+                        this.is_predicting = false
+                        this.is_area_deleting = false
+
+                        this.showProgress(false)
+
+                        this.is_finish_selection = false
+                        e.evt.preventDefault()
+                    }
+                    return
+                }
 
                 if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
-                    return
-                } else if (this.is_exporting) {
                     return
                 }
 
                 // ステージのクリックで矩形の選択解除
                 if (e.target === this.stage || e.target.hasName('image')) {
-                    this.showMenu = false
+                    if(e.evt.button == 0) {
+                        this.showMenu = false
+                    }
                     // ラベル非表示モードの場合、クリックされた時にだけ
                     // ラベルを表示する
                     if (this.is_show_label == false) {
@@ -1482,6 +1515,12 @@ export default {
 
                     // バウンディングボックスのドラッグを無効にする
                     if (this.selected_bbox != null) {
+                        let label = this.selected_bbox.getAttr('label')
+                        // 作図途中のバウンディングボックスの場合は削除
+                        if ( label == this.aimodelUtil.NO_CLASS_LABEL) {
+                            this.resetTransformer(this.selected_bbox)
+                            this.aimodelUtil.deleteBbox(this.selected_bbox)
+                        }
                         this.selected_bbox.setAttr('draggable', false)
                         this.selected_bbox = null
                         this.selected_class = []
@@ -1492,6 +1531,20 @@ export default {
                     }
 
                     this.tr.nodes([]);
+
+                    if(e.evt.button == 2) {
+                        // バウンディングボックスを作成
+                        let offset = {x: this.default_box_width, y: this.default_box_height}
+                        this.aimodelUtil.createNewBbox(offset)
+                        this.selected_bbox = this.aimodelUtil.createdNewBbox()
+                        this.createTransformer()
+                        this.thresh_score_max = 100
+                        // メニュー表示
+                        this.setMenu(e.evt, this.selected_bbox)
+                        setTimeout(() => {
+                            this.showMenu = true
+                        })
+                    }
                     return;
                 }
 
@@ -1545,6 +1598,12 @@ export default {
                     // 選択中のバウンディングボックスのラベル表示切り替え
                     if (this.is_show_label == false) {
                         this.aimodelUtil.showBboxLabel(this.selected_bbox, false)
+                    }
+                    // 選択中のバウンディングボックス
+                    let label = this.selected_bbox.getAttr('label')
+                    if ( label == this.aimodelUtil.NO_CLASS_LABEL) {
+                        this.resetTransformer(this.selected_bbox)
+                        this.aimodelUtil.deleteBbox(this.selected_bbox)
                     }
                     this.selected_bbox.setAttr('draggable', false)
                     this.resetTransformer(this.selected_bbox)
@@ -2148,6 +2207,13 @@ export default {
             // 新規作成
             var label = this.selected_bbox.getAttr('label')
             if (label == this.aimodelUtil.NO_CLASS_LABEL) {
+                let box_width = this.selected_bbox.getAttr("width")
+                let box_height = this.selected_bbox.getAttr("height")
+                if (box_width == 0 || box_height == 0) {
+                    // 右クリックからの直接描画
+                    this.selected_bbox.setAttr("width", this.default_box_width)
+                    this.selected_bbox.setAttr("height", this.default_box_height)
+                }
                 var bbox = await this.aimodelUtil.updateBbox(this.selected_bbox, selected_class.name, selected_class.color, 1.0)
                 this.aimodelUtil.addUndo(this.tabs, { type:this.aimodelUtil.UNDO_CREATE, data:bbox })
                 this.aimodelUtil.resetRedoObject(this.tabs)
