@@ -2209,6 +2209,7 @@ export default {
                 this.selectionRect = null
             }
             this.aimodelUtil.deleteBboxes(this.tabs, null)
+            this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
 
             // DB更新
             this.updateBBoxRestAPI()
@@ -2250,6 +2251,7 @@ export default {
          deleteAreaInferenceResultsDialog() {
             // 削除を実行
             this.aimodelUtil.deleteAreaBboxes(this.tab, this.selectionRect)
+            this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
             // DB更新
             this.updateBBoxRestAPI()
             // 操作履歴のリセット
