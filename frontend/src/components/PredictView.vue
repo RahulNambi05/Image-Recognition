@@ -1463,6 +1463,15 @@ export default {
                 else if (this.drag_mode == this.DRAG_TYPE.DRAWING_BBOX) {
 
                     this.selected_bbox = this.aimodelUtil.createdNewBbox()
+                    let box_width = this.selected_bbox.getAttr('width')
+                    let box_height = this.selected_bbox.getAttr('height')
+                    if (box_width == 0 && box_height == 0) {
+                        // クリックでの作図
+                        this.aimodelUtil.deleteBbox(this.selected_bbox)
+                        let offset = {x: this.default_box_width, y: this.default_box_height}
+                        this.aimodelUtil.createNewBbox(offset)
+                        this.selected_bbox = this.aimodelUtil.createdNewBbox()
+                    }
                     this.createTransformer()
 
                     // メニュー表示
