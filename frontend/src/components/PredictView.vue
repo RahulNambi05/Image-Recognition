@@ -1205,11 +1205,7 @@ export default {
             this.initialOperationState(this.images.length)
             // 推論済みのタブを設定
             if (is_prediction) {
-                for (let i=0; i<this.predictions.length; i++) {
-                    if (this.predictions[i].prediction.length != 0) {
-                        this.isPredicted[i] = true
-                    }
-                }
+                this.setPredictionState()
             }
         },
 
@@ -1915,7 +1911,7 @@ export default {
             // クラスペアの表示
             this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
             // 推論結果をDBに保存する
-            this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
+            await this.aimodelUtil.createPrediction(this.tabs, this.file_names[this.tabs])
             // 描画されているボックスの数からモデル変更可否を設定
             this.setBBoxState()
 
@@ -1929,7 +1925,7 @@ export default {
             this.showProgress(false)        // プログレスを非表示
             this.aimodelUtil.resetEditHistory(this.tabs)    // UNDO, REDO情報を初期化
             this.is_finish_selection = false
-            this.isPredicted[this.tabs] = true  // 推論完了フラグを設定
+            this.setPredictionState(this.tabs)  // 推論完了フラグを設定
         },
 
         // 選択範囲をエクスポート
@@ -2276,7 +2272,8 @@ export default {
          * 推論結果の一括削除確認ダイアログ
          * 削除実行
          */
-        deleteAllInferenceResultsDialog() {
+        async deleteAllInferenceResultsDialog() {
+            this.is_area_deleting = true
             this.showAllInferenceResultsDeleteDialog = false
             // 既存の要素を削除
             if (this.selectionRect) {
@@ -2287,12 +2284,14 @@ export default {
             this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
 
             // DB更新
-            this.updateBBoxRestAPI()
-
+            await this.updateBBoxRestAPI()
+            this.setPredictionState(this.tabs)
             // コンテナにフォーカス
             this.stage.container().focus({ preventScroll: true })
 
             this.aimodelUtil.resetEditHistory(this.tabs)
+            this.is_area_deleting = false
+
         },
 
         /**
@@ -2323,12 +2322,13 @@ export default {
          * 推論結果の範囲選択削除確認ダイアログ
          * 削除実行
          */
-         deleteAreaInferenceResultsDialog() {
+         async deleteAreaInferenceResultsDialog() {
             // 削除を実行
             this.aimodelUtil.deleteAreaBboxes(this.tab, this.selectionRect)
             this.aimodelUtil.showPair(this.is_show_pair, this.classpairs)
             // DB更新
-            this.updateBBoxRestAPI()
+            await this.updateBBoxRestAPI()
+            this.setPredictionState(this.tabs)
             // 操作履歴のリセット
             this.aimodelUtil.resetEditHistory(this.tabs)
             // 後処理
@@ -2533,6 +2533,29 @@ export default {
                     this.isPredicted.splice(addIndex, 0, true)
                 } else {
                     this.isPredicted.splice(addIndex, 0, false)
+                }
+            }
+        },
+
+        /**
+         * 推論状態の設定
+         * @param {Number} tab tab index
+         */
+        setPredictionState(tab=-1) {
+            let predictions = this.aimodelUtil.predictions
+            if (-1 < tab && tab < predictions.length) {
+                if (predictions[tab].data.length != 0) {
+                    this.isPredicted[tab] = true
+                } else {
+                    this.isPredicted[tab] = false
+                }
+            } else {
+                for (let i=0; i<predictions.length; i++) {
+                    if (predictions[i].data.length != 0) {
+                        this.isPredicted[i] = true
+                    } else {
+                        this.isPredicted[tab] = false
+                    }
                 }
             }
         },
