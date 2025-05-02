@@ -43,6 +43,39 @@
                         hide-details
                     ></v-text-field>
 
+                    <!-- 備考検索 -->
+                    <v-row
+                        v-if="remarks_state[0] || remarks_state[1]"
+                    >
+                        <!-- 備考1 -->
+                        <v-col
+                            class="remarks"
+                            v-if="remarks_state[0]"
+                        >
+                            <v-select
+                                v-model="remarks[0]"
+                                :items="remarks_item[0]"
+                                :label="$t('class.remarks1')"
+                                chips
+                                multiple
+                                hide-details
+                            ></v-select>
+                        </v-col>
+                        <!-- 備考2 -->
+                        <v-col
+                            class="remarks"
+                            v-if="remarks_state[1]"
+                        >
+                            <v-select
+                                v-model="remarks[1]"
+                                :items="remarks_item[1]"
+                                :label="$t('class.remarks2')"
+                                chips
+                                multiple
+                                hide-details
+                            ></v-select>
+                        </v-col>
+                    </v-row>
                 </v-card-title>
 
                 <v-divider></v-divider>
@@ -626,6 +659,12 @@ export default {
             // バウンディングボックスの規定サイズ
             default_box_width: 20,
             default_box_height: 20,
+
+            // 備考検索
+            remarks: [[], []],        // 選択している備考
+            remarks_item: [[], []],   // 選択肢
+            remarks_state: [false, false],  // 備考検索フィールドの表示
+
         }
     },
     mounted() {
@@ -786,6 +825,16 @@ export default {
             // aimode;Utilにフラグを設定
             this.aimodelUtil.process_stop = flag
         },
+
+        remarks: function() {
+            // 選択した備考でクラス情報を検索
+            if (this.class_tabs == 0) {
+                this.list_classes = this.$Utils.serachClassFromRemarks(this.learned_classes, this.remarks)
+            } else {
+                this.list_classes = this.$Utils.serachClassFromRemarks(this.not_learned_classes, this.remarks)
+            }
+        },
+
     },
     methods: {
         canvas_width() {
@@ -2440,6 +2489,13 @@ export default {
             } else {
                 this.list_classes = this.not_learned_classes
             }
+
+            // 備考一覧を取得
+            this.remarks_item = this.$Utils.getRemarks(this.list_classes)
+            this.remarks_state = [0 < this.remarks_item[0].length, 0 < this.remarks_item[1].length]
+            // 選択状態を初期化
+            this.remarks = [[], []]
+
             setTimeout(() => {
                 var selected_item = document.querySelector('.v-data-table__selected')
                 if (selected_item) {
@@ -2592,6 +2648,10 @@ export default {
 .building-name {
     font-size: 1.5rem;
     font-weight: 150;
+}
+
+.v-card__title {
+    display: flow;
 }
 
 </style>
