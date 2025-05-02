@@ -2512,6 +2512,7 @@ export default {
         duplicatePrediction() {
             // 新規登録用にデータを複製
             let save_data = _.cloneDeep(this.predictions[this.tabs])
+            save_data.prediction = this.aimodelUtil.predictions[this.tabs].data
             // 複製元の画像を取得
             let image = new Image()
             image.crossOrigin = 'anonymous'
