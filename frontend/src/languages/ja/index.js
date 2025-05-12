@@ -69,6 +69,7 @@ export default {
         forbidden_characters_error: "\\ / : * ? \" < > | はファイル名に使用できません",
         duplication: "複製",
         times_symbol: "×",
+        menu: "メニュー",
     },
     inference: {
         bulk_delete: "推論結果の一括削除",
@@ -80,14 +81,14 @@ export default {
         show_label: "ラベル",
         display_setting: "設定",
         predict_menu: {
-            single_page_all: "現在の図面【全体】",
-            single_page_rect: "現在の図面【範囲選択】",
+            single_page_all: "図面全体",
+            single_page_rect: "範囲選択",
             multi_page: "全ての図面",
             cancel: "中止",
         },
         export_menu: {
-            single_page_all: "現在の図面【全体】",
-            single_page_rect: "現在の図面【範囲選択】",
+            single_page_all: "図面全体",
+            single_page_rect: "範囲選択",
             multi_page: "全ての図面",
         },
     },

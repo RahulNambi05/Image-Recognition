@@ -282,7 +282,99 @@
 
                 <!-- 推論・エクスポート -->
                 <v-col
+                    md="3"
+                    class="footer-select-menu"
                     v-if="isPredictionMode"
+                >
+                    <v-row>
+                        <!-- 推論メニュー -->
+                        <v-col
+                            cols="6"
+                        >
+                            <v-select
+                                v-model="footer_menu_selection.predict"
+                                :items="predict_menu_items"
+                                :readonly="is_predicting"
+                                item-value="id"
+                                item-text="title"
+                                :label="$t('aimodel.predict') + $t('common.menu')"
+                                hide-details
+                                append-icon="mdi-play"
+                                @click:append="executeFooterMenu(0)"
+                            >
+                                <template v-slot:selection="{ item }">
+                                    <v-icon :color="item.color" >{{ item.icon }}</v-icon>&nbsp;{{ item.title }}
+                                </template>
+                                <template v-slot:item="{ item, on }">
+                                    <v-list-item
+                                        v-on="on"
+                                        :key="item.id"
+                                        @click="selectPredictMenu(item.id)"
+                                        :disabled="!isPredictMenuEnabled(item.id)"
+                                    >
+                                        <v-list-item-icon>
+                                            <v-icon :color="item.color" >{{ item.icon }}</v-icon>
+                                        </v-list-item-icon>
+                                        <v-list-item-content>
+                                            <v-list-item-title>
+                                                {{ item.title }}
+                                            </v-list-item-title>
+                                        </v-list-item-content>
+                                    </v-list-item>
+                                </template>
+                                <!-- 推論中止アイコン -->
+                                <template v-slot:append-outer>
+                                    <v-icon
+                                        color="red"
+                                        @click="selectPredictMenu(3)"
+                                        :disabled="!isPredictMenuEnabled(3)"
+                                    >mdi-cancel</v-icon>
+                                </template>
+
+                            </v-select>
+                        </v-col>
+                        <!-- エクスポートメニュー -->
+                        <v-col
+                            cols="6"
+                        >
+                             <v-select
+                                :readonly="is_exporting"
+                                v-model="footer_menu_selection.export"
+                                :items="export_menu_items"
+                                item-value="id"
+                                item-text="title"
+                                :label="$t('common.export') + $t('common.menu')"
+                                hide-details
+                                append-icon="mdi-play"
+                                append-outer-icon=" "
+                                @click:append="executeFooterMenu(1)"
+                            >
+                                <template v-slot:selection="{ item }">
+                                    <v-icon :color="item.color" >{{ item.icon }}</v-icon>&nbsp;{{ item.title }}
+                                </template>
+                                <template v-slot:item="{ item, on }">
+                                    <v-list-item
+                                        v-on="on"
+                                        :key="item.id"
+                                        @click="selectExportMenu(item.id)"
+                                    >
+                                        <v-list-item-icon>
+                                            <v-icon :color="item.color" >{{ item.icon }}</v-icon>
+                                        </v-list-item-icon>
+                                        <v-list-item-content>
+                                            <v-list-item-title>
+                                                {{ item.title }}
+                                            </v-list-item-title>
+                                        </v-list-item-content>
+                                    </v-list-item>
+                                </template>
+                            </v-select>
+                        </v-col>
+                    </v-row>
+                </v-col>
+
+                <v-col
+                    v-if="false"
                     cols="12"
                     md="3"
                     >
@@ -505,10 +597,13 @@ export default {
         },
         style() {
             return {
+            // 図面タブ
             '--predicted-color': '#c9fffd',
             '--exported-color': '#ffcbd3',
             '--blank-color': '#ffffff00',
             '--separate-tab-deg': '0deg',
+            // メニューアイコン
+            '--footer-execute-icon-color': 'rgb(25, 118, 210)',
             }
         }
     },
@@ -601,7 +696,7 @@ export default {
                 { id: 0, title: this.$t('inference.predict_menu.single_page_all'), icon: 'mdi-file-outline', color:"normal" },
                 { id: 1, title: this.$t('inference.predict_menu.single_page_rect'), icon: 'mdi-vector-square', color:"normal" },
                 { id: 2, title: this.$t('inference.predict_menu.multi_page'), icon: 'mdi-file-multiple-outline', color:"normal" },
-                { id: 3, title: this.$t('inference.predict_menu.cancel'), icon: 'mdi-cancel', color:"error" },
+                //{ id: 3, title: this.$t('inference.predict_menu.cancel'), icon: 'mdi-cancel', color:"error" },
             ],
 
             export_menu_items: [
@@ -609,6 +704,10 @@ export default {
                 { id: 1, title: this.$t('inference.export_menu.single_page_rect'), icon: 'mdi-vector-square', color:"normal" },
                 { id: 2, title: this.$t('inference.export_menu.multi_page'), icon: 'mdi-file-multiple-outline', color:"normal" },
             ],
+
+            // 推論・エクスポートメニュー
+            footer_menu_selection: {predict: 0, export: 0},
+            cancel_button_disabled: false,  // キャンセルボタン
 
             // 一括削除
             showAllInferenceResultsDeleteDialog: false,
@@ -1056,6 +1155,22 @@ export default {
         },
 
         /**
+         * 推論・エクスポート実行ボタン
+         * @param {Number} menu メニュータイプ
+         */
+        executeFooterMenu(menu) {
+            if (menu == 0) {
+                if (!this.is_predicting) {
+                    this.selectPredictMenu(this.footer_menu_selection.predict)
+                }
+            } else {
+                if (!this.is_exporting) {
+                    this.selectExportMenu(this.footer_menu_selection.export)
+                }
+            }
+        },
+
+        /**
          *
          * @param {Int} index
          */
@@ -1083,16 +1198,13 @@ export default {
             let state = true
             switch (index) {
             case 3:
-                // 中止
-                if (this.is_predicting) {
-                    // 推論実行中のみ有効
-                    state = true
-                } else {
-                    state = false
-                }
+                // 中止ボタン
+                state = this.cancel_button_disabled
                 break
             default:
-                state = true
+                // 各推論実行
+                // 推論実行中は実行不可
+                state = !this.is_predicting
             }
             return state
         },
@@ -1944,6 +2056,7 @@ export default {
         async execute_prediction_main() {
             // 事前制御
             this.is_predicting = true   // 推論実行中フラグ
+            this.cancel_button_disabled = true  // キャンセルボタンを有効
             this.setFocusContainer()    // フォーカスをコンテナに移す
             this.showProgress(true)     // プログレス表示
             this.showMenu = false       // クラスメニューを非表示
@@ -1955,6 +2068,8 @@ export default {
             if (this.process_stop_flag) {
                 return
             }
+            // クラスペアを削除
+            this.aimodelUtil.showPair(false)
             // 推論実行
             await this.aimodelUtil.predict(this.tabs, this.selectionRect, this.targetImage)
             // クラスペアの表示
@@ -1971,6 +2086,7 @@ export default {
 
             // 事後制御
             this.is_predicting = false      // 推論処理を完了
+            this.cancel_button_disabled = false // キャンセルボタンを無効
             this.showProgress(false)        // プログレスを非表示
             this.aimodelUtil.resetEditHistory(this.tabs)    // UNDO, REDO情報を初期化
             this.is_finish_selection = false
@@ -2652,6 +2768,24 @@ export default {
 
 .v-card__title {
     display: flow;
+}
+
+.footer-select-menu ::v-deep .v-input {
+    padding: 0px 10px;
+    margin: 0px;
+}
+
+.footer-select-menu ::v-deep .mdi-crop-free {
+    color: var(--footer-execute-icon-color);
+}
+
+.footer-select-menu ::v-deep .mdi-file-excel {
+    color: var(--footer-execute-icon-color);
+}
+
+.footer-select-menu ::v-deep .mdi-play {
+    color: var(--footer-execute-icon-color);
+    border: thin solid var(--footer-execute-icon-color);
 }
 
 </style>
