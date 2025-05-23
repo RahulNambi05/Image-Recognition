@@ -1258,7 +1258,7 @@ export default {
         // 推論情報を設定する
         // 推論一覧選択時
         async setPrediction(prediction) {
-
+            this.showProgress(true)
             // 選択タブを1ページ目に設定
             this.tabs = 0
             this.predictions = [prediction]
@@ -1270,12 +1270,14 @@ export default {
             this.file_names = [prediction.file_name]
             // 推論情報を描画
             await this.drawInitData(prediction, true)
+            this.showProgress(false)
 
 
         },
         // アノテーション情報を設定する
         // アノテーション一覧選択時
         async setAnnotation(annotation) {
+            this.showProgress(true)
             this.predictions = [annotation]
             await this.setSelectedDataInfo(annotation, true)
 
@@ -1283,10 +1285,12 @@ export default {
             this.file_names = [annotation.file_name]
             // アノテーション情報を描画
             await this.drawInitData(annotation, false)
+            this.showProgress(false)
         },
         // 推論情報を設定する
         // 一括推論表示
         async setPredictions(predictions) {
+            this.showProgress(true)
             this.tabs = 0
             this.predictions = predictions
             // 推論の物件とAIモデルを設定
@@ -1303,6 +1307,7 @@ export default {
                 setUtilData.push({id: prediction.id, data: prediction.prediction})
             ))
             await this.drawInitData(setUtilData, true)
+            this.showProgress(false)
         },
 
         /**
@@ -1432,6 +1437,7 @@ export default {
         async getAiModelInformation(modelId) {
             // 選択したAIモデルをstateにセット
             await this.$store.dispatch('reloadSelectedAiModel', modelId)
+            await this.$store.dispatch('fetchAiModelClassPair', { model_id: modelId })
             this.aimodelUtil.aimodel = this.aimodel
             if (this.predictions.length != 0) {
                 this.predictions[this.tabs].ai_model = modelId
