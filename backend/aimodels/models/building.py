@@ -5,7 +5,7 @@ from django.db import transaction
 from users.models import CustomUser
 from .contract import Contract
 
-# 物件
+# 300. 物件
 class    Building(models.Model):
 
     class Meta:
