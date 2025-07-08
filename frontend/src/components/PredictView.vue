@@ -2776,20 +2776,20 @@ export default {
     display: flow;
 }
 
-.footer-select-menu ::v-deep .v-input {
+.footer-select-menu :deep(.v-input) {
     padding: 0px 10px;
     margin: 0px;
 }
 
-.footer-select-menu ::v-deep .mdi-crop-free {
+.footer-select-menu :deep(.mdi-crop-free) {
     color: var(--footer-execute-icon-color);
 }
 
-.footer-select-menu ::v-deep .mdi-file-excel {
+.footer-select-menu :deep(.mdi-file-excel) {
     color: var(--footer-execute-icon-color);
 }
 
-.footer-select-menu ::v-deep .mdi-play {
+.footer-select-menu :deep(.mdi-play) {
     color: var(--footer-execute-icon-color);
     border: thin solid var(--footer-execute-icon-color);
 }
