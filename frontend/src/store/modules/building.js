@@ -66,6 +66,29 @@ const actions = {
         commit('setSelectedBuilding', building)
     },
 
+    /**
+     * 物件IDから物件を取得
+     * get buildingl from building id
+     * @param {*} commit
+     * @param {uuid} building_id 物件のUUID
+     * @returns
+     */
+    fetchBuilding: ({commit}, building_id) => {
+        return new Promise((resolve, reject) => {
+            let url = `/api/buildings/${building_id}/`
+
+            axios.get(url)
+                .then(res => {
+                    commit('setSelectedBuilding', res.data)
+                    resolve(res)
+                })
+                .catch(err => {
+                    console.log(err)
+                    reject(err)
+                })
+        })
+    },
+
     // 物件一覧取得
     // get building list
     fetchBuildings: ({commit}, data) => {

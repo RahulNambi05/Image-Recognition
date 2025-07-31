@@ -89,6 +89,7 @@
 
             <!-- Activity List -->
             <ActivityListView
+                :activity_type="1"
                 ref="ActivityListView"
                 @onSelectActivity="onSelectActivity"
             >

@@ -76,6 +76,7 @@ class PredictionViewSet(viewsets.ModelViewSet):
         if search_string:
             search_date_string = search_string.replace('/', '-')
             queryset = queryset.filter(Q(ai_model__name__icontains=search_string)| \
+                                        Q(building__name__icontains=search_string)| \
                                         Q(file_name__icontains=search_string)| \
                                         Q(created_by__last_name__icontains=search_string)| \
                                         Q(created_by__first_name__icontains=search_string)| \

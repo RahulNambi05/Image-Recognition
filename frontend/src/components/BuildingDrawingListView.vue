@@ -143,6 +143,13 @@
                     {{ dateTimeString(item.created_at) }}
                 </template>
 
+                <!-- 複製ボタン duplication button -->
+                <template v-slot:[`item.duplication`]="{ item }">
+                    <v-chip color="primary" outlined size="small" @click.stop="onDuplicatePredictionButton(item)">
+                        {{ $t('common.duplication') }}
+                    </v-chip>
+                </template>
+
                 <!-- 削除ボタン delete button -->
                 <template v-slot:[`item.delete`]="{ item }">
                     <v-icon class="mr-2" color="error" @click.stop="onDeletePredictionButton(item)">
@@ -186,6 +193,7 @@
                             <v-checkbox
                                 dense
                                 v-model="selectItem"
+                                multiple
                                 :value="prediction"
                                 @click.stop=""
                             >
@@ -207,6 +215,11 @@
 
                     <v-card-actions>
                         <v-spacer></v-spacer>
+                        <!-- 複製ボタン duplication button -->
+                        <v-chip color="primary" outlined size="small" @click.stop="onDuplicatePredictionButton(prediction)">
+                            {{ $t('common.duplication') }}
+                        </v-chip>
+
                         <!-- 削除ボタン delete button -->
                         <v-btn icon @click.stop="onDeletePredictionButton(prediction)">
                             <v-icon color="error">
@@ -293,6 +306,7 @@ import { mapState } from 'vuex'
 import SnackView from '../components/SnackView'
 import DeleteVerifyDialogView from '../components/DeleteVerifyDialogView'
 import { dateTimeString } from '../helper/datetime'
+import { AIModelUtil } from '../helper/aimodelutil'
 import _ from "lodash"
 
 export default {
@@ -365,6 +379,12 @@ export default {
                     text: this.$t('common.created_by'),
                     sortable: false,
                     value: 'created_by_name'
+                },
+                {
+                    test: '',
+                    sortable: false,
+                    value: 'duplication',
+                    align: 'right'
                 },
                 {
                     text: '',
@@ -449,6 +469,27 @@ export default {
             if (selected_prediction >= 0) {
                 // AI拾い画面に遷移
                 this.$emit('onSelectedPrediction', prediction)
+            }
+        },
+
+        /**
+         * 推論の複製ボタン押下
+         * @param {Object} prediction
+         */
+        async onDuplicatePredictionButton(prediction) {
+            this.selectItem = []
+            // 新規登録用にデータを複製
+            let save_data = _.cloneDeep(prediction)
+            // 複製元の画像を取得
+            let image = new Image()
+            image.crossOrigin = 'anonymous'
+            image.src = save_data.image
+            image.onload = async () => {
+                // POST用にデータを変換
+                let aimodelUtil = new AIModelUtil(save_data.aimodel, prediction.building, null, null)
+                save_data.image = aimodelUtil.imageToBlob(image, 'image/png')
+                save_data.prediction = JSON.stringify(save_data.prediction)
+                await this.$store.dispatch('createPrediction', save_data)
             }
         },
 

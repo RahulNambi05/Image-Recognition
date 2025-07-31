@@ -229,7 +229,7 @@ export default {
             pdfPagePending: null,
             imgDocs: [],
             tabs: null,
-            scale: 1,
+            scale: 4,
             is_loading: false,
             dialog_width: 700,
             dialog_height: 600,
@@ -258,7 +258,7 @@ export default {
             this.imgDocs = []
             this.tabs = null
             this.use_pages = []
-            this.scale = 1
+            this.scale = 4
         },
         isUsePage(pageNumber) {
             const index = this.use_pages.findIndex(page => page == pageNumber)

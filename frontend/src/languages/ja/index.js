@@ -64,6 +64,12 @@ export default {
         redo: "やり直し",
         all_select: "全選択",
         all_release: "全解除",
+        enter_file_name: "ファイル名を入力してください",
+        forbidden_characters: "[\\\\/:*?\"<>|]",
+        forbidden_characters_error: "\\ / : * ? \" < > | はファイル名に使用できません",
+        duplication: "複製",
+        times_symbol: "×",
+        menu: "メニュー",
     },
     inference: {
         bulk_delete: "推論結果の一括削除",
@@ -73,6 +79,18 @@ export default {
             area_message: "選択範囲内の推論結果を削除してもよろしいですか？"
         },
         show_label: "ラベル",
+        display_setting: "設定",
+        predict_menu: {
+            single_page_all: "図面全体",
+            single_page_rect: "範囲選択",
+            multi_page: "全ての図面",
+            cancel: "中止",
+        },
+        export_menu: {
+            single_page_all: "図面全体",
+            single_page_rect: "範囲選択",
+            multi_page: "全ての図面",
+        },
     },
     file: {
         invalid_format: "未対応なPDFフォーマットです。",
@@ -193,7 +211,9 @@ export default {
         delete_dialog: {
             title: "推論削除",
             message: "選択された推論を削除してもよろしいですか？"
-        }
+        },
+        default_box_width: "ボックス幅",
+        default_box_height: "ボックス高さ",
     },
     activity: {
         delete_dialog: {

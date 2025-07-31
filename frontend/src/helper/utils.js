@@ -119,5 +119,55 @@ export default {
         return classes.filter(c => {
             return c.learned_class === is_learned
         })
-    }
+    },
+
+    /**
+     * クラスの一覧から備考一覧を取得する
+     * @param {object} classes
+     * @returns {list} remarks list
+     */
+    getRemarks(classes) {
+        let remarks1 = []   // 備考1
+        let remarks2 = []   // 備考2
+        classes.forEach(c => {
+            if (c.remarks1 != "" && !remarks1.includes(c.remarks1)) {
+                remarks1.push(c.remarks1)
+            }
+            if (c.remarks2 != "" && !remarks2.includes(c.remarks2)) {
+                remarks2.push(c.remarks2)
+            }
+        })
+        remarks1.sort()
+        remarks2.sort()
+        return [remarks1, remarks2]
+    },
+
+    /**
+     * 一致する備考を持ったクラスを取得する
+     * @param {object} classes
+     * @param {list} remarks
+     * @returns {list} class list
+     */
+    serachClassFromRemarks(classes, remarks) {
+        let searchClasses = classes.filter(c => {
+            let ret = true
+            if (0 < remarks[0].length) {
+                if (remarks[0].includes(c.remarks1)) {
+                    ret = ret && true
+                } else {
+                    ret = false
+                }
+            }
+            if (0 < remarks[1].length) {
+                if (remarks[1].includes(c.remarks2)) {
+                    ret = ret && true
+                } else {
+                    ret = false
+                }
+            }
+
+            return ret
+        })
+        return searchClasses
+    },
 }
