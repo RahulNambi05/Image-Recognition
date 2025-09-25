@@ -1439,6 +1439,7 @@ export default {
             await this.$store.dispatch('reloadSelectedAiModel', modelId)
             await this.$store.dispatch('fetchAiModelClassPair', { model_id: modelId })
             this.aimodelUtil.aimodel = this.aimodel
+            this.aimodelUtil.tf_model = null
             if (this.predictions.length != 0) {
                 this.predictions[this.tabs].ai_model = modelId
             }
