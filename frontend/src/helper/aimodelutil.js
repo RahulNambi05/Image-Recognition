@@ -1169,8 +1169,9 @@ export class AIModelUtil {
 
                     // ラベルが同じ場合マージ
                     if (bbox1[bboxIndex1].getAttr('label') == bbox2[bboxIndex2].getAttr('label')) {
-
-                        bbox2[bboxIndex2].setAttr('score', Math.max(score1, score2))
+                        let setScore = Math.max(score1, score2)
+                        let isShow = this.isScoreBetweenMinMax(setScore) && this.is_show_label
+                        bbox2[bboxIndex2].setAttr('score', setScore)
                         // 塗り潰し色を設定
                         if (score1 > score2) {
                             bbox2[bboxIndex2].setAttr('fill', bbox1[bboxIndex1].getAttr('fill'))
@@ -1179,13 +1180,28 @@ export class AIModelUtil {
                         bbox2[bboxIndex2].setAttr('y', Math.min(lt1.y, lt2.y))
                         bbox2[bboxIndex2].setAttr('width', Math.max(rb1.x, rb2.x) - Math.min(lt1.x, lt2.x))
                         bbox2[bboxIndex2].setAttr('height', Math.max(rb1.y, rb2.y) - Math.min(lt1.y, lt2.y))
-
+                        if (isShow) {
+                            bbox2[bboxIndex2].show()
+                        } else {
+                            bbox2[bboxIndex2].hide()
+                        }
                         // マージによりバウンディングボックスのサイズが変更されるため
                         // タグの位置を再調整
                         var label = this.findLabel(bbox2[bboxIndex2])
                         if (label != null) {
                             label.setAttr('x', lt1.x)
                             label.setAttr('y', lt1.y - 28)
+                            let labelText = label.getChildren(function(node){
+                                return node.getClassName() === 'Text'
+                            })
+                            if (labelText.length === 1) {
+                                labelText[0].setAttr('text', labelText[0].getAttr('text').split(":")[0] + ":" + setScore)
+                            }
+                            if (isShow) {
+                                label.show()
+                            } else {
+                                label.hide()
+                            }
                         }
 
                         this.deleteBbox(bbox1[bboxIndex1])
