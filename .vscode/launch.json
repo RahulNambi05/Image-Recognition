@@ -14,6 +14,23 @@
             ],
             "django": true,
             "justMyCode": true
+        },
+        {
+            "name": "Python: Remote Attach (Docker)",
+            "type": "debugpy",
+            "request": "attach",
+            "connect": {
+                "host": "localhost",
+                "port": 5678
+            },
+            "pathMappings": [
+                {
+                    "localRoot": "${workspaceFolder}/backend",
+                    "remoteRoot": "/app"
+                }
+            ],
+            "django": true,
+            "justMyCode": false
         }
     ]
 }
