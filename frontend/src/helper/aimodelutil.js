@@ -1170,7 +1170,7 @@ export class AIModelUtil {
                     // ラベルが同じ場合マージ
                     if (bbox1[bboxIndex1].getAttr('label') == bbox2[bboxIndex2].getAttr('label')) {
                         let setScore = Math.max(score1, score2)
-                        let isShow = this.isScoreBetweenMinMax(setScore) && this.is_show_label
+                        let isShow = this.isScoreBetweenMinMax(setScore)
                         bbox2[bboxIndex2].setAttr('score', setScore)
                         // 塗り潰し色を設定
                         if (score1 > score2) {
@@ -1197,7 +1197,7 @@ export class AIModelUtil {
                             if (labelText.length === 1) {
                                 labelText[0].setAttr('text', labelText[0].getAttr('text').split(":")[0] + ":" + setScore)
                             }
-                            if (isShow) {
+                            if (isShow && this.is_show_label) {
                                 label.show()
                             } else {
                                 label.hide()
